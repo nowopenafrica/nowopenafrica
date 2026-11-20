@@ -15,7 +15,7 @@ import { isClaimed, profileUrlFor, sameName, type ListingRow } from '../../../li
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { scoreSpotlight } from '../../../lib/spotlight/quality';
 import { loadListing } from '../../../lib/spotlight/research';
-import { isConflict, loadProject, publicUrl, saveProject, type EditableFields } from '../../../lib/spotlight/store';
+import { isConflict, loadProject, saveProject, urlForMedia, type EditableFields } from '../../../lib/spotlight/store';
 import { STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
 import CopyPanel from './CopyPanel';
 import DesignPanel from './DesignPanel';
@@ -46,7 +46,6 @@ export interface WorkspaceContext {
   reloadListing: () => Promise<void>;
 }
 
-export const urlForMedia = (m: MediaItem) => (m.storagePath ? publicUrl(m.storagePath) : m.url ?? '');
 
 export default function SpotlightWorkspace({ id, onClose }: { id: string; onClose: () => void; onOpen: (id: string) => void }) {
   const [project, setProject] = useState<SpotlightProject | null>(null);
@@ -110,6 +109,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     return () => { alive = false; };
   }, [profileUrl]);
 
+  const loaded = project !== null;
   // ── preview width follows the column ──
   useEffect(() => {
     const el = stage.current;
@@ -117,7 +117,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     const ro = new ResizeObserver(([e]) => setPreviewWidth(Math.max(240, Math.floor(e.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [project === null]);
+  }, [loaded]);
 
   // ── save ──
   const save = useCallback(async (): Promise<boolean> => {

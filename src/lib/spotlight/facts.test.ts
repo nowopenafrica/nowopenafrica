@@ -20,7 +20,7 @@ const listing = (over: Partial<ListingRow> = {}): ListingRow => ({
   id: 'b1', name: 'Meat Club Lagos', category: 'Butcher', location: 'Lekki, Lagos, Nigeria', address: '1 Admiralty Way',
   phone: '+2348031234567', email: null, website: null, whatsapp: null, opening_hours: null, hours: null,
   description: 'A butcher', about: null, tagline: null, username: 'meatclub', claim_status: 'unclaimed',
-  is_listable: true, removal_status: 'none', social_links: null, logo_url: null, logo_source: null,
+  is_listable: true, removal_status: 'none', social_links: null, logo_url: null,
   image_url: null, image_source: null, ...over,
 });
 

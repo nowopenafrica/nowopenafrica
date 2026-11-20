@@ -41,8 +41,9 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
 
   const approve = async () => {
     if (blocked && note.trim().length < 10) { toast.error('Write why it is fine to approve with the problems listed (at least a sentence).'); return; }
-    const { data } = await supabase.auth.getUser();
-    update({ status: 'approved', approvedBy: data.user?.id ?? null, approvedAt: new Date().toISOString(), approvalNote: note.trim() || null }, { silent: true });
+    const { data, error: whoErr } = await supabase.auth.getUser();
+    if (whoErr || !data.user) { toast.error(`Could not confirm who is approving: ${whoErr?.message ?? 'not signed in'}`); return; }
+    update({ status: 'approved', approvedBy: data.user.id, approvedAt: new Date().toISOString(), approvalNote: note.trim() || null }, { silent: true });
     const ok = await ctx.flushSave();
     const ev = await logEvent(p.id, 'approved', { score: quality.score, overridden: blocked, note: note.trim() || null, blocking: quality.blocking.map((i) => i.code) });
     if (ev.error) toast.error(`Activity log: ${ev.error.message}`);

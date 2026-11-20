@@ -2,7 +2,7 @@
  * Spotlight persistence. Every call returns its error; none of them swallow one.
  */
 import { supabase } from '../supabase';
-import { readProject, type SpotlightProject, type SpotlightStatus } from './types';
+import { readProject, type MediaItem, type SpotlightProject, type SpotlightStatus } from './types';
 
 export const SPOTLIGHT_BUCKET = 'business-images';
 const PAGE = 50;
@@ -122,3 +122,6 @@ export async function uploadSpotlightFile(projectId: string, blob: Blob, name: s
   });
   return { path: error ? null : path, url: error ? null : publicUrl(path), error };
 }
+
+/** Where a media item is served from: our storage path when there is one, else its own URL. */
+export const urlForMedia = (m: MediaItem): string => (m.storagePath ? publicUrl(m.storagePath) : m.url ?? '');

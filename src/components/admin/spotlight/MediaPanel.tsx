@@ -111,7 +111,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     if (evErr) toast.error(`Activity log: ${evErr.message}`);
   };
 
-  const useListingPhoto = async () => {
+  const addListingPhoto = async () => {
     if (!p.businessId) { toast.error('Link a listing first.'); return; }
     setBusy('Looking at the listing’s photos…');
     const g = await loadGallery(p.businessId);
@@ -163,7 +163,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
           <button type="button" className={btnPrimary} disabled={!consent || !!busy} onClick={() => { replaceTarget.current = null; fileRef.current?.click(); }}>
             <Upload className="w-4 h-4" /> Upload photos or video
           </button>
-          <button type="button" className={btnSmall} disabled={!!busy} onClick={() => void useListingPhoto()}><ImagePlus className="w-3.5 h-3.5" /> Owner’s listing photo</button>
+          <button type="button" className={btnSmall} disabled={!!busy} onClick={() => void addListingPhoto()}><ImagePlus className="w-3.5 h-3.5" /> Owner’s listing photo</button>
         </div>
         <div className="mt-3 flex gap-2">
           <input className={input} placeholder="Direct link to an .mp4, .jpg or .png" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Direct media link" />

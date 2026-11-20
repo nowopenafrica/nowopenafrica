@@ -45,7 +45,7 @@ export interface PageResult {
 /** Columns read from `businesses`. Every name here was checked against the live table. */
 export const LISTING_SELECT =
   'id,name,category,location,address,phone,email,website,whatsapp,opening_hours,hours,description,about,'
-  + 'tagline,username,claim_status,is_listable,removal_status,social_links,logo_url,logo_source,image_url,image_source';
+  + 'tagline,username,claim_status,is_listable,removal_status,social_links,logo_url,image_url,image_source';
 
 export interface ListingRow {
   id: string;
@@ -68,7 +68,6 @@ export interface ListingRow {
   removal_status: string | null;
   social_links: Record<string, string> | null;
   logo_url: string | null;
-  logo_source: string | null;
   image_url: string | null;
   image_source: string | null;
 }
