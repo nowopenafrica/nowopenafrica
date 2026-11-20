@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cityFrom, confirmFromSource, confirmedFacts, factsFromResearch, handleFromInput, profileUrlFor, sameName, setFact,
+  type IgResult, type ListingRow,
+} from './facts';
+
+const ig: IgResult = {
+  ok: true,
+  handle: 'meatclubng',
+  url: 'https://www.instagram.com/meatclubng/',
+  profile: {
+    name: 'MeatClub NG',
+    biography: 'Premium cuts, delivered in Lagos',
+    website: 'https://meatclub.ng',
+    media: [{ caption: 'Order now: 0803 123 4567\nServices:\n• Beef\n• Goat', permalink: 'https://www.instagram.com/p/abc/' }],
+  },
+};
+
+const listing = (over: Partial<ListingRow> = {}): ListingRow => ({
+  id: 'b1', name: 'Meat Club Lagos', category: 'Butcher', location: 'Lekki, Lagos, Nigeria', address: '1 Admiralty Way',
+  phone: '+2348031234567', email: null, website: null, whatsapp: null, opening_hours: null, hours: null,
+  description: 'A butcher', about: null, tagline: null, username: 'meatclub', claim_status: 'unclaimed',
+  is_listable: true, removal_status: 'none', social_links: null, logo_url: null, logo_source: null,
+  image_url: null, image_source: null, ...over,
+});
+
+describe('factsFromResearch', () => {
+  it('trusts the profile’s own structured fields and not caption scraps', () => {
+    const f = factsFromResearch({ instagram: ig });
+    expect(f.name).toMatchObject({ value: 'MeatClub NG', source: 'instagram', confirmed: true });
+    expect(f.bio?.confirmed).toBe(true);
+    expect(f.instagram?.value).toBe('@meatclubng');
+    expect(f.phone).toMatchObject({ source: 'caption', confirmed: false });
+  });
+
+  it('lets a claimed listing override Instagram, confirmed', () => {
+    const f = factsFromResearch({ instagram: ig, listing: listing({ claim_status: 'claimed' }) });
+    expect(f.name).toMatchObject({ value: 'Meat Club Lagos', source: 'listing', confirmed: true });
+    expect(f.city?.value).toBe('Lagos');
+  });
+
+  it('keeps an unclaimed listing unconfirmed', () => {
+    const f = factsFromResearch({ listing: listing() });
+    expect(f.name?.confirmed).toBe(false);
+    expect(f.bio).toBeUndefined();
+  });
+
+  it('ignores a failed lookup instead of filing its reason as a fact', () => {
+    expect(factsFromResearch({ instagram: { ok: false, reason: 'not_found' } })).toEqual({});
+  });
+});
+
+describe('confirmedFacts', () => {
+  it('drops unconfirmed entries', () => {
+    const f = confirmedFacts(factsFromResearch({ instagram: ig }));
+    expect(f.name).toBeDefined();
+    expect(f.phone).toBeUndefined();
+  });
+  it('confirmFromSource ticks one source only', () => {
+    const f = confirmFromSource(factsFromResearch({ instagram: ig, listing: listing() }), 'listing');
+    expect(f.address?.confirmed).toBe(true);
+    expect(f.phone?.confirmed).toBe(true);
+  });
+});
+
+describe('setFact', () => {
+  it('marks a typed value as the admin’s and confirmed', () => {
+    expect(setFact({}, 'phone', ' 0803 ')).toEqual({ phone: { value: '0803', source: 'admin', sourceUrl: null, confirmed: true } });
+  });
+  it('removes the fact when cleared', () => {
+    expect(setFact({ phone: { value: 'x', source: 'admin', confirmed: true } }, 'phone', '')).toEqual({});
+  });
+});
+
+describe('profileUrlFor', () => {
+  it('is null for a hidden listing', () => {
+    expect(profileUrlFor(listing({ is_listable: false }))).toBeNull();
+  });
+  it('is null while removal is pending', () => {
+    expect(profileUrlFor(listing({ removal_status: 'requested' }))).toBeNull();
+  });
+  it('uses the brand name address', () => {
+    expect(profileUrlFor(listing())).toBe('https://www.nowopenafrica.com/meatclub');
+  });
+});
+
+describe('helpers', () => {
+  it('handleFromInput reads every way people paste a handle', () => {
+    expect(handleFromInput('@MeatClubNG')).toBe('meatclubng');
+    expect(handleFromInput('https://www.instagram.com/meatclubng/?igsh=x')).toBe('meatclubng');
+    expect(handleFromInput('instagram.com/reel/abc')).toBeNull();
+    expect(handleFromInput('meat club')).toBeNull();
+  });
+  it('sameName catches the wrong-account case', () => {
+    expect(sameName('MeatClub NG', 'Meatclub')).toBe(true);
+    expect(sameName('Paystack', 'Paystack Calhoun')).toBe(false);
+  });
+  it('cityFrom', () => {
+    expect(cityFrom('Lekki, Lagos, Nigeria')).toBe('Lagos');
+    expect(cityFrom('Abuja')).toBe('Abuja');
+  });
+});
