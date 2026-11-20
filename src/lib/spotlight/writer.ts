@@ -125,17 +125,22 @@ function unvouched(s: string, allowed: ReturnType<typeof allowedSets>): string |
   return null;
 }
 
-const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2));
+const STOP = new Set(['and', 'the', 'for', 'with', 'our', 'your', 'all', 'of', 'a', 'an', 'to', 'in', 'on']);
+const stem = (w: string) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w)).map(stem));
 
+/**
+ * An offer may be printed only when every word in it comes from one confirmed
+ * service or product. "Goat" passes against "Goat meat"; "Free delivery to
+ * Abuja" fails against "Delivery", because "free" and "Abuja" are claims.
+ */
 function offerAllowed(item: string, offers: string[]): boolean {
   const w = words(item);
   if (!w.size) return false;
   return offers.some((o) => {
     const ow = words(o);
-    if (o.toLowerCase().includes(item.toLowerCase()) || item.toLowerCase().includes(o.toLowerCase())) return true;
-    let shared = 0;
-    for (const x of w) if (ow.has(x)) shared++;
-    return shared > 0 && shared >= Math.min(w.size, ow.size);
+    for (const x of w) if (!ow.has(x)) return false;
+    return true;
   });
 }
 

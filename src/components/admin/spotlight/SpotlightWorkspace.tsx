@@ -32,9 +32,12 @@ type RightTab = 'media' | 'design' | 'export' | 'review';
 
 const CONTENT_KEYS: Array<keyof EditableFields> = ['facts', 'copy', 'media', 'design', 'title'];
 
+export type Patch = Partial<EditableFields> | ((cur: SpotlightProject) => Partial<EditableFields>);
+
 export interface WorkspaceContext {
   project: SpotlightProject;
-  update: (patch: Partial<EditableFields>, opts?: { coalesce?: string; silent?: boolean }) => void;
+  /** A patch, or a function of the CURRENT project (use that after an await, so edits made meanwhile survive). */
+  update: (patch: Patch, opts?: { coalesce?: string; silent?: boolean }) => void;
   listing: ListingRow | null;
   profileUrl: string | null;
   claimed: boolean;
@@ -71,6 +74,9 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   const [, bump] = useState(0);
   const nodes = useRef<Record<string, HTMLElement | null>>({});
   const stage = useRef<HTMLDivElement>(null);
+  const qualityRef = useRef<SpotlightProject['quality'] | null>(null);
+  const saveRef = useRef<() => Promise<boolean>>(async () => false);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── load ──
   useEffect(() => {
@@ -122,19 +128,22 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   // ── save ──
   const save = useCallback(async (): Promise<boolean> => {
     const p = projectRef.current;
-    if (!p || inFlight.current || !dirtyRef.current) return !dirtyRef.current;
+    if (!p) return false;
+    if (inFlight.current) return false;
+    if (!dirtyRef.current) return true;
     inFlight.current = true;
     dirtyRef.current = false;
     setSaveState('saving');
     const r = await saveProject(p.id, versionRef.current, {
-      title: p.title, status: p.status, facts: p.facts, copy: p.copy, media: p.media, design: p.design, quality: p.quality,
+      title: p.title, status: p.status, facts: p.facts, copy: p.copy, media: p.media, design: p.design, quality: qualityRef.current ?? p.quality,
       businessId: p.businessId, instagramHandle: p.instagramHandle, websiteUrl: p.websiteUrl,
       approvedBy: p.approvedBy, approvedAt: p.approvedAt, approvalNote: p.approvalNote,
     });
     inFlight.current = false;
     if (isConflict(r)) {
+      dirtyRef.current = true;
       setSaveState('conflict');
-      setSaveNote('Someone else saved this spotlight in another tab or window. Reload to see their version; autosave has stopped so neither copy is lost.');
+      setSaveNote('Someone else saved this spotlight in another tab or window. Autosave has stopped so their version is not overwritten. Your edits are still on screen: copy anything you need before reloading.');
       return false;
     }
     if (r.error || r.version === null) {
@@ -144,11 +153,20 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
       return false;
     }
     versionRef.current = r.version;
-    if (dirtyRef.current) { setSaveState('pending'); return true; }
+    if (dirtyRef.current) {
+      // Edited while this save was in flight: the pending timer may already have fired and found us busy.
+      setSaveState('pending');
+      if (retryTimer.current) clearTimeout(retryTimer.current);
+      retryTimer.current = setTimeout(() => { void saveRef.current(); }, 800);
+      return true;
+    }
     setSaveState('saved');
     setSaveNote('');
     return true;
   }, []);
+
+  saveRef.current = save;
+  useEffect(() => () => { if (retryTimer.current) clearTimeout(retryTimer.current); }, []);
 
   useEffect(() => {
     if (saveState !== 'pending') return;
@@ -156,13 +174,14 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     return () => clearTimeout(t);
   }, [saveState, project, save]);
 
-  const update = useCallback((patch: Partial<EditableFields>, opts: { coalesce?: string; silent?: boolean } = {}) => {
+  const update = useCallback((patchOrFn: Patch, opts: { coalesce?: string; silent?: boolean } = {}) => {
     const cur = projectRef.current;
     if (!cur) return;
     if (saveState === 'conflict') { toast.error('Reload first: this spotlight was changed elsewhere.'); return; }
+    const patch = typeof patchOrFn === 'function' ? patchOrFn(cur) : patchOrFn;
     let next: SpotlightProject = { ...cur, ...patch };
     const touchesContent = CONTENT_KEYS.some((k) => k in patch);
-    if (touchesContent && (cur.status === 'approved' || cur.status === 'exported') && !('status' in patch)) {
+    if (touchesContent && (cur.status === 'approved' || cur.status === 'exported' || cur.status === 'sent') && !('status' in patch)) {
       next = { ...next, status: 'draft', approvedBy: null, approvedAt: null, approvalNote: null };
       toast('Changed after approval, so it is back to draft. Approve it again when ready.', { icon: '↩️' });
     }
@@ -184,7 +203,11 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     const cur = projectRef.current;
     if (!prev || !cur) return;
     future.current.push(cur);
-    projectRef.current = { ...prev, status: cur.status === 'sent' ? cur.status : prev.status };
+    // Undo restores content, never an approval: an undone edit is re-approved by a person.
+    const approvedish = prev.status === 'approved' || prev.status === 'exported' || prev.status === 'sent';
+    projectRef.current = approvedish && prev !== cur
+      ? { ...prev, status: 'draft', approvedBy: null, approvedAt: null, approvalNote: null }
+      : prev;
     dirtyRef.current = true;
     setProject(projectRef.current);
     setSaveState('pending');
@@ -195,9 +218,10 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     const cur = projectRef.current;
     if (!nxt || !cur) return;
     past.current.push(cur);
-    projectRef.current = nxt;
+    const approvedish = nxt.status === 'approved' || nxt.status === 'exported' || nxt.status === 'sent';
+    projectRef.current = approvedish ? { ...nxt, status: 'draft', approvedBy: null, approvedAt: null, approvalNote: null } : nxt;
     dirtyRef.current = true;
-    setProject(nxt);
+    setProject(projectRef.current);
     setSaveState('pending');
     bump((n) => n + 1);
   };
@@ -247,22 +271,15 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     });
   }, [project, reports, profileUrl, listing]);
 
+  // Quality is saved WITH the next real write, never on its own: opening a
+  // spotlight must not write to it (that would collide with a second viewer).
   useEffect(() => {
-    if (!project || !quality) return;
-    const q = { score: quality.score, blocking: quality.blocking.map((i) => i.message), warnings: quality.warnings.map((i) => i.message) };
-    const same = project.quality.score === q.score && (project.quality.blocking ?? []).join('|') === q.blocking.join('|')
-      && (project.quality.warnings ?? []).join('|') === q.warnings.join('|');
-    if (same) return;
-    const t = setTimeout(() => {
-      const cur = projectRef.current;
-      if (!cur) return;
-      projectRef.current = { ...cur, quality: { ...q, checkedAt: new Date().toISOString() } };
-      dirtyRef.current = true;
-      setProject(projectRef.current);
-      setSaveState((s) => (s === 'conflict' ? s : 'pending'));
-    }, 800);
-    return () => clearTimeout(t);
-  }, [quality, project]);
+    if (!quality) return;
+    qualityRef.current = {
+      score: quality.score, blocking: quality.blocking.map((i) => i.message), warnings: quality.warnings.map((i) => i.message),
+      checkedAt: new Date().toISOString(),
+    };
+  }, [quality]);
 
   if (loadError) {
     return (

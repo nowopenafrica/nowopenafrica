@@ -85,10 +85,13 @@ export async function recordExport(projectId: string, format: string, storagePat
   return supabase.from('spotlight_exports').insert({ project_id: projectId, format, storage_path: storagePath, bytes });
 }
 
-export async function latestExports(projectId: string) {
-  const { data, error } = await supabase.from('spotlight_exports')
+/** The newest stored file per format, optionally only those made after a moment (e.g. the approval). */
+export async function latestExports(projectId: string, since?: string | null) {
+  let q = supabase.from('spotlight_exports')
     .select('format,storage_path,created_at').eq('project_id', projectId)
     .order('created_at', { ascending: false }).range(0, 99);
+  if (since) q = q.gt('created_at', since);
+  const { data, error } = await q;
   const latest: Record<string, string> = {};
   for (const r of (data ?? []) as Array<{ format: string; storage_path: string }>) if (!latest[r.format]) latest[r.format] = r.storage_path;
   return { latest, error };

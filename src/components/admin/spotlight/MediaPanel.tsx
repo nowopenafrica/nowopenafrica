@@ -58,7 +58,8 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;
     if (!consent) { toast.error('Tick the box confirming this is the business’s own media and they agreed.'); return; }
-    let next = [...media];
+    const added: MediaItem[] = [];
+    let replaced: { id: string; item: MediaItem } | null = null;
     const who = await userId();
     for (const file of Array.from(files)) {
       const check = checkMediaFile(file);
@@ -70,21 +71,24 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
       if (up.error || !up.path) { toast.error(`${file.name}: ${up.error?.message ?? 'upload failed'}`); continue; }
       const kind = check.kind;
       const item = newMedia({
-        role: kind === 'video' ? 'video' : (heroOf(next) ? 'gallery' : 'hero'), kind, provenance: 'business_supplied',
+        role: kind === 'video' ? 'video' : (heroOf([...media, ...added]) ? 'gallery' : 'hero'), kind, provenance: 'business_supplied',
         storagePath: up.path, width: facts.width ?? null, height: facts.height ?? null, durationMs: facts.durationMs ?? null,
         note: note.trim() || null, addedBy: who,
       });
       if (replaceTarget.current) {
-        next = replaceMedia(next, replaceTarget.current, item);
+        replaced = { id: replaceTarget.current, item };
         replaceTarget.current = null;
       } else {
-        next.push(item);
+        added.push(item);
       }
       const { error } = await logEvent(p.id, 'media_added', { kind, path: up.path, provenance: 'business_supplied', note: note.trim() || null });
       if (error) toast.error(`Activity log: ${error.message}`);
     }
     setBusy(null);
-    setMedia(next);
+    if (added.length || replaced) {
+      const r = replaced;
+      update((cur) => ({ media: [...(r ? replaceMedia(cur.media, r.id, r.item) : cur.media), ...added] }));
+    }
     if (fileRef.current) fileRef.current.value = '';
   };
 
@@ -101,11 +105,11 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     const facts = await probeUrl(urlFor({ storagePath: data.path } as MediaItem), kind);
     setBusy(null);
     const item = newMedia({
-      role: kind === 'video' ? 'video' : (heroOf(media) ? 'gallery' : 'hero'), kind, provenance: 'direct_url',
+      role: kind === 'video' ? 'video' : 'gallery', kind, provenance: 'direct_url',
       storagePath: data.path, width: facts.width ?? null, height: facts.height ?? null, durationMs: facts.durationMs ?? null,
       note: `${note.trim() ? `${note.trim()} · ` : ''}from ${url.slice(0, 120)}`, addedBy: await userId(),
     });
-    setMedia([...media, item]);
+    update((cur) => ({ media: [...cur.media, kind === 'image' && !heroOf(cur.media) ? { ...item, role: 'hero' as const } : item] }));
     setLink('');
     const { error: evErr } = await logEvent(p.id, 'media_added', { kind, path: data.path, provenance: 'direct_url', source: url });
     if (evErr) toast.error(`Activity log: ${evErr.message}`);
@@ -121,7 +125,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     if (!hero) { toast('The listing has no photo uploaded by its owner. Ask the business for one.', { icon: 'ℹ️' }); return; }
     if (media.some((m) => m.url === hero.url)) { toast('That photo is already here.'); return; }
     const facts = await probeUrl(hero.url ?? '', 'image');
-    setMedia(setHero([...media, { ...hero, width: facts.width ?? null, height: facts.height ?? null }], hero.id));
+    update((cur) => (cur.media.some((m) => m.url === hero.url) ? {} : { media: setHero([...cur.media, { ...hero, width: facts.width ?? null, height: facts.height ?? null }], hero.id) }));
   };
 
   const copyLogo = async () => {
@@ -133,7 +137,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     if (error || !data?.ok) { toast.error(data?.reason ?? error?.message ?? 'The logo could not be copied.'); return; }
     const facts = await probeUrl(data.logoUrl, 'image');
     const item = newMedia({ role: 'logo', kind: 'image', provenance: 'instagram_logo_copy', url: data.logoUrl, width: facts.width ?? null, height: facts.height ?? null, note: `Copied ${String(data.copiedAt ?? '').slice(0, 10)}` });
-    setMedia([...media.filter((m) => m.role !== 'logo'), item]);
+    update((cur) => ({ media: [...cur.media.filter((m) => m.role !== 'logo'), item] }));
   };
 
   const saveReel = () => {
@@ -190,8 +194,8 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
               onPoster={async (blob) => {
                 const up = await uploadSpotlightFile(p.id, blob, 'poster.jpg', 'image/jpeg');
                 if (up.error || !up.path) { toast.error(up.error?.message ?? 'Could not save the frame.'); return; }
-                const still = newMedia({ role: heroOf(media) ? 'gallery' : 'hero', kind: 'image', provenance: m.provenance, storagePath: up.path, width: m.width, height: m.height, posterOf: m.id, note: 'Frame from the business’s video' });
-                setMedia(setHero([...media.filter((x) => x.posterOf !== m.id), still], still.id));
+                const still = newMedia({ role: 'gallery', kind: 'image', provenance: m.provenance, storagePath: up.path, width: m.width, height: m.height, posterOf: m.id, note: 'Frame from the business’s video' });
+                update((cur) => ({ media: setHero([...cur.media.filter((x) => x.posterOf !== m.id), still], still.id) }));
                 toast.success('That frame is now the main photo.');
               }}
             />

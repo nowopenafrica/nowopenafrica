@@ -104,6 +104,7 @@ function put(out: SpotlightFacts, key: TextFactKey, value: unknown, source: Fact
   if (!v) return;
   const prev = out[key];
   if (prev && RANK[prev.source] >= RANK[source]) return;
+  if (prev && prev.confirmed && !confirmed) return;
   out[key] = { value: v, source, sourceUrl: sourceUrl ?? null, confirmed };
 }
 
@@ -112,6 +113,7 @@ function putList(out: SpotlightFacts, key: 'services' | 'products', values: unkn
   if (!list.length) return;
   const prev = out[key];
   if (prev && RANK[prev.source] >= RANK[source]) return;
+  if (prev && prev.confirmed && !confirmed) return;
   out[key] = { value: list, source, sourceUrl: sourceUrl ?? null, confirmed };
 }
 
@@ -194,10 +196,11 @@ export function confirmedFacts(facts: SpotlightFacts): SpotlightFacts {
   return out;
 }
 
+/** Stores what was typed as typed (spaces and all) so editing works; readers trim. */
 export function setFact(facts: SpotlightFacts, key: TextFactKey, value: string, confirmed = true): SpotlightFacts {
-  const v = clean(value);
+  const v = value;
   const next = { ...facts };
-  if (!v) { delete next[key]; return next; }
+  if (!v.trim()) { delete next[key]; return next; }
   const prev = facts[key];
   next[key] = prev && prev.value === v
     ? { ...prev, confirmed }

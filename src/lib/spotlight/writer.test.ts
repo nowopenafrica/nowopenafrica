@@ -70,6 +70,11 @@ describe('guardCopy', () => {
     expect(copyText(copy, 'offer')).toBe('Beef\nGoat');
     expect(removed[0]).toContain('Airline tickets');
   });
+  it('refuses an offer that adds claims to a confirmed word', () => {
+    const f: SpotlightFacts = { ...facts, services: { value: ['Delivery', 'Art'], source: 'admin', confirmed: true } };
+    const { copy } = guardCopy({ offer: { options: ['Delivery\nFree delivery to Abuja\nSmart pricing'], chosen: 0, generatedBy: 'ai' } }, f);
+    expect(copyText(copy, 'offer')).toBe('Delivery');
+  });
   it('removes a sentence repeated across sections', () => {
     const line = 'MeatClub NG brings premium cuts to Lagos homes.';
     const { copy } = guardCopy({

@@ -9,7 +9,7 @@
  * Only confirmed facts are printed. Text that will not fit at its minimum
  * size is reported, never clipped silently.
  */
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AtSign, Clock, Globe, Mail, MapPin, MessageCircle, Phone, Play } from 'lucide-react';
 import { fontStack } from '../../../lib/design/typefaces';
 import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
@@ -68,16 +68,25 @@ interface FitProps {
 
 function Fit({ k, text, max, min, x, y, w, h, style, report, align = 'top' }: FitProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const styleKey = JSON.stringify(style ?? {});
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const body = inner.current;
+    if (!text.trim()) { report(k, false); return; }
+    if (!el || !body) return;
     let alive = true;
     const run = () => {
       if (!alive) return;
+      /*
+       * Measured on the text block's own layout box, not the frame's
+       * scrollHeight: with the text set to the bottom, descenders hang a few
+       * pixels past the frame (always "too tall") while lines pushed out of
+       * the TOP never count as scrollable at all.
+       */
       const r = shrinkToFit((px) => {
         el.style.fontSize = `${px}px`;
-        return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+        return body.offsetHeight <= el.clientHeight + 1 && body.scrollWidth <= el.clientWidth + 1;
       }, max, min);
       el.style.fontSize = `${r.px}px`;
       report(k, r.overflow && !!text.trim());
@@ -94,10 +103,10 @@ function Fit({ k, text, max, min, x, y, w, h, style, report, align = 'top' }: Fi
         position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden',
         display: 'flex', flexDirection: 'column',
         justifyContent: align === 'bottom' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start',
-        whiteSpace: 'pre-line', overflowWrap: 'break-word', ...style,
+        ...style,
       }}
     >
-      {text}
+      <div ref={inner} style={{ whiteSpace: 'pre-line', overflowWrap: 'break-word', flex: 'none' }}>{text}</div>
     </div>
   );
 }
@@ -193,7 +202,7 @@ function Contacts({ p, x, y, w, size, limit, wrap = true, color = INK, h }: {
   if (!lines.length) return null;
   return (
     <Abs x={x} y={y} w={w} h={h} style={{
-      display: 'flex', flexWrap: wrap ? 'wrap' : 'nowrap', flexDirection: wrap ? 'row' : 'column',
+      display: 'flex', flexWrap: wrap ? 'wrap' : 'nowrap', flexDirection: wrap ? 'row' : 'column', alignContent: 'flex-start',
       gap: `${size * 0.5}px ${size * 1.3}px`, overflow: 'hidden', fontFamily: SANS, fontWeight: 400, fontSize: size, color,
     }}>
       {lines.map((l) => {
@@ -282,11 +291,16 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
   const key = items.join('\n');
   useLayoutEffect(() => {
     const el = ref.current;
+    if (!items.length) { report(k, false); return; }
     if (!el) return;
     let alive = true;
     const run = () => {
       if (!alive) return;
-      const r = shrinkToFit((px) => { el.style.fontSize = `${px}px`; return el.scrollHeight <= el.clientHeight + 1; }, size, minSize);
+      const r = shrinkToFit((px) => {
+        el.style.fontSize = `${px}px`;
+        const last = el.lastElementChild as HTMLElement | null;
+        return !last || last.offsetTop + last.offsetHeight <= el.clientHeight + 1;
+      }, size, minSize);
       el.style.fontSize = `${r.px}px`;
       report(k, r.overflow && items.length > 0);
     };
@@ -344,6 +358,14 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     force((n) => n + 1);
   }, [flush]);
 
+  // A replaced or removed picture must not keep blocking approval.
+  const mediaKey = p.media.map((m) => `${m.id}:${m.storagePath ?? m.url ?? ''}`).join('|');
+  useEffect(() => {
+    if (!Object.keys(errors.current).length) return;
+    errors.current = {};
+    flush();
+  }, [mediaKey, flush]);
+
   const name = factText(p.facts, 'name') || p.title;
   const headline = copyText(p.copy, 'headline') || name;
   const dek = copyText(p.copy, 'dek');
@@ -396,7 +418,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={50} w={W - 2 * M} size={21} />
-        {showHead && <Fit k="headline" text={headline} max={100} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={150} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
         {showHead && <Fit k="standfirst" text={dek} max={30} min={21} x={M} y={330} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.25 }} />}
         <Hero {...shared} x={M} y={392} w={W - 2 * M} h={452} radius={30} badge={92} />
         <Label x={M} y={872} w={560} size={17}>ABOUT</Label>
@@ -414,7 +436,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={44} w={W - 2 * M} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={84} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={124} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
         <Hero {...shared} x={M} y={282} w={W - 2 * M} h={418} radius={28} badge={84} />
         <OfferList k="offer" items={offers.slice(0, 3)} x={M} y={724} w={W - 2 * M} h={74} size={26} minSize={18} columns={3} report={report} />
         <Contacts p={p} x={M} y={818} w={W - 2 * M} size={20} limit={3} h={30} />
@@ -430,7 +452,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <Abs x={0} y={0} w={W} h={250} style={{ background: `linear-gradient(180deg, ${BLUE} 0%, #3b82f6 100%)` }} />
         <Abs x={0} y={1620} w={W} h={300} style={{ background: NIGHT }} />
         <Kicker p={p} x={M} y={272} w={W - 2 * M} size={22} />
-        {showHead && <Fit k="headline" text={headline} max={124} min={60} x={M} y={324} w={W - 2 * M} h={292} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={176} min={60} x={M} y={324} w={W - 2 * M} h={292} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
         {showHead && <Fit k="standfirst" text={dek} max={34} min={24} x={M} y={628} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
         <Hero {...shared} x={M} y={700} w={W - 2 * M} h={520} radius={36} badge={104} />
         <Abs x={M + 10} y={1246} w={W - 2 * M - 20} h={128} style={{ transform: 'rotate(-1.6deg)' }}>
@@ -454,7 +476,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
       <>
         <Hero {...shared} x={0} y={0} w={L} h={952} radius="0 0 44px 0" badge={104} />
         <Kicker p={p} x={X} y={60} w={CW} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={92} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={128} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
         {showHead && <Fit k="standfirst" text={dek} max={28} min={20} x={X} y={386} w={CW} h={40} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
         <Fit k="intro" text={intro} max={24} min={17} x={X} y={446} w={CW} h={168} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
         <OfferList k="offer" items={offers.slice(0, 6)} x={X} y={630} w={CW} h={100} size={22} minSize={16} columns={2} report={report} />
@@ -472,7 +494,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <>
           <Abs x={0} y={0} w={W} h={Math.round(28 * s)} style={{ background: BLUE }} />
           <Kicker p={p} x={M} y={Math.round(80 * s)} w={W - 2 * M} size={Math.round(20 * s)} />
-          {showHead && <Fit k="headline" text={headline} max={Math.round(118 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
+          {showHead && <Fit k="headline" text={headline} max={Math.round(160 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
           {showHead && <Fit k="standfirst" text={dek} max={Math.round(32 * s)} min={Math.round(22 * s)} x={M} y={Math.round(452 * s)} w={W - 2 * M} h={Math.round(50 * s)} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
           <Hero {...shared} x={M} y={Math.round(530 * s)} w={W - 2 * M} h={Math.round(560 * s)} radius={Math.round(30 * s)} badge={Math.round(96 * s)} />
           <Fit k="intro" text={intro} max={Math.round(30 * s)} min={Math.round(21 * s)} x={M} y={Math.round(1128 * s)} w={W - 2 * M} h={Math.round(220 * s)} report={report} style={{ fontFamily: fontStack('editorial'), color: INK, lineHeight: 1.38 }} />

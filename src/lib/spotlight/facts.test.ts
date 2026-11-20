@@ -39,6 +39,12 @@ describe('factsFromResearch', () => {
     expect(f.city?.value).toBe('Lagos');
   });
 
+  it('never lets an unconfirmed listing replace a confirmed Instagram name', () => {
+    const f = factsFromResearch({ instagram: ig, listing: listing() });
+    expect(f.name).toMatchObject({ value: 'MeatClub NG', confirmed: true });
+    expect(f.address?.confirmed).toBe(false);
+  });
+
   it('keeps an unclaimed listing unconfirmed', () => {
     const f = factsFromResearch({ listing: listing() });
     expect(f.name?.confirmed).toBe(false);
@@ -64,8 +70,8 @@ describe('confirmedFacts', () => {
 });
 
 describe('setFact', () => {
-  it('marks a typed value as the admin’s and confirmed', () => {
-    expect(setFact({}, 'phone', ' 0803 ')).toEqual({ phone: { value: '0803', source: 'admin', sourceUrl: null, confirmed: true } });
+  it('marks a typed value as the admin’s and confirmed, keeping spaces while typing', () => {
+    expect(setFact({}, 'name', 'Meat ')).toEqual({ name: { value: 'Meat ', source: 'admin', sourceUrl: null, confirmed: true } });
   });
   it('removes the fact when cleared', () => {
     expect(setFact({ phone: { value: 'x', source: 'admin', confirmed: true } }, 'phone', '')).toEqual({});

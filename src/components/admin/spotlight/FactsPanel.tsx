@@ -2,7 +2,7 @@
  * Facts with their sources. A tick means "a person checked this"; only
  * ticked facts reach the writer or the layout.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Circle, ExternalLink, Link2 } from 'lucide-react';
 import {
   confirmFromSource, sameName, setFact, setListFact, toggleConfirmed,
@@ -73,9 +73,7 @@ export default function FactsPanel({ ctx }: { ctx: WorkspaceContext }) {
               <div key={k}>
                 <FactHead label={FACT_LABEL[k]} source={f?.source} sourceUrl={f?.sourceUrl} confirmed={!!f?.confirmed}
                   onToggle={f ? () => set(toggleConfirmed(facts, k)) : undefined} />
-                <textarea className={area} rows={3} placeholder="One per line"
-                  value={(f?.value ?? []).join('\n')}
-                  onChange={(e) => set(setListFact(facts, k, e.target.value.split('\n'), true), `fact-${k}`)} />
+                <ListBox value={f?.value ?? []} onCommit={(lines) => set(setListFact(facts, k, lines, true), `fact-${k}`)} />
               </div>
             );
           })}
@@ -119,6 +117,20 @@ function FactRow({ k, facts, onChange }: { k: TextFactKey; facts: SpotlightFacts
           onChange={(e) => onChange(setFact(facts, k, e.target.value, true), `fact-${k}`)} />
       )}
     </div>
+  );
+}
+
+/** Lines are kept as typed while editing (Enter makes a new line) and saved on leaving the box. */
+function ListBox({ value, onCommit }: { value: string[]; onCommit: (lines: string[]) => void }) {
+  const joined = value.join('\n');
+  const [text, setText] = useState(joined);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(joined); }, [joined, focused]);
+  return (
+    <textarea className={area} rows={3} placeholder="One per line" value={text}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => { setFocused(false); if (text !== joined) onCommit(text.split('\n')); }} />
   );
 }
 

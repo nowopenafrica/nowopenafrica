@@ -53,8 +53,8 @@ export default function CopyPanel({ ctx }: { ctx: WorkspaceContext }) {
     }
     const g = guardCopy(fresh, p.facts);
     setRemoved(g.removed);
-    const next = section ? mergeSection(p.copy, section, g.copy) : { ...p.copy, ...g.copy };
-    update({ copy: next });
+    // Applied to the copy as it is NOW: edits made while the model was writing survive.
+    update((cur) => ({ copy: section ? mergeSection(cur.copy, section, g.copy) : { ...cur.copy, ...g.copy } }));
     const { error: evErr } = await logEvent(p.id, section ? 'copy_regenerated' : 'copy_generated', {
       section: section ?? 'all', by: usedAi ? 'ai' : 'rules', provider: usedAi ? data?.provider ?? null : null, removed: g.removed.length,
     });
@@ -65,7 +65,7 @@ export default function CopyPanel({ ctx }: { ctx: WorkspaceContext }) {
     if (!hasName) { toast.error('Confirm the business name in Facts first.'); return; }
     const g = guardCopy(rulesCopy(confirmed), p.facts);
     setRemoved(g.removed);
-    update({ copy: { ...p.copy, ...g.copy } });
+    update((cur) => ({ copy: { ...cur.copy, ...g.copy } }));
   };
 
   const empty = !COPY_KEYS.some((k) => copyText(p.copy, k));

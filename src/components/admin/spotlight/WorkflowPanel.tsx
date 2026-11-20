@@ -43,11 +43,17 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
     if (blocked && note.trim().length < 10) { toast.error('Write why it is fine to approve with the problems listed (at least a sentence).'); return; }
     const { data, error: whoErr } = await supabase.auth.getUser();
     if (whoErr || !data.user) { toast.error(`Could not confirm who is approving: ${whoErr?.message ?? 'not signed in'}`); return; }
+    const before = { status: p.status, approvedBy: p.approvedBy, approvedAt: p.approvedAt, approvalNote: p.approvalNote };
     update({ status: 'approved', approvedBy: data.user.id, approvedAt: new Date().toISOString(), approvalNote: note.trim() || null }, { silent: true });
     const ok = await ctx.flushSave();
+    if (!ok) {
+      update(before, { silent: true });
+      toast.error('The approval could not be saved, so it was not recorded. Check the save message at the top and try again.');
+      return;
+    }
     const ev = await logEvent(p.id, 'approved', { score: quality.score, overridden: blocked, note: note.trim() || null, blocking: quality.blocking.map((i) => i.code) });
     if (ev.error) toast.error(`Activity log: ${ev.error.message}`);
-    toast.success(ok ? 'Approved.' : 'Approved here, but the save has not finished yet.');
+    toast.success('Approved.');
     void refreshEvents();
   };
 
@@ -65,7 +71,8 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
         uploadSpotlightFile(p.id, storyJpg, 'brand-social-story.jpg', 'image/jpeg'),
       ]);
       if (!f.url || !s.url) throw new Error(f.error?.message ?? s.error?.message ?? 'The images could not be stored.');
-      const ex = await latestExports(p.id);
+      // Only an MP4 made after this approval: an older one shows content nobody approved.
+      const ex = await latestExports(p.id, p.approvedAt);
       if (ex.error) toast(`Could not look for a stored MP4 (${ex.error.message}); sending images only.`, { icon: '⚠️' });
       const reel = ex.latest.mp4 ? publicUrl(ex.latest.mp4) : null;
 
@@ -78,17 +85,29 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
         }
       }
       setBusy('Adding to Brand Social…');
+      /*
+       * Each post goes in as a DRAFT, gets its channels, and only then moves
+       * to in review — so a failure never leaves a channel-less post in the
+       * review queue. On any failure the rows this send created are removed.
+       */
       const ids: string[] = [];
+      const rollback = async () => {
+        if (!ids.length) return '';
+        const { error: delErr } = await supabase.from('brand_social_content').delete().in('id', ids);
+        return delErr ? ` Could not remove the ${ids.length} partial post(s): ${delErr.message}. Delete them in Brand Social.` : ' Nothing was left behind.';
+      };
       for (const post of posts) {
         const id = crypto.randomUUID();
-        const { error } = await supabase.from('brand_social_content').insert({ ...post.content, id });
-        if (error) throw new Error(`Brand Social refused the ${post.kind} post: ${error.message}${ids.length ? ` (${ids.length} already added)` : ''}`);
+        const { error } = await supabase.from('brand_social_content').insert({ ...post.content, status: 'draft', id });
+        if (error) throw new Error(`Brand Social refused the ${post.kind} post: ${error.message}.${await rollback()}`);
+        ids.push(id);
         for (const v of post.variants) {
           const r = await supabase.from('brand_social_variants').insert({ content_id: id, channel: v.channel, caption: v.caption, format: v.format });
-          if (r.error) throw new Error(`Brand Social refused the ${post.kind} ${v.channel} variant: ${r.error.message}`);
+          if (r.error) throw new Error(`Brand Social refused the ${post.kind} ${v.channel} channel: ${r.error.message}.${await rollback()}`);
         }
-        ids.push(id);
       }
+      const { error: upErr } = await supabase.from('brand_social_content').update({ status: 'in_review' }).in('id', ids);
+      if (upErr) throw new Error(`The posts were added but could not be put in review: ${upErr.message}.${await rollback()}`);
       update({ status: 'sent' }, { silent: true });
       await ctx.flushSave();
       const ev = await logEvent(p.id, 'sent_to_brand_social', { content_ids: ids, kinds: posts.map((x) => x.kind), reel: !!reel });
@@ -162,9 +181,9 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
           Nothing is published until it is approved there.
         </p>
         {!profileUrl && <p className="text-xs text-amber-700 mt-2">Needs a live NowOpen listing for the link and QR code.</p>}
-        {profileUrl && !canSend && p.status !== 'sent' && <p className="text-xs text-amber-700 mt-2">Approve the spotlight first.</p>}
-        {p.status === 'sent' && <p className="text-xs text-emerald-700 mt-2">Already sent. Sending again adds new posts.</p>}
-        <button type="button" className={`${btnPrimary} w-full mt-3`} disabled={(!canSend && p.status !== 'sent') || !profileUrl || !!busy} onClick={() => setConfirmSend(true)}>
+        {profileUrl && !canSend && p.status !== 'sent' && p.status !== 'archived' && <p className="text-xs text-amber-700 mt-2">Approve the spotlight first.</p>}
+        {p.status === 'sent' && <p className="text-xs text-emerald-700 mt-2">Sent. To send again, edit it and approve it again.</p>}
+        <button type="button" className={`${btnPrimary} w-full mt-3`} disabled={!canSend || !!busy} onClick={() => setConfirmSend(true)}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {busy ?? 'Send to Brand Social'}
         </button>
       </div>

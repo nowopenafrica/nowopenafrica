@@ -40,7 +40,7 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
 
   const name = factText(p.facts, 'name');
   if (!name) block('no_name', 'There is no business name.');
-  else if (!p.facts.name?.confirmed) warn('name_unconfirmed', 'The business name is not confirmed.');
+  else if (!p.facts.name?.confirmed) block('name_unconfirmed', 'The business name is not confirmed. Tick it in Facts once checked.');
 
   if (!copyText(p.copy, 'headline')) block('no_headline', 'The headline is empty.');
   if (!copyText(p.copy, 'intro')) block('no_intro', 'The introduction is empty.');
