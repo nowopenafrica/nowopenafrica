@@ -182,3 +182,10 @@ verify_jwt = false
 [functions.create-concept-ideas]
 enabled = true
 verify_jwt = true
+
+# spotlight-write drafts Spotlight Studio copy. Admin only: verify_jwt is the
+# outer gate (it also admits the anon key), caller() resolves the user and asks
+# is_admin() as the inner one.
+[functions.spotlight-write]
+enabled = true
+verify_jwt = true
