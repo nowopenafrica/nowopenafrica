@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aspectOf, fitFor, moveMedia, newMedia, orientationOf, pickListingHero, reelLink, removeMedia, setFocal, setHero } from './media';
+import { aspectOf, bestInstagramPost, fitFor, linkedVideo, moveMedia, newMedia, orientationOf, pickListingHero, platformStill, reelLink, removeMedia, setFocal, setHero } from './media';
 
 describe('pickListingHero', () => {
   it('refuses Instagram rows and takes the owner’s own photo', () => {
@@ -72,5 +72,48 @@ describe('shape', () => {
   it('aspectOf ignores missing or zero sizes', () => {
     expect(aspectOf({ width: 0, height: 10 })).toBeNull();
     expect(aspectOf({ width: 200, height: 100 })).toBe(2);
+  });
+});
+
+describe('platform links', () => {
+  it('turns an Instagram Reel link into a frame-filling, control-free video', () => {
+    const v = linkedVideo('https://www.instagram.com/reel/Ddji2iiiHm-/?igsh=abc');
+    expect(v).toMatchObject({ kind: 'video', role: 'video', provenance: 'platform_link', width: 1080, height: 1350 });
+    expect(v?.embed).toMatchObject({ platform: 'instagram', id: 'Ddji2iiiHm-' });
+    expect(v?.storagePath ?? null).toBeNull();
+  });
+  it('YouTube plays without controls and offers its own still', () => {
+    const v = linkedVideo('https://youtu.be/dQw4w9WgXcQ')!;
+    expect(v.embed?.embedUrl).toContain('controls=0');
+    expect(v.width).toBe(1920);
+    expect(platformStill(v)?.url).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg');
+  });
+  it('an Instagram photo post keeps its 4:5 shape, a Short is tall', () => {
+    expect(linkedVideo('https://www.instagram.com/p/C9abcDEF12/')?.height).toBe(1350);
+    expect(linkedVideo('https://www.youtube.com/shorts/dQw4w9WgXcQ')?.height).toBe(1920);
+  });
+  it('anything else is not a platform video', () => {
+    expect(linkedVideo('https://example.com/clip.mp4')).toBeNull();
+    expect(linkedVideo('https://www.instagram.com/meatclubng/')).toBeNull();
+    expect(platformStill(linkedVideo('https://www.instagram.com/reel/Ddji2iiiHm-/')!)).toBeNull();
+  });
+});
+
+describe('bestInstagramPost', () => {
+  const post = (permalink: string, mediaType: string, likeCount: number, commentsCount = 0) => ({ permalink, mediaType, likeCount, commentsCount });
+  it('prefers the most engaging video', () => {
+    const best = bestInstagramPost([
+      post('https://www.instagram.com/p/A1/', 'IMAGE', 900),
+      post('https://www.instagram.com/reel/B2/', 'VIDEO', 120, 10),
+      post('https://www.instagram.com/reel/C3/', 'VIDEO', 100, 30),
+    ]);
+    expect(best?.permalink).toBe('https://www.instagram.com/reel/C3/');
+  });
+  it('falls back to the best photo when there is no video', () => {
+    expect(bestInstagramPost([post('https://www.instagram.com/p/A1/', 'IMAGE', 5), post('https://www.instagram.com/p/A2/', 'CAROUSEL_ALBUM', 50)])?.permalink)
+      .toBe('https://www.instagram.com/p/A2/');
+  });
+  it('is null when nothing has a usable link', () => {
+    expect(bestInstagramPost([post('', 'VIDEO', 9)])).toBeNull();
   });
 });

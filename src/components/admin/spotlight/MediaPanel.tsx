@@ -1,15 +1,20 @@
 /**
- * The business's own media: uploaded with their permission, imported from a
- * direct file link, or the owner's own listing photos. An Instagram Reel is
- * kept as a link only (shown as "Watch on Instagram"); its frames cannot be
- * copied into our files.
+ * The business's own media: uploaded with their permission, a link of any
+ * kind, or the owner's own listing photos.
+ *
+ * A link to a file (.mp4, .jpg…) is copied into our storage. A link to an
+ * Instagram, YouTube, TikTok, Vimeo or Facebook video plays in the frame from
+ * that platform's own player (muted, looping, no controls) and is never
+ * copied — so the image files and the MP4 use a still. YouTube supplies its
+ * own still; for the others, add the business's photo or a frame.
  */
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDown, ArrowUp, Crosshair, Film, ImagePlus, Link as LinkIcon, Loader2, RefreshCw, Star, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, Crosshair, ExternalLink, Film, ImagePlus, Link as LinkIcon, Loader2, RefreshCw, Sparkles, Star, Trash2, Upload } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { checkMediaFile, probeMedia } from '../../../lib/studio/videoAssets';
-import { moveMedia, newMedia, pickListingHero, reelLink, removeMedia, replaceMedia, setFocal, setHero } from '../../../lib/spotlight/media';
+import { bestInstagramPost, linkedVideo, moveMedia, newMedia, pickListingHero, platformStill, removeMedia, replaceMedia, setFocal, setHero } from '../../../lib/spotlight/media';
+import type { IgResult } from '../../../lib/spotlight/facts';
 import { loadGallery } from '../../../lib/spotlight/research';
 import { logEvent, uploadSpotlightFile } from '../../../lib/spotlight/store';
 import { heroOf, type MediaItem, type MediaProvenance } from '../../../lib/spotlight/types';
@@ -21,7 +26,10 @@ const PROVENANCE: Record<MediaProvenance, string> = {
   business_supplied: 'Supplied by the business',
   direct_url: 'Imported from a link',
   instagram_logo_copy: 'Logo copied from Instagram',
+  platform_link: 'Plays from its platform (not copied)',
 };
+
+const PLATFORM_NAME: Record<string, string> = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', vimeo: 'Vimeo', facebook: 'Facebook' };
 
 function probeUrl(url: string, kind: 'image' | 'video'): Promise<{ width?: number; height?: number; durationMs?: number }> {
   return new Promise((resolve) => {
@@ -40,13 +48,14 @@ function probeUrl(url: string, kind: 'image' | 'video'): Promise<{ width?: numbe
   });
 }
 
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   const { project: p, update, urlFor } = ctx;
   const [consent, setConsent] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [link, setLink] = useState('');
-  const [reel, setReel] = useState(p.design.reelUrl ?? '');
   const [logoOk, setLogoOk] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceTarget = useRef<string | null>(null);
@@ -95,8 +104,16 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   const importLink = async () => {
     if (!consent) { toast.error('Tick the box confirming this is the business’s own media and they agreed.'); return; }
     const url = link.trim();
-    if (!/^https?:\/\//i.test(url)) { toast.error('Paste a full https:// link to an image or video file.'); return; }
-    if (reelLink(url)) { toast.error('That is an Instagram post. Put it in the Reel link box: it can be linked, not copied.'); return; }
+    if (!/^https?:\/\//i.test(url) && !/^(www\.)?(instagram|youtube|youtu|tiktok|vimeo|facebook)\./i.test(url)) {
+      toast.error('Paste a full link: a video on Instagram, YouTube, TikTok, Vimeo or Facebook, or an image or video file.');
+      return;
+    }
+    const platform = linkedVideo(url);
+    if (platform) {
+      addPlatformVideo(platform, `${note.trim() ? `${note.trim()} · ` : ''}${PLATFORM_NAME[platform.embed?.platform ?? ''] ?? 'Platform'} link`);
+      setLink('');
+      return;
+    }
     setBusy('Fetching the file…');
     const { data, error } = await supabase.functions.invoke('video-studio-import', { body: { url } });
     if (error || !data?.ok) { setBusy(null); toast.error(data?.reason ?? data?.error ?? error?.message ?? 'The file could not be fetched.'); return; }
@@ -113,6 +130,37 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     setLink('');
     const { error: evErr } = await logEvent(p.id, 'media_added', { kind, path: data.path, provenance: 'direct_url', source: url });
     if (evErr) toast.error(`Activity log: ${evErr.message}`);
+  };
+
+  /** A platform video plays in the frame; YouTube's own still comes with it for the files. */
+  const addPlatformVideo = (video: MediaItem, noteText: string) => {
+    const v = { ...video, note: noteText };
+    const still = platformStill(v);
+    update((cur) => {
+      const others = cur.media.filter((m) => m.kind !== 'video' || m.id === v.id);
+      const next = [...others, v, ...(still ? [still] : [])];
+      return { media: still && !heroOf(cur.media) ? setHero(next, still.id) : next };
+    });
+    void logEvent(p.id, 'media_added', { kind: 'video', provenance: 'platform_link', url: v.embed?.originalUrl ?? null }).then(({ error }) => {
+      if (error) toast.error(`Activity log: ${error.message}`);
+    });
+    toast.success(still ? 'Plays in the frame. YouTube’s own still is used for the image files.' : 'Plays in the frame. For the image files and the MP4, also add a still: the business’s photo or a frame.');
+  };
+
+  /** The brand's best-performing recent Instagram post, preferring videos and Reels. */
+  const pickBestPost = async () => {
+    if (!p.instagramHandle) { toast.error('This spotlight has no Instagram handle.'); return; }
+    setBusy('Reading the brand’s recent Instagram posts…');
+    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle } });
+    setBusy(null);
+    const ig = data as IgResult | null;
+    if (error || !ig?.ok) { toast.error(`Instagram could not be read: ${ig?.reason ?? error?.message ?? 'unknown error'}`); return; }
+    const best = bestInstagramPost(ig.profile?.media ?? []);
+    const video = best?.permalink ? linkedVideo(best.permalink) : null;
+    if (!best || !video) { toast('No recent Instagram post with a usable link.', { icon: 'ℹ️' }); return; }
+    const likes = (best as { likeCount?: number | null }).likeCount ?? 0;
+    const comments = (best as { commentsCount?: number | null }).commentsCount ?? 0;
+    addPlatformVideo(video, `Best recent Instagram ${/\/p\//.test(best.permalink ?? '') ? 'post' : 'Reel'} · ${count(likes, 'like')}, ${count(comments, 'comment')}`);
   };
 
   const addListingPhoto = async () => {
@@ -140,15 +188,6 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     update((cur) => ({ media: [...cur.media.filter((m) => m.role !== 'logo'), item] }));
   };
 
-  const saveReel = () => {
-    const v = reel.trim();
-    if (!v) { update({ design: { ...p.design, reelUrl: null } }); return; }
-    const norm = reelLink(v);
-    if (!norm) { toast.error('That is not an Instagram post or Reel link.'); return; }
-    setReel(norm);
-    update({ design: { ...p.design, reelUrl: norm } });
-  };
-
   return (
     <div className="space-y-3">
       <div className={card}>
@@ -170,8 +209,9 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
           <button type="button" className={btnSmall} disabled={!!busy} onClick={() => void addListingPhoto()}><ImagePlus className="w-3.5 h-3.5" /> Owner’s listing photo</button>
         </div>
         <div className="mt-3 flex gap-2">
-          <input className={input} placeholder="Direct link to an .mp4, .jpg or .png" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Direct media link" />
-          <button type="button" className={btnSmall} disabled={!consent || !!busy || !link.trim()} onClick={() => void importLink()}><LinkIcon className="w-3.5 h-3.5" /> Import</button>
+          <input className={input} placeholder="Any video or image link: Instagram, YouTube, TikTok, .mp4…" value={link} onChange={(e) => setLink(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && consent && !busy && link.trim()) void importLink(); }} aria-label="Media link" />
+          <button type="button" className={btnSmall} disabled={!consent || !!busy || !link.trim()} onClick={() => void importLink()}><LinkIcon className="w-3.5 h-3.5" /> Add</button>
         </div>
         {busy && <p className={`${hint} mt-2 flex items-center gap-1.5`}><Loader2 className="w-3.5 h-3.5 animate-spin" /> {busy}</p>}
       </div>
@@ -212,13 +252,13 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
         <button type="button" className={`${btnSmall} mt-2`} disabled={!logoOk || !!busy || !p.instagramHandle} onClick={() => void copyLogo()}>
           <RefreshCw className="w-3.5 h-3.5" /> Copy logo from @{p.instagramHandle ?? '…'}
         </button>
-        <div className="mt-4">
-          <label className={label} htmlFor="sp-reel">Instagram Reel or post link</label>
-          <div className="flex gap-2">
-            <input id="sp-reel" className={input} placeholder="https://www.instagram.com/reel/…" value={reel} onChange={(e) => setReel(e.target.value)} onBlur={saveReel} />
-          </div>
-          <p className={`${hint} mt-1`}>Kept as a link for the caption and review. Meta does not allow its video to be copied into our files, so upload the video the business sends you for the MP4.</p>
-        </div>
+        <button type="button" className={`${btnPrimary} w-full mt-4`} disabled={!!busy || !p.instagramHandle} onClick={() => void pickBestPost()}>
+          <Sparkles className="w-4 h-4" /> Use their best Instagram post
+        </button>
+        <p className={`${hint} mt-1`}>
+          Picks the most liked and commented of their 12 most recent posts, videos and Reels first, and plays it in the frame.
+          Meta does not say which posts are pinned. It is shown from Instagram, not copied, so the image files and the MP4 use a still.
+        </p>
       </div>
     </div>
   );
@@ -258,9 +298,11 @@ function MediaRow({ m, urlFor, onHero, onUp, onDown, onRemove, onFocal, onReplac
     <li className="rounded-lg border border-gray-200 dark:border-gray-700 p-2">
       <div className="flex gap-3">
         <div className="relative w-28 h-28 flex-none rounded-md overflow-hidden bg-gray-100 dark:bg-gray-900 cursor-crosshair" onClick={pick} title={m.kind === 'image' ? 'Click the part that must stay in view' : undefined}>
-          {m.kind === 'image'
-            ? <img src={src} alt="" className="w-full h-full object-cover" style={{ objectPosition: `${m.focalX}% ${m.focalY}%` }} />
-            : <video ref={vref} src={src} crossOrigin="anonymous" className="w-full h-full object-cover" controls muted playsInline preload="metadata" />}
+          {m.embed
+            ? <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300"><Film className="w-6 h-6" />{PLATFORM_NAME[m.embed.platform]}</div>
+            : m.kind === 'image'
+              ? <img src={src} alt="" className="w-full h-full object-cover" style={{ objectPosition: `${m.focalX}% ${m.focalY}%` }} />
+              : <video ref={vref} src={src} crossOrigin="anonymous" className="w-full h-full object-cover" controls muted playsInline preload="metadata" />}
           {m.kind === 'image' && (
             <span className="absolute w-3 h-3 rounded-full border-2 border-white bg-blue-600 shadow" style={{ left: `calc(${m.focalX}% - 6px)`, top: `calc(${m.focalY}% - 6px)` }} />
           )}
@@ -274,10 +316,11 @@ function MediaRow({ m, urlFor, onHero, onUp, onDown, onRemove, onFocal, onReplac
           <div className={`${hint} truncate`}>{PROVENANCE[m.provenance]}{m.note ? ` · ${m.note}` : ''}</div>
           <div className="flex flex-wrap gap-1 mt-2">
             {m.kind === 'image' && m.role !== 'hero' && m.role !== 'logo' && <button type="button" className={btnSmall} onClick={onHero}><Star className="w-3 h-3" /> Main</button>}
-            {m.kind === 'video' && <button type="button" className={btnSmall} onClick={() => void grab()} disabled={grabbing}><Crosshair className="w-3 h-3" /> Use this frame</button>}
+            {m.kind === 'video' && !m.embed && <button type="button" className={btnSmall} onClick={() => void grab()} disabled={grabbing}><Crosshair className="w-3 h-3" /> Use this frame</button>}
+            {m.embed && <a className={btnSmall} href={m.embed.originalUrl} target="_blank" rel="noreferrer"><ExternalLink className="w-3 h-3" /> Open</a>}
             <button type="button" className={btnSmall} onClick={onUp} aria-label="Move up"><ArrowUp className="w-3 h-3" /></button>
             <button type="button" className={btnSmall} onClick={onDown} aria-label="Move down"><ArrowDown className="w-3 h-3" /></button>
-            {m.provenance !== 'listing' && m.provenance !== 'instagram_logo_copy' && <button type="button" className={btnSmall} onClick={onReplace}>Replace</button>}
+            {m.provenance !== 'listing' && m.provenance !== 'instagram_logo_copy' && m.provenance !== 'platform_link' && <button type="button" className={btnSmall} onClick={onReplace}>Replace</button>}
             <button type="button" className={btnSmall} onClick={onRemove} aria-label="Remove"><Trash2 className="w-3 h-3" /></button>
           </div>
         </div>

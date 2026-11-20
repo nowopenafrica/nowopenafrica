@@ -4,7 +4,8 @@
  * the business.
  */
 import { isStockPlaceholder } from '../stockImage';
-import type { MediaItem, MediaProvenance, MediaRole } from './types';
+import { parseVideoEmbed } from '../videoEmbeds';
+import type { MediaEmbed, MediaItem, MediaProvenance, MediaRole } from './types';
 
 export interface GalleryRow { id: string; image_url: string; content_status: string | null; source_type: string | null }
 
@@ -124,4 +125,62 @@ export function fitFor(mediaAspect: number | null, boxAspect: number): MediaFit 
   if (mediaAspect === null || boxAspect <= 0) return 'cover';
   const r = mediaAspect / boxAspect;
   return r >= 0.8 && r <= 1.25 ? 'cover' : 'blur-fill';
+}
+
+// ── platform video links ────────────────────────────────────────────────────
+
+/** Nominal shape of a platform video, from its kind of link (the player does not tell us). */
+function platformShape(platform: MediaEmbed['platform'], url: string): [number, number] {
+  // Instagram's own player shows posts AND Reels at 4:5, whatever the original shape.
+  if (platform === 'instagram') return [1080, 1350];
+  const tall = /\/(shorts|reel|reels)\//i.test(url) || platform === 'tiktok';
+  return tall ? [1080, 1920] : [1920, 1080];
+}
+
+/**
+ * Any Instagram, YouTube, TikTok, Vimeo or Facebook video link as a video
+ * that plays in the frame from the platform's own player — muted, looping,
+ * with no controls. Nothing of the platform's is copied into our files.
+ * Null for anything that is not one of those (a direct file goes to import).
+ */
+export function linkedVideo(raw: string, now = new Date()): MediaItem | null {
+  const e = parseVideoEmbed(raw, { ambient: true });
+  if (!e || !e.id) return null;
+  const [width, height] = platformShape(e.platform, e.originalUrl);
+  return {
+    ...newMedia({ role: 'video', kind: 'video', provenance: 'platform_link', width, height, note: `${e.label} link`, url: null }, now),
+    embed: { platform: e.platform, id: e.id, embedUrl: e.embedUrl, originalUrl: e.originalUrl },
+  };
+}
+
+/**
+ * The still YouTube itself publishes for a video (served with open CORS, so
+ * it can be drawn into exports). Other platforms do not offer one that may
+ * be used: their thumbnails are signed, expiring and not ours to keep.
+ */
+export function platformStill(video: MediaItem, now = new Date()): MediaItem | null {
+  if (video.embed?.platform !== 'youtube') return null;
+  return {
+    ...newMedia({
+      role: 'gallery', kind: 'image', provenance: 'platform_link', width: 1280, height: 720,
+      url: `https://i.ytimg.com/vi/${encodeURIComponent(video.embed.id)}/maxresdefault.jpg`, note: 'YouTube’s own still for this video', posterOf: video.id,
+    }, now),
+  };
+}
+
+export const isPlatformVideo = (m: MediaItem | null | undefined): boolean => !!m?.embed;
+
+/**
+ * The brand's best post from the ones Instagram returned (its 12 most
+ * recent): videos and Reels first, then by engagement (likes + 3 × comments,
+ * since a comment takes more than a tap). Meta's API does not say which posts
+ * are pinned, so pinned cannot be preferred. Null when nothing has a link.
+ */
+export function bestInstagramPost<T extends { permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null }>(media: T[]): T | null {
+  const score = (m: T) => (m.likeCount ?? 0) + 3 * (m.commentsCount ?? 0);
+  const usable = media.filter((m) => m.permalink && /instagram\.com\/(p|reel|reels|tv)\//i.test(m.permalink));
+  if (!usable.length) return null;
+  const videos = usable.filter((m) => (m.mediaType ?? '').toUpperCase() === 'VIDEO' || /\/(reel|reels|tv)\//i.test(m.permalink ?? ''));
+  const pool = videos.length ? videos : usable;
+  return [...pool].sort((a, b) => score(b) - score(a))[0];
 }

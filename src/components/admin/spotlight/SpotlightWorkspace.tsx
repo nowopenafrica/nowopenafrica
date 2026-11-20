@@ -351,7 +351,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
           <div ref={stage} className="w-full flex justify-center rounded-2xl bg-gray-100 dark:bg-gray-900/60 p-4 sm:p-6">
             <SpotlightPreview
               project={project} format={format} page={pdfPage} qr={qr} profileUrl={profileUrl} claimed={claimed}
-              urlFor={urlForMedia} hints maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
+              urlFor={urlForMedia} hints live maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
             />
           </div>
           <p className={`${hint} mt-2`}>

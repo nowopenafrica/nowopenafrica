@@ -11,7 +11,7 @@ import { readCaptions } from '../instagramCaptions';
 import { profileUrl } from '../studio';
 import type { Fact, FactSource, SpotlightFacts, TextFactKey } from './types';
 
-export interface IgMedia { caption: string | null; permalink: string | null; mediaType?: string | null }
+export interface IgMedia { caption: string | null; permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null; timestamp?: string | null }
 export interface IgResult {
   ok: boolean;
   handle?: string;

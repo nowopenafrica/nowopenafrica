@@ -91,7 +91,10 @@ export type SpotlightCopy = Partial<Record<CopyKey, CopySection>>;
 
 export type MediaRole = 'hero' | 'gallery' | 'video' | 'logo';
 export type MediaKind = 'image' | 'video';
-export type MediaProvenance = 'listing' | 'business_supplied' | 'direct_url' | 'instagram_logo_copy';
+export type MediaProvenance = 'listing' | 'business_supplied' | 'direct_url' | 'instagram_logo_copy' | 'platform_link';
+
+/** A video that plays from its own platform (Instagram, YouTube, TikTok, Vimeo, Facebook), never copied. */
+export interface MediaEmbed { platform: 'youtube' | 'tiktok' | 'instagram' | 'vimeo' | 'facebook'; id: string; embedUrl: string; originalUrl: string }
 
 export interface MediaItem {
   id: string;
@@ -111,6 +114,8 @@ export interface MediaItem {
   note?: string | null;
   /** For a still captured from a video: the video item it came from. */
   posterOf?: string | null;
+  /** Set for a platform video: it plays from the platform's own player and has no file of ours. */
+  embed?: MediaEmbed | null;
   addedBy?: string | null;
   addedAt: string;
 }

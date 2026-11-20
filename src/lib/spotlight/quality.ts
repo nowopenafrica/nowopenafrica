@@ -5,7 +5,7 @@
 import { phoneKey } from './facts';
 import { SPOTLIGHT_FORMATS, type FormatKey } from './formats';
 import { fitFor, orientationOf, type Orientation } from './media';
-import { copyText, COPY_KEYS, factText, heroOf, type SpotlightProject } from './types';
+import { copyText, COPY_KEYS, factText, heroOf, videoOf, type SpotlightProject } from './types';
 
 export interface Issue { code: string; message: string }
 export interface QualityReport { score: number; blocking: Issue[]; warnings: Issue[] }
@@ -78,7 +78,11 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
   }
 
   const hero = heroOf(p.media);
-  if (!hero) block('no_hero', 'There is no main photo. Add the business’s own photo.');
+  if (!hero) {
+    block('no_hero', videoOf(p.media)
+      ? 'The video plays in the preview, but the image files, PDF and MP4 need a still: add the business’s photo, or use a frame from an uploaded video.'
+      : 'There is no main photo. Add the business’s own photo or video.');
+  }
   else if (hero.width && hero.height) {
     const shape = orientationOf(hero);
     for (const f of ctx.formats ?? ['portrait']) {

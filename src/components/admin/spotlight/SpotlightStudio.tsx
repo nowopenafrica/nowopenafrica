@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { AlertTriangle, Loader2, Plus, Search, Sparkles } from 'lucide-react';
 import { factsFromResearch, handleFromInput } from '../../../lib/spotlight/facts';
-import { pickListingHero } from '../../../lib/spotlight/media';
+import { bestInstagramPost, linkedVideo, pickListingHero, platformStill } from '../../../lib/spotlight/media';
 import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
 import { createProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
 import { DEFAULT_DESIGN, heroOf, STATUS_LABEL, type SpotlightProject, type SpotlightStatus } from '../../../lib/spotlight/types';
@@ -16,6 +16,8 @@ import { btnPrimary, btnQuiet, card, hint, input, label, STATUS_TONE } from './u
 
 type Filter = 'active' | 'all' | SpotlightStatus;
 
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export default function SpotlightStudio() {
   const [params, setParams] = useSearchParams();
   const openId = params.get('spotlight');
@@ -144,6 +146,13 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
     setBusy('Checking the listing…');
     const facts = factsFromResearch({ instagram: r.instagram, website: r.website, listing: r.listing });
     const hero = pickListingHero(r.gallery, r.listing);
+    // The brand's best recent Instagram post (videos and Reels first) plays in the frame from Instagram.
+    const best = bestInstagramPost(r.instagram?.profile?.media ?? []);
+    const bestVideo = best?.permalink ? linkedVideo(best.permalink) : null;
+    const featured = bestVideo
+      ? [{ ...bestVideo, note: `Best recent Instagram post · ${count(best?.likeCount ?? 0, 'like')}, ${count(best?.commentsCount ?? 0, 'comment')}` }]
+      : [];
+    const featuredStill = bestVideo ? platformStill(bestVideo) : null;
     const filed = await fileCandidateIfNeeded(r);
     const issue = await nextIssue();
     const listingDupes = r.listing ? await findDuplicates(null, r.listing.id) : { rows: [], error: null };
@@ -156,7 +165,7 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
       businessId: r.listing?.id ?? null,
       facts,
       copy: {},
-      media: hero ? [hero] : [],
+      media: [...(hero ? [hero] : []), ...featured, ...(featuredStill ? [featuredStill] : [])],
       design: { ...DEFAULT_DESIGN, issue, candidateFiled: filed.filed || undefined, igName: r.instagram?.profile?.name ?? null },
       quality: {},
     });

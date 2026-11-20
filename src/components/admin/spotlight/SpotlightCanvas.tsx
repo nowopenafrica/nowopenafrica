@@ -10,7 +10,7 @@
  * size is reported, never clipped silently.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AtSign, Clock, Globe, Mail, MapPin, MessageCircle, Phone, Play } from 'lucide-react';
+import { AtSign, Clock, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { fontStack } from '../../../lib/design/typefaces';
 import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
 import { shrinkToFit } from '../../../lib/spotlight/fit';
@@ -52,6 +52,8 @@ export interface SpotlightCanvasProps {
   onReport?: (r: CanvasReport) => void;
   /** Shown in the preview only: hints where something is missing. Never set for export. */
   hints?: boolean;
+  /** Preview only: play the business's video in the frame. Exports always use the still. */
+  live?: boolean;
 }
 
 /** Coolvetica does display and text work through weight and size; there is no second face. */
@@ -197,28 +199,82 @@ function LogoTile({ m, urlFor, onError, size, x, bottom }: { m: MediaItem; urlFo
   );
 }
 
-function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge }: {
+/**
+ * A video playing in the frame: muted, looping, no controls, nothing on top.
+ * A stored file plays in a <video>; a platform link plays in that platform's
+ * own player, made control-free where the platform allows it and cropped to
+ * the picture. Preview only — a player cannot be drawn into a PNG, PDF or MP4,
+ * so files use the still.
+ */
+function LiveVideo({ m, urlFor, w, h, still, onError }: {
+  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null; onError: (l: string) => void;
+}) {
+  const ar = aspectOf(m) ?? 16 / 9;
+  const cover = fitFor(ar, w / h) === 'cover';
+  const wider = ar > w / h;
+  const vw = (wider === cover) ? h * ar : w;
+  const vh = (wider === cover) ? h : w / ar;
+  const left = (w - vw) / 2;
+  const top = (h - vh) / 2;
+  const box = { position: 'absolute' as const, left, top, width: vw, height: vh };
+  const backdrop = !cover && still ? (
+    <Img m={still} urlFor={urlFor} onError={onError} style={{
+      position: 'absolute', left: -60, top: -60, width: w + 120, height: h + 120, filter: 'blur(28px) brightness(85%)',
+    }} />
+  ) : null;
+  if (m.embed) {
+    // Instagram's player carries its own header and footer; the frame is cut
+    // to the picture by drawing the player taller and lifting it.
+    const ig = m.embed.platform === 'instagram';
+    const head = ig ? 54 : 0;
+    const foot = ig ? Math.max(400, vh) : 0;
+    return (
+      <>
+        {backdrop}
+        <div style={{ ...box, overflow: 'hidden', background: INK }}>
+          <iframe
+            title="Business video"
+            src={m.embed.embedUrl}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="lazy"
+            scrolling="no"
+            tabIndex={-1}
+            style={{ position: 'absolute', left: 0, top: -head, width: vw, height: vh + head + foot, border: 0, pointerEvents: 'none' }}
+          />
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      {backdrop}
+      <video
+        src={urlFor(m)}
+        poster={still ? urlFor(still) : undefined}
+        autoPlay muted loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
+        style={{ ...box, objectFit: cover ? 'cover' : 'contain', maxWidth: 'none', maxHeight: 'none' }}
+      />
+    </>
+  );
+}
+
+function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live }: {
   p: SpotlightProject; x: number; y: number; w: number; h: number; radius: number | string;
-  urlFor: (m: MediaItem) => string; onError: (l: string) => void; hints?: boolean; badge: number;
+  urlFor: (m: MediaItem) => string; onError: (l: string) => void; hints?: boolean; badge: number; live?: boolean;
 }) {
   const hero = heroOf(p.media);
   const logo = logoOf(p.media);
-  const hasVideo = !!videoOf(p.media);
+  const video = videoOf(p.media);
+  const playable = video && (video.embed || video.storagePath || video.url) ? video : null;
+  const showVideo = !!(live && playable);
   return (
     <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: radius, overflow: 'hidden', background: SOFT }}>
-      {hero ? <MediaFill m={hero} urlFor={urlFor} onError={onError} w={w} h={h} /> : hints ? (
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BLUE, fontFamily: SANS, fontSize: Math.max(14, w / 30), textAlign: 'center', padding: 24 }}>
-          {hasVideo ? 'Pick a frame from the video: Media, then “Use this frame”' : 'Add the business’s own photo or video'}
-        </div>
-      ) : null}
-      {hasVideo && hero && (
-        <div style={{
-          position: 'absolute', right: badge * 0.4, bottom: badge * 0.4, width: badge, height: badge, borderRadius: 999,
-          background: '#ffffff', border: RING, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Play size={badge * 0.42} color={BLUE} fill={BLUE} style={{ marginLeft: badge * 0.06 }} />
-        </div>
-      )}
+      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} onError={onError} />
+        : hero ? <MediaFill m={hero} urlFor={urlFor} onError={onError} w={w} h={h} /> : hints ? (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BLUE, fontFamily: SANS, fontSize: Math.max(14, w / 30), textAlign: 'center', padding: 24 }}>
+            {video ? 'The video plays in the preview. For the image files, add a still in Media' : 'Add the business’s own photo or video'}
+          </div>
+        ) : null}
       {logo && <LogoTile m={logo} urlFor={urlFor} onError={onError} size={badge * 1.15} x={badge * 0.4} bottom={badge * 0.4} />}
     </Abs>
   );
@@ -376,7 +432,7 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
 // ── the canvas ──────────────────────────────────────────────────────────────
 
 export default function SpotlightCanvas(props: SpotlightCanvasProps) {
-  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints } = props;
+  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live } = props;
   const spec = SPOTLIGHT_FORMATS[format];
   const overflow = useRef<Record<string, boolean>>({});
   const errors = useRef<Record<string, true>>({});
@@ -424,7 +480,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   const hf = HEAD;
   const showHead = variant !== 'motion-cover';
   const W = spec.width; const H = spec.height;
-  const shared = { p, urlFor, onError, hints };
+  const shared = { p, urlFor, onError, hints, live };
   /** Shape of the business's main picture; layouts rearrange for tall or wide media. */
   const shape = orientationOf(heroOf(p.media));
 
