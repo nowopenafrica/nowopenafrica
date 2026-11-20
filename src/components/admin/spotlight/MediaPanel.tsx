@@ -151,7 +151,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   const pickBestPost = async () => {
     if (!p.instagramHandle) { toast.error('This spotlight has no Instagram handle.'); return; }
     setBusy('Reading the brand’s recent Instagram posts…');
-    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle } });
+    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle, mediaLimit: 25 } });
     setBusy(null);
     const ig = data as IgResult | null;
     if (error || !ig?.ok) { toast.error(`Instagram could not be read: ${ig?.reason ?? error?.message ?? 'unknown error'}`); return; }
@@ -256,7 +256,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
           <Sparkles className="w-4 h-4" /> Use their best Instagram post
         </button>
         <p className={`${hint} mt-1`}>
-          Picks the most liked and commented of their 12 most recent posts, videos and Reels first, and plays it in the frame.
+          Picks the most liked and commented of their 25 most recent posts, videos and Reels first, and plays it in the frame.
           Meta does not say which posts are pinned. It is shown from Instagram, not copied, so the image files and the MP4 use a still.
         </p>
       </div>

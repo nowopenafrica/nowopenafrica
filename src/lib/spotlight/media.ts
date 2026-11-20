@@ -5,7 +5,7 @@
  */
 import { isStockPlaceholder } from '../stockImage';
 import { parseVideoEmbed } from '../videoEmbeds';
-import type { MediaEmbed, MediaItem, MediaProvenance, MediaRole } from './types';
+import { heroOf, type MediaEmbed, type MediaItem, type MediaProvenance, type MediaRole } from './types';
 
 export interface GalleryRow { id: string; image_url: string; content_status: string | null; source_type: string | null }
 
@@ -171,7 +171,7 @@ export function platformStill(video: MediaItem, now = new Date()): MediaItem | n
 export const isPlatformVideo = (m: MediaItem | null | undefined): boolean => !!m?.embed;
 
 /**
- * The brand's best post from the ones Instagram returned (its 12 most
+ * The brand's best post from the ones Instagram returned (its 25 most
  * recent): videos and Reels first, then by engagement (likes + 3 × comments,
  * since a comment takes more than a tap). Meta's API does not say which posts
  * are pinned, so pinned cannot be preferred. Null when nothing has a link.
@@ -183,4 +183,12 @@ export function bestInstagramPost<T extends { permalink: string | null; mediaTyp
   const videos = usable.filter((m) => (m.mediaType ?? '').toUpperCase() === 'VIDEO' || /\/(reel|reels|tv)\//i.test(m.permalink ?? ''));
   const pool = videos.length ? videos : usable;
   return [...pool].sort((a, b) => score(b) - score(a))[0];
+}
+
+/**
+ * What a layout is built around: the business's video when there is one
+ * (a platform link or a file), else its main photo.
+ */
+export function featuredVisual(media: MediaItem[]): MediaItem | null {
+  return media.find((x) => x.kind === 'video' && (x.embed || x.storagePath || x.url)) ?? heroOf(media);
 }

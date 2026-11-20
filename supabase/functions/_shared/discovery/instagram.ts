@@ -156,6 +156,8 @@ const FIELDS = 'username,name,biography,website,followers_count,media_count,prof
 const MEDIA_FIELDS = 'id,caption,permalink,media_type,timestamp,like_count,comments_count';
 /** One screenful. Enough to judge a business; not a bulk export of its feed. */
 const MEDIA_LIMIT = 12;
+/** The most any caller may ask for: Spotlight ranks a brand's best post from its 25 most recent. */
+export const MEDIA_LIMIT_MAX = 25;
 
 /**
  * Look up one public Instagram Business/Creator account by handle.
@@ -167,8 +169,10 @@ export async function lookupInstagramBusiness(
   rawHandle: string,
   env: (k: string) => string | undefined = (k) => Deno.env.get(k),
   fetchImpl: typeof fetch = fetch,
+  opts: { mediaLimit?: number } = {},
 ): Promise<InstagramResult> {
   const handle = normalizeHandle(rawHandle);
+  const mediaLimit = Math.max(1, Math.min(MEDIA_LIMIT_MAX, Math.round(opts.mediaLimit ?? MEDIA_LIMIT)));
   if (!handle) {
     return { ok: false, reason: 'not_found', message: `"${rawHandle}" is not a usable Instagram handle.` };
   }
@@ -194,7 +198,7 @@ export async function lookupInstagramBusiness(
    */
   const url = `${GRAPH}/${creds.igUserId}`
     + `?fields=business_discovery.username(${handle})`
-    + `{${FIELDS},media.limit(${MEDIA_LIMIT}){${MEDIA_FIELDS}}}`
+    + `{${FIELDS},media.limit(${mediaLimit}){${MEDIA_FIELDS}}}`
     + `&access_token=${encodeURIComponent(creds.accessToken)}`;
 
   let res: Response;

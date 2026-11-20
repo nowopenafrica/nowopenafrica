@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, reason: "Staff only." }, 403);
   }
 
-  const body = await req.json().catch(() => null) as { handle?: string } | null;
+  const body = await req.json().catch(() => null) as { handle?: string; mediaLimit?: number } | null;
   const raw = body?.handle;
   if (!raw) return json({ ok: false, reason: "Send { handle }." }, 400);
 
@@ -88,7 +88,9 @@ Deno.serve(async (req: Request) => {
     }, 200);
   }
 
-  const result = await lookupInstagramBusiness(handle);
+  // Spotlight Studio asks for up to 25 recent posts to rank; everyone else gets the default 12.
+  const mediaLimit = typeof body?.mediaLimit === "number" ? body.mediaLimit : undefined;
+  const result = await lookupInstagramBusiness(handle, undefined, undefined, { mediaLimit });
 
   if (!result.ok) {
     /*

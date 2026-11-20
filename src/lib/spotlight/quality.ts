@@ -4,7 +4,7 @@
  */
 import { phoneKey } from './facts';
 import { SPOTLIGHT_FORMATS, type FormatKey } from './formats';
-import { fitFor, orientationOf, type Orientation } from './media';
+import { featuredVisual, fitFor, orientationOf, type Orientation } from './media';
 import { copyText, COPY_KEYS, factText, heroOf, videoOf, type SpotlightProject } from './types';
 
 export interface Issue { code: string; message: string }
@@ -37,9 +37,10 @@ export function heroBox(f: FormatKey, shape: Orientation | null): { w: number; h
       if (shape === 'square') return { w: 560, h: 660 };
       return { w: 952, h: 452 };
     case 'square':
-      return shape === 'portrait' ? { w: 480, h: 560 } : { w: 960, h: 418 };
+      return shape === 'portrait' || shape === 'square' ? { w: 480, h: 560 } : { w: 960, h: 418 };
     case 'story':
-      return { w: 936, h: 520 };
+      if (shape === 'portrait') return { w: 1080, h: 1920 };
+      return shape === 'landscape' ? { w: 1080, h: 608 } : { w: 1080, h: 1000 };
     case 'landscape':
       return shape === 'landscape' ? { w: 1056, h: 594 } : { w: 1056, h: 952 };
     default:
@@ -84,7 +85,7 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
       : 'There is no main photo. Add the business’s own photo or video.');
   }
   else if (hero.width && hero.height) {
-    const shape = orientationOf(hero);
+    const shape = orientationOf(featuredVisual(p.media));
     for (const f of ctx.formats ?? ['portrait']) {
       const need = neededWidth(f, hero.width / hero.height, shape);
       if (hero.width < need) {

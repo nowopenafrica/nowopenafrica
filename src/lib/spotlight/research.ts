@@ -41,7 +41,7 @@ export async function research(handle: string, opts: { website?: string | null; 
 
   let instagram: IgResult | null = null;
   {
-    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle } });
+    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle, mediaLimit: 25 } });
     if (error) problems.push(`Instagram: ${error.message}`);
     else if (!data?.ok) problems.push(`Instagram: ${data?.reason ?? 'the account could not be read'}`);
     else instagram = data as IgResult;

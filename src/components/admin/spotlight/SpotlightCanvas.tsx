@@ -15,7 +15,7 @@ import { fontStack } from '../../../lib/design/typefaces';
 import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
 import { shrinkToFit } from '../../../lib/spotlight/fit';
 import { SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
-import { aspectOf, fitFor, galleryImages, orientationOf } from '../../../lib/spotlight/media';
+import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf } from '../../../lib/spotlight/media';
 import {
   copyText, factText, heroOf, logoOf, offerItems, videoOf, type MediaItem, type SpotlightProject,
 } from '../../../lib/spotlight/types';
@@ -188,10 +188,10 @@ function MediaFill({ m, urlFor, onError, w, h }: { m: MediaItem; urlFor: (m: Med
 }
 
 /** A business's logo is never cropped: whole, on a white tile shaped to the logo (square up to 2.6:1), with a 1px rule. */
-function LogoTile({ m, urlFor, onError, size, x, bottom }: { m: MediaItem; urlFor: (m: MediaItem) => string; onError: (l: string) => void; size: number; x: number; bottom: number }) {
+function LogoTile({ m, urlFor, onError, size, x, bottom, top }: { m: MediaItem; urlFor: (m: MediaItem) => string; onError: (l: string) => void; size: number; x: number; bottom?: number; top?: number }) {
   return (
     <div style={{
-      position: 'absolute', left: x, bottom, width: size * Math.min(2.6, Math.max(1, aspectOf(m) ?? 1)), height: size, borderRadius: 14, background: '#ffffff', border: RING,
+      position: 'absolute', left: x, bottom, top, width: size * Math.min(2.6, Math.max(1, aspectOf(m) ?? 1)), height: size, borderRadius: 14, background: '#ffffff', border: RING,
       padding: size * 0.1, boxSizing: 'border-box', overflow: 'hidden',
     }}>
       <Img m={m} urlFor={urlFor} onError={onError} style={{ objectFit: 'contain', objectPosition: '50% 50%' }} />
@@ -206,22 +206,16 @@ function LogoTile({ m, urlFor, onError, size, x, bottom }: { m: MediaItem; urlFo
  * the picture. Preview only — a player cannot be drawn into a PNG, PDF or MP4,
  * so files use the still.
  */
-function LiveVideo({ m, urlFor, w, h, still, onError }: {
-  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null; onError: (l: string) => void;
+function LiveVideo({ m, urlFor, w, h, still }: {
+  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null;
 }) {
+  // Always fills the frame: the layout is chosen from the video's own shape,
+  // so the crop is small; whatever is left over is trimmed evenly.
   const ar = aspectOf(m) ?? 16 / 9;
-  const cover = fitFor(ar, w / h) === 'cover';
   const wider = ar > w / h;
-  const vw = (wider === cover) ? h * ar : w;
-  const vh = (wider === cover) ? h : w / ar;
-  const left = (w - vw) / 2;
-  const top = (h - vh) / 2;
-  const box = { position: 'absolute' as const, left, top, width: vw, height: vh };
-  const backdrop = !cover && still ? (
-    <Img m={still} urlFor={urlFor} onError={onError} style={{
-      position: 'absolute', left: -60, top: -60, width: w + 120, height: h + 120, filter: 'blur(28px) brightness(85%)',
-    }} />
-  ) : null;
+  const vw = wider ? h * ar : w;
+  const vh = wider ? h : w / ar;
+  const box = { position: 'absolute' as const, left: (w - vw) / 2, top: (h - vh) / 2, width: vw, height: vh };
   if (m.embed) {
     // Instagram's player carries its own header and footer; the frame is cut
     // to the picture by drawing the player taller and lifting it.
@@ -229,38 +223,34 @@ function LiveVideo({ m, urlFor, w, h, still, onError }: {
     const head = ig ? 54 : 0;
     const foot = ig ? Math.max(400, vh) : 0;
     return (
-      <>
-        {backdrop}
-        <div style={{ ...box, overflow: 'hidden', background: INK }}>
-          <iframe
-            title="Business video"
-            src={m.embed.embedUrl}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            loading="lazy"
-            scrolling="no"
-            tabIndex={-1}
-            style={{ position: 'absolute', left: 0, top: -head, width: vw, height: vh + head + foot, border: 0, pointerEvents: 'none' }}
-          />
-        </div>
-      </>
+      <div style={{ ...box, overflow: 'hidden', background: INK }}>
+        <iframe
+          title="Business video"
+          src={m.embed.embedUrl}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          loading="lazy"
+          scrolling="no"
+          tabIndex={-1}
+          style={{ position: 'absolute', left: 0, top: -head, width: vw, height: vh + head + foot, border: 0, pointerEvents: 'none' }}
+        />
+      </div>
     );
   }
   return (
-    <>
-      {backdrop}
-      <video
-        src={urlFor(m)}
-        poster={still ? urlFor(still) : undefined}
-        autoPlay muted loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
-        style={{ ...box, objectFit: cover ? 'cover' : 'contain', maxWidth: 'none', maxHeight: 'none' }}
-      />
-    </>
+    <video
+      src={urlFor(m)}
+      poster={still ? urlFor(still) : undefined}
+      autoPlay muted loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
+      style={{ ...box, objectFit: 'cover', maxWidth: 'none', maxHeight: 'none' }}
+    />
   );
 }
 
-function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live }: {
+function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logoTop }: {
   p: SpotlightProject; x: number; y: number; w: number; h: number; radius: number | string;
   urlFor: (m: MediaItem) => string; onError: (l: string) => void; hints?: boolean; badge: number; live?: boolean;
+  /** Put the business logo near the top (when a card covers the bottom of the picture). */
+  logoTop?: number;
 }) {
   const hero = heroOf(p.media);
   const logo = logoOf(p.media);
@@ -269,13 +259,13 @@ function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live }: {
   const showVideo = !!(live && playable);
   return (
     <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: radius, overflow: 'hidden', background: SOFT }}>
-      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} onError={onError} />
+      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} />
         : hero ? <MediaFill m={hero} urlFor={urlFor} onError={onError} w={w} h={h} /> : hints ? (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BLUE, fontFamily: SANS, fontSize: Math.max(14, w / 30), textAlign: 'center', padding: 24 }}>
             {video ? 'The video plays in the preview. For the image files, add a still in Media' : 'Add the business’s own photo or video'}
           </div>
         ) : null}
-      {logo && <LogoTile m={logo} urlFor={urlFor} onError={onError} size={badge * 1.15} x={badge * 0.4} bottom={badge * 0.4} />}
+      {logo && <LogoTile m={logo} urlFor={urlFor} onError={onError} size={badge * 1.15} x={badge * 0.4} {...(logoTop != null ? { top: logoTop } : { bottom: badge * 0.4 })} />}
     </Abs>
   );
 }
@@ -481,8 +471,8 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   const showHead = variant !== 'motion-cover';
   const W = spec.width; const H = spec.height;
   const shared = { p, urlFor, onError, hints, live };
-  /** Shape of the business's main picture; layouts rearrange for tall or wide media. */
-  const shape = orientationOf(heroOf(p.media));
+  /** Shape of what the layout is built around — the business's video when there is one, else its main photo. */
+  const shape = orientationOf(featuredVisual(p.media));
 
   let body: ReactNode = null;
 
@@ -537,14 +527,14 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={50} w={W - 2 * M} size={21} />
-        {showHead && <Fit k="headline" text={headline} max={150} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={210} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={30} min={21} x={M} y={330} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.25 }} />}
         <Hero {...shared} x={M} y={392} w={hw} h={660} radius={20} badge={84} />
         <Label x={RX} y={392} w={RW} size={17}>ABOUT</Label>
-        <Fit k="about" text={intro || about} max={26} min={17} x={RX} y={424} w={RW} h={offers.length ? 290 : 620} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
+        <Fit k="about" text={intro || about} max={34} min={17} x={RX} y={424} w={RW} h={offers.length ? 290 : 620} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
         {offers.length > 0 && <Abs x={RX} y={736} w={RW} h={1} style={{ background: RULE }} />}
         {offers.length > 0 && <Label x={RX} y={760} w={RW} size={17}>WHAT THEY OFFER</Label>}
-        <OfferList k="offer" items={offers.slice(0, 7)} x={RX} y={792} w={RW} h={260} size={24} minSize={17} report={report} />
+        <OfferList k="offer" items={offers.slice(0, 7)} x={RX} y={792} w={RW} h={260} size={32} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />
         <Contacts p={p} x={M} y={1176} w={W - 2 * M} size={20} limit={3} h={30} />
         <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
@@ -555,7 +545,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={50} w={W - 2 * M} size={21} />
-        {showHead && <Fit k="headline" text={headline} max={150} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={210} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={30} min={21} x={M} y={330} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.25 }} />}
         <Hero {...shared} x={M} y={392} w={W - 2 * M} h={452} radius={20} badge={92} />
         <Label x={M} y={872} w={560} size={17}>ABOUT</Label>
@@ -568,17 +558,17 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
       </>
     );
-  } else if (format === 'square' && shape === 'portrait') {
+  } else if (format === 'square' && (shape === 'portrait' || shape === 'square')) {
     // Tall picture: the picture on the left at its own shape, offers and contact beside it.
     const M = 60;
     const hw = 480; const RX = M + hw + 36; const RW = W - M - RX;
     body = (
       <>
         <Kicker p={p} x={M} y={44} w={W - 2 * M} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={124} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={180} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         <Hero {...shared} x={M} y={282} w={hw} h={560} radius={20} badge={80} />
         {offers.length > 0 && <Label x={RX} y={282} w={RW} size={16}>WHAT THEY OFFER</Label>}
-        <OfferList k="offer" items={offers.slice(0, 5)} x={RX} y={314} w={RW} h={330} size={26} minSize={18} report={report} />
+        <OfferList k="offer" items={offers.slice(0, 5)} x={RX} y={314} w={RW} h={330} size={34} minSize={18} report={report} />
         <Contacts p={p} x={RX} y={680} w={RW} size={19} limit={3} wrap={false} h={160} />
         <Abs x={M} y={866} w={W - 2 * M} h={2} style={{ background: RULE }} />
         <Fit k="cta" text={copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} max={24} min={18} x={M} y={880} w={W - 2 * M} h={40} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: BLUE }} />
@@ -590,7 +580,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={44} w={W - 2 * M} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={124} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={180} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         <Hero {...shared} x={M} y={282} w={W - 2 * M} h={418} radius={20} badge={84} />
         <OfferList k="offer" items={offers.slice(0, 3)} x={M} y={724} w={W - 2 * M} h={74} size={26} minSize={18} columns={3} report={report} />
         <Contacts p={p} x={M} y={818} w={W - 2 * M} size={20} limit={3} h={30} />
@@ -599,18 +589,43 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
       </>
     );
-  } else if (format === 'story') {
-    const M = 72;
+  } else if (format === 'story' && shape === 'portrait') {
+    // Tall picture or Reel: it fills the whole story; the words sit on a white card over its lower part.
+    const C = 48; const CW = W - 2 * C; const CY = 1000; const CH = 610;
     body = (
       <>
-        <Abs x={0} y={0} w={W} h={250} style={{ background: SOFT }} />
-        <Abs x={0} y={1620} w={W} h={300} style={{ background: SURFACE, borderTop: RING }} />
-        <Kicker p={p} x={M} y={272} w={W - 2 * M} size={22} />
-        {showHead && <Fit k="headline" text={headline} max={176} min={60} x={M} y={324} w={W - 2 * M} h={292} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
-        {showHead && <Fit k="standfirst" text={dek} max={34} min={24} x={M} y={628} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
-        <Hero {...shared} x={M} y={700} w={W - 2 * M} h={520} radius={20} badge={104} />
-        <Question p={p} x={M} y={1246} w={W - 2 * M} h={128} s={1.2} report={report} maxPx={40} minPx={26} />
-        <Fit k="offer" text={offers.slice(0, 4).join('  ·  ')} max={30} min={21} x={M} y={1400} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: INK, whiteSpace: 'nowrap' }} />
+        <Hero {...shared} x={0} y={0} w={W} h={H} radius={0} badge={104} logoTop={270} />
+        <Abs x={C} y={CY} w={CW} h={CH} style={{ background: '#ffffff', border: RING, borderRadius: 20, overflow: 'hidden' }}>
+          <Kicker p={p} x={44} y={36} w={CW - 88} size={20} />
+          {showHead && <Fit k="headline" text={headline} max={150} min={52} x={44} y={84} w={CW - 88} h={220} align="center" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+          <Question p={p} x={44} y={322} w={CW - 88} h={118} s={1.1} report={report} maxPx={38} minPx={24} />
+          <Abs x={44} y={466} w={CW - 88} h={110} style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+            <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
+              <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
+              <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
+                <Lockup size={26} hub="#ffffff" />
+                <span style={{ fontSize: 19, color: MUTED }}>Open for business</span>
+              </div>
+            </div>
+            <Qr qr={qr} size={106} hints={hints} />
+          </Abs>
+        </Abs>
+      </>
+    );
+  } else if (format === 'story') {
+    // Square or wide picture: edge to edge at the top at its own shape, the story beneath it.
+    const M = 72;
+    const H1 = shape === 'landscape' ? 608 : 1000;
+    const wide = H1 < 900;
+    body = (
+      <>
+        <Hero {...shared} x={0} y={0} w={W} h={H1} radius={0} badge={104} logoTop={270} />
+        <Kicker p={p} x={M} y={H1 + 38} w={W - 2 * M} size={22} />
+        {showHead && <Fit k="headline" text={headline} max={180} min={56} x={M} y={H1 + 86} w={W - 2 * M} h={wide ? 286 : 196} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && wide && <Fit k="standfirst" text={dek} max={36} min={24} x={M} y={H1 + 384} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
+        <Question p={p} x={M} y={wide ? H1 + 456 : H1 + 302} w={W - 2 * M} h={wide ? 124 : 124} s={1.2} report={report} maxPx={40} minPx={24} />
+        {wide && <OfferList k="offer" items={offers.slice(0, 6)} x={M} y={H1 + 604} w={W - 2 * M} h={128} size={30} minSize={20} columns={2} report={report} />}
+        {wide && <Contacts p={p} x={M} y={H1 + 752} w={W - 2 * M} size={28} limit={4} wrap={false} h={1466 - (H1 + 752) - 20} />}
         <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
             <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
@@ -620,6 +635,9 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
             </div>
           </div>
           <Qr qr={qr} size={106} hints={hints} />
+        </Abs>
+        <Abs x={0} y={1620} w={W} h={300} style={{ background: SURFACE, borderTop: RING, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 54, boxSizing: 'border-box' }}>
+          <Lockup size={40} hub={SURFACE} />
         </Abs>
       </>
     );
@@ -636,7 +654,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <OfferList k="offer" items={offers.slice(0, 6)} x={64} y={HH + 232} w={L - 96} h={952 - HH - 232 - 24} size={22} minSize={16} columns={3} report={report} />
         <Abs x={L + 31} y={64} w={1} h={952 - 128} style={{ background: RULE }} />
         <Kicker p={p} x={X} y={60} w={CW} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={128} min={46} x={X} y={108} w={CW} h={330} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={180} min={46} x={X} y={108} w={CW} h={330} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={28} min={20} x={X} y={448} w={CW} h={40} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
         <Question p={p} x={X} y={520} w={CW} h={120} s={1} report={report} maxPx={30} minPx={19} />
         <Contacts p={p} x={X} y={672} w={CW} size={20} limit={4} wrap={false} h={240} />
@@ -650,10 +668,10 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
       <>
         <Hero {...shared} x={0} y={0} w={L} h={952} radius="0 0 20px 0" badge={104} />
         <Kicker p={p} x={X} y={60} w={CW} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={128} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {showHead && <Fit k="headline" text={headline} max={180} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={28} min={20} x={X} y={386} w={CW} h={40} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
-        <Fit k="intro" text={intro} max={24} min={17} x={X} y={446} w={CW} h={168} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
-        <OfferList k="offer" items={offers.slice(0, 6)} x={X} y={630} w={CW} h={100} size={22} minSize={16} columns={2} report={report} />
+        <Fit k="intro" text={intro} max={32} min={17} x={X} y={446} w={CW} h={168} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
+        <OfferList k="offer" items={offers.slice(0, 6)} x={X} y={630} w={CW} h={100} size={28} minSize={16} columns={2} report={report} />
         <Question p={p} x={X} y={744} w={CW} h={92} s={1} report={report} maxPx={28} minPx={19} />
         <Contacts p={p} x={X} y={856} w={CW} size={19} limit={4} h={70} />
         <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
@@ -668,7 +686,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <>
           <Abs x={0} y={0} w={W} h={Math.round(28 * s)} style={{ background: BLUE }} />
           <Kicker p={p} x={M} y={Math.round(80 * s)} w={W - 2 * M} size={Math.round(20 * s)} />
-          {showHead && <Fit k="headline" text={headline} max={Math.round(160 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+          {showHead && <Fit k="headline" text={headline} max={Math.round(220 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
           {showHead && <Fit k="standfirst" text={dek} max={Math.round(32 * s)} min={Math.round(22 * s)} x={M} y={Math.round(452 * s)} w={W - 2 * M} h={Math.round(50 * s)} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
           <Hero {...shared} x={M} y={Math.round(530 * s)} w={W - 2 * M} h={Math.round(560 * s)} radius={Math.round(20 * s)} badge={Math.round(96 * s)} />
           <Fit k="intro" text={intro} max={Math.round(30 * s)} min={Math.round(21 * s)} x={M} y={Math.round(1128 * s)} w={W - 2 * M} h={Math.round(220 * s)} report={report} style={{ fontFamily: BRAND, fontWeight: 400, color: INK, lineHeight: 1.45 }} />

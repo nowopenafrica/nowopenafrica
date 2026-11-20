@@ -11,7 +11,7 @@ import {
   type VideoAsset, type VideoDocument,
 } from '../studio/videoDocument';
 import { SPOTLIGHT_FORMATS, type ImageFormat, type VideoSeconds } from './formats';
-import { aspectOf, fitFor, galleryImages } from './media';
+import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf, type Orientation } from './media';
 import { copyText, factText, offerItems, videoOf, type MediaItem, type SpotlightProject } from './types';
 
 /** Seconds for cover / media / end card, per preset. */
@@ -28,11 +28,19 @@ const MIN_PHOTO_MS = 1500;
 /** Where the animated headline sits on the cover still, per format (fractions of the frame). */
 export const HEADLINE_BOX: Record<ImageFormat, { x: number; y: number; w: number; h: number; size: number }> = {
   // Mirrors the headline box in SpotlightCanvas (px / format size).
-  portrait: { x: 0.059, y: 0.08, w: 0.881, h: 0.159, size: 0.088 },
-  square: { x: 0.056, y: 0.087, w: 0.889, h: 0.156, size: 0.074 },
-  story: { x: 0.067, y: 0.169, w: 0.867, h: 0.152, size: 0.105 },
-  landscape: { x: 0.583, y: 0.1, w: 0.383, h: 0.248, size: 0.044 },
+  portrait: { x: 0.059, y: 0.08, w: 0.881, h: 0.159, size: 0.11 },
+  square: { x: 0.056, y: 0.087, w: 0.889, h: 0.156, size: 0.1 },
+  story: { x: 0.067, y: 0.566, w: 0.867, h: 0.102, size: 0.1 },
+  landscape: { x: 0.583, y: 0.1, w: 0.383, h: 0.248, size: 0.05 },
 };
+
+/** Where the headline sits for this format AND picture shape (the story and landscape layouts rearrange). */
+export function headlineBox(format: ImageFormat, shape: Orientation | null) {
+  if (format === 'story' && shape === 'portrait') return { x: 0.085, y: 0.565, w: 0.83, h: 0.115, size: 0.09 };
+  if (format === 'story' && shape === 'landscape') return { x: 0.067, y: 0.361, w: 0.867, h: 0.149, size: 0.1 };
+  if (format === 'landscape' && shape === 'landscape') return { x: 0.583, y: 0.1, w: 0.383, h: 0.306, size: 0.05 };
+  return HEADLINE_BOX[format];
+}
 
 const style = (over: Partial<TextClipStyle>): TextClipStyle => ({
   font: 'coolvetica', size: 0.045, weight: 400, color: '#111827', align: 'left', letterSpacing: 0, lineHeight: 1.12, ...over,
@@ -93,7 +101,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
       { prop: 'y', tMs: 0, value: 0, ease: 'linear' }, { prop: 'y', tMs: coverMs, value: -0.02, ease: 'linear' },
     ],
   }));
-  const hb = HEADLINE_BOX[format];
+  const hb = headlineBox(format, orientationOf(featuredVisual(p.media)));
   const headline = copyText(p.copy, 'headline') || factText(p.facts, 'name');
   if (headline) {
     text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'coolvetica', size: hb.size, weight: 700, lineHeight: 1.15, letterSpacing: -0.01 },
