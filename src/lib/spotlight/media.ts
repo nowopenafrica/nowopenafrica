@@ -91,3 +91,37 @@ export function setFocal(media: MediaItem[], id: string, x: number, y: number): 
 export function galleryImages(media: MediaItem[]): MediaItem[] {
   return media.filter((m) => m.kind === 'image' && (m.role === 'gallery' || m.role === 'hero'));
 }
+
+// ── shape ───────────────────────────────────────────────────────────────────
+
+export type Orientation = 'portrait' | 'square' | 'landscape';
+export type MediaFit = 'cover' | 'blur-fill';
+
+/** Width ÷ height, or null when the size was never measured. */
+export function aspectOf(m: Pick<MediaItem, 'width' | 'height'> | null | undefined): number | null {
+  if (!m?.width || !m?.height || m.width <= 0 || m.height <= 0) return null;
+  return m.width / m.height;
+}
+
+export function orientationOf(m: Pick<MediaItem, 'width' | 'height'> | null | undefined): Orientation | null {
+  const a = aspectOf(m);
+  if (a === null) return null;
+  if (a < 0.9) return 'portrait';
+  if (a > 1.15) return 'landscape';
+  return 'square';
+}
+
+/**
+ * How a picture fills its frame.
+ *
+ * Close in shape (within 25%): fill the frame, cropped around the focal point.
+ * Far apart — a 9:16 Reel in a wide frame, a banner in a tall one — the whole
+ * picture is shown over a blurred copy of itself, so the business's subject
+ * is never cut off and there are no dead bars. Same rule as the video
+ * exporter's `blur-fill`, so the stills and the MP4 agree.
+ */
+export function fitFor(mediaAspect: number | null, boxAspect: number): MediaFit {
+  if (mediaAspect === null || boxAspect <= 0) return 'cover';
+  const r = mediaAspect / boxAspect;
+  return r >= 0.8 && r <= 1.25 ? 'cover' : 'blur-fill';
+}

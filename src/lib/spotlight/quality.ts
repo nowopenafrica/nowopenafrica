@@ -4,6 +4,7 @@
  */
 import { phoneKey } from './facts';
 import { SPOTLIGHT_FORMATS, type FormatKey } from './formats';
+import { fitFor, orientationOf, type Orientation } from './media';
 import { copyText, COPY_KEYS, factText, heroOf, type SpotlightProject } from './types';
 
 export interface Issue { code: string; message: string }
@@ -24,12 +25,40 @@ export interface QualityContext {
 
 const PHONE_RE = /(?:\+?\d[\d\s().-]{7,}\d)/g;
 
-/** How wide the main photo is drawn in each layout, in output pixels. Mirrors SpotlightCanvas. */
-export function heroBoxWidth(f: FormatKey): number {
-  const spec = SPOTLIGHT_FORMATS[f];
-  if (f === 'landscape') return Math.round(spec.width * 0.55);
-  if (f === 'pdf') return Math.round(spec.width * 0.86);
-  return Math.round(spec.width * 0.88);
+/**
+ * The frame the main picture is drawn in, per format and picture shape, in
+ * output pixels. Mirrors the layouts in SpotlightCanvas (which rearrange for
+ * tall or wide pictures).
+ */
+export function heroBox(f: FormatKey, shape: Orientation | null): { w: number; h: number } {
+  switch (f) {
+    case 'portrait':
+      if (shape === 'portrait') return { w: 452, h: 660 };
+      if (shape === 'square') return { w: 560, h: 660 };
+      return { w: 952, h: 452 };
+    case 'square':
+      return shape === 'portrait' ? { w: 480, h: 560 } : { w: 960, h: 418 };
+    case 'story':
+      return { w: 936, h: 520 };
+    case 'landscape':
+      return shape === 'landscape' ? { w: 1056, h: 594 } : { w: 1056, h: 952 };
+    default:
+      return { w: 2144, h: 1286 };
+  }
+}
+
+/**
+ * How many source pixels wide the picture must be to look sharp in its frame:
+ * 80% of the width it is actually drawn at. A filled frame draws it at the
+ * frame's width (or wider, when cropping); a picture shown whole is drawn at
+ * the width its shape allows.
+ */
+export function neededWidth(f: FormatKey, aspect: number, shape: Orientation | null): number {
+  const box = heroBox(f, shape);
+  const drawn = fitFor(aspect, box.w / box.h) === 'cover'
+    ? Math.max(box.w, box.h * aspect)
+    : Math.min(box.w, box.h * aspect);
+  return Math.round(drawn * 0.8);
 }
 
 export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): QualityReport {
@@ -51,8 +80,9 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
   const hero = heroOf(p.media);
   if (!hero) block('no_hero', 'There is no main photo. Add the business’s own photo.');
   else if (hero.width && hero.height) {
+    const shape = orientationOf(hero);
     for (const f of ctx.formats ?? ['portrait']) {
-      const need = Math.round(heroBoxWidth(f) * 0.8);
+      const need = neededWidth(f, hero.width / hero.height, shape);
       if (hero.width < need) {
         block('hero_low_res', `The main photo is ${hero.width} px wide; the ${SPOTLIGHT_FORMATS[f].label} layout needs at least ${need} px.`);
         break;

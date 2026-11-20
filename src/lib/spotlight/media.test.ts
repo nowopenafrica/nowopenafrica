@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveMedia, newMedia, pickListingHero, reelLink, removeMedia, setFocal, setHero } from './media';
+import { aspectOf, fitFor, moveMedia, newMedia, orientationOf, pickListingHero, reelLink, removeMedia, setFocal, setHero } from './media';
 
 describe('pickListingHero', () => {
   it('refuses Instagram rows and takes the owner’s own photo', () => {
@@ -53,5 +53,24 @@ describe('editing', () => {
   });
   it('setFocal clamps', () => {
     expect(setFocal([a], a.id, 140, -3)[0]).toMatchObject({ focalX: 100, focalY: 0 });
+  });
+});
+
+describe('shape', () => {
+  it('orientationOf', () => {
+    expect(orientationOf({ width: 1080, height: 1920 })).toBe('portrait');
+    expect(orientationOf({ width: 1080, height: 1080 })).toBe('square');
+    expect(orientationOf({ width: 1920, height: 1080 })).toBe('landscape');
+    expect(orientationOf({ width: null, height: 100 })).toBeNull();
+  });
+  it('fills when the shapes are close, shows it whole when they are not', () => {
+    expect(fitFor(16 / 9, 2.1)).toBe('cover');
+    expect(fitFor(9 / 16, 2.1)).toBe('blur-fill');
+    expect(fitFor(16 / 9, 0.8)).toBe('blur-fill');
+    expect(fitFor(null, 1)).toBe('cover');
+  });
+  it('aspectOf ignores missing or zero sizes', () => {
+    expect(aspectOf({ width: 0, height: 10 })).toBeNull();
+    expect(aspectOf({ width: 200, height: 100 })).toBe(2);
   });
 });

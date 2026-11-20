@@ -11,7 +11,7 @@ import {
   type VideoAsset, type VideoDocument,
 } from '../studio/videoDocument';
 import { SPOTLIGHT_FORMATS, type ImageFormat, type VideoSeconds } from './formats';
-import { galleryImages } from './media';
+import { aspectOf, fitFor, galleryImages } from './media';
 import { copyText, factText, offerItems, videoOf, type MediaItem, type SpotlightProject } from './types';
 
 /** Seconds for cover / media / end card, per preset. */
@@ -107,7 +107,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
   if (vid && (vid.storagePath || vid.url)) {
     assets[vid.id] = asset(vid);
     const len = Math.min(mediaMs, vid.durationMs && vid.durationMs > 0 ? vid.durationMs : mediaMs);
-    video.clips.push(mediaClip(vid.id, at, len, { volume: 1 }));
+    video.clips.push(mediaClip(vid.id, at, len, { volume: 1, fit: fitFor(aspectOf(vid), spec.width / spec.height) }));
     at += len;
   }
   const photos = galleryImages(p.media).filter((m) => m.storagePath || m.url);
@@ -120,6 +120,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
       assets[m.id] = asset(m);
       const dur = i === count - 1 ? actEnd - at : each;
       video.clips.push(mediaClip(m.id, at, dur, {
+        fit: fitFor(aspectOf(m), spec.width / spec.height),
         keyframes: [
           { prop: 'w', tMs: 0, value: 1.06, ease: 'easeOut' }, { prop: 'w', tMs: dur, value: 1, ease: 'easeOut' },
           { prop: 'h', tMs: 0, value: 1.06, ease: 'easeOut' }, { prop: 'h', tMs: dur, value: 1, ease: 'easeOut' },

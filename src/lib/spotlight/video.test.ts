@@ -61,4 +61,13 @@ describe('spotlightToVideo', () => {
     const words = doc.tracks.find((t) => t.kind === 'text')!.clips.map((c) => (c.type === 'text' ? c.text : ''));
     expect(words).toEqual(['More than meat', 'Beef', 'Goat', 'Ram', 'What is on your grill?']);
   });
+
+  it('shows a vertical Reel whole in a wide video, and fills when the shapes match', () => {
+    const reel = newMedia({ role: 'video', kind: 'video', provenance: 'business_supplied', storagePath: 'v.mp4', durationMs: 5000, width: 1080, height: 1920 });
+    const wide = spotlightToVideo(project({ media: [reel] }), 'landscape', 15, stills);
+    const tall = spotlightToVideo(project({ media: [reel] }), 'story', 15, stills);
+    const clip = (d: typeof wide) => d.tracks[0].clips.find((c) => c.type === 'media' && c.assetId === reel.id);
+    expect(clip(wide)).toMatchObject({ fit: 'blur-fill' });
+    expect(clip(tall)).toMatchObject({ fit: 'cover' });
+  });
 });
