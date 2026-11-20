@@ -124,6 +124,8 @@ export interface SpotlightDesign {
   candidateFiled?: boolean;
   /** Instagram Reel/post link: shown as "Watch on Instagram", never copied. */
   reelUrl?: string | null;
+  /** The name the Instagram account gave, kept to catch a handle that belongs to someone else. */
+  igName?: string | null;
 }
 
 export interface SpotlightQuality {

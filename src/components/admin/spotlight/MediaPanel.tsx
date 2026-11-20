@@ -1,0 +1,283 @@
+/**
+ * The business's own media: uploaded with their permission, imported from a
+ * direct file link, or the owner's own listing photos. An Instagram Reel is
+ * kept as a link only (shown as "Watch on Instagram"); its frames cannot be
+ * copied into our files.
+ */
+import { useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { ArrowDown, ArrowUp, Crosshair, Film, ImagePlus, Link as LinkIcon, Loader2, RefreshCw, Star, Trash2, Upload } from 'lucide-react';
+import { supabase } from '../../../lib/supabase';
+import { checkMediaFile, probeMedia } from '../../../lib/studio/videoAssets';
+import { moveMedia, newMedia, pickListingHero, reelLink, removeMedia, replaceMedia, setFocal, setHero } from '../../../lib/spotlight/media';
+import { loadGallery } from '../../../lib/spotlight/research';
+import { logEvent, uploadSpotlightFile } from '../../../lib/spotlight/store';
+import { heroOf, type MediaItem, type MediaProvenance } from '../../../lib/spotlight/types';
+import type { WorkspaceContext } from './SpotlightWorkspace';
+import { btnPrimary, btnSmall, card, hint, input, label, panelTitle } from './ui';
+
+const PROVENANCE: Record<MediaProvenance, string> = {
+  listing: 'Owner’s listing photo',
+  business_supplied: 'Supplied by the business',
+  direct_url: 'Imported from a link',
+  instagram_logo_copy: 'Logo copied from Instagram',
+};
+
+function probeUrl(url: string, kind: 'image' | 'video'): Promise<{ width?: number; height?: number; durationMs?: number }> {
+  return new Promise((resolve) => {
+    if (kind === 'image') {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = () => resolve({});
+      img.src = url;
+    } else {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => resolve({ width: v.videoWidth, height: v.videoHeight, durationMs: Math.round(v.duration * 1000) });
+      v.onerror = () => resolve({});
+      v.src = url;
+    }
+  });
+}
+
+export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
+  const { project: p, update, urlFor } = ctx;
+  const [consent, setConsent] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [link, setLink] = useState('');
+  const [reel, setReel] = useState(p.design.reelUrl ?? '');
+  const [logoOk, setLogoOk] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const replaceTarget = useRef<string | null>(null);
+  const media = p.media;
+  const setMedia = (next: MediaItem[]) => update({ media: next });
+
+  const userId = async () => (await supabase.auth.getUser()).data.user?.id ?? null;
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    if (!consent) { toast.error('Tick the box confirming this is the business’s own media and they agreed.'); return; }
+    let next = [...media];
+    const who = await userId();
+    for (const file of Array.from(files)) {
+      const check = checkMediaFile(file);
+      if (!check.ok) { toast.error(`${file.name}: ${check.reason}`); continue; }
+      if (check.kind === 'audio') { toast.error(`${file.name}: sound files are not used in a spotlight.`); continue; }
+      setBusy(`Uploading ${file.name}…`);
+      const facts = await probeMedia(file, check.kind).catch(() => ({} as { width?: number; height?: number; durationMs?: number }));
+      const up = await uploadSpotlightFile(p.id, file, file.name, file.type);
+      if (up.error || !up.path) { toast.error(`${file.name}: ${up.error?.message ?? 'upload failed'}`); continue; }
+      const kind = check.kind;
+      const item = newMedia({
+        role: kind === 'video' ? 'video' : (heroOf(next) ? 'gallery' : 'hero'), kind, provenance: 'business_supplied',
+        storagePath: up.path, width: facts.width ?? null, height: facts.height ?? null, durationMs: facts.durationMs ?? null,
+        note: note.trim() || null, addedBy: who,
+      });
+      if (replaceTarget.current) {
+        next = replaceMedia(next, replaceTarget.current, item);
+        replaceTarget.current = null;
+      } else {
+        next.push(item);
+      }
+      const { error } = await logEvent(p.id, 'media_added', { kind, path: up.path, provenance: 'business_supplied', note: note.trim() || null });
+      if (error) toast.error(`Activity log: ${error.message}`);
+    }
+    setBusy(null);
+    setMedia(next);
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const importLink = async () => {
+    if (!consent) { toast.error('Tick the box confirming this is the business’s own media and they agreed.'); return; }
+    const url = link.trim();
+    if (!/^https?:\/\//i.test(url)) { toast.error('Paste a full https:// link to an image or video file.'); return; }
+    if (reelLink(url)) { toast.error('That is an Instagram post. Put it in the Reel link box: it can be linked, not copied.'); return; }
+    setBusy('Fetching the file…');
+    const { data, error } = await supabase.functions.invoke('video-studio-import', { body: { url } });
+    if (error || !data?.ok) { setBusy(null); toast.error(data?.reason ?? data?.error ?? error?.message ?? 'The file could not be fetched.'); return; }
+    const kind = data.kind === 'video' ? 'video' : data.kind === 'image' ? 'image' : null;
+    if (!kind) { setBusy(null); toast.error('Only images and videos can be used.'); return; }
+    const facts = await probeUrl(urlFor({ storagePath: data.path } as MediaItem), kind);
+    setBusy(null);
+    const item = newMedia({
+      role: kind === 'video' ? 'video' : (heroOf(media) ? 'gallery' : 'hero'), kind, provenance: 'direct_url',
+      storagePath: data.path, width: facts.width ?? null, height: facts.height ?? null, durationMs: facts.durationMs ?? null,
+      note: `${note.trim() ? `${note.trim()} · ` : ''}from ${url.slice(0, 120)}`, addedBy: await userId(),
+    });
+    setMedia([...media, item]);
+    setLink('');
+    const { error: evErr } = await logEvent(p.id, 'media_added', { kind, path: data.path, provenance: 'direct_url', source: url });
+    if (evErr) toast.error(`Activity log: ${evErr.message}`);
+  };
+
+  const useListingPhoto = async () => {
+    if (!p.businessId) { toast.error('Link a listing first.'); return; }
+    setBusy('Looking at the listing’s photos…');
+    const g = await loadGallery(p.businessId);
+    setBusy(null);
+    if (g.error) { toast.error(g.error); return; }
+    const hero = pickListingHero(g.rows, ctx.listing);
+    if (!hero) { toast('The listing has no photo uploaded by its owner. Ask the business for one.', { icon: 'ℹ️' }); return; }
+    if (media.some((m) => m.url === hero.url)) { toast('That photo is already here.'); return; }
+    const facts = await probeUrl(hero.url ?? '', 'image');
+    setMedia(setHero([...media, { ...hero, width: facts.width ?? null, height: facts.height ?? null }], hero.id));
+  };
+
+  const copyLogo = async () => {
+    if (!p.instagramHandle) { toast.error('This spotlight has no Instagram handle.'); return; }
+    if (!logoOk) { toast.error('Tick the box confirming the profile picture is the business’s own logo.'); return; }
+    setBusy('Copying the logo…');
+    const { data, error } = await supabase.functions.invoke('instagram-logo', { body: { handle: p.instagramHandle } });
+    setBusy(null);
+    if (error || !data?.ok) { toast.error(data?.reason ?? error?.message ?? 'The logo could not be copied.'); return; }
+    const facts = await probeUrl(data.logoUrl, 'image');
+    const item = newMedia({ role: 'logo', kind: 'image', provenance: 'instagram_logo_copy', url: data.logoUrl, width: facts.width ?? null, height: facts.height ?? null, note: `Copied ${String(data.copiedAt ?? '').slice(0, 10)}` });
+    setMedia([...media.filter((m) => m.role !== 'logo'), item]);
+  };
+
+  const saveReel = () => {
+    const v = reel.trim();
+    if (!v) { update({ design: { ...p.design, reelUrl: null } }); return; }
+    const norm = reelLink(v);
+    if (!norm) { toast.error('That is not an Instagram post or Reel link.'); return; }
+    setReel(norm);
+    update({ design: { ...p.design, reelUrl: norm } });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className={card}>
+        <h3 className={panelTitle}>Add the business’s own media</h3>
+        <label className="flex items-start gap-2 mt-3 text-sm text-gray-800 dark:text-gray-100">
+          <input type="checkbox" className="mt-1 w-4 h-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>This is the business’s own photo or video, and they agreed to NowOpen using it.</span>
+        </label>
+        <div className="mt-3">
+          <label className={label} htmlFor="sp-media-note">Where it came from (optional)</label>
+          <input id="sp-media-note" className={input} placeholder="e.g. sent by the owner on WhatsApp, 20 Nov" value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+        <input ref={fileRef} type="file" className="hidden" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
+          onChange={(e) => void addFiles(e.target.files)} />
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button type="button" className={btnPrimary} disabled={!consent || !!busy} onClick={() => { replaceTarget.current = null; fileRef.current?.click(); }}>
+            <Upload className="w-4 h-4" /> Upload photos or video
+          </button>
+          <button type="button" className={btnSmall} disabled={!!busy} onClick={() => void useListingPhoto()}><ImagePlus className="w-3.5 h-3.5" /> Owner’s listing photo</button>
+        </div>
+        <div className="mt-3 flex gap-2">
+          <input className={input} placeholder="Direct link to an .mp4, .jpg or .png" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Direct media link" />
+          <button type="button" className={btnSmall} disabled={!consent || !!busy || !link.trim()} onClick={() => void importLink()}><LinkIcon className="w-3.5 h-3.5" /> Import</button>
+        </div>
+        {busy && <p className={`${hint} mt-2 flex items-center gap-1.5`}><Loader2 className="w-3.5 h-3.5 animate-spin" /> {busy}</p>}
+      </div>
+
+      <div className={card}>
+        <h3 className={panelTitle}>In this spotlight</h3>
+        {!media.length && <p className={`${hint} mt-2`}>Nothing yet. A spotlight needs at least one photo of the business’s own.</p>}
+        <ul className="mt-3 space-y-3">
+          {media.map((m) => (
+            <MediaRow key={m.id} m={m} urlFor={urlFor}
+              onHero={() => setMedia(setHero(media, m.id))}
+              onUp={() => setMedia(moveMedia(media, m.id, -1))}
+              onDown={() => setMedia(moveMedia(media, m.id, 1))}
+              onRemove={() => setMedia(removeMedia(media, m.id))}
+              onFocal={(x, y) => update({ media: setFocal(media, m.id, x, y) }, { coalesce: `focal-${m.id}` })}
+              onReplace={() => {
+                if (!consent) { toast.error('Tick the permission box first.'); return; }
+                replaceTarget.current = m.id; fileRef.current?.click();
+              }}
+              onPoster={async (blob) => {
+                const up = await uploadSpotlightFile(p.id, blob, 'poster.jpg', 'image/jpeg');
+                if (up.error || !up.path) { toast.error(up.error?.message ?? 'Could not save the frame.'); return; }
+                const still = newMedia({ role: heroOf(media) ? 'gallery' : 'hero', kind: 'image', provenance: m.provenance, storagePath: up.path, width: m.width, height: m.height, posterOf: m.id, note: 'Frame from the business’s video' });
+                setMedia(setHero([...media.filter((x) => x.posterOf !== m.id), still], still.id));
+                toast.success('That frame is now the main photo.');
+              }}
+            />
+          ))}
+        </ul>
+      </div>
+
+      <div className={card}>
+        <h3 className={panelTitle}>Logo and Instagram</h3>
+        <label className="flex items-start gap-2 mt-3 text-sm text-gray-800 dark:text-gray-100">
+          <input type="checkbox" className="mt-1 w-4 h-4" checked={logoOk} onChange={(e) => setLogoOk(e.target.checked)} />
+          <span>The Instagram profile picture is the business’s own logo.</span>
+        </label>
+        <button type="button" className={`${btnSmall} mt-2`} disabled={!logoOk || !!busy || !p.instagramHandle} onClick={() => void copyLogo()}>
+          <RefreshCw className="w-3.5 h-3.5" /> Copy logo from @{p.instagramHandle ?? '…'}
+        </button>
+        <div className="mt-4">
+          <label className={label} htmlFor="sp-reel">Instagram Reel or post link</label>
+          <div className="flex gap-2">
+            <input id="sp-reel" className={input} placeholder="https://www.instagram.com/reel/…" value={reel} onChange={(e) => setReel(e.target.value)} onBlur={saveReel} />
+          </div>
+          <p className={`${hint} mt-1`}>Kept as a link for the caption and review. Meta does not allow its video to be copied into our files, so upload the video the business sends you for the MP4.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MediaRow({ m, urlFor, onHero, onUp, onDown, onRemove, onFocal, onReplace, onPoster }: {
+  m: MediaItem; urlFor: (m: MediaItem) => string;
+  onHero: () => void; onUp: () => void; onDown: () => void; onRemove: () => void;
+  onFocal: (x: number, y: number) => void; onReplace: () => void; onPoster: (blob: Blob) => Promise<void>;
+}) {
+  const vref = useRef<HTMLVideoElement>(null);
+  const [grabbing, setGrabbing] = useState(false);
+  const src = urlFor(m);
+  const pick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (m.kind !== 'image') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    onFocal(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+  };
+  const grab = async () => {
+    const v = vref.current;
+    if (!v || !v.videoWidth) { toast.error('Let the video load, then pause on the frame you want.'); return; }
+    setGrabbing(true);
+    try {
+      const c = document.createElement('canvas');
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d')?.drawImage(v, 0, 0);
+      const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('The frame could not be captured.');
+      await onPoster(blob);
+    } catch (e) {
+      toast.error((e as Error).message || 'The frame could not be captured.');
+    } finally {
+      setGrabbing(false);
+    }
+  };
+  return (
+    <li className="rounded-lg border border-gray-200 dark:border-gray-700 p-2">
+      <div className="flex gap-3">
+        <div className="relative w-28 h-28 flex-none rounded-md overflow-hidden bg-gray-100 dark:bg-gray-900 cursor-crosshair" onClick={pick} title={m.kind === 'image' ? 'Click the part that must stay in view' : undefined}>
+          {m.kind === 'image'
+            ? <img src={src} alt="" className="w-full h-full object-cover" style={{ objectPosition: `${m.focalX}% ${m.focalY}%` }} />
+            : <video ref={vref} src={src} crossOrigin="anonymous" className="w-full h-full object-cover" controls muted playsInline preload="metadata" />}
+          {m.kind === 'image' && (
+            <span className="absolute w-3 h-3 rounded-full border-2 border-white bg-blue-600 shadow" style={{ left: `calc(${m.focalX}% - 6px)`, top: `calc(${m.focalY}% - 6px)` }} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-gray-100">
+            {m.kind === 'video' ? <Film className="w-3.5 h-3.5" /> : m.role === 'hero' ? <Star className="w-3.5 h-3.5 text-amber-500" /> : null}
+            {m.role === 'hero' ? 'Main photo' : m.role === 'logo' ? 'Logo' : m.kind === 'video' ? 'Video' : 'Gallery'}
+            {m.width ? <span className="font-normal text-gray-500">· {m.width}×{m.height}{m.durationMs ? ` · ${Math.round(m.durationMs / 1000)}s` : ''}</span> : null}
+          </div>
+          <div className={`${hint} truncate`}>{PROVENANCE[m.provenance]}{m.note ? ` · ${m.note}` : ''}</div>
+          <div className="flex flex-wrap gap-1 mt-2">
+            {m.kind === 'image' && m.role !== 'hero' && m.role !== 'logo' && <button type="button" className={btnSmall} onClick={onHero}><Star className="w-3 h-3" /> Main</button>}
+            {m.kind === 'video' && <button type="button" className={btnSmall} onClick={() => void grab()} disabled={grabbing}><Crosshair className="w-3 h-3" /> Use this frame</button>}
+            <button type="button" className={btnSmall} onClick={onUp} aria-label="Move up"><ArrowUp className="w-3 h-3" /></button>
+            <button type="button" className={btnSmall} onClick={onDown} aria-label="Move down"><ArrowDown className="w-3 h-3" /></button>
+            {m.provenance !== 'listing' && m.provenance !== 'instagram_logo_copy' && <button type="button" className={btnSmall} onClick={onReplace}>Replace</button>}
+            <button type="button" className={btnSmall} onClick={onRemove} aria-label="Remove"><Trash2 className="w-3 h-3" /></button>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}

@@ -73,6 +73,8 @@ export type AdminTabId =
   // Admin only: posting as the brand is the founder's call, and every
   // brand_social_* table is is_admin()-gated, so an editor would see nothing.
   | 'brand-social'
+  // Admin only: sending a spotlight writes brand_social_* rows, which are is_admin()-gated.
+  | 'spotlight'
   // Admin only: verifying a media owner is a trust decision, and every table behind it is is_admin()-gated.
   | 'media-owners'
   // Admin only: hiding a business's update is a moderation decision, and the

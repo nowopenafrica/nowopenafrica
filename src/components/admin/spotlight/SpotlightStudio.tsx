@@ -1,0 +1,204 @@
+/**
+ * Spotlight Studio — the list of spotlights and the "New spotlight" form.
+ * Opening one shows the workspace (?spotlight=<id>).
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { AlertTriangle, Loader2, Plus, Search, Sparkles } from 'lucide-react';
+import { factsFromResearch, handleFromInput } from '../../../lib/spotlight/facts';
+import { pickListingHero } from '../../../lib/spotlight/media';
+import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
+import { createProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
+import { DEFAULT_DESIGN, heroOf, STATUS_LABEL, type SpotlightProject, type SpotlightStatus } from '../../../lib/spotlight/types';
+import SpotlightWorkspace from './SpotlightWorkspace';
+import { btnPrimary, btnQuiet, card, hint, input, label, STATUS_TONE } from './ui';
+
+type Filter = 'active' | 'all' | SpotlightStatus;
+
+export default function SpotlightStudio() {
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('spotlight');
+  const open = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('spotlight', id); else next.delete('spotlight');
+    setParams(next, { replace: false });
+  };
+
+  if (openId) return <SpotlightWorkspace id={openId} onClose={() => open(null)} onOpen={open} />;
+  return <SpotlightList onOpen={open} />;
+}
+
+function SpotlightList({ onOpen }: { onOpen: (id: string) => void }) {
+  const [rows, setRows] = useState<SpotlightProject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('active');
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
+  const [more, setMore] = useState(false);
+
+  const load = useCallback(async (pg = 0) => {
+    setLoading(true);
+    const r = await listProjects({ status: filter, q, page: pg });
+    setLoading(false);
+    if (r.error) { setError(r.error.message); return; }
+    setError(null);
+    setRows((prev) => (pg === 0 ? r.rows : [...prev, ...r.rows]));
+    setMore(r.rows.length === r.pageSize);
+    setPage(pg);
+  }, [filter, q]);
+
+  useEffect(() => { const t = setTimeout(() => void load(0), q ? 300 : 0); return () => clearTimeout(t); }, [load, q]);
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest">
+            <Sparkles className="w-4 h-4" /> Spotlight Studio
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-1">Business spotlights</h2>
+          <p className={`${hint} mt-1 max-w-2xl`}>
+            Enter a business’s Instagram handle. NowOpen reads its public profile and website, you confirm the facts,
+            and the spotlight is laid out in every format: four image sizes, a PDF and an MP4.
+          </p>
+        </div>
+      </header>
+
+      <NewSpotlight onCreated={onOpen} />
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input className={`${input} pl-9`} placeholder="Search by name or handle" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search spotlights" />
+          </div>
+          <select className={`${input} w-auto`} value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filter by status">
+            <option value="active">All except archived</option>
+            <option value="all">Everything</option>
+            {(Object.keys(STATUS_LABEL) as SpotlightStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+          </select>
+        </div>
+
+        {error && <p className="text-sm text-red-600 mb-3">Could not load spotlights: {error}</p>}
+        {!loading && !error && rows.length === 0 && (
+          <p className={`${hint} py-10 text-center`}>No spotlights yet. Start one above with an Instagram handle.</p>
+        )}
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((r) => {
+            const hero = heroOf(r.media);
+            const src = hero ? (hero.storagePath ? publicUrl(hero.storagePath) : hero.url ?? '') : '';
+            return (
+              <li key={r.id}>
+                <button type="button" onClick={() => onOpen(r.id)}
+                  className="w-full text-left flex gap-3 rounded-xl border border-gray-200 dark:border-gray-700 p-3 hover:border-blue-400 hover:shadow-sm transition bg-white dark:bg-gray-900">
+                  <div className="w-16 h-20 rounded-lg overflow-hidden bg-blue-50 dark:bg-gray-800 flex-none">
+                    {src && <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-gray-900 dark:text-white truncate">{r.title}</div>
+                    <div className={`${hint} truncate`}>{r.instagramHandle ? `@${r.instagramHandle}` : 'No handle'}</div>
+                    <div className="flex items-center gap-2 mt-2">
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      {typeof r.quality.score === 'number' && <span className={hint}>Quality {r.quality.score}</span>}
+                    </div>
+                  </div>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {loading && <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>}
+        {more && !loading && (
+          <div className="flex justify-center mt-4"><button type="button" className={btnQuiet} onClick={() => void load(page + 1)}>Load more</button></div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
+  const [handleText, setHandleText] = useState('');
+  const [website, setWebsite] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [dupes, setDupes] = useState<SpotlightProject[]>([]);
+  const handle = handleFromInput(handleText);
+
+  const checkDupes = useCallback(async (h: string | null) => {
+    if (!h) { setDupes([]); return; }
+    const r = await findDuplicates(h, null);
+    setDupes(r.error ? [] : r.rows);
+  }, []);
+  useEffect(() => { const t = setTimeout(() => void checkDupes(handle), 400); return () => clearTimeout(t); }, [handle, checkDupes]);
+
+  const start = async () => {
+    if (!handle) { toast.error('That is not an Instagram handle or profile link.'); return; }
+    setBusy('Reading the Instagram profile and website…');
+    const r = await research(handle, { website: website.trim() || null });
+    if (!r.instagram && !r.listing && !r.website) {
+      setBusy(null);
+      toast.error(r.problems.join(' ') || 'Nothing could be read for that handle.');
+      return;
+    }
+    setBusy('Checking the listing…');
+    const facts = factsFromResearch({ instagram: r.instagram, website: r.website, listing: r.listing });
+    const hero = pickListingHero(r.gallery, r.listing);
+    const filed = await fileCandidateIfNeeded(r);
+    const issue = await nextIssue();
+    const listingDupes = r.listing ? await findDuplicates(null, r.listing.id) : { rows: [], error: null };
+
+    const { id, error } = await createProject({
+      title: facts.name?.value || `@${handle}`,
+      status: 'draft',
+      instagramHandle: handle,
+      websiteUrl: (website.trim() || r.instagram?.profile?.website || null),
+      businessId: r.listing?.id ?? null,
+      facts,
+      copy: {},
+      media: hero ? [hero] : [],
+      design: { ...DEFAULT_DESIGN, issue, candidateFiled: filed.filed || undefined, igName: r.instagram?.profile?.name ?? null },
+      quality: {},
+    });
+    setBusy(null);
+    if (error || !id) { toast.error(`Could not save the spotlight: ${error?.message ?? 'unknown error'}`); return; }
+    const { error: evErr } = await logEvent(id, 'created', { handle, problems: r.problems, listing: r.listing?.id ?? null, candidate: filed.message });
+    if (evErr) toast.error(`Saved, but the activity log failed: ${evErr.message}`);
+    if (r.problems.length) toast(r.problems.join('\n'), { icon: '⚠️', duration: 8000 });
+    if (filed.filed) toast.success(filed.message, { duration: 7000 });
+    if (listingDupes.rows.length) toast(`This business already has ${listingDupes.rows.length} other spotlight(s).`, { icon: 'ℹ️' });
+    onCreated(id);
+  };
+
+  return (
+    <section className={`${card} border-blue-200 dark:border-blue-900`}>
+      <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto] md:items-end">
+        <div>
+          <label className={label} htmlFor="sp-handle">Instagram handle or profile link</label>
+          <input id="sp-handle" className={input} placeholder="@meatclubng" value={handleText} onChange={(e) => setHandleText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !busy) void start(); }} />
+        </div>
+        <div>
+          <label className={label} htmlFor="sp-site">Business website (optional)</label>
+          <input id="sp-site" className={input} placeholder="https://" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </div>
+        <button type="button" className={btnPrimary} onClick={() => void start()} disabled={!handle || !!busy}>
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Generate spotlight
+        </button>
+      </div>
+      {busy && <p className={`${hint} mt-3`}>{busy}</p>}
+      {handleText && !handle && <p className="text-xs text-red-600 mt-2">Use letters, numbers, dots and underscores, as Instagram does.</p>}
+      {dupes.length > 0 && (
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200 text-sm p-3">
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-none" />
+          <div>
+            @{handle} already has {dupes.length === 1 ? 'a spotlight' : `${dupes.length} spotlights`}:{' '}
+            {dupes.map((d, i) => (
+              <span key={d.id}>{i > 0 && ', '}<button type="button" className="underline font-semibold" onClick={() => onCreated(d.id)}>{d.title}</button> ({STATUS_LABEL[d.status]})</span>
+            ))}. Open it instead, or generate a new one anyway.
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -17,6 +17,7 @@ import ClaimReachConsole from '../components/admin/ClaimReachConsole';
 import MediaOwnersPanel from '../components/admin/MediaOwnersPanel';
 import OnboardingMessagingPanel from '../components/admin/OnboardingMessagingPanel';
 import BrandSocialPanel from '../components/admin/BrandSocialPanel';
+import SpotlightStudio from '../components/admin/spotlight/SpotlightStudio';
 import AdminBusinessEditor from '../components/admin/AdminBusinessEditor';
 import AdminAdvertEditor from '../components/admin/AdminAdvertEditor';
 import BusinessIntelligencePanel from '../components/admin/BusinessIntelligencePanel';
@@ -800,6 +801,7 @@ export default function AdminDashboard() {
     { id: 'onboarding', label: 'Onboarding', icon: MessageCircle, count: 0 },
     // The brand's own accounts, through Zoho. Next to the other outreach.
     { id: 'brand-social', label: 'Brand Social', icon: Megaphone, count: 0 },
+    { id: 'spotlight', label: 'Spotlight Studio', icon: Megaphone, count: 0 },
     { id: 'users', label: 'Users', icon: Users, count: users.length },
     { id: 'roles', label: 'Roles', icon: Lock, count: 0 },
     { id: 'businesses', label: 'Businesses', icon: ShoppingBag, count: businesses.length },
@@ -1631,6 +1633,7 @@ export default function AdminDashboard() {
               {activeTab === 'media-owners' && <MediaOwnersPanel />}
               {activeTab === 'onboarding' && <OnboardingMessagingPanel />}
           {activeTab === 'brand-social' && <BrandSocialPanel />}
+          {activeTab === 'spotlight' && <SpotlightStudio />}
               {activeTab === 'pages' && <PageEditor />}
               {activeTab === 'service-catalogue' && <ServiceCatalogue />}
               {activeTab === 'switches' && <FeatureFlagPanel />}
