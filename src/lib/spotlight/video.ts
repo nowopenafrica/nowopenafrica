@@ -1,0 +1,176 @@
+/**
+ * A spotlight as a Video Studio document, rendered by the existing exporter.
+ *
+ * Three acts: the cover (a rendered still with the headline animated over
+ * it), the business's own footage or photos with what they offer, and an end
+ * card with the contact details and the QR code. Instagram Reel links are
+ * never placed: an embed cannot be drawn into an exported file.
+ */
+import {
+  blankTrack, VIDEO_SCHEMA_VERSION, type MediaClip, type TextClip, type TextClipStyle,
+  type VideoAsset, type VideoDocument,
+} from '../studio/videoDocument';
+import { SPOTLIGHT_FORMATS, type ImageFormat, type VideoSeconds } from './formats';
+import { galleryImages } from './media';
+import { copyText, factText, offerItems, videoOf, type MediaItem, type SpotlightProject } from './types';
+
+/** Seconds for cover / media / end card, per preset. */
+export const SCENE_SPLIT: Record<VideoSeconds, [number, number, number]> = {
+  10: [2, 5, 3],
+  15: [3, 8, 4],
+  30: [4, 18, 8],
+};
+
+const FULL = { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 };
+const FADE = { type: 'fade' as const, ms: 400 };
+const MIN_PHOTO_MS = 1500;
+
+/** Where the animated headline sits on the cover still, per format (fractions of the frame). */
+export const HEADLINE_BOX: Record<ImageFormat, { x: number; y: number; w: number; h: number; size: number }> = {
+  portrait: { x: 0.06, y: 0.12, w: 0.88, h: 0.26, size: 0.085 },
+  square: { x: 0.06, y: 0.13, w: 0.88, h: 0.26, size: 0.08 },
+  story: { x: 0.07, y: 0.16, w: 0.86, h: 0.22, size: 0.095 },
+  landscape: { x: 0.6, y: 0.18, w: 0.36, h: 0.4, size: 0.042 },
+};
+
+const style = (over: Partial<TextClipStyle>): TextClipStyle => ({
+  font: 'sans', size: 0.045, weight: 600, color: '#172554', align: 'left', letterSpacing: 0, lineHeight: 1.12, ...over,
+});
+
+function asset(m: MediaItem): VideoAsset {
+  return {
+    kind: m.kind,
+    path: m.storagePath ?? m.url ?? undefined,
+    width: m.width ?? undefined,
+    height: m.height ?? undefined,
+    durationMs: m.durationMs ?? undefined,
+  };
+}
+
+let seq = 0;
+const cid = (p: string) => `${p}_${(++seq).toString(36)}`;
+
+function mediaClip(assetId: string, startMs: number, durationMs: number, extra: Partial<MediaClip> = {}): MediaClip {
+  return {
+    id: cid('c'), type: 'media', assetId, startMs, durationMs, inMs: 0, transform: { ...FULL }, fit: 'cover',
+    transitionIn: FADE, ...extra,
+  };
+}
+
+function textClip(text: string, startMs: number, durationMs: number, box: { x: number; y: number; w: number; h: number }, s: Partial<TextClipStyle>, anim: TextClip['animation']): TextClip {
+  return { id: cid('t'), type: 'text', text, startMs, durationMs, transform: { ...box, rotation: 0, opacity: 1 }, style: style(s), animation: anim };
+}
+
+export interface SpotlightStills {
+  /** Storage path (or URL) of the cover still: the layout with the headline left blank. */
+  cover: string;
+  /** Storage path (or URL) of the end card: contact, QR, NowOpen footer. */
+  end: string;
+}
+
+export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, seconds: VideoSeconds, stills: SpotlightStills): VideoDocument {
+  seq = 0;
+  const spec = SPOTLIGHT_FORMATS[format];
+  const [coverS, mediaS, endS] = SCENE_SPLIT[seconds];
+  const coverMs = coverS * 1000; const mediaMs = mediaS * 1000; const endMs = endS * 1000;
+  const total = seconds * 1000;
+
+  const assets: Record<string, VideoAsset> = {
+    cover: { kind: 'image', path: stills.cover, width: spec.width, height: spec.height },
+    end: { kind: 'image', path: stills.end, width: spec.width, height: spec.height },
+  };
+  const video = blankTrack('video', 'Pictures', 'track_video');
+  const text = blankTrack('text', 'Words', 'track_text');
+
+  // Act 1 — cover, a slow push in.
+  video.clips.push(mediaClip('cover', 0, coverMs, {
+    transitionIn: undefined,
+    keyframes: [
+      { prop: 'w', tMs: 0, value: 1, ease: 'linear' }, { prop: 'w', tMs: coverMs, value: 1.04, ease: 'linear' },
+      { prop: 'h', tMs: 0, value: 1, ease: 'linear' }, { prop: 'h', tMs: coverMs, value: 1.04, ease: 'linear' },
+      { prop: 'x', tMs: 0, value: 0, ease: 'linear' }, { prop: 'x', tMs: coverMs, value: -0.02, ease: 'linear' },
+      { prop: 'y', tMs: 0, value: 0, ease: 'linear' }, { prop: 'y', tMs: coverMs, value: -0.02, ease: 'linear' },
+    ],
+  }));
+  const hb = HEADLINE_BOX[format];
+  const headline = copyText(p.copy, 'headline') || factText(p.facts, 'name');
+  if (headline) {
+    text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'editorial', size: hb.size, weight: 400, lineHeight: 1.02 },
+      { in: { type: 'letters-rise', ms: 700 }, out: { type: 'fade', ms: 300 } }));
+  }
+
+  // Act 2 — the business's own footage, else its photos, else the cover holds.
+  let at = coverMs;
+  const actEnd = coverMs + mediaMs;
+  const vid = videoOf(p.media);
+  if (vid && (vid.storagePath || vid.url)) {
+    assets[vid.id] = asset(vid);
+    const len = Math.min(mediaMs, vid.durationMs && vid.durationMs > 0 ? vid.durationMs : mediaMs);
+    video.clips.push(mediaClip(vid.id, at, len, { volume: 1 }));
+    at += len;
+  }
+  const photos = galleryImages(p.media).filter((m) => m.storagePath || m.url);
+  const room = actEnd - at;
+  if (room > 0 && photos.length) {
+    const count = Math.max(1, Math.min(photos.length, Math.floor(room / MIN_PHOTO_MS)));
+    const each = Math.floor(room / count);
+    for (let i = 0; i < count; i++) {
+      const m = photos[i];
+      assets[m.id] = asset(m);
+      const dur = i === count - 1 ? actEnd - at : each;
+      video.clips.push(mediaClip(m.id, at, dur, {
+        keyframes: [
+          { prop: 'w', tMs: 0, value: 1.06, ease: 'easeOut' }, { prop: 'w', tMs: dur, value: 1, ease: 'easeOut' },
+          { prop: 'h', tMs: 0, value: 1.06, ease: 'easeOut' }, { prop: 'h', tMs: dur, value: 1, ease: 'easeOut' },
+          { prop: 'x', tMs: 0, value: -0.03, ease: 'easeOut' }, { prop: 'x', tMs: dur, value: 0, ease: 'easeOut' },
+          { prop: 'y', tMs: 0, value: -0.03, ease: 'easeOut' }, { prop: 'y', tMs: dur, value: 0, ease: 'easeOut' },
+        ],
+      }));
+      at += dur;
+    }
+  }
+  if (at < actEnd) {
+    // Nothing (or not enough) of the business's own to show: extend the cover rather than invent footage.
+    const first = video.clips[0];
+    if (at === coverMs && video.clips.length === 1) first.durationMs = actEnd;
+    else video.clips.push(mediaClip('cover', at, actEnd - at));
+    at = actEnd;
+  }
+
+  // Words over act 2: up to three offers, then the audience question.
+  const lower = format === 'landscape'
+    ? { x: 0.05, y: 0.72, w: 0.6, h: 0.14 }
+    : { x: 0.07, y: format === 'story' ? 0.68 : 0.74, w: 0.86, h: 0.12 };
+  const card = { background: { color: '#ffffff', opacity: 0.94, padding: 0.4, radius: 0.25 } };
+  const offers = offerItems(p.copy).slice(0, 3);
+  const question = copyText(p.copy, 'question');
+  const offerSpan = question ? Math.round(mediaMs * 0.6) : mediaMs;
+  if (offers.length) {
+    const each = Math.floor(offerSpan / offers.length);
+    offers.forEach((o, i) => {
+      text.clips.push(textClip(o, coverMs + i * each, each, lower, { size: format === 'landscape' ? 0.03 : 0.052, weight: 700, ...card },
+        { in: { type: 'rise', ms: 350 }, out: { type: 'fade', ms: 250 } }));
+    });
+  }
+  if (question) {
+    const start = coverMs + (offers.length ? offerSpan : 0);
+    text.clips.push(textClip(question, start, actEnd - start, lower, { font: 'editorial', size: format === 'landscape' ? 0.032 : 0.056, weight: 400, ...card },
+      { in: { type: 'fade', ms: 400 }, out: { type: 'fade', ms: 300 } }));
+  }
+
+  // Act 3 — end card.
+  video.clips.push(mediaClip('end', actEnd, total - actEnd));
+
+  // The footage's own sound is mixed from its media clip by the exporter; no
+  // separate audio track (that would play it twice).
+
+  return {
+    schemaVersion: VIDEO_SCHEMA_VERSION,
+    title: `Spotlight — ${factText(p.facts, 'name') || p.title} (${seconds}s ${format})`,
+    width: spec.width,
+    height: spec.height,
+    fps: 30,
+    tracks: [video, text],
+    assets,
+  };
+}
