@@ -106,7 +106,8 @@ function Fit({ k, text, max, min, x, y, w, h, style, report, align = 'top' }: Fi
         ...style,
       }}
     >
-      <div ref={inner} style={{ whiteSpace: 'pre-line', overflowWrap: 'break-word', flex: 'none' }}>{text}</div>
+      {/* The bottom padding is room for descenders: tight display line-heights put g, y and p below the line box. */}
+      <div ref={inner} style={{ whiteSpace: 'pre-line', overflowWrap: 'break-word', flex: 'none', paddingBottom: '0.14em' }}>{text}</div>
     </div>
   );
 }
@@ -422,8 +423,8 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {showHead && <Fit k="standfirst" text={dek} max={30} min={21} x={M} y={330} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.25 }} />}
         <Hero {...shared} x={M} y={392} w={W - 2 * M} h={452} radius={30} badge={92} />
         <Label x={M} y={872} w={560} size={17}>ABOUT</Label>
-        <Fit k="about" text={intro || about} max={25} min={18} x={M} y={904} w={548} h={160} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.42 }} />
-        <Abs x={M + 580} y={872} w={2} h={190} style={{ background: RULE }} />
+        <Fit k="about" text={intro || about} max={offers.length ? 25 : 28} min={18} x={M} y={904} w={offers.length ? 548 : W - 2 * M} h={160} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.42 }} />
+        {offers.length > 0 && <Abs x={M + 580} y={872} w={2} h={190} style={{ background: RULE }} />}
         {offers.length > 0 && <Label x={M + 608} y={872} w={344} size={17}>WHAT THEY OFFER</Label>}
         <OfferList k="offer" items={offers.slice(0, 6)} x={M + 608} y={904} w={344} h={160} size={24} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />

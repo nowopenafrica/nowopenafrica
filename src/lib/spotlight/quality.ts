@@ -54,7 +54,7 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
     for (const f of ctx.formats ?? ['portrait']) {
       const need = Math.round(heroBoxWidth(f) * 0.8);
       if (hero.width < need) {
-        block('hero_low_res', `The main photo is ${hero.width} px wide; the ${SPOTLIGHT_FORMATS[f].label.toLowerCase()} layout needs at least ${need} px.`);
+        block('hero_low_res', `The main photo is ${hero.width} px wide; the ${SPOTLIGHT_FORMATS[f].label} layout needs at least ${need} px.`);
         break;
       }
     }
