@@ -27,10 +27,11 @@ const MIN_PHOTO_MS = 1500;
 
 /** Where the animated headline sits on the cover still, per format (fractions of the frame). */
 export const HEADLINE_BOX: Record<ImageFormat, { x: number; y: number; w: number; h: number; size: number }> = {
-  portrait: { x: 0.06, y: 0.12, w: 0.88, h: 0.26, size: 0.085 },
-  square: { x: 0.06, y: 0.13, w: 0.88, h: 0.26, size: 0.08 },
-  story: { x: 0.07, y: 0.16, w: 0.86, h: 0.22, size: 0.095 },
-  landscape: { x: 0.6, y: 0.18, w: 0.36, h: 0.4, size: 0.042 },
+  // Mirrors the headline box in SpotlightCanvas (px / format size).
+  portrait: { x: 0.059, y: 0.08, w: 0.881, h: 0.159, size: 0.088 },
+  square: { x: 0.056, y: 0.087, w: 0.889, h: 0.156, size: 0.074 },
+  story: { x: 0.067, y: 0.169, w: 0.867, h: 0.152, size: 0.105 },
+  landscape: { x: 0.583, y: 0.1, w: 0.383, h: 0.248, size: 0.044 },
 };
 
 const style = (over: Partial<TextClipStyle>): TextClipStyle => ({
@@ -148,7 +149,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
   if (offers.length) {
     const each = Math.floor(offerSpan / offers.length);
     offers.forEach((o, i) => {
-      text.clips.push(textClip(o, coverMs + i * each, each, lower, { size: format === 'landscape' ? 0.03 : 0.052, weight: 700, ...card },
+      text.clips.push(textClip(o, coverMs + i * each, each, lower, { size: format === 'landscape' ? 0.03 : 0.052, weight: 600, ...card },
         { in: { type: 'rise', ms: 350 }, out: { type: 'fade', ms: 250 } }));
     });
   }

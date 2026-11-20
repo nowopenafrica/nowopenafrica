@@ -241,6 +241,28 @@ export function sameName(a: string | null | undefined, b: string | null | undefi
   return true;
 }
 
+export type ContactKind = 'instagram' | 'phone' | 'whatsapp' | 'website' | 'email' | 'address' | 'hours';
+
+/** Contact lines to print: confirmed facts only, in reading order. */
+export function contactLines(facts: SpotlightFacts, limit = 7): Array<{ kind: ContactKind; text: string }> {
+  const order: ContactKind[] = ['instagram', 'phone', 'whatsapp', 'website', 'email', 'address', 'hours'];
+  const out: Array<{ kind: ContactKind; text: string }> = [];
+  for (const k of order) {
+    const f = facts[k];
+    if (!f || !f.confirmed || !f.value.trim()) continue;
+    let text = f.value.trim();
+    if (k === 'website') text = text.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+    if (k === 'whatsapp') {
+      const digits = text.match(/wa\.me\/(\d+)/)?.[1];
+      text = digits ? `+${digits}` : text;
+      if (facts.phone?.confirmed && phoneKey(facts.phone.value) === phoneKey(text)) continue;
+    }
+    out.push({ kind: k, text });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 /** The last nine digits, which is what two spellings of one Nigerian number share. */
 export function phoneKey(s: string): string {
   const d = s.replace(/\D/g, '');
