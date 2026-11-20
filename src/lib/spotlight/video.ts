@@ -71,8 +71,8 @@ export interface SpotlightStills {
 export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, seconds: VideoSeconds, stills: SpotlightStills): VideoDocument {
   seq = 0;
   const spec = SPOTLIGHT_FORMATS[format];
-  const [coverS, mediaS, endS] = SCENE_SPLIT[seconds];
-  const coverMs = coverS * 1000; const mediaMs = mediaS * 1000; const endMs = endS * 1000;
+  const [coverS, mediaS] = SCENE_SPLIT[seconds];
+  const coverMs = coverS * 1000; const mediaMs = mediaS * 1000;
   const total = seconds * 1000;
 
   const assets: Record<string, VideoAsset> = {
