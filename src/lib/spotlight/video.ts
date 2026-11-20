@@ -35,7 +35,7 @@ export const HEADLINE_BOX: Record<ImageFormat, { x: number; y: number; w: number
 };
 
 const style = (over: Partial<TextClipStyle>): TextClipStyle => ({
-  font: 'sans', size: 0.045, weight: 600, color: '#172554', align: 'left', letterSpacing: 0, lineHeight: 1.12, ...over,
+  font: 'coolvetica', size: 0.045, weight: 400, color: '#111827', align: 'left', letterSpacing: 0, lineHeight: 1.12, ...over,
 });
 
 function asset(m: MediaItem): VideoAsset {
@@ -96,7 +96,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
   const hb = HEADLINE_BOX[format];
   const headline = copyText(p.copy, 'headline') || factText(p.facts, 'name');
   if (headline) {
-    text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'editorial', size: hb.size, weight: 400, lineHeight: 1.02 },
+    text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'coolvetica', size: hb.size, weight: 700, lineHeight: 1.15, letterSpacing: -0.01 },
       { in: { type: 'letters-rise', ms: 700 }, out: { type: 'fade', ms: 300 } }));
   }
 
@@ -149,13 +149,13 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
   if (offers.length) {
     const each = Math.floor(offerSpan / offers.length);
     offers.forEach((o, i) => {
-      text.clips.push(textClip(o, coverMs + i * each, each, lower, { size: format === 'landscape' ? 0.03 : 0.052, weight: 600, ...card },
+      text.clips.push(textClip(o, coverMs + i * each, each, lower, { size: format === 'landscape' ? 0.03 : 0.052, weight: 700, ...card },
         { in: { type: 'rise', ms: 350 }, out: { type: 'fade', ms: 250 } }));
     });
   }
   if (question) {
     const start = coverMs + (offers.length ? offerSpan : 0);
-    text.clips.push(textClip(question, start, actEnd - start, lower, { font: 'editorial', size: format === 'landscape' ? 0.032 : 0.056, weight: 400, ...card },
+    text.clips.push(textClip(question, start, actEnd - start, lower, { font: 'coolvetica', size: format === 'landscape' ? 0.032 : 0.056, weight: 700, ...card },
       { in: { type: 'fade', ms: 400 }, out: { type: 'fade', ms: 300 } }));
   }
 

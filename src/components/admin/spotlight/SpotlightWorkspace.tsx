@@ -111,7 +111,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   useEffect(() => {
     let alive = true;
     if (!profileUrl) { setQr(null); return; }
-    void generateQr(profileUrl, { size: 640, dark: '#172554' }).then((d) => { if (alive) setQr(d); }).catch(() => { if (alive) setQr(null); });
+    void generateQr(profileUrl, { size: 640, dark: '#111827' }).then((d) => { if (alive) setQr(d); }).catch(() => { if (alive) setQr(null); });
     return () => { alive = false; };
   }, [profileUrl]);
 

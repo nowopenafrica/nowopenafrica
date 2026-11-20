@@ -50,3 +50,35 @@ describe('spotlightCaption', () => {
     expect(spotlightCaption(p, 'instagram', url)).not.toContain('https://');
   });
 });
+
+describe('house voice', () => {
+  const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  it('Instagram feed: hook first, Link in bio. above the standard hashtags', () => {
+    const t = spotlightCaption(p, 'instagram', url, 'feed');
+    expect(t.split('\n')[0]).toBe('More than meat.');
+    expect(t).toMatch(/Link in bio\.\n\n#NowOpenAfrica #AfricaIsNowOpen #SmallBusiness #ShopLocal$/);
+    expect(t).toContain('Tell us in the comments.');
+  });
+  it('Instagram story is one line with no hashtags', () => {
+    const t = spotlightCaption(p, 'instagram', url, 'story');
+    expect(t).not.toContain('\n');
+    expect(t).not.toContain('#');
+  });
+  it('Instagram reel carries the follow line', () => {
+    expect(spotlightCaption(p, 'instagram', url, 'reel')).toContain('Follow @nowopenafrica on all socials.');
+  });
+  it('Facebook differs from Instagram and carries a real link', () => {
+    const fb = spotlightCaption(p, 'facebook', url, 'feed');
+    expect(fb).not.toBe(spotlightCaption(p, 'instagram', url, 'feed'));
+    expect(fb).toContain(`See MeatClub NG on NowOpen Africa: ${url}`);
+  });
+  it('no emoji, the name in full, and the spotlights pillar', () => {
+    for (const post of buildBrandSocialPosts(p, { feed, story, reel }, url)) {
+      expect(post.content.pillar).toBe('spotlights');
+      for (const v of post.variants) {
+        expect(v.caption).not.toMatch(emoji);
+        expect(v.caption).toContain('NowOpen Africa');
+      }
+    }
+  });
+});

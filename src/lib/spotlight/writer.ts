@@ -39,7 +39,7 @@ export function rulesCopy(facts: SpotlightFacts): SpotlightCopy {
   ];
   const intro = bio
     ? bio
-    : `${name} is ${category ? `a ${category.toLowerCase()} business` : 'a business'}${where}, open on NowOpen.`;
+    : `${name} is ${category ? `a ${category.toLowerCase()} business` : 'a business'}${where}, open on NowOpen Africa.`;
   const out: SpotlightCopy = {};
   const put = (k: CopyKey, s: CopySection | undefined) => { if (s) out[k] = s; };
   put('headline', section(headlines, 'rules'));
@@ -48,7 +48,7 @@ export function rulesCopy(facts: SpotlightFacts): SpotlightCopy {
   put('about', section([bio ? firstSentence(bio) : ''], 'rules'));
   put('offer', section([offers.join('\n')], 'rules'));
   put('question', section([`Have you tried ${name} yet?`], 'rules'));
-  put('cta', section([`Find ${name} on NowOpen`], 'rules'));
+  put('cta', section([`Find ${name} on NowOpen Africa`], 'rules'));
   return out;
 }
 

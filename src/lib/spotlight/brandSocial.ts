@@ -13,7 +13,7 @@ export type SpotlightPostKind = 'feed' | 'story' | 'reel';
 export interface BrandSocialDraft {
   kind: SpotlightPostKind;
   content: {
-    pillar: 'discovery';
+    pillar: 'spotlights';
     audience: 'consumers';
     objective: 'website_visits';
     hook: string | null;
@@ -34,20 +34,61 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
-/** House voice: plain and warm, no emoji, no hashtags, one action at the end. */
-export function spotlightCaption(p: SpotlightProject, channel: 'facebook' | 'instagram', profileUrl: string): string {
+const IG_TAGS = '#NowOpenAfrica #AfricaIsNowOpen #SmallBusiness #ShopLocal';
+const REEL_TAGS = '#AfricaIsNowOpen #NowOpenAfrica #SmallBusiness #ShopLocal';
+const FB_TAGS = '#NowOpenAfrica #ShopLocal';
+
+const firstSentence = (t: string) => (t.match(/^.+?[.!?](\s|$)/)?.[0] ?? t).trim();
+const sentence = (t: string) => (t && !/[.!?]$/.test(t) ? `${t}.` : t);
+
+/**
+ * Captions in the NowOpen Africa house voice (the nowopen-style rules): a hook
+ * line that stands alone, one or two concrete lines, a real question, one
+ * action. No emoji, no hype, the name in full, and the platform's own format:
+ * "Link in bio." above the hashtags on Instagram, a real link on Facebook,
+ * one line on a story.
+ */
+export function spotlightCaption(
+  p: SpotlightProject, channel: 'facebook' | 'instagram', profileUrl: string, kind: SpotlightPostKind = 'feed',
+): string {
   const name = factText(p.facts, 'name') || p.title;
+  const hook = sentence(copyText(p.copy, 'headline') || `Meet ${name}`);
+  const intro = firstSentence(copyText(p.copy, 'intro'));
   const offers = offerItems(p.copy).slice(0, 4);
-  const parts = [
-    copyText(p.copy, 'headline'),
-    copyText(p.copy, 'intro'),
-    offers.length ? `What they offer: ${joinList(offers)}.` : '',
-    copyText(p.copy, 'question'),
-    channel === 'facebook'
-      ? `See ${name} on NowOpen: ${profileUrl}`
-      : `Find ${name} on NowOpen Africa. Search “${name}” at nowopenafrica.com.`,
-  ].map((s) => s.trim()).filter(Boolean);
-  let text = parts.join('\n\n').replace(/\[|\]/g, '');
+  const question = copyText(p.copy, 'question');
+  const offerLine = offers.length ? `What they offer: ${joinList(offers)}.` : '';
+  const ask = question ? `${sentence(question)} Tell us in the comments.` : '';
+  const host = profileUrl.replace(/^https?:\/\//, '');
+
+  let parts: string[];
+  if (kind === 'story') {
+    parts = [channel === 'facebook' ? `${hook} See ${name} on NowOpen Africa: ${profileUrl}` : `${hook} See ${name} on NowOpen Africa.`];
+  } else if (kind === 'reel' && channel === 'instagram') {
+    parts = [
+      hook,
+      [intro, offerLine].filter(Boolean).join('\n'),
+      `See ${name} on NowOpen Africa → ${host} (link in bio)\nFollow @nowopenafrica on all socials. Businesses must follow to be considered for a feature.`,
+      REEL_TAGS,
+    ];
+  } else if (channel === 'instagram') {
+    parts = [
+      hook,
+      [intro, offerLine].filter(Boolean).join('\n'),
+      ask,
+      `Find ${name} on NowOpen Africa.`,
+      'Link in bio.',
+      IG_TAGS,
+    ];
+  } else {
+    parts = [
+      hook,
+      [intro, offerLine].filter(Boolean).join('\n'),
+      ask,
+      `See ${name} on NowOpen Africa: ${profileUrl}`,
+      FB_TAGS,
+    ];
+  }
+  let text = parts.map((x) => x.trim()).filter(Boolean).join('\n\n').replace(/\[|\]/g, '');
   if (text.length > 2000) text = `${text.slice(0, 1990).replace(/\s+\S*$/, '')}…`;
   return text;
 }
@@ -58,12 +99,10 @@ export function buildBrandSocialPosts(
   profileUrl: string,
 ): BrandSocialDraft[] {
   const name = factText(p.facts, 'name') || p.title;
-  const fb = spotlightCaption(p, 'facebook', profileUrl);
-  const ig = spotlightCaption(p, 'instagram', profileUrl);
   const base = {
-    pillar: 'discovery' as const, audience: 'consumers' as const, objective: 'website_visits' as const,
+    pillar: 'spotlights' as const, audience: 'consumers' as const, objective: 'website_visits' as const,
     hook: copyText(p.copy, 'headline') || null,
-    cta: copyText(p.copy, 'cta') || `Find ${name} on NowOpen`,
+    cta: copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`,
     destination_url: profileUrl,
     evidence: `Spotlight Studio project ${p.id}. Facts confirmed in the workspace; media supplied by or listed by the business.`,
     status: 'in_review' as const,
@@ -74,10 +113,10 @@ export function buildBrandSocialPosts(
     if (!url) return;
     out.push({
       kind,
-      content: { ...base, caption: fb, media_url: url, creative_brief: `NowOpen Spotlight — ${name} (${kind})` },
+      content: { ...base, caption: spotlightCaption(p, 'facebook', profileUrl, kind), media_url: url, creative_brief: `NowOpen Africa spotlight: ${name} (${kind})` },
       variants: [
-        { channel: 'facebook', format, caption: fb },
-        { channel: 'instagram', format, caption: ig },
+        { channel: 'facebook', format, caption: spotlightCaption(p, 'facebook', profileUrl, kind) },
+        { channel: 'instagram', format, caption: spotlightCaption(p, 'instagram', profileUrl, kind) },
       ],
     });
   };

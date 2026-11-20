@@ -20,13 +20,19 @@ import {
   copyText, factText, heroOf, logoOf, offerItems, videoOf, type MediaItem, type SpotlightProject,
 } from '../../../lib/spotlight/types';
 
-export const INK = '#172554';
+/*
+ * NowOpen Africa design system (design-systems/nowopen-africa/DESIGN.md):
+ * white canvas, Ink text, ONE blue, Blue Tint as the only large blue field,
+ * 1px rules instead of shadows, radii 10/14/20, one typeface (Coolvetica).
+ * Green, red and amber mean open / closed / unconfirmed and are never decoration.
+ */
+export const INK = '#111827';
 export const BLUE = '#2563eb';
-const NIGHT = '#0f172a';
-const MUTED = '#475569';
-const RULE = '#e2e8f0';
+const MUTED = '#4b5563';
+const RULE = '#e5e7eb';
 const SOFT = '#eff6ff';
-const SUN = '#facc15';
+const SURFACE = '#f9fafb';
+const RING = `1px solid ${RULE}`;
 const TAGLINE = 'Discover Business. Create Media. Promote Adverts. Grow with AI.';
 
 export type CanvasVariant = 'full' | 'motion-cover' | 'end-card';
@@ -48,13 +54,13 @@ export interface SpotlightCanvasProps {
   hints?: boolean;
 }
 
-const SANS = fontStack('sans');
-const MONO = fontStack('mono');
-
-function headFace(p: SpotlightProject) {
-  const key = p.design.headlineFace ?? 'editorial';
-  return { fontFamily: fontStack(key), fontWeight: key === 'serif' ? 700 : 400 } as const;
-}
+/** Coolvetica does display and text work through weight and size; there is no second face. */
+const BRAND = fontStack('coolvetica');
+const SANS = BRAND;
+const MONO = BRAND;
+const HEAD = { fontFamily: BRAND, fontWeight: 700 } as const;
+/** Headline leading and tracking from the system: --leading-tight 1.15, --tracking-display -0.01em. */
+const HEAD_SET = { lineHeight: 1.15, letterSpacing: '-0.01em' } as const;
 
 // ── fitted text ─────────────────────────────────────────────────────────────
 
@@ -134,7 +140,7 @@ function Kicker({ p, x, y, w, size, light = false }: { p: SpotlightProject; x: n
       </div>
       {chip && (
         <div style={{
-          fontFamily: SANS, fontWeight: 600, fontSize: size * 0.92, color: light ? '#fff' : INK, whiteSpace: 'nowrap',
+          fontFamily: SANS, fontWeight: 700, fontSize: size * 0.92, color: light ? '#fff' : INK, whiteSpace: 'nowrap',
           overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: w * 0.5,
           border: `${Math.max(1, size / 12)}px solid ${light ? 'rgba(255,255,255,.4)' : RULE}`, borderRadius: 999,
           padding: `${size * 0.28}px ${size * 0.8}px`, textTransform: 'uppercase', letterSpacing: '0.06em',
@@ -174,8 +180,7 @@ function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge }: {
       {hasVideo && hero && (
         <div style={{
           position: 'absolute', right: badge * 0.4, bottom: badge * 0.4, width: badge, height: badge, borderRadius: 999,
-          background: 'rgba(255,255,255,.92)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 24px rgba(15,23,42,.25)',
+          background: '#ffffff', border: RING, display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <Play size={badge * 0.42} color={BLUE} fill={BLUE} style={{ marginLeft: badge * 0.06 }} />
         </div>
@@ -183,7 +188,7 @@ function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge }: {
       {logo && (
         <div style={{
           position: 'absolute', left: badge * 0.4, bottom: badge * 0.4, width: badge * 1.1, height: badge * 1.1, borderRadius: 999,
-          overflow: 'hidden', background: '#fff', border: `${badge * 0.06}px solid #fff`, boxShadow: '0 8px 24px rgba(15,23,42,.2)',
+          overflow: 'hidden', background: '#fff', border: `${Math.max(2, badge * 0.04)}px solid #fff`, outline: RING,
         }}>
           <Img m={logo} urlFor={urlFor} onError={onError} style={{ objectFit: 'cover', borderRadius: 999 }} />
         </div>
@@ -220,12 +225,12 @@ function Contacts({ p, x, y, w, size, limit, wrap = true, color = INK, h }: {
 }
 
 function Mark({ size }: { size: number }) {
-  return <img src="/brand/nowopen-mark.png" alt="NowOpen" width={size} height={size} style={{ width: size, height: size, borderRadius: size * 0.22, display: 'block', boxShadow: '0 0 0 1px rgba(255,255,255,.14)' }} />;
+  return <img src="/brand/nowopen-mark.png" alt="NowOpen" width={size} height={size} style={{ width: size, height: size, borderRadius: Math.min(14, size * 0.2), display: 'block' }} />;
 }
 
 function Qr({ qr, size, hints }: { qr: string | null; size: number; hints?: boolean }) {
   return (
-    <div style={{ width: size, height: size, background: '#fff', borderRadius: size * 0.1, padding: size * 0.06, flex: 'none', boxSizing: 'border-box' }}>
+    <div style={{ width: size, height: size, background: '#fff', border: RING, borderRadius: 10, padding: size * 0.06, flex: 'none', boxSizing: 'border-box' }}>
       {qr ? <img src={qr} alt="" style={{ width: '100%', height: '100%', display: 'block' }} /> : hints ? (
         <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: SANS, fontSize: size * 0.1, color: MUTED }}>
           QR once the listing is live
@@ -242,16 +247,16 @@ function Footer({ p, x, y, w, h, s, qr, claimed, hints }: {
   const pad = 30 * s;
   const qrSize = h - pad * 1.2;
   return (
-    <Abs x={x} y={y} w={w} h={h} style={{ background: NIGHT, color: '#fff', display: 'flex', alignItems: 'center', gap: 22 * s, padding: `0 ${pad * 1.6}px`, boxSizing: 'border-box' }}>
+    <Abs x={x} y={y} w={w} h={h} style={{ background: SURFACE, borderTop: RING, color: INK, display: 'flex', alignItems: 'center', gap: 22 * s, padding: `0 ${pad * 1.6}px`, boxSizing: 'border-box' }}>
       <Mark size={Math.min(72 * s, h * 0.6)} />
       <div style={{ flex: 1, minWidth: 0, fontFamily: SANS }}>
-        <div style={{ fontSize: 24 * s, fontWeight: 800, letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
-          NowOpen Africa <span style={{ color: '#93c5fd', fontWeight: 600 }}>· Open for business</span>
+        <div style={{ fontSize: 24 * s, fontWeight: 700, letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
+          NowOpen Africa <span style={{ color: BLUE, fontWeight: 400 }}>· Open for business</span>
         </div>
-        <div style={{ fontSize: 16.5 * s, color: '#cbd5e1', marginTop: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{TAGLINE}</div>
+        <div style={{ fontSize: 16.5 * s, color: MUTED, marginTop: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{TAGLINE}</div>
         <div style={{ fontSize: 16.5 * s, marginTop: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <span style={{ color: '#fff', fontWeight: 600 }}>@nowopenafrica</span>
-          {claim && <span style={{ color: SUN, fontWeight: 600 }}>{'  ·  '}Is this your business? Claim it free on NowOpen.</span>}
+          <span style={{ color: INK, fontWeight: 700 }}>@nowopenafrica</span>
+          {claim && <span style={{ color: BLUE, fontWeight: 700 }}>{'  ·  '}Is this your business? Claim it free on NowOpen Africa.</span>}
         </div>
       </div>
       <Qr qr={qr} size={qrSize} hints={hints} />
@@ -265,13 +270,13 @@ function Question({ p, x, y, w, h, s, report, maxPx, minPx }: {
 }) {
   const q = copyText(p.copy, 'question');
   if (!q) return null;
-  const bg = p.design.accent || BLUE;
+  const bg = BLUE;
   const qm = Math.min(h * 0.9, 90 * s);
   return (
-    <Abs x={x} y={y} w={w} h={h} style={{ background: bg, borderRadius: 22 * s, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 22 * s, top: -qm * 0.12, fontFamily: fontStack('editorial'), fontSize: qm, color: 'rgba(255,255,255,.28)', lineHeight: 1 }}>“</div>
+    <Abs x={x} y={y} w={w} h={h} style={{ background: bg, borderRadius: 14 * s, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 22 * s, top: -qm * 0.12, fontFamily: BRAND, fontWeight: 700, fontSize: qm, color: 'rgba(255,255,255,.28)', lineHeight: 1 }}>“</div>
       <Fit k="question" text={q} max={maxPx} min={minPx} x={70 * s} y={h * 0.12} w={w - 100 * s} h={h * 0.76} align="center" report={report}
-        style={{ fontFamily: fontStack('editorial'), color: '#fff', lineHeight: 1.15 }} />
+        style={{ fontFamily: BRAND, fontWeight: 700, color: '#fff', lineHeight: 1.15 }} />
     </Abs>
   );
 }
@@ -318,7 +323,7 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
       {items.map((it) => (
         <div key={it} style={{ display: 'flex', gap: '0.55em', alignItems: 'baseline', lineHeight: 1.2 }}>
           <span style={{ width: '0.42em', height: '0.42em', borderRadius: 999, background: BLUE, flex: 'none', transform: 'translateY(-0.12em)' }} />
-          <span style={{ fontWeight: 600 }}>{it}</span>
+          <span style={{ fontWeight: 700 }}>{it}</span>
         </div>
       ))}
     </div>
@@ -373,7 +378,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   const intro = copyText(p.copy, 'intro');
   const about = copyText(p.copy, 'about') || intro;
   const offers = offerItems(p.copy);
-  const hf = headFace(p);
+  const hf = HEAD;
   const showHead = variant !== 'motion-cover';
   const W = spec.width; const H = spec.height;
   const shared = { p, urlFor, onError, hints };
@@ -386,14 +391,14 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     const landscape = W > H;
     body = (
       <>
-        <Abs x={0} y={0} w={W} h={H} style={{ background: `linear-gradient(160deg, ${SOFT} 0%, #ffffff 55%)` }} />
+        <Abs x={0} y={0} w={W} h={H} style={{ background: '#ffffff' }} />
         <Abs x={0} y={0} w={W} h={H} style={{
           display: 'flex', flexDirection: landscape ? 'row' : 'column', alignItems: 'center', justifyContent: 'center',
           gap: 56 * s, padding: 80 * s, boxSizing: 'border-box', textAlign: landscape ? 'left' : 'center',
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: landscape ? 'flex-start' : 'center', gap: 22 * s, maxWidth: landscape ? W * 0.5 : W * 0.86 }}>
-            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24 * s, letterSpacing: '0.16em', color: BLUE }}>FIND THEM ON NOWOPEN</div>
-            <div style={{ ...hf, fontSize: 92 * s, lineHeight: 1.02, color: INK }}>{name}</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24 * s, letterSpacing: '0.16em', color: BLUE }}>FIND THEM ON NOWOPEN AFRICA</div>
+            <div style={{ ...hf, ...HEAD_SET, fontSize: 92 * s, color: INK }}>{name}</div>
             {contactLines(p.facts, 4).map((l) => {
               const Icon = ICON[l.kind];
               return (
@@ -404,13 +409,13 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
             })}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 * s }}>
-            <div style={{ boxShadow: '0 20px 60px rgba(37,99,235,.18)', borderRadius: qrSize * 0.1 }}><Qr qr={qr} size={qrSize} hints={hints} /></div>
-            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26 * s, color: MUTED }}>Scan to visit their profile</div>
+            <Qr qr={qr} size={qrSize} hints={hints} />
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 26 * s, color: MUTED }}>Scan to visit their profile</div>
           </div>
         </Abs>
-        <Abs x={0} y={H - 110 * s} w={W} h={110 * s} style={{ background: NIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 * s }}>
+        <Abs x={0} y={H - 110 * s} w={W} h={110 * s} style={{ background: SURFACE, borderTop: RING, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 * s }}>
           <Mark size={58 * s} />
-          <div style={{ fontFamily: SANS, color: '#fff', fontSize: 24 * s, fontWeight: 800 }}>NowOpen Africa <span style={{ color: '#93c5fd', fontWeight: 600 }}>· @nowopenafrica</span></div>
+          <div style={{ fontFamily: SANS, color: INK, fontSize: 24 * s, fontWeight: 700 }}>NowOpen Africa <span style={{ color: BLUE, fontWeight: 400 }}>· @nowopenafrica</span></div>
         </Abs>
       </>
     );
@@ -419,9 +424,9 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={50} w={W - 2 * M} size={21} />
-        {showHead && <Fit k="headline" text={headline} max={150} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={150} min={54} x={M} y={108} w={W - 2 * M} h={214} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={30} min={21} x={M} y={330} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.25 }} />}
-        <Hero {...shared} x={M} y={392} w={W - 2 * M} h={452} radius={30} badge={92} />
+        <Hero {...shared} x={M} y={392} w={W - 2 * M} h={452} radius={20} badge={92} />
         <Label x={M} y={872} w={560} size={17}>ABOUT</Label>
         <Fit k="about" text={intro || about} max={offers.length ? 25 : 28} min={18} x={M} y={904} w={offers.length ? 548 : W - 2 * M} h={160} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.42 }} />
         {offers.length > 0 && <Abs x={M + 580} y={872} w={2} h={190} style={{ background: RULE }} />}
@@ -437,12 +442,12 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     body = (
       <>
         <Kicker p={p} x={M} y={44} w={W - 2 * M} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={124} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
-        <Hero {...shared} x={M} y={282} w={W - 2 * M} h={418} radius={28} badge={84} />
+        {showHead && <Fit k="headline" text={headline} max={124} min={46} x={M} y={94} w={W - 2 * M} h={168} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        <Hero {...shared} x={M} y={282} w={W - 2 * M} h={418} radius={20} badge={84} />
         <OfferList k="offer" items={offers.slice(0, 3)} x={M} y={724} w={W - 2 * M} h={74} size={26} minSize={18} columns={3} report={report} />
         <Contacts p={p} x={M} y={818} w={W - 2 * M} size={20} limit={3} h={30} />
         <Abs x={M} y={866} w={W - 2 * M} h={2} style={{ background: RULE }} />
-        <Fit k="cta" text={copyText(p.copy, 'cta') || `Find ${name} on NowOpen`} max={24} min={18} x={M} y={880} w={W - 2 * M} h={40} report={report} style={{ fontFamily: SANS, fontWeight: 600, color: BLUE }} />
+        <Fit k="cta" text={copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} max={24} min={18} x={M} y={880} w={W - 2 * M} h={40} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: BLUE }} />
         <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
       </>
     );
@@ -450,20 +455,18 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     const M = 72;
     body = (
       <>
-        <Abs x={0} y={0} w={W} h={250} style={{ background: `linear-gradient(180deg, ${BLUE} 0%, #3b82f6 100%)` }} />
-        <Abs x={0} y={1620} w={W} h={300} style={{ background: NIGHT }} />
+        <Abs x={0} y={0} w={W} h={250} style={{ background: SOFT }} />
+        <Abs x={0} y={1620} w={W} h={300} style={{ background: SURFACE, borderTop: RING }} />
         <Kicker p={p} x={M} y={272} w={W - 2 * M} size={22} />
-        {showHead && <Fit k="headline" text={headline} max={176} min={60} x={M} y={324} w={W - 2 * M} h={292} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={176} min={60} x={M} y={324} w={W - 2 * M} h={292} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={34} min={24} x={M} y={628} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
-        <Hero {...shared} x={M} y={700} w={W - 2 * M} h={520} radius={36} badge={104} />
-        <Abs x={M + 10} y={1246} w={W - 2 * M - 20} h={128} style={{ transform: 'rotate(-1.6deg)' }}>
-          <Question p={p} x={0} y={0} w={W - 2 * M - 20} h={128} s={1.2} report={report} maxPx={40} minPx={26} />
-        </Abs>
-        <Fit k="offer" text={offers.slice(0, 4).join('  ·  ')} max={30} min={21} x={M} y={1400} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, fontWeight: 600, color: INK, whiteSpace: 'nowrap' }} />
-        <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 26, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
+        <Hero {...shared} x={M} y={700} w={W - 2 * M} h={520} radius={20} badge={104} />
+        <Question p={p} x={M} y={1246} w={W - 2 * M} h={128} s={1.2} report={report} maxPx={40} minPx={26} />
+        <Fit k="offer" text={offers.slice(0, 4).join('  ·  ')} max={30} min={21} x={M} y={1400} w={W - 2 * M} h={44} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: INK, whiteSpace: 'nowrap' }} />
+        <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
           <Mark size={78} />
           <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
-            <div style={{ fontSize: 30, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen`} ↗</div>
+            <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
             <div style={{ fontSize: 19, color: MUTED, marginTop: 4 }}>NowOpen Africa · Open for business · @nowopenafrica</div>
           </div>
           <Qr qr={qr} size={106} hints={hints} />
@@ -475,9 +478,9 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     const X = L + 64; const CW = W - X - 64;
     body = (
       <>
-        <Hero {...shared} x={0} y={0} w={L} h={952} radius="0 0 44px 0" badge={104} />
+        <Hero {...shared} x={0} y={0} w={L} h={952} radius="0 0 20px 0" badge={104} />
         <Kicker p={p} x={X} y={60} w={CW} size={19} />
-        {showHead && <Fit k="headline" text={headline} max={128} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 1.0, letterSpacing: '-0.015em' }} />}
+        {showHead && <Fit k="headline" text={headline} max={128} min={46} x={X} y={108} w={CW} h={268} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && <Fit k="standfirst" text={dek} max={28} min={20} x={X} y={386} w={CW} h={40} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
         <Fit k="intro" text={intro} max={24} min={17} x={X} y={446} w={CW} h={168} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.45 }} />
         <OfferList k="offer" items={offers.slice(0, 6)} x={X} y={630} w={CW} h={100} size={22} minSize={16} columns={2} report={report} />
@@ -495,10 +498,10 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <>
           <Abs x={0} y={0} w={W} h={Math.round(28 * s)} style={{ background: BLUE }} />
           <Kicker p={p} x={M} y={Math.round(80 * s)} w={W - 2 * M} size={Math.round(20 * s)} />
-          {showHead && <Fit k="headline" text={headline} max={Math.round(160 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, lineHeight: 0.98, letterSpacing: '-0.02em' }} />}
+          {showHead && <Fit k="headline" text={headline} max={Math.round(160 * s)} min={Math.round(60 * s)} x={M} y={Math.round(140 * s)} w={W - 2 * M} h={Math.round(300 * s)} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
           {showHead && <Fit k="standfirst" text={dek} max={Math.round(32 * s)} min={Math.round(22 * s)} x={M} y={Math.round(452 * s)} w={W - 2 * M} h={Math.round(50 * s)} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
-          <Hero {...shared} x={M} y={Math.round(530 * s)} w={W - 2 * M} h={Math.round(560 * s)} radius={Math.round(30 * s)} badge={Math.round(96 * s)} />
-          <Fit k="intro" text={intro} max={Math.round(30 * s)} min={Math.round(21 * s)} x={M} y={Math.round(1128 * s)} w={W - 2 * M} h={Math.round(220 * s)} report={report} style={{ fontFamily: fontStack('editorial'), color: INK, lineHeight: 1.38 }} />
+          <Hero {...shared} x={M} y={Math.round(530 * s)} w={W - 2 * M} h={Math.round(560 * s)} radius={Math.round(20 * s)} badge={Math.round(96 * s)} />
+          <Fit k="intro" text={intro} max={Math.round(30 * s)} min={Math.round(21 * s)} x={M} y={Math.round(1128 * s)} w={W - 2 * M} h={Math.round(220 * s)} report={report} style={{ fontFamily: BRAND, fontWeight: 700, color: INK, lineHeight: 1.38 }} />
           <Abs x={M} y={Math.round(1400 * s)} w={W - 2 * M} h={2 * s} style={{ background: RULE }} />
           <Abs x={M} y={Math.round(1420 * s)} w={W - 2 * M} style={{ fontFamily: SANS, fontSize: 18 * s, color: MUTED, display: 'flex', justifyContent: 'space-between' }}>
             <span>NowOpen Africa · Business Spotlight</span><span>nowopenafrica.com · @nowopenafrica</span>
@@ -516,7 +519,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
           {offers.length > 0 && <Label x={M} y={Math.round(420 * s)} w={W} size={Math.round(19 * s)}>WHAT THEY OFFER</Label>}
           <OfferList k="offer" items={offers.slice(0, 8)} x={M} y={Math.round(466 * s)} w={W - 2 * M} h={Math.round(190 * s)} size={Math.round(28 * s)} minSize={Math.round(19 * s)} columns={2} report={report} />
           {gallery.length > 0 && gallery.map((m, i) => (
-            <Abs key={m.id} x={M + i * (gw + 18 * s)} y={Math.round(690 * s)} w={gw} h={gw * 1.15} style={{ borderRadius: 18 * s, overflow: 'hidden', background: SOFT }}>
+            <Abs key={m.id} x={M + i * (gw + 18 * s)} y={Math.round(690 * s)} w={gw} h={gw * 1.15} style={{ borderRadius: 14 * s, overflow: 'hidden', background: SOFT }}>
               <Img m={m} urlFor={urlFor} onError={onError} />
             </Abs>
           ))}

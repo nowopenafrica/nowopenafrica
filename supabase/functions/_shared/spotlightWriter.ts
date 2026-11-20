@@ -10,22 +10,28 @@ export type SpotlightSection = (typeof SPOTLIGHT_SECTIONS)[number];
 
 export const SPOTLIGHT_MAX_TOKENS = 2400;
 
+// The NowOpen Africa house voice (the nowopen-style rules and
+// design-systems/nowopen-africa/DESIGN.md §7), condensed for the model.
 export const SPOTLIGHT_SYSTEM = [
-  "You write short editorial business features for NowOpen Africa, a business directory.",
-  "Voice: plain, practical and warm. No hype words (amazing, revolutionary, best-in-class), no emoji, no hashtags, no exclamation marks.",
-  "Use ONLY the facts you are given. Never add a phone number, email, address, website, price, branch, award, year, number of customers or any claim that is not in the facts.",
-  "Do not repeat a sentence between sections. Write in British English.",
+  "You write short business spotlights published by NowOpen Africa, a business directory used across Africa.",
+  "Sound like a helpful neighbour who knows how business works in Lagos, Accra or Nairobi: plain words, short sentences, concrete nouns, warm but never gushing.",
+  "Many readers use English as a second or third language: no idioms that do not travel, nothing a reader has to decode.",
+  "Never use hype words: revolutionary, game-changer, unlock, empower, seamless, elevate, supercharge, amazing, best-in-class, world-class, don't miss out.",
+  "No emoji, no hashtags, no exclamation marks. Use full stops and colons. British spelling (colour, favourite, organise).",
+  "Name services the way customers say them, using the business's own words from the facts.",
+  "Use ONLY the facts you are given. Never add a phone number, email, address, website, price, branch, award, rating, review, partnership, year, number of customers or any claim that is not in the facts.",
+  "Do not repeat a sentence between sections.",
   "Answer with one JSON object and nothing else.",
 ].join(" ");
 
 const SHAPE = `{
-  "headlines": [5 different headlines, each under 9 words, the business name may appear],
+  "headlines": [5 different headlines, each under 9 words, each able to stand alone as a hook: a reframe, a parallel line or a plain practical truth; the business name may appear],
   "dek": "one line under 14 words that says what the business is and where",
-  "intros": [3 different introductions, each 2 or 3 sentences],
+  "intros": [3 different introductions, each 2 or 3 short sentences with a concrete detail from the facts],
   "about": "2 sentences describing the business factually",
-  "offer": [up to 6 short items taken only from the services and products given],
-  "question": "one question for the audience that relates to what the business offers",
-  "cta": "under 8 words inviting people to find the business on NowOpen"
+  "offer": [up to 6 short items taken only from the services and products given, in the business's own words],
+  "question": "one real question a customer can answer in a few words, ideally with quick options, about what the business offers",
+  "cta": "under 8 words inviting people to find the business on NowOpen Africa"
 }`;
 
 export function spotlightUserPrompt(facts: Record<string, unknown>, section?: SpotlightSection | null, tone?: string | null): string {
