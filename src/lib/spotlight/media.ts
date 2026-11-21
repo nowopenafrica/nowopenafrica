@@ -146,6 +146,8 @@ function platformShape(platform: MediaEmbed['platform'], url: string): [number, 
 export function linkedVideo(raw: string, now = new Date()): MediaItem | null {
   const e = parseVideoEmbed(raw, { ambient: true });
   if (!e || !e.id) return null;
+  // parseVideoEmbed treats any facebook.com/<page> as a video; only real video links count here.
+  if (e.platform === 'facebook' && !/fb\.watch|\/videos?\/|\/reels?\/|\/watch/i.test(e.originalUrl)) return null;
   const [width, height] = platformShape(e.platform, e.originalUrl);
   return {
     ...newMedia({ role: 'video', kind: 'video', provenance: 'platform_link', width, height, note: `${e.label} link`, url: null }, now),
@@ -158,12 +160,17 @@ export function linkedVideo(raw: string, now = new Date()): MediaItem | null {
  * it can be drawn into exports). Other platforms do not offer one that may
  * be used: their thumbnails are signed, expiring and not ours to keep.
  */
-export function platformStill(video: MediaItem, now = new Date()): MediaItem | null {
+export function platformStill(video: MediaItem, now = new Date(), size: 'max' | 'hq' = 'hq', measured?: { width: number; height: number }): MediaItem | null {
   if (video.embed?.platform !== 'youtube') return null;
+  // hqdefault (480×360) exists for every video; maxresdefault (1280×720) only for
+  // some, and a missing one comes back as a 120×90 grey placeholder — so it is
+  // used only once its real size has been measured.
+  const file = size === 'max' ? 'maxresdefault' : 'hqdefault';
   return {
     ...newMedia({
-      role: 'gallery', kind: 'image', provenance: 'platform_link', width: 1280, height: 720,
-      url: `https://i.ytimg.com/vi/${encodeURIComponent(video.embed.id)}/maxresdefault.jpg`, note: 'YouTube’s own still for this video', posterOf: video.id,
+      role: 'gallery', kind: 'image', provenance: 'platform_link',
+      width: measured?.width ?? (size === 'max' ? 1280 : 480), height: measured?.height ?? (size === 'max' ? 720 : 360),
+      url: `https://i.ytimg.com/vi/${encodeURIComponent(video.embed.id)}/${file}.jpg`, note: 'YouTube’s own still for this video', posterOf: video.id,
     }, now),
   };
 }
@@ -190,5 +197,11 @@ export function bestInstagramPost<T extends { permalink: string | null; mediaTyp
  * (a platform link or a file), else its main photo.
  */
 export function featuredVisual(media: MediaItem[]): MediaItem | null {
-  return media.find((x) => x.kind === 'video' && (x.embed || x.storagePath || x.url)) ?? heroOf(media);
+  // A video file of ours first (the MP4 plays it), then the still the image
+  // files show. A platform embed leads only when there is no still at all:
+  // the exports can never draw it, so it must not choose their layout.
+  return media.find((x) => x.kind === 'video' && !x.embed && (x.storagePath || x.url))
+    ?? heroOf(media)
+    ?? media.find((x) => x.kind === 'video' && !!x.embed)
+    ?? null;
 }

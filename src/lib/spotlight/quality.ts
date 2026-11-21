@@ -44,7 +44,7 @@ export function heroBox(f: FormatKey, shape: Orientation | null): { w: number; h
     case 'landscape':
       return shape === 'landscape' ? { w: 1056, h: 594 } : { w: 1056, h: 952 };
     default:
-      return { w: 2144, h: 1286 };
+      return { w: 2094, h: 1286 };
   }
 }
 

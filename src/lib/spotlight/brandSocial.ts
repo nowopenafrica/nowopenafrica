@@ -34,6 +34,16 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
+/** Where each picture came from, in words, for the post's evidence line. */
+function mediaSources(p: SpotlightProject): string {
+  const label: Record<string, string> = {
+    business_supplied: 'supplied by the business', listing: 'the owner’s NowOpen listing', direct_url: 'imported from a link',
+    instagram_logo_copy: 'logo copied from the business’s Instagram', platform_link: 'shown from the business’s own public post (not copied)',
+  };
+  const seen = [...new Set(p.media.map((m) => label[m.provenance]).filter(Boolean))];
+  return seen.length ? seen.join('; ') : 'none';
+}
+
 const IG_TAGS = '#NowOpenAfrica #AfricaIsNowOpen #SmallBusiness #ShopLocal';
 const REEL_TAGS = '#AfricaIsNowOpen #NowOpenAfrica #SmallBusiness #ShopLocal';
 const FB_TAGS = '#NowOpenAfrica #ShopLocal';
@@ -104,7 +114,7 @@ export function buildBrandSocialPosts(
     hook: copyText(p.copy, 'headline') || null,
     cta: copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`,
     destination_url: profileUrl,
-    evidence: `Spotlight Studio project ${p.id}. Facts confirmed in the workspace; media supplied by or listed by the business.`,
+    evidence: `Spotlight Studio project ${p.id}. Facts confirmed in the workspace. Media: ${mediaSources(p)}.`,
     status: 'in_review' as const,
     media_urls: [] as string[],
   };

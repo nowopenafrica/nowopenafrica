@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aspectOf, bestInstagramPost, fitFor, linkedVideo, moveMedia, newMedia, orientationOf, pickListingHero, platformStill, reelLink, removeMedia, setFocal, setHero } from './media';
+import { aspectOf, bestInstagramPost, featuredVisual, fitFor, linkedVideo, moveMedia, newMedia, orientationOf, pickListingHero, platformStill, reelLink, removeMedia, setFocal, setHero } from './media';
 
 describe('pickListingHero', () => {
   it('refuses Instagram rows and takes the owner’s own photo', () => {
@@ -86,7 +86,9 @@ describe('platform links', () => {
     const v = linkedVideo('https://youtu.be/dQw4w9WgXcQ')!;
     expect(v.embed?.embedUrl).toContain('controls=0');
     expect(v.width).toBe(1920);
-    expect(platformStill(v)?.url).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg');
+    expect(platformStill(v)?.url).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    expect(platformStill(v)).toMatchObject({ width: 480, height: 360 });
+    expect(platformStill(v, new Date(), 'max', { width: 1280, height: 720 })?.url).toContain('maxresdefault');
   });
   it('an Instagram photo post keeps its 4:5 shape, a Short is tall', () => {
     expect(linkedVideo('https://www.instagram.com/p/C9abcDEF12/')?.height).toBe(1350);
@@ -115,5 +117,25 @@ describe('bestInstagramPost', () => {
   });
   it('is null when nothing has a usable link', () => {
     expect(bestInstagramPost([post('', 'VIDEO', 9)])).toBeNull();
+  });
+});
+
+describe('featuredVisual', () => {
+  const still = newMedia({ role: 'hero', kind: 'image', provenance: 'business_supplied', storagePath: 'h.jpg', width: 2000, height: 1200 });
+  const file = newMedia({ role: 'video', kind: 'video', provenance: 'business_supplied', storagePath: 'v.mp4', width: 1080, height: 1920 });
+  const embed = linkedVideo('https://www.instagram.com/reel/Ddji2iiiHm-/')!;
+  it('a video file of ours leads', () => {
+    expect(featuredVisual([still, embed, file])?.id).toBe(file.id);
+  });
+  it('a platform embed never chooses the layout over a still the files can show', () => {
+    expect(featuredVisual([embed, still])?.id).toBe(still.id);
+  });
+  it('the embed leads only when there is nothing else', () => {
+    expect(featuredVisual([embed])?.id).toBe(embed.id);
+    expect(featuredVisual([])).toBeNull();
+  });
+  it('a Facebook page is not a video', () => {
+    expect(linkedVideo('https://www.facebook.com/somebusiness')).toBeNull();
+    expect(linkedVideo('https://www.facebook.com/somebusiness/videos/1234567890/')).not.toBeNull();
   });
 });

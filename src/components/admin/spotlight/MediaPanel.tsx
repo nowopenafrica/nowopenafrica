@@ -110,7 +110,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     }
     const platform = linkedVideo(url);
     if (platform) {
-      addPlatformVideo(platform, `${note.trim() ? `${note.trim()} · ` : ''}${PLATFORM_NAME[platform.embed?.platform ?? ''] ?? 'Platform'} link`);
+      await addPlatformVideo(platform, `${note.trim() ? `${note.trim()} · ` : ''}${PLATFORM_NAME[platform.embed?.platform ?? ''] ?? 'Platform'} link`);
       setLink('');
       return;
     }
@@ -133,13 +133,23 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   };
 
   /** A platform video plays in the frame; YouTube's own still comes with it for the files. */
-  const addPlatformVideo = (video: MediaItem, noteText: string) => {
+  const addPlatformVideo = async (video: MediaItem, noteText: string) => {
     const v = { ...video, note: noteText };
-    const still = platformStill(v);
+    let still = platformStill(v);
+    if (still) {
+      // Use YouTube's large still only if it really exists (a missing one is a 120×90 placeholder).
+      const max = platformStill(v, new Date(), 'max');
+      const big = max?.url ? await probeUrl(max.url, 'image') : {};
+      if (max && (big.width ?? 0) > 200) still = platformStill(v, new Date(), 'max', { width: big.width!, height: big.height! });
+    }
+    const s = still;
     update((cur) => {
-      const others = cur.media.filter((m) => m.kind !== 'video' || m.id === v.id);
-      const next = [...others, v, ...(still ? [still] : [])];
-      return { media: still && !heroOf(cur.media) ? setHero(next, still.id) : next };
+      // Replace only other PLATFORM videos (and the stills that came with them).
+      // A video file the business supplied stays: the MP4 needs its footage.
+      const gone = new Set(cur.media.filter((m) => m.kind === 'video' && m.embed && m.id !== v.id).map((m) => m.id));
+      const kept = cur.media.filter((m) => !gone.has(m.id) && !(m.posterOf && gone.has(m.posterOf)));
+      const next = [...kept, v, ...(s ? [s] : [])];
+      return { media: s && !heroOf(kept) ? setHero(next, s.id) : next };
     });
     void logEvent(p.id, 'media_added', { kind: 'video', provenance: 'platform_link', url: v.embed?.originalUrl ?? null }).then(({ error }) => {
       if (error) toast.error(`Activity log: ${error.message}`);
@@ -160,7 +170,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
     if (!best || !video) { toast('No recent Instagram post with a usable link.', { icon: 'ℹ️' }); return; }
     const likes = (best as { likeCount?: number | null }).likeCount ?? 0;
     const comments = (best as { commentsCount?: number | null }).commentsCount ?? 0;
-    addPlatformVideo(video, `Best recent Instagram ${/\/p\//.test(best.permalink ?? '') ? 'post' : 'Reel'} · ${count(likes, 'like')}, ${count(comments, 'comment')}`);
+    await addPlatformVideo(video, `Best recent Instagram ${/\/p\//.test(best.permalink ?? '') ? 'post' : 'Reel'} · ${count(likes, 'like')}, ${count(comments, 'comment')}`);
   };
 
   const addListingPhoto = async () => {

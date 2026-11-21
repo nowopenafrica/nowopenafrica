@@ -625,7 +625,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {showHead && wide && <Fit k="standfirst" text={dek} max={36} min={24} x={M} y={H1 + 384} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
         <Question p={p} x={M} y={wide ? H1 + 456 : H1 + 302} w={W - 2 * M} h={wide ? 124 : 124} s={1.2} report={report} maxPx={40} minPx={24} />
         {wide && <OfferList k="offer" items={offers.slice(0, 6)} x={M} y={H1 + 604} w={W - 2 * M} h={128} size={30} minSize={20} columns={2} report={report} />}
-        {wide && <Contacts p={p} x={M} y={H1 + 752} w={W - 2 * M} size={28} limit={4} wrap={false} h={1466 - (H1 + 752) - 20} />}
+        {wide && <Contacts p={p} x={M} y={H1 + 752} w={W - 2 * M} size={26} limit={4} h={1466 - (H1 + 752) - 20} />}
         <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
             <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
