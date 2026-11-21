@@ -75,6 +75,8 @@ export type AdminTabId =
   | 'brand-social'
   // Admin only: sending a spotlight writes brand_social_* rows, which are is_admin()-gated.
   | 'spotlight'
+  // Admin only: private WhatsApp messages and sending as the official number.
+  | 'whatsapp'
   // Admin only: verifying a media owner is a trust decision, and every table behind it is is_admin()-gated.
   | 'media-owners'
   // Admin only: hiding a business's update is a moderation decision, and the

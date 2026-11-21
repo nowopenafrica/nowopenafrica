@@ -151,6 +151,13 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+# WhatsApp Command Centre inbox (send reply, AI draft, templates, media).
+# verify_jwt off because the gateway accepts the public anon key as a JWT; the
+# function resolves the caller with auth.getUser() and requires is_admin().
+[functions.whatsapp-inbox]
+enabled = true
+verify_jwt = false
+
 # Brand social dispatcher. Zoho Flow's report-back carries no Supabase JWT.
 # The function authenticates every caller itself: admin actions re-check
 # is_admin() with the caller's own token, and the Flow callback must present

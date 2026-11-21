@@ -37,8 +37,11 @@ const APP_SECRET = Deno.env.get("META_APP_SECRET") ?? "";
 /** Our own token, echoed back during Meta's one-time subscription handshake. */
 const VERIFY_TOKEN = Deno.env.get("WHATSAPP_VERIFY_TOKEN") ?? "";
 
-/** Both tables that record a WhatsApp send, newest schema first. */
-const LEDGERS = ["onboarding_messages", "onboarding_manual_sends"] as const;
+/**
+ * Every table that records a WhatsApp send. `whatsapp_outbound` holds replies
+ * sent from the Command Centre inbox (20261122010000).
+ */
+const LEDGERS = ["whatsapp_outbound", "onboarding_messages", "onboarding_manual_sends"] as const;
 
 const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
@@ -171,7 +174,7 @@ Deno.serve(async (req) => {
       if (typeof resolved === "string") businessId = resolved;
     }
 
-    const { error } = await db.from("whatsapp_inbound").insert({
+    const row = {
       provider_message_id: msg.messageId,
       from_phone: msg.from,
       sender_name: msg.name,
@@ -179,9 +182,23 @@ Deno.serve(async (req) => {
       reference,
       business_id: businessId,
       received_at: toIso(msg.at) ?? new Date().toISOString(),
-    });
+      message_type: msg.type,
+      media_id: msg.mediaId,
+      media_mime: msg.mediaMime,
+    };
+    let { error } = await db.from("whatsapp_inbound").insert(row);
+    /*
+     * If this function is deployed before migration 20261122010000, the three
+     * media columns do not exist yet. Losing the message over that would be
+     * the worst outcome, so store it without them.
+     */
+    if (error && (error.code === "PGRST204" || error.code === "42703")) {
+      const { message_type: _t, media_id: _m, media_mime: _mm, ...legacy } = row;
+      ({ error } = await db.from("whatsapp_inbound").insert(legacy));
+    }
     // A retry of an event we already stored hits the unique index. Expected.
     if (!error) inboundStored += 1;
+    else if (error.code !== "23505") console.error("whatsapp-webhook: inbound insert failed", error.code, error.message);
   }
 
   /*

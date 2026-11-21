@@ -229,15 +229,23 @@ export interface InboundMessage {
   name: string | null;
   body: string | null;
   at: string | null;
+  /** Meta's message type: text, image, audio, video, document, sticker, ... */
+  type: string | null;
+  /** Media id for image/audio/video/document/sticker; downloadable via Graph for ~30 days. */
+  mediaId: string | null;
+  mediaMime: string | null;
 }
+
+const MEDIA_TYPES = ["image", "audio", "video", "document", "sticker"] as const;
 
 /**
  * Pull inbound messages out of the same webhook body.
  *
  * `statuses` and `messages` arrive through one subscription, so the endpoint
- * handles both. Only text is read: an image or a voice note from an owner is
- * still a real reply, so it is recorded with a null body rather than dropped,
- * because "they wrote in and we ignored it" is the worse failure.
+ * handles both. An image or a voice note is still a real reply, so it is
+ * recorded with its type and media id (and caption as body, when it has one)
+ * rather than dropped, because "they wrote in and we ignored it" is the worse
+ * failure. Button and list replies carry their visible title as body.
  */
 export function parseInboundMessages(body: unknown): InboundMessage[] {
   const out: InboundMessage[] = [];
@@ -270,17 +278,35 @@ export function parseInboundMessages(body: unknown): InboundMessage[] {
         const m = raw as {
           id?: unknown; from?: unknown; timestamp?: unknown;
           type?: unknown; text?: { body?: unknown };
-        };
+          button?: { text?: unknown };
+          interactive?: { button_reply?: { title?: unknown }; list_reply?: { title?: unknown } };
+        } & Record<string, unknown>;
         const messageId = typeof m.id === "string" ? m.id : "";
         const from = typeof m.from === "string" ? m.from : "";
         if (!messageId || !from) continue;
+
+        const type = typeof m.type === "string" ? m.type : null;
+        let mediaId: string | null = null;
+        let mediaMime: string | null = null;
+        let caption: string | null = null;
+        if (type && (MEDIA_TYPES as readonly string[]).includes(type)) {
+          const media = m[type] as { id?: unknown; mime_type?: unknown; caption?: unknown } | undefined;
+          mediaId = typeof media?.id === "string" ? media.id : null;
+          mediaMime = typeof media?.mime_type === "string" ? media.mime_type : null;
+          caption = typeof media?.caption === "string" ? media.caption : null;
+        }
+        const str = (v: unknown) => (typeof v === "string" ? v : null);
 
         out.push({
           messageId,
           from,
           name: names.get(from) ?? null,
-          body: typeof m.text?.body === "string" ? m.text.body : null,
+          body: str(m.text?.body) ?? caption ?? str(m.button?.text)
+            ?? str(m.interactive?.button_reply?.title) ?? str(m.interactive?.list_reply?.title),
           at: m.timestamp == null ? null : String(m.timestamp),
+          type,
+          mediaId,
+          mediaMime,
         });
       }
     }
