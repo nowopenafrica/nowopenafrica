@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, AlertTriangle, CircleDashed, Hand } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { card, hint } from '../spotlight/ui';
-import { describeError, windowOpen } from './api';
+import { describeError, latestTemplateSendResult, windowOpen } from './api';
 import type { SectionId } from './WhatsAppCommandCentre';
 
 interface Probe {
@@ -66,17 +66,17 @@ export default function OverviewView({ onOpen }: { onOpen: (s: SectionId) => voi
         supabase.from('whatsapp_inbound').select('id', { count: 'exact', head: true }).gte('received_at', since),
         supabase.from('whatsapp_outbound').select('status, delivery_status').limit(ROW_CAP),
         supabase.from('whatsapp_publish_items').select('status').limit(ROW_CAP),
-        supabase.from('onboarding_manual_sends').select('failure_code, failure_detail, failure_advice, created_at')
-          .eq('channel', 'whatsapp').eq('delivery_status', 'failed').order('created_at', { ascending: false }).limit(1),
+        latestTemplateSendResult(),
       ]);
       if (!alive) return;
-      const err = threads.error ?? inbound7d.error ?? outbound.error ?? publish.error ?? lastFail.error;
+      const err = threads.error ?? inbound7d.error ?? outbound.error ?? publish.error;
       if (err) { setError(describeError(err)); return; }
+      if (lastFail.error) setError(`Could not read the last template send: ${lastFail.error}`);
       const t = threads.data ?? [];
       const o = outbound.data ?? [];
       const count = <T,>(rows: T[], key: (r: T) => string | null) =>
         rows.reduce<Record<string, number>>((acc, r) => { const k = key(r) ?? 'none'; acc[k] = (acc[k] ?? 0) + 1; return acc; }, {});
-      const lf = (lastFail.data ?? [])[0];
+      const lf = lastFail.row?.delivery_status === 'failed' ? lastFail.row : null;
       setStats({
         capped: t.length >= ROW_CAP || o.length >= ROW_CAP || (publish.data ?? []).length >= ROW_CAP,
         threads: t.length,

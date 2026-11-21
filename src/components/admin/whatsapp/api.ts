@@ -159,6 +159,25 @@ export async function fetchMedia(mediaId: string): Promise<{ url: string | null;
   return { url: URL.createObjectURL(await res.blob()), error: null };
 }
 
+export interface SendResultRow {
+  channel: string; delivery_status: string | null; failure_code: number | null;
+  failure_detail: string | null; failure_advice: string | null; created_at: string;
+}
+
+/**
+ * The newest business-initiated WhatsApp send that has a delivery result.
+ * `onboarding_manual_sends` is not readable directly (grants revoked); the
+ * admin RPC is the only door, as in the Onboarding panel.
+ */
+export async function latestTemplateSendResult(): Promise<{ row: SendResultRow | null; error: string | null }> {
+  const { data, error } = await supabase.rpc('onboarding_manual_sends_list', { p_limit: 200, p_offset: 0 });
+  if (error) return { row: null, error: describeError(error) };
+  const row = ((data ?? []) as SendResultRow[])
+    .filter((r) => r.channel === 'whatsapp' && r.delivery_status)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+  return { row, error: null };
+}
+
 export const SERVICE_WINDOW_MS = 24 * 60 * 60 * 1000;
 export function windowOpen(lastInboundAt: string | null, now = Date.now()): boolean {
   if (!lastInboundAt) return false;

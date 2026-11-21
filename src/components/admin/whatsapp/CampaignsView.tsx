@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { card, hint } from '../spotlight/ui';
-import { describeError, fetchTemplates } from './api';
+import { describeError, fetchTemplates, latestTemplateSendResult } from './api';
 
 interface Gate { label: string; ok: boolean | null; detail: string }
 
@@ -20,14 +20,13 @@ export default function CampaignsView() {
     (async () => {
       const [optIn, lastSend, templates] = await Promise.all([
         supabase.from('whatsapp_threads').select('phone', { count: 'exact', head: true }).eq('marketing_consent', 'opted_in'),
-        supabase.from('onboarding_manual_sends').select('delivery_status, failure_code, created_at')
-          .eq('channel', 'whatsapp').not('delivery_status', 'is', null).order('created_at', { ascending: false }).limit(1),
+        latestTemplateSendResult(),
         fetchTemplates(),
       ]);
       if (!alive) return;
-      const e = optIn.error ?? lastSend.error;
-      if (e) { setError(describeError(e)); return; }
-      const last = (lastSend.data ?? [])[0];
+      if (optIn.error) { setError(describeError(optIn.error)); return; }
+      if (lastSend.error) { setError(lastSend.error); return; }
+      const last = lastSend.row;
       const marketing = (templates.data?.templates ?? []).filter((t) => t.status === 'APPROVED' && t.category === 'MARKETING' && /^nowopen_/.test(t.name));
       setGates([
         {
