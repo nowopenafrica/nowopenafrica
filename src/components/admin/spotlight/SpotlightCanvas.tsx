@@ -16,6 +16,7 @@ import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
 import { displayHeadline, displayIntro, displayOffers } from '../../../lib/spotlight/display';
 import type { LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { shrinkToFit } from '../../../lib/spotlight/fit';
+import { stack } from '../../../lib/spotlight/stack';
 import { SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf } from '../../../lib/spotlight/media';
 import {
@@ -647,44 +648,72 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     );
   } else if (format === 'story' && shape === 'portrait') {
     // Tall picture or Reel: it fills the whole story; the words sit on a white card over its lower part.
-    const C = 48; const CW = W - 2 * C; const CY = 930; const CH = 680;
+    // The card carries the whole spotlight (about, offers, question, contacts) and grows with what there is.
+    const C = 48; const CW = W - 2 * C; const IN = 44; const IW = CW - 2 * IN;
+    const rich = !!(intro || about) || offers.length > 0;
+    const CY = rich ? 740 : 1000; const CH = 1872 - CY;
+    const CTA_H = 110;
+    const st = stack([
+      { key: 'kicker', h: 30 },
+      { key: 'headline', h: 180, min: 130 },
+      { key: 'dek', h: 46, drop: 1, show: !!dek },
+      { key: 'about', h: 150, min: 96, drop: 3, show: !!(intro || about) },
+      { key: 'offers', h: 92, min: 70, drop: 4, show: offers.length > 0 },
+      { key: 'question', h: 104, min: 86, drop: 2, show: !!copyText(p.copy, 'question') },
+      { key: 'contacts', h: 0, flex: true, min: 110 },
+    ], 34, CH - CTA_H - 30, 16);
+    const cSize = 23;
     body = (
       <>
         <Hero {...shared} x={0} y={0} w={W} h={H} radius={0} badge={104} logoTop={270} />
         <Abs x={C} y={CY} w={CW} h={CH} style={{ background: '#ffffff', border: RING, borderRadius: 20, overflow: 'hidden' }}>
-          <Kicker p={p} x={44} y={36} w={CW - 88} size={20} />
-          {showHead && <Fit k="headline" text={headline} max={150} min={52} x={44} y={84} w={CW - 88} h={200} align="center" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
-          <Question p={p} x={44} y={300} w={CW - 88} h={110} s={1.1} report={report} maxPx={38} minPx={24} />
-          <Contacts p={p} x={44} y={430} w={CW - 88} size={23} limit={4} h={72} />
-          <Abs x={44} y={524} w={CW - 88} h={110} style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+          <Kicker p={p} x={IN} y={st.kicker.y} w={IW} size={20} />
+          {showHead && <Fit k="headline" text={headline} max={150} min={52} x={IN} y={st.headline.y} w={IW} h={st.headline.h} align="center" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+          {st.dek && <Fit k="standfirst" text={dek} max={30} min={20} x={IN} y={st.dek.y} w={IW} h={st.dek.h} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
+          {st.about && <Fit k="about" text={intro || about} max={30} min={18} x={IN} y={st.about.y} w={IW} h={st.about.h} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.4 }} />}
+          {st.offers && <OfferList k="offer" items={offers.slice(0, 6)} x={IN} y={st.offers.y} w={IW} h={st.offers.h} size={26} minSize={18} columns={2} report={report} />}
+          {st.question && <Question p={p} x={IN} y={st.question.y} w={IW} h={st.question.h} s={1.05} report={report} maxPx={34} minPx={22} />}
+          <Contacts p={p} x={IN} y={st.contacts.y} w={IW} size={cSize} wrap={false} limit={Math.max(1, Math.min(6, Math.floor((st.contacts.h + cSize * 0.5) / (cSize * 1.6))))} h={st.contacts.h} />
+          <Abs x={IN} y={CH - CTA_H - 22} w={IW} h={CTA_H} style={{ display: 'flex', alignItems: 'center', gap: 22, borderTop: RING, paddingTop: 12, boxSizing: 'border-box' }}>
             <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
-              <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
-              <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
-                <Lockup size={26} hub="#ffffff" />
+              <div style={{ fontSize: 28, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
+              <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 14 }}>
+                <Lockup size={24} hub="#ffffff" />
                 <span style={{ fontSize: 19, color: BLUE, fontWeight: 700 }}>{profileUrl ? profileLabel(profileUrl) : 'Open for business'}</span>
               </div>
             </div>
-            <Qr qr={qr} size={106} hints={hints} />
+            <Qr qr={qr} size={96} hints={hints} />
           </Abs>
         </Abs>
       </>
     );
   } else if (format === 'story') {
-    // Square or wide picture: edge to edge at the top at its own shape, the story beneath it.
+    // Square or wide picture: edge to edge at the top at its own shape, the whole spotlight beneath it.
     const M = 72;
-    const H1 = shape === 'landscape' ? 608 : 900;
-    const wide = H1 < 900;
+    const H1 = shape === 'landscape' ? 560 : 760;
+    const wide = shape === 'landscape';
+    const CTA_Y = 1600; const FOOT_Y = 1764;
+    const st = stack([
+      { key: 'kicker', h: 32 },
+      { key: 'headline', h: wide ? 230 : 180, min: 130 },
+      { key: 'dek', h: 46, drop: 1, show: !!dek },
+      { key: 'about', h: 160, min: 100, drop: 3, show: !!(intro || about) },
+      { key: 'offers', h: 96, min: 72, drop: 4, show: offers.length > 0 },
+      { key: 'question', h: 112, min: 90, drop: 2, show: !!copyText(p.copy, 'question') },
+      { key: 'contacts', h: 0, flex: true, min: 110 },
+    ], H1 + 34, CTA_Y - 24, 16);
+    const cSize = 25;
     body = (
       <>
         <Hero {...shared} x={0} y={0} w={W} h={H1} radius={0} badge={104} logoTop={270} />
-        <Kicker p={p} x={M} y={H1 + 38} w={W - 2 * M} size={22} />
-        {showHead && <Fit k="headline" text={headline} max={180} min={56} x={M} y={H1 + 86} w={W - 2 * M} h={wide ? 286 : 196} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
-        {showHead && wide && <Fit k="standfirst" text={dek} max={36} min={24} x={M} y={H1 + 384} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
-        <Question p={p} x={M} y={wide ? H1 + 456 : H1 + 302} w={W - 2 * M} h={wide ? 124 : 124} s={1.2} report={report} maxPx={40} minPx={24} />
-        {!wide && <Contacts p={p} x={M} y={H1 + 446} w={W - 2 * M} size={25} limit={4} h={1466 - (H1 + 446) - 18} />}
-        {wide && <OfferList k="offer" items={offers.slice(0, 6)} x={M} y={H1 + 604} w={W - 2 * M} h={128} size={30} minSize={20} columns={2} report={report} />}
-        {wide && <Contacts p={p} x={M} y={H1 + 752} w={W - 2 * M} size={26} limit={4} h={1466 - (H1 + 752) - 20} />}
-        <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
+        <Kicker p={p} x={M} y={st.kicker.y} w={W - 2 * M} size={22} />
+        {showHead && <Fit k="headline" text={headline} max={170} min={56} x={M} y={st.headline.y} w={W - 2 * M} h={st.headline.h} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+        {st.dek && <Fit k="standfirst" text={dek} max={34} min={22} x={M} y={st.dek.y} w={W - 2 * M} h={st.dek.h} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
+        {st.about && <Fit k="about" text={intro || about} max={32} min={19} x={M} y={st.about.y} w={W - 2 * M} h={st.about.h} report={report} style={{ fontFamily: SANS, color: INK, lineHeight: 1.4 }} />}
+        {st.offers && <OfferList k="offer" items={offers.slice(0, 6)} x={M} y={st.offers.y} w={W - 2 * M} h={st.offers.h} size={28} minSize={19} columns={2} report={report} />}
+        {st.question && <Question p={p} x={M} y={st.question.y} w={W - 2 * M} h={st.question.h} s={1.1} report={report} maxPx={38} minPx={24} />}
+        <Contacts p={p} x={M} y={st.contacts.y} w={W - 2 * M} size={cSize} wrap={false} limit={Math.max(1, Math.min(6, Math.floor((st.contacts.h + cSize * 0.5) / (cSize * 1.6))))} h={st.contacts.h} />
+        <Abs x={M} y={CTA_Y} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
             <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
             <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -694,7 +723,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
           </div>
           <Qr qr={qr} size={106} hints={hints} />
         </Abs>
-        <Abs x={0} y={1620} w={W} h={300} style={{ background: SURFACE, borderTop: RING, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 54, boxSizing: 'border-box' }}>
+        <Abs x={0} y={FOOT_Y} w={W} h={H - FOOT_Y} style={{ background: SURFACE, borderTop: RING, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
           <Lockup size={40} hub={SURFACE} />
         </Abs>
       </>

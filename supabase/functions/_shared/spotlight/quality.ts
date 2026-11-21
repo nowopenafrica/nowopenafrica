@@ -49,7 +49,7 @@ export function heroBox(f: FormatKey, shape: Orientation | null): { w: number; h
       return shape === 'portrait' || shape === 'square' ? { w: 480, h: 560 } : { w: 960, h: 418 };
     case 'story':
       if (shape === 'portrait') return { w: 1080, h: 1920 };
-      return shape === 'landscape' ? { w: 1080, h: 608 } : { w: 1080, h: 900 };
+      return shape === 'landscape' ? { w: 1080, h: 560 } : { w: 1080, h: 760 };
     case 'landscape':
       return shape === 'landscape' ? { w: 1056, h: 594 } : { w: 1056, h: 952 };
     default:

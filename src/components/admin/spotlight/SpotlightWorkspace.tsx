@@ -16,6 +16,8 @@ import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/sp
 import { scoreSpotlight } from '../../../lib/spotlight/quality';
 import { loadListing } from '../../../lib/spotlight/research';
 import { resolveLiveInstagramFull, type LiveSource } from '../../../lib/spotlight/liveInstagram';
+import { hasContact } from '../../../lib/spotlight/facts';
+import { refreshContacts } from './contactRefresh';
 import { isConflict, loadProject, saveProject, urlForMedia, type EditableFields } from '../../../lib/spotlight/store';
 import { heroOf, STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
 import CopyPanel from './CopyPanel';
@@ -137,6 +139,20 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   }, [igKey]);
 
   const loaded = project !== null;
+  // Contact details fetched by themselves: once, when a spotlight opens with none.
+  const autoFetched = useRef<string | null>(null);
+  useEffect(() => {
+    const cur = projectRef.current;
+    if (!cur || autoFetched.current === cur.id) return;
+    autoFetched.current = cur.id;
+    // Only drafts and spotlights waiting for review: any change to an approved one sends it back to draft,
+    // and nobody asked for that by opening it. "Fetch contact details" in Facts still works on any spotlight.
+    if (hasContact(cur.facts) || cur.design.contactsFetchedAt) return;
+    if (cur.status !== 'draft' && cur.status !== 'needs_review' && cur.status !== 'researching') return;
+    void refreshContacts(cur, update).then((r) => {
+      if (r.filled.length) toast.success(`Contact details found and added: ${r.filled.join(', ')}.`, { duration: 6000 });
+    });
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
   // ── preview width follows the column ──
   useEffect(() => {
     const el = stage.current;

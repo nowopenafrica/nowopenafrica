@@ -3,13 +3,15 @@
  * ticked facts reach the writer or the layout.
  */
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Circle, ExternalLink, Link2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { AlertTriangle, CheckCircle2, Circle, ExternalLink, Link2, Loader2, RefreshCw } from 'lucide-react';
 import {
   confirmFromSource, sameName, setFact, setListFact, toggleConfirmed,
 } from '../../../lib/spotlight/facts';
 import {
   FACT_LABEL, SOURCE_LABEL, TEXT_FACT_KEYS, type SpotlightFacts, type TextFactKey,
 } from '../../../lib/spotlight/types';
+import { refreshContacts } from './contactRefresh';
 import type { WorkspaceContext } from './SpotlightWorkspace';
 import { area, btnSmall, card, hint, input, panelTitle } from './ui';
 
@@ -27,6 +29,14 @@ export default function FactsPanel({ ctx }: { ctx: WorkspaceContext }) {
   const set = (next: SpotlightFacts, coalesce?: string) => update({ facts: next }, { coalesce });
   const mismatch = listing && p.design.igName && !sameName(p.design.igName, listing.name);
   const unconfirmed = Object.values(facts).filter((f) => f && !f.confirmed).length;
+  const [fetching, setFetching] = useState(false);
+  const fetchContacts = async () => {
+    setFetching(true);
+    const r = await refreshContacts(p, update);
+    setFetching(false);
+    if (r.filled.length) toast.success(`Added: ${r.filled.join(', ')}.`);
+    else toast(r.problems.length ? `Nothing new found. ${r.problems.join(' ')}` : 'Nothing new found: every field they publish is already here.', { icon: 'ℹ️', duration: 7000 });
+  };
 
   return (
     <div className="space-y-3">
@@ -58,6 +68,12 @@ export default function FactsPanel({ ctx }: { ctx: WorkspaceContext }) {
         <div className="flex items-center justify-between gap-2 mb-2">
           <h3 className={panelTitle}>Facts</h3>
           <span className={hint}>{unconfirmed ? `${unconfirmed} not confirmed` : 'All confirmed'}</span>
+        </div>
+        <div className="mb-2">
+          <button type="button" className={btnSmall} disabled={fetching} onClick={() => void fetchContacts()}>
+            {fetching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} Fetch contact details
+          </button>
+          <span className={`${hint} ml-2`}>Fills empty fields from their listing, Instagram and website; never overwrites.{p.status === 'approved' || p.status === 'exported' ? ' Adding anything sends an approved spotlight back to draft.' : ''}</span>
         </div>
         <p className={`${hint} mb-3`}>Tick a fact once you have checked it. Unticked facts are not printed and are not given to the writer.</p>
         <div className="flex flex-wrap gap-2 mb-3">

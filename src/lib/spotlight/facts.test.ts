@@ -142,3 +142,15 @@ describe('readBio', () => {
     expect(b).toEqual({ phone: null, email: null, whatsapp: null, location: null, services: [] });
   });
 });
+
+describe('WhatsApp links in the website field', () => {
+  it('reads them as the WhatsApp number, not a website', async () => {
+    const { whatsappFromLink, factsFromResearch } = await import('./facts');
+    expect(whatsappFromLink('https://wa.me/2348037023785')).toBe('+2348037023785');
+    expect(whatsappFromLink('https://api.whatsapp.com/send?phone=2348012345678&text=hi')).toBe('+2348012345678');
+    expect(whatsappFromLink('https://example.com')).toBeNull();
+    const f = factsFromResearch({ instagram: null, website: null, listing: { id: 'x', name: 'Shop', website: 'https://wa.me/2348037023785' } as never });
+    expect(f.website).toBeUndefined();
+    expect(f.whatsapp?.value).toBe('+2348037023785');
+  });
+});

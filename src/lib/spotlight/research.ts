@@ -8,7 +8,7 @@
  */
 import { buildInstagramCandidate, type InstagramProfile } from '../instagramCandidate';
 import { supabase } from '../supabase';
-import { LISTING_SELECT, profileUrlFor, type IgResult, type ListingRow, type PageResult } from './facts';
+import { LISTING_SELECT, ownWordsFacts, profileUrlFor, type IgResult, type ListingRow, type PageResult } from './facts';
 import type { GalleryRow } from './media';
 
 export interface Research {
@@ -36,7 +36,36 @@ export async function loadGallery(businessId: string): Promise<{ rows: GalleryRo
   return { rows: (data ?? []) as GalleryRow[], error: error?.message ?? null };
 }
 
+/**
+ * The same server research the public page and the Autopilot use: the
+ * listing (exact handle match), the Instagram profile and recent posts, the
+ * website AND its Contact page. Staff are not limited. Null when it fails, so
+ * the older path below still runs.
+ */
+async function serverResearch(handle: string | null, opts: { website?: string | null; businessId?: string | null }): Promise<Research | null> {
+  const { data, error } = await supabase.functions.invoke('spotlight-public', {
+    body: { action: 'research', handle: handle || undefined, website: opts.website || undefined, businessId: opts.businessId || undefined },
+  });
+  if (error || !data?.ok) return null;
+  const problems: string[] = [...((data.problems ?? []) as string[])];
+  let listing = (data.listing ?? null) as ListingRow | null;
+  if (listing?.id) {
+    const full = await loadListing(listing.id);
+    if (full.listing) listing = full.listing;
+  }
+  let gallery: GalleryRow[] = [];
+  if (listing) {
+    const g = await loadGallery(listing.id);
+    if (g.error) problems.push(`Listing photos: ${g.error}`);
+    gallery = g.rows;
+  }
+  const ig = (data.instagram ?? null) as IgResult | null;
+  return { handle: ig?.handle ?? handle ?? '', instagram: ig, website: (data.website ?? null) as PageResult | null, listing, gallery, problems };
+}
+
 export async function research(handle: string, opts: { website?: string | null; businessId?: string | null } = {}): Promise<Research> {
+  const viaServer = await serverResearch(handle, opts);
+  if (viaServer && (viaServer.instagram || viaServer.listing || viaServer.website)) return viaServer;
   const problems: string[] = [];
 
   let instagram: IgResult | null = null;
@@ -124,4 +153,15 @@ export async function nextIssue(): Promise<number | null> {
   let max = 0;
   for (const r of (data ?? []) as Array<{ design: { issue?: number } | null }>) max = Math.max(max, Number(r.design?.issue ?? 0) || 0);
   return max + 1;
+}
+
+/**
+ * Contact details for an existing spotlight: re-read the business and fill
+ * only what is empty. Used automatically when a spotlight opens with no
+ * contact details, and by "Fetch contact details" in Facts.
+ */
+export async function freshFacts(p: { instagramHandle: string | null; websiteUrl: string | null; businessId: string | null }) {
+  const r = await serverResearch(p.instagramHandle, { website: p.websiteUrl, businessId: p.businessId });
+  if (!r) return { facts: null, problems: ['The business could not be read just now.'] };
+  return { facts: ownWordsFacts({ instagram: r.instagram, website: r.website, listing: r.listing }), problems: r.problems };
 }

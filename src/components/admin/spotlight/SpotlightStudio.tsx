@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { AlertTriangle, Loader2, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../../ConfirmDialog';
-import { confirmedFacts, factsFromResearch, handleFromInput } from '../../../lib/spotlight/facts';
+import { confirmedFacts, handleFromInput, ownWordsFacts } from '../../../lib/spotlight/facts';
 import { guardCopy, rulesCopy } from '../../../lib/spotlight/writer';
 import { bestInstagramPost, linkedVideo, pickListingHero, platformStill } from '../../../lib/spotlight/media';
 import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
@@ -190,7 +190,8 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
       return;
     }
     setBusy('Checking the listing…');
-    const facts = factsFromResearch({ instagram: r.instagram, website: r.website, listing: r.listing });
+    // What the business states about itself comes in ticked (contacts print straight away); untick anything wrong.
+    const facts = ownWordsFacts({ instagram: r.instagram, website: r.website, listing: r.listing });
     const hero = pickListingHero(r.gallery, r.listing);
     // The brand's best recent Instagram post (videos and Reels first) plays in the frame from Instagram.
     const best = bestInstagramPost(r.instagram?.profile?.media ?? []);

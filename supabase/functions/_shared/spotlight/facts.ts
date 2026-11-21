@@ -201,6 +201,12 @@ export function factsFromResearch(input: {
     if (confirmed) put(out, 'bio', listing.about ?? listing.description ?? listing.tagline, 'listing', true, u);
   }
 
+  // A WhatsApp chat link is a phone number, not a website: businesses often put wa.me/... in their website field.
+  const wa = whatsappFromLink(out.website?.value as string | undefined);
+  if (wa && out.website) {
+    if (!out.whatsapp) out.whatsapp = { ...out.website, value: wa };
+    delete out.website;
+  }
   return out;
 }
 
@@ -363,4 +369,36 @@ export function ownWordsFacts(r: { instagram: IgResult | null; website: PageResu
     out.bio = { ...bio, value: text };
   }
   return out;
+}
+
+/** The contact fields a spotlight prints, in the order they matter. */
+export const CONTACT_KEYS = ['phone', 'whatsapp', 'email', 'address', 'hours', 'website', 'instagram'] as const;
+
+export const hasContact = (facts: SpotlightFacts): boolean =>
+  CONTACT_KEYS.some((k) => k !== 'website' && k !== 'instagram' && !!clean((facts as Record<string, { value?: unknown } | undefined>)[k]?.value));
+
+/**
+ * Fill the empty facts of a spotlight from a fresh read of the business.
+ * Never overwrites: anything already there, typed or confirmed by an editor,
+ * stays exactly as it is. Returns the merged facts and the keys it filled.
+ */
+export function fillMissingFacts(current: SpotlightFacts, fresh: SpotlightFacts): { facts: SpotlightFacts; filled: string[] } {
+  const out: SpotlightFacts = { ...current };
+  const filled: string[] = [];
+  for (const [k, v] of Object.entries(fresh) as Array<[keyof SpotlightFacts, SpotlightFacts[keyof SpotlightFacts]]>) {
+    if (!v) continue;
+    const have = (current as Record<string, { value?: unknown } | undefined>)[k]?.value;
+    const empty = Array.isArray(have) ? have.length === 0 : !clean(have);
+    if (!empty) continue;
+    (out as Record<string, unknown>)[k] = v;
+    filled.push(String(k));
+  }
+  return { facts: out, filled };
+}
+
+/** "https://wa.me/2348037023785" or api.whatsapp.com/send?phone=... → "+2348037023785". */
+export function whatsappFromLink(raw: string | null | undefined): string | null {
+  const v = String(raw ?? '').trim();
+  const m = v.match(/^(?:https?:\/\/)?(?:www\.)?(?:wa\.me\/|api\.whatsapp\.com\/send\/?\?(?:.*&)?phone=|whatsapp\.com\/send\/?\?(?:.*&)?phone=)\+?(\d{8,15})/i);
+  return m ? `+${m[1]}` : null;
 }

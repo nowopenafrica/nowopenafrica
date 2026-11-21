@@ -64,23 +64,32 @@ export async function readWebsite(raw: string) {
   let products = [...parsed.details.owned.products];
   const pages = [page.finalUrl];
 
-  // Contact details often live one click away. Read the site's own Contact page too (same site, same robots rules).
-  const missing = () => !candidate.address || !(candidate.phone || facts.phones.length) || !facts.openingHours;
+  // Contact details often live one click away: the site's homepage (when the link was a deeper page, such as a
+  // product) and its own Contact page. Same site, same robots rules, at most two more pages.
+  const missing = () => !candidate.address || !(candidate.phone || facts.phones.length) || !candidate.email || !facts.openingHours;
+  const absorb = (html: string, url: string) => {
+    const more = parseWebsitePage(html, url);
+    const c = (more.candidate ?? {}) as Record<string, unknown>;
+    for (const k of ["address", "city", "phone", "email", "category", "name"]) if (!candidate[k] && c[k]) candidate[k] = c[k];
+    for (const ph of more.details.facts.phones) if (!facts.phones.includes(ph)) facts.phones.push(ph);
+    if (!facts.whatsapp) facts.whatsapp = more.details.facts.whatsapp;
+    if (!facts.openingHours) facts.openingHours = more.details.facts.openingHours;
+    if (!services.length) services = more.details.owned.services;
+    if (!products.length) products = more.details.owned.products;
+    pages.push(url);
+  };
+  const allowed = (u: string) => robotsAllowUrl(robots.ok ? robots.body : "", u, WEBSITE_USER_AGENT).allow;
+  let linksFrom = { body: page.body, url: page.finalUrl };
+  const home = new URL("/", page.finalUrl).href;
+  if (missing() && home !== page.finalUrl && checkFetchUrl(home).safe && allowed(home)) {
+    const h = await fetchText(home, WEBSITE_FETCH_TIMEOUT_MS, WEBSITE_MAX_BYTES);
+    if (h.ok) { absorb(h.body, h.finalUrl); linksFrom = { body: h.body, url: h.finalUrl }; }
+  }
   if (missing()) {
-    const next = contactPageUrl(page.body, page.finalUrl);
-    if (next && robotsAllowUrl(robots.ok ? robots.body : "", next, WEBSITE_USER_AGENT).allow) {
+    const next = contactPageUrl(linksFrom.body, linksFrom.url);
+    if (next && !pages.includes(next) && allowed(next)) {
       const extra = await fetchText(next, WEBSITE_FETCH_TIMEOUT_MS, WEBSITE_MAX_BYTES);
-      if (extra.ok) {
-        const more = parseWebsitePage(extra.body, extra.finalUrl);
-        const c = (more.candidate ?? {}) as Record<string, unknown>;
-        for (const k of ["address", "city", "phone", "email", "category", "name"]) if (!candidate[k] && c[k]) candidate[k] = c[k];
-        for (const ph of more.details.facts.phones) if (!facts.phones.includes(ph)) facts.phones.push(ph);
-        if (!facts.whatsapp) facts.whatsapp = more.details.facts.whatsapp;
-        if (!facts.openingHours) facts.openingHours = more.details.facts.openingHours;
-        if (!services.length) services = more.details.owned.services;
-        if (!products.length) products = more.details.owned.products;
-        pages.push(extra.finalUrl);
-      }
+      if (extra.ok) absorb(extra.body, extra.finalUrl);
     }
   }
   // Facts and the NAMES of services/products only: authored copy, logos and photos are the business's, not ours.

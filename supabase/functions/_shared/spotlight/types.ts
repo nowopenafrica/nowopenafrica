@@ -139,6 +139,8 @@ export interface SpotlightDesign {
   reelUrl?: string | null;
   /** The name the Instagram account gave, kept to catch a handle that belongs to someone else. */
   igName?: string | null;
+  /** When contact details were last fetched automatically (so it runs once, not on every open). */
+  contactsFetchedAt?: string | null;
 }
 
 export interface SpotlightQuality {
