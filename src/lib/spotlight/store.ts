@@ -109,7 +109,8 @@ export async function findDuplicates(handle: string | null, businessId: string |
 }
 
 export function publicUrl(path: string): string {
-  if (/^https?:\/\//.test(path) || path.startsWith('/')) return path;
+  // Absolute addresses pass through: http(s), and data:/blob: pictures held in memory for an export.
+  if (/^(https?:\/\/|data:|blob:)/.test(path) || path.startsWith('/')) return path;
   return supabase.storage.from(SPOTLIGHT_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 

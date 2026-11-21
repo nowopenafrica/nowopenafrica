@@ -8,7 +8,7 @@
  * a phone number in a two-year-old caption is evidence, not a fact.
  */
 import { readCaptions } from '../instagramCaptions';
-import { profileUrl } from '../studio';
+import { profileUrl } from '../profileUrl';
 import type { Fact, FactSource, SpotlightFacts, TextFactKey } from './types';
 
 export interface IgMedia { caption: string | null; permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null; timestamp?: string | null }
@@ -322,6 +322,37 @@ export function readBio(raw: string | null | undefined): BioFindings {
         .filter((x) => x.length >= 2 && x.length <= 30 && !/\d{4,}|@|https?:|www\./i.test(x));
       if (items.length >= 2 && items.length <= 10) out.services = items;
     }
+  }
+  return out;
+}
+
+/** Facts from a business's own posts are used only for marked lists and contact details. */
+const CAPTION_KEYS = new Set<string>(['phone', 'whatsapp', 'email', 'services', 'products']);
+
+/**
+ * What a business states about itself, ready to print without an editor
+ * ticking each fact: the public Spotlight page and the Spotlight Autopilot.
+ * Every fact is the business's own (listing, Instagram profile, website, its
+ * posts' contact details and marked lists), so each is marked confirmed; a
+ * reviewer still checks the whole spotlight before anything is published.
+ */
+export function ownWordsFacts(r: { instagram: IgResult | null; website: PageResult | null; listing: ListingRow | null }): SpotlightFacts {
+  const f = factsFromResearch(r);
+  const out: SpotlightFacts = {};
+  for (const [k, v] of Object.entries(f) as Array<[keyof SpotlightFacts, SpotlightFacts[keyof SpotlightFacts]]>) {
+    if (!v) continue;
+    // From their own posts, only marked lists and contact details (and only when nothing better has them: ranking already ensures that).
+    if (v.source === 'caption' && !CAPTION_KEYS.has(k)) continue;
+    (out as Record<string, unknown>)[k] = { ...v, confirmed: true };
+  }
+  // An Instagram bio is written for Instagram: drop its emoji and the address (printed on its own line).
+  const bio = out.bio;
+  if (bio && bio.source === 'instagram') {
+    let text = String(bio.value);
+    const addr = out.address ? String(out.address.value) : '';
+    if (addr) text = text.split(addr).join(' ');
+    text = text.replace(/\p{Extended_Pictographic}/gu, ' ').replace(/\uFE0F/g, '').replace(/\s+/g, ' ').trim();
+    out.bio = { ...bio, value: text };
   }
   return out;
 }

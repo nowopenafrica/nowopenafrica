@@ -196,3 +196,14 @@ verify_jwt = true
 [functions.spotlight-public]
 enabled = true
 verify_jwt = true
+
+# The two autopilots run from pg_cron (tick_autopilot). verify_jwt admits the
+# anon key the tick sends; the real gate is x-automation-key, which both
+# functions check and fail closed on.
+[functions.spotlight-autopilot]
+enabled = true
+verify_jwt = true
+
+[functions.instagram-autopilot]
+enabled = true
+verify_jwt = true

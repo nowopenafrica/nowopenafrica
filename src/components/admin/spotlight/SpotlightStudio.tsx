@@ -13,6 +13,7 @@ import { bestInstagramPost, linkedVideo, pickListingHero, platformStill } from '
 import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
 import { createProject, deleteProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
 import { DEFAULT_DESIGN, heroOf, STATUS_LABEL, type SpotlightProject, type SpotlightStatus } from '../../../lib/spotlight/types';
+import AutopilotView from './AutopilotView';
 import SpotlightWorkspace from './SpotlightWorkspace';
 import { btnPrimary, btnQuiet, card, hint, input, label, STATUS_TONE } from './ui';
 
@@ -30,7 +31,25 @@ export default function SpotlightStudio() {
   };
 
   if (openId) return <SpotlightWorkspace id={openId} onClose={() => open(null)} onOpen={open} />;
-  return <SpotlightList onOpen={open} />;
+  const view = params.get('view') === 'autopilot' ? 'autopilot' : 'list';
+  const setView = (v: 'list' | 'autopilot') => {
+    const next = new URLSearchParams(params);
+    if (v === 'autopilot') next.set('view', 'autopilot'); else next.delete('view');
+    setParams(next, { replace: true });
+  };
+  return (
+    <div className="space-y-4">
+      <div role="tablist" className="inline-flex rounded-xl border border-gray-200 dark:border-gray-700 p-1 bg-white dark:bg-gray-900">
+        {([['list', 'All spotlights'], ['autopilot', 'Autopilot']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}
+            className={`px-4 min-h-[40px] rounded-lg text-sm font-semibold ${view === k ? 'bg-blue-600 text-white' : 'text-gray-700 dark:text-gray-200'}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {view === 'autopilot' ? <AutopilotView onOpen={open} /> : <SpotlightList onOpen={open} />}
+    </div>
+  );
 }
 
 function SpotlightList({ onOpen }: { onOpen: (id: string) => void }) {

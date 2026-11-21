@@ -35,14 +35,18 @@ export function newMedia(p: {
  * is recorded as the owner. Imported, Wikidata, stock and Instagram imagery
  * are refused: none of it is the business's own picture to republish.
  */
+/** A video file by its address (galleries hold owners' uploaded clips next to their photos). */
+export const isVideoFile = (url: string | null | undefined): boolean => /\.(mp4|m4v|mov|webm|ogv)(\?|#|$)/i.test(String(url ?? ''));
+
 export function pickListingHero(
   gallery: GalleryRow[],
   listing: { image_url: string | null; image_source: string | null } | null,
 ): MediaItem | null {
+  // A photo, never a clip: a video in an <img> slot draws nothing and breaks the image capture.
   const g = gallery.find((r) => r.content_status === 'owner_confirmed' && r.image_url
-    && !isInstagram(r.image_url) && !isStockPlaceholder(r.image_url));
+    && !isInstagram(r.image_url) && !isStockPlaceholder(r.image_url) && !isVideoFile(r.image_url));
   if (g) return newMedia({ role: 'hero', kind: 'image', provenance: 'listing', url: g.image_url, note: 'Owner’s own listing photo' });
-  if (listing?.image_url && listing.image_source === 'owner' && !isStockPlaceholder(listing.image_url) && !isInstagram(listing.image_url)) {
+  if (listing?.image_url && listing.image_source === 'owner' && !isStockPlaceholder(listing.image_url) && !isInstagram(listing.image_url) && !isVideoFile(listing.image_url)) {
     return newMedia({ role: 'hero', kind: 'image', provenance: 'listing', url: listing.image_url, note: 'Owner’s own cover photo' });
   }
   return null;

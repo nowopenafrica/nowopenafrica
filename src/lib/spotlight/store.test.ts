@@ -34,3 +34,11 @@ describe('spotlightPath', () => {
     expect(spotlightPath('p1', 'My Photo (1).JPG')).toMatch(/^spotlight\/p1\/[a-z0-9]+-my-photo-1-.jpg$/);
   });
 });
+
+describe('publicUrl with in-memory pictures', () => {
+  it('passes data: and blob: addresses through untouched', async () => {
+    const { publicUrl } = await import('./store');
+    expect(publicUrl('data:image/jpeg;base64,AAAA')).toBe('data:image/jpeg;base64,AAAA');
+    expect(publicUrl('blob:http://localhost/abc')).toBe('blob:http://localhost/abc');
+  });
+});

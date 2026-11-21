@@ -50,6 +50,7 @@ const GUARDS = [
   { name: 'self-category', file: 'sync-self-category.mjs', args: ['--check'] },
   { name: 'wa-link', file: 'sync-wa-link.mjs', args: ['--check'] },
   { name: 'brand-social', file: 'sync-brand-social.mjs', args: ['--check'] },
+  { name: 'spotlight-edge', file: 'sync-spotlight-edge.mjs', args: ['--check'] },
   { name: 'edge-syntax', file: 'check-edge-syntax.mjs', args: [] },
   { name: 'migrations', file: 'check-migrations.mjs', args: [] },
   { name: 'placements', file: 'check-placement-sql.mjs', args: [] },

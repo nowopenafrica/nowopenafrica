@@ -146,3 +146,16 @@ describe('featuredVisual', () => {
     expect(linkedVideo('https://www.facebook.com/somebusiness/videos/1234567890/')).not.toBeNull();
   });
 });
+
+describe('pickListingHero and video files', () => {
+  it('never picks an uploaded clip as the main photo', async () => {
+    const { pickListingHero, isVideoFile } = await import('./media');
+    expect(isVideoFile('https://x.supabase.co/storage/v1/object/public/business-images/a/content-1.mp4')).toBe(true);
+    expect(isVideoFile('https://x.supabase.co/a/photo.webp')).toBe(false);
+    const hero = pickListingHero([
+      { id: '1', image_url: 'https://x.supabase.co/a/content-1.mp4', content_status: 'owner_confirmed', source_type: null },
+      { id: '2', image_url: 'https://x.supabase.co/a/photo.jpg', content_status: 'owner_confirmed', source_type: null },
+    ], null);
+    expect(hero?.url).toBe('https://x.supabase.co/a/photo.jpg');
+  });
+});

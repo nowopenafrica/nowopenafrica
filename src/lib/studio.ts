@@ -1,4 +1,3 @@
-import { Business } from '../types';
 import { ensureTypefacesReady } from './design/typefaces';
 
 // qrcode, html-to-image and jspdf are imported DYNAMICALLY, inside the three
@@ -13,16 +12,9 @@ import { ensureTypefacesReady } from './design/typefaces';
 // the library loads on the first export, by which time the user has clicked a
 // button and expects a moment's work.
 
-// Brand materials always show the production brand domain (never localhost/a
-// preview URL) so a printed QR/card points at the real live profile.
-export const BRAND_ORIGIN = 'https://www.nowopenafrica.com';
-
-// The public, always-live profile URL an asset points to. This is the heart of
-// the "Live Brand Kit": print once, and the destination stays current forever.
-// Uses the business's brand name (username) → nowopenafrica.com/<brandname>.
-export function profileUrl(business: Pick<Business, 'id' | 'username'>): string {
-  return business.username ? `${BRAND_ORIGIN}/${business.username}` : `${BRAND_ORIGIN}/businesses/${business.id}`;
-}
+// The live profile URL and the brand origin live in an import-free module so the
+// Spotlight builder can share them with the edge functions.
+export { BRAND_ORIGIN, profileUrl } from './profileUrl';
 
 // A high-error-correction QR (so a logo can sit in the middle later) as a PNG
 // data URL, ready to drop into an <img> or download.
@@ -65,12 +57,20 @@ async function waitForAssets(node: HTMLElement) {
   await ensureTypefacesReady();
 
   // Every <img> inside the node fully decoded.
+  //
+  // A picture that already FAILED is `complete` with naturalWidth 0, and its
+  // error event has already fired: waiting for load/error on it hung the
+  // capture for ever (found 2026-11-21 when a bulk MP4 stopped on one broken
+  // image). Finished means finished, loaded or not. Lazy pictures off-screen
+  // never start, so they are told to load now; and nothing waits past 10 s.
   const imgs = Array.from(node.querySelectorAll('img'));
   await Promise.all(
     imgs.map((img) => {
-      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      if (img.loading === 'lazy') img.loading = 'eager';
+      if (img.complete) return Promise.resolve();
       return new Promise<void>((resolve) => {
-        const done = () => resolve();
+        const timer = setTimeout(resolve, 10_000);
+        const done = () => { clearTimeout(timer); resolve(); };
         img.addEventListener('load', done, { once: true });
         img.addEventListener('error', done, { once: true });
       });
@@ -90,9 +90,10 @@ async function waitForAssets(node: HTMLElement) {
       (u) =>
         new Promise<void>((resolve) => {
           const pre = new Image();
+          const timer = setTimeout(resolve, 10_000);
           pre.crossOrigin = 'anonymous';
-          pre.onload = () => resolve();
-          pre.onerror = () => resolve();
+          pre.onload = () => { clearTimeout(timer); resolve(); };
+          pre.onerror = () => { clearTimeout(timer); resolve(); };
           pre.src = u;
         }),
     ),

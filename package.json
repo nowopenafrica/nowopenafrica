@@ -39,6 +39,8 @@
     "sync:wa-link": "node scripts/sync-wa-link.mjs",
     "sync:brand-social": "node scripts/sync-brand-social.mjs",
     "check:brand-social": "node scripts/sync-brand-social.mjs --check",
+    "sync:spotlight-edge": "node scripts/sync-spotlight-edge.mjs",
+    "check:spotlight-edge": "node scripts/sync-spotlight-edge.mjs --check",
     "check:all": "node scripts/check-all.mjs",
     "verify:quick": "node scripts/verify-quick.mjs",
     "check:query-errors": "node scripts/check-query-errors.mjs",
