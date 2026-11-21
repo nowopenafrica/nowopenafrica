@@ -27,6 +27,9 @@ import ExportPanel from '../components/admin/spotlight/ExportPanel';
 import type { WorkspaceContext } from '../components/admin/spotlight/SpotlightWorkspace';
 
 interface Hit { id: string; name: string; location: string | null; username: string | null; claim_status: string | null }
+interface IgAccount { handle: string; name: string | null; biography: string; followersCount: number | null; profilePictureUrl: string | null; website: string | null }
+
+const compact = (n: number | null) => n == null ? '' : n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K` : String(n);
 
 const input = 'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-4 py-3 text-base text-gray-900 dark:text-white min-h-[48px]';
 const btn = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[48px] text-sm font-semibold transition disabled:opacity-50';
@@ -67,6 +70,10 @@ export default function SpotlightPublic() {
   const [requested, setRequested] = useState(false);
   const [width, setWidth] = useState(560);
   const [left, setLeft] = useState<number | null>(null);
+  const [ig, setIg] = useState<{ q: string; accounts: IgAccount[]; note: string | null } | null>(null);
+  const [igSearching, setIgSearching] = useState(false);
+  const [madeFor, setMadeFor] = useState<string | null>(null);
+  const igCache = useRef(new Map<string, { accounts: IgAccount[]; note: string | null }>());
   const stage = useRef<HTMLDivElement>(null);
   const nodes = useRef<Record<string, HTMLElement | null>>({});
   const parsed = readQuery(query);
@@ -79,8 +86,11 @@ export default function SpotlightPublic() {
     let alive = true;
     const t = setTimeout(async () => {
       setSearching(true);
+      // Spaces optional: 'Meat Club' also finds Meatclub. Characters PostgREST filters treat as syntax are dropped.
+      const safe = parsed.value.replace(/[%,().*:]/g, ' ').trim();
       const { data, error } = await supabase.from('businesses').select('id,name,location,username,claim_status')
-        .eq('is_listable', true).eq('profile_state', 'published').ilike('name', `%${parsed.value.replace(/[%,()]/g, ' ')}%`).order('name').range(0, 7);
+        .eq('is_listable', true).eq('profile_state', 'published')
+        .or(`name.ilike.%${safe}%,name.ilike.%${safe.replace(/\s+/g, '')}%,username.ilike.%${safe.replace(/\s+/g, '')}%`).order('name').range(0, 7);
       if (!alive) return;
       setSearching(false);
       if (error) { setHits([]); return; }
@@ -88,6 +98,27 @@ export default function SpotlightPublic() {
     }, 300);
     return () => { alive = false; clearTimeout(t); };
   }, [parsed.kind, parsed.value]);
+
+  // Instagram, live: it cannot be searched by name, so the server checks the likely usernames and returns real accounts only.
+  useEffect(() => {
+    const q = parsed.value.trim();
+    if (!user || parsed.kind !== 'name' || q.length < 3) { setIg(null); return; }
+    const key = q.toLowerCase();
+    const hit = igCache.current.get(key);
+    if (hit) { setIg({ q: key, ...hit }); return; }
+    let alive = true;
+    const t = setTimeout(async () => {
+      setIgSearching(true);
+      const { data, error } = await supabase.functions.invoke('spotlight-public', { body: { action: 'find', q } });
+      if (!alive) return;
+      setIgSearching(false);
+      if (error || !data?.ok) { setIg({ q: key, accounts: [], note: data?.reason ?? 'Instagram could not be searched just now.' }); return; }
+      const res = { accounts: (data.accounts ?? []) as IgAccount[], note: data.busy ? 'Instagram is busy right now; try again in a few minutes, or type the exact @handle.' : null };
+      igCache.current.set(key, res);
+      setIg({ q: key, ...res });
+    }, 800);
+    return () => { alive = false; clearTimeout(t); };
+  }, [user, parsed.kind, parsed.value]);
 
   const profileUrl = useMemo(() => profileUrlFor(listing), [listing]);
   useEffect(() => {
@@ -145,14 +176,17 @@ export default function SpotlightPublic() {
     };
     setLiveSources(matchLiveSources(media, posts as Parameters<typeof matchLiveSources>[1]));
     setListing(lst); setOwner(!!data.owner); setProblems(data.problems ?? []); setProject(p); setBusy(null);
-  }, []);
+    setMadeFor(query);
+  }, [query]);
 
+  const igAccounts = ig && ig.q === parsed.value.trim().toLowerCase() ? ig.accounts : [];
   const go = () => {
     if (!user) return;
     if (parsed.kind === 'handle' && parsed.value) void generate({ handle: parsed.value });
     else if (parsed.kind === 'website') void generate({ website: parsed.value });
     else if (hits[0]) void generate({ businessId: hits[0].id });
-    else toast.error('Pick a business from the list, or enter an @handle or a website.');
+    else if (igAccounts[0]) void generate({ handle: igAccounts[0].handle });
+    else toast.error(igSearching ? 'Still searching Instagram…' : 'Pick a business from the list, or enter an @handle or a website.');
   };
 
   const request = async () => {
@@ -171,6 +205,7 @@ export default function SpotlightPublic() {
     flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined,
   } : null;
   const spec = SPOTLIGHT_FORMATS[format];
+  const showResults = parsed.kind === 'name' && !busy && (!project || query !== madeFor);
   const hasVideo = !!project?.media.some((m) => m.kind === 'video');
 
   return (
@@ -179,7 +214,7 @@ export default function SpotlightPublic() {
         <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest"><Sparkles className="w-4 h-4" /> Business Spotlight</div>
         <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mt-2">See a business the way NowOpen Africa features it</h1>
         <p className="text-gray-600 dark:text-gray-300 mt-3">
-          Find a business by its name on NowOpen, its Instagram @handle or its website. The spotlight is made only from what the business publishes about itself.
+          Find any business by its name, its Instagram @handle or its website, whether it is on NowOpen yet or not. The spotlight is made only from what the business publishes about itself.
         </p>
       </div>
 
@@ -199,23 +234,55 @@ export default function SpotlightPublic() {
           )}
         </div>
         <p className="text-xs text-gray-500 mt-2">
-          {parsed.kind === 'handle' ? `Instagram account @${parsed.value}` : parsed.kind === 'website' ? 'Website' : 'Searching NowOpen listings by name'}
+          {parsed.kind === 'handle' ? `Instagram account @${parsed.value}` : parsed.kind === 'website' ? 'Website' : user ? 'Searching NowOpen and Instagram' : 'Searching NowOpen listings by name. Sign in to search Instagram too'}
           {searching ? ' …' : ''}
           {left !== null && left < 100 ? ` · ${left} more today` : ''}
         </p>
-        {parsed.kind === 'name' && hits.length > 0 && !project && (
-          <ul className="mt-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
-            {hits.map((h) => (
-              <li key={h.id}>
-                <button type="button" disabled={!user || !!busy} onClick={() => void generate({ businessId: h.id })}
-                  className="w-full text-left px-4 py-3 hover:bg-blue-50 dark:hover:bg-gray-800 disabled:opacity-60">
-                  <span className="font-semibold text-gray-900 dark:text-white">{h.name}</span>
-                  {h.location && <span className="text-gray-500 text-sm"> · {h.location}</span>}
-                  {h.claim_status === 'claimed' && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck className="w-3.5 h-3.5" /> Claimed</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {showResults && hits.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">On NowOpen</p>
+            <ul className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
+              {hits.map((h) => (
+                <li key={h.id}>
+                  <button type="button" disabled={!user || !!busy} onClick={() => void generate({ businessId: h.id })}
+                    className="w-full text-left px-4 py-3 hover:bg-blue-50 dark:hover:bg-gray-800 disabled:opacity-60">
+                    <span className="font-semibold text-gray-900 dark:text-white">{h.name}</span>
+                    {h.location && <span className="text-gray-500 text-sm"> · {h.location}</span>}
+                    {h.claim_status === 'claimed' && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck className="w-3.5 h-3.5" /> Claimed</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {showResults && user && parsed.value.trim().length >= 3 && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1.5">
+              On Instagram {igSearching && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            </p>
+            {igAccounts.length > 0 ? (
+              <ul className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
+                {igAccounts.map((acc) => (
+                  <li key={acc.handle}>
+                    <button type="button" disabled={!!busy} onClick={() => void generate({ handle: acc.handle })}
+                      className="w-full text-left px-4 py-3 hover:bg-blue-50 dark:hover:bg-gray-800 disabled:opacity-60 flex items-start gap-3">
+                      {acc.profilePictureUrl
+                        ? <img src={acc.profilePictureUrl} alt="" referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover shrink-0 bg-gray-100" />
+                        : <span className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 shrink-0" />}
+                      <span className="min-w-0">
+                        <span className="font-semibold text-gray-900 dark:text-white">@{acc.handle}</span>
+                        {acc.name && <span className="text-gray-600 dark:text-gray-300 text-sm"> · {acc.name}</span>}
+                        {acc.followersCount != null && <span className="text-gray-500 text-xs"> · {compact(acc.followersCount)} followers</span>}
+                        {acc.biography && <span className="block text-xs text-gray-500 mt-0.5 line-clamp-2">{acc.biography}</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : !igSearching && ig && ig.q === parsed.value.trim().toLowerCase() ? (
+              <p className="text-xs text-gray-500">{ig.note ?? 'No Instagram business account found under the usual usernames for this name. Type the exact @handle to look it up.'}</p>
+            ) : null}
+          </div>
         )}
         {busy && <p className="text-sm text-gray-600 dark:text-gray-300 mt-3 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {busy}</p>}
         {problems.length > 0 && <ul className="mt-3 text-xs text-amber-800 dark:text-amber-200 list-disc pl-5">{problems.map((m) => <li key={m}>{m}</li>)}</ul>}

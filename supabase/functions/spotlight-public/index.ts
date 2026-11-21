@@ -27,6 +27,7 @@ import {
 } from "../_shared/discovery/officialWebsite.ts";
 import { termsRefusedBy } from "../_shared/discovery/platformTerms.ts";
 import { runAgent } from "../_shared/llm.ts";
+import { handleCandidates } from "../_shared/spotlightHandles.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "../_shared/spotlightWriter.ts";
 
 const corsHeaders = {
@@ -39,7 +40,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const service = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
 /** Per account per UTC day. */
-const LIMITS = { research: 5, write: 10, request: 3 } as const;
+const LIMITS = { find: 25, research: 5, write: 10, request: 3 } as const;
 type Action = keyof typeof LIMITS;
 
 const LISTING_COLUMNS =
@@ -73,7 +74,7 @@ async function spend(userId: string, action: Action, staff: boolean): Promise<{ 
   if (error) return { ok: false, message: "The daily allowance could not be checked. Try again shortly." };
   const hits = Number((data as { hits?: number } | null)?.hits ?? 0);
   if (hits >= LIMITS[action]) {
-    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
+    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "find" ? "Instagram searches" : action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
   }
   const { error: upErr } = await service.from("rate_limit_buckets").upsert(
     { scope, subject: userId, window_start, hits: hits + 1 }, { onConflict: "scope,subject,window_start" },
@@ -133,9 +134,11 @@ async function research(body: Record<string, unknown>) {
   }
   if (!listing && handle) {
     const { data, error } = await service.from("businesses").select(LISTING_COLUMNS)
-      .ilike("social_links->>instagram", `%${handle}%`).eq("is_listable", true).eq("profile_state", "published").limit(1);
+      .ilike("social_links->>instagram", `%${handle}%`).eq("is_listable", true).eq("profile_state", "published").limit(20);
     if (error) problems.push("Matching a NowOpen listing failed.");
-    listing = ((data ?? [])[0] as unknown as Record<string, unknown> | undefined) ?? null;
+    // The same account only: @meatclub must not match a listing whose Instagram is @meatclubng.
+    const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+    listing = rows.find((r) => normalizeHandle(String((r.social_links as Record<string, string> | null)?.instagram ?? "")) === handle) ?? null;
   }
   if (!listing && typeof body.website === "string" && body.website.trim()) {
     // A website search still finds the business's NowOpen listing, by the site's host.
@@ -193,6 +196,22 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ ok: false, reason: "Invalid request." }, 400); }
   const action = body.action as Action;
   if (!(action in LIMITS)) return json({ ok: false, reason: "Unknown action." }, 400);
+
+  if (action === "find") {
+    // Instagram cannot be searched by name, so likely usernames are checked live; only real accounts come back.
+    const q = typeof body.q === "string" ? body.q.slice(0, 80) : "";
+    const candidates = handleCandidates(q);
+    if (!candidates.length) return json({ ok: true, accounts: [] });
+    const allowance = await spend(who.id, "find", who.staff);
+    if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
+    const results = await Promise.all(candidates.map((h) => lookupInstagramBusiness(h, undefined, undefined, { mediaLimit: 1 })));
+    const accounts = results.flatMap((r) => r.ok ? [{
+      handle: r.profile.username.toLowerCase(), name: r.profile.name, biography: (r.profile.biography ?? "").slice(0, 160),
+      followersCount: r.profile.followersCount, profilePictureUrl: r.profile.profilePictureUrl, website: r.profile.website,
+    }] : []);
+    const busy = !accounts.length && results.some((r) => !r.ok && (r.reason === "rate_limited" || r.reason === "error"));
+    return json({ ok: true, accounts, checked: candidates, busy, left: allowance.left });
+  }
 
   if (action === "research") {
     if (!body.handle && !body.website && !body.businessId) return json({ ok: false, reason: "Give a business, an @handle or a website." }, 400);
