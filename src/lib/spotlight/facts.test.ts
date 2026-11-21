@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cityFrom, confirmFromSource, confirmedFacts, factsFromResearch, handleFromInput, profileUrlFor, sameName, setFact,
+  cityFrom, confirmFromSource, confirmedFacts, contactLines, factsFromResearch, handleFromInput, profileUrlFor, sameName, setFact,
   type IgResult, type ListingRow,
 } from './facts';
 
@@ -104,5 +104,18 @@ describe('helpers', () => {
   it('cityFrom', () => {
     expect(cityFrom('Lekki, Lagos, Nigeria')).toBe('Lagos');
     expect(cityFrom('Abuja')).toBe('Abuja');
+  });
+});
+
+describe('contactLines', () => {
+  it('leads with address and hours, and skips a website that is just their NowOpen profile', () => {
+    const lines = contactLines({
+      instagram: { value: '@meatclubng', source: 'instagram', confirmed: true },
+      phone: { value: '07030841169', source: 'admin', confirmed: true },
+      hours: { value: '24 Hours', source: 'admin', confirmed: true },
+      address: { value: '5 Moronfolu Street, Akoka, Yaba, Lagos', source: 'admin', confirmed: true },
+      website: { value: 'www.nowopenafrica.com/meatclubng', source: 'admin', confirmed: true },
+    });
+    expect(lines.map((l) => l.kind)).toEqual(['address', 'hours', 'phone', 'instagram']);
   });
 });

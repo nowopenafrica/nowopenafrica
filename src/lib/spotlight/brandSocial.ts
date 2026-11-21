@@ -86,7 +86,7 @@ export function spotlightCaption(
       hook,
       [intro, offerLine].filter(Boolean).join('\n'),
       ask,
-      `Find ${name} on NowOpen Africa.`,
+      `Find ${name} on NowOpen Africa: ${host.replace(/^www\./, '')}`,
       'Link in bio.',
       IG_TAGS,
     ];

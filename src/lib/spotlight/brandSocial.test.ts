@@ -82,3 +82,11 @@ describe('house voice', () => {
     }
   });
 });
+
+describe('profile address in captions', () => {
+  it('Instagram names the exact NowOpen address without an unclickable https link', () => {
+    const t = spotlightCaption(p, 'instagram', 'https://www.nowopenafrica.com/meatclub', 'feed');
+    expect(t).toContain('Find MeatClub NG on NowOpen Africa: nowopenafrica.com/meatclub');
+    expect(t).not.toContain('https://');
+  });
+});

@@ -375,8 +375,13 @@ function Qr({ qr, size, hints }: { qr: string | null; size: number; hints?: bool
   );
 }
 
-function Footer({ p, x, y, w, h, s, qr, claimed, hints }: {
-  p: SpotlightProject; x: number; y: number; w: number; h: number; s: number; qr: string | null; claimed: boolean; hints?: boolean;
+/** The profile address as people type it: nowopenafrica.com/<brand name>. */
+function profileLabel(url: string | null | undefined): string {
+  return String(url ?? '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+}
+
+function Footer({ p, x, y, w, h, s, qr, claimed, hints, link }: {
+  p: SpotlightProject; x: number; y: number; w: number; h: number; s: number; qr: string | null; claimed: boolean; hints?: boolean; link?: string | null;
 }) {
   const claim = p.design.showClaimCta && !claimed;
   const pad = 30 * s;
@@ -388,9 +393,15 @@ function Footer({ p, x, y, w, h, s, qr, claimed, hints }: {
         <div style={{ fontSize: 16.5 * s, color: MUTED, marginTop: 9 * s, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{TAGLINE}</div>
         <div style={{ fontSize: 16.5 * s, marginTop: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           <span style={{ color: INK, fontWeight: 700 }}>Open for business · @nowopenafrica</span>
-          {claim && <span style={{ color: BLUE, fontWeight: 700 }}>{'  ·  '}Is this your business? Claim it free on NowOpen Africa.</span>}
+          {claim && <span style={{ color: BLUE, fontWeight: 700 }}>{'  ·  '}Is this your business? Claim it free.</span>}
         </div>
       </div>
+      {link && (
+        <div style={{ flex: 'none', textAlign: 'right', fontFamily: SANS, maxWidth: w * 0.36, minWidth: 0 }}>
+          <div style={{ fontSize: 13 * s, letterSpacing: '0.14em', color: MUTED, fontWeight: 700 }}>VISIT</div>
+          <div style={{ fontSize: 21 * s, fontWeight: 700, color: BLUE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 * s }}>{profileLabel(link)}</div>
+        </div>
+      )}
       <Qr qr={qr} size={qrSize} hints={hints} />
     </Abs>
   );
@@ -465,7 +476,7 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
 // ── the canvas ──────────────────────────────────────────────────────────────
 
 export default function SpotlightCanvas(props: SpotlightCanvasProps) {
-  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live, playing, liveSources } = props;
+  const { project: p, format, page = 0, variant = 'full', qr, profileUrl, claimed, urlFor, onReport, hints, live, playing, liveSources } = props;
   const spec = SPOTLIGHT_FORMATS[format];
   const overflow = useRef<Record<string, boolean>>({});
   const errors = useRef<Record<string, true>>({});
@@ -553,7 +564,8 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 * s }}>
             <Qr qr={qr} size={qrSize} hints={hints} />
-            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 26 * s, color: MUTED }}>Scan to visit their profile</div>
+            <div style={{ fontFamily: SANS, fontWeight: 400, fontSize: 24 * s, color: MUTED }}>Scan, or visit</div>
+            {profileUrl && <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30 * s, color: BLUE }}>{profileLabel(profileUrl)}</div>}
           </div>
         </Abs>
         <Abs x={0} y={H - 110 * s} w={W} h={110 * s} style={{ background: SURFACE, borderTop: RING, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 * s }}>
@@ -580,7 +592,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <OfferList k="offer" items={offers.slice(0, 7)} x={RX} y={792} w={RW} h={260} size={32} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />
         <Contacts p={p} x={M} y={1170} w={W - 2 * M} size={19} limit={4} h={48} />
-        <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else if (format === 'portrait') {
@@ -598,7 +610,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <OfferList k="offer" items={offers.slice(0, 6)} x={M + 608} y={904} w={344} h={160} size={24} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />
         <Contacts p={p} x={M} y={1170} w={W - 2 * M} size={19} limit={4} h={48} />
-        <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else if (format === 'square' && (shape === 'portrait' || shape === 'square')) {
@@ -615,7 +627,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <Contacts p={p} x={RX} y={680} w={RW} size={19} limit={3} wrap={false} h={160} />
         <Abs x={M} y={866} w={W - 2 * M} h={2} style={{ background: RULE }} />
         <Fit k="cta" text={copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} max={24} min={18} x={M} y={880} w={W - 2 * M} h={40} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: BLUE }} />
-        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else if (format === 'square') {
@@ -629,7 +641,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <Contacts p={p} x={M} y={818} w={W - 2 * M} size={20} limit={3} h={30} />
         <Abs x={M} y={866} w={W - 2 * M} h={2} style={{ background: RULE }} />
         <Fit k="cta" text={copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} max={24} min={18} x={M} y={880} w={W - 2 * M} h={40} report={report} style={{ fontFamily: SANS, fontWeight: 700, color: BLUE }} />
-        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else if (format === 'story' && shape === 'portrait') {
@@ -647,7 +659,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
               <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
               <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
                 <Lockup size={26} hub="#ffffff" />
-                <span style={{ fontSize: 19, color: MUTED }}>Open for business</span>
+                <span style={{ fontSize: 19, color: BLUE, fontWeight: 700 }}>{profileUrl ? profileLabel(profileUrl) : 'Open for business'}</span>
               </div>
             </div>
             <Qr qr={qr} size={106} hints={hints} />
@@ -674,7 +686,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
             <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
             <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
               <Lockup size={26} hub={SOFT} />
-              <span style={{ fontSize: 19, color: MUTED }}>Open for business · @nowopenafrica</span>
+              <span style={{ fontSize: 19, color: BLUE, fontWeight: 700 }}>{profileUrl ? profileLabel(profileUrl) : 'Open for business · @nowopenafrica'}</span>
             </div>
           </div>
           <Qr qr={qr} size={106} hints={hints} />
@@ -701,7 +713,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {showHead && <Fit k="standfirst" text={dek} max={28} min={20} x={X} y={448} w={CW} h={40} report={report} style={{ fontFamily: SANS, color: MUTED }} />}
         <Question p={p} x={X} y={520} w={CW} h={120} s={1} report={report} maxPx={30} minPx={19} />
         <Contacts p={p} x={X} y={672} w={CW} size={20} limit={4} wrap={false} h={240} />
-        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else if (format === 'landscape') {
@@ -717,7 +729,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         <OfferList k="offer" items={offers.slice(0, 6)} x={X} y={630} w={CW} h={100} size={28} minSize={16} columns={2} report={report} />
         <Question p={p} x={X} y={744} w={CW} h={92} s={1} report={report} maxPx={28} minPx={19} />
         <Contacts p={p} x={X} y={856} w={CW} size={19} limit={4} h={70} />
-        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
+        <Footer p={p} x={0} y={952} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
       </>
     );
   } else {
@@ -757,7 +769,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
           <Question p={p} x={M} y={Math.round(gallery.length ? 1010 : 720) * s} w={W - 2 * M} h={Math.round(120 * s)} s={s} report={report} maxPx={Math.round(36 * s)} minPx={Math.round(24 * s)} />
           <Label x={M} y={Math.round((gallery.length ? 1170 : 880) * s)} w={W} size={Math.round(19 * s)}>CONTACT</Label>
           <Contacts p={p} x={M} y={Math.round((gallery.length ? 1212 : 922) * s)} w={W - 2 * M} size={Math.round(24 * s)} limit={7} h={Math.round(170 * s)} />
-          <Footer p={p} x={0} y={H - Math.round(150 * s)} w={W} h={Math.round(150 * s)} s={s} qr={qr} claimed={claimed} hints={hints} />
+          <Footer p={p} x={0} y={H - Math.round(150 * s)} w={W} h={Math.round(150 * s)} s={s} qr={qr} claimed={claimed} hints={hints} link={profileUrl} />
         </>
       );
     }
