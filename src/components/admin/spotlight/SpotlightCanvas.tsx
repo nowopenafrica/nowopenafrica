@@ -646,15 +646,16 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
     );
   } else if (format === 'story' && shape === 'portrait') {
     // Tall picture or Reel: it fills the whole story; the words sit on a white card over its lower part.
-    const C = 48; const CW = W - 2 * C; const CY = 1000; const CH = 610;
+    const C = 48; const CW = W - 2 * C; const CY = 930; const CH = 680;
     body = (
       <>
         <Hero {...shared} x={0} y={0} w={W} h={H} radius={0} badge={104} logoTop={270} />
         <Abs x={C} y={CY} w={CW} h={CH} style={{ background: '#ffffff', border: RING, borderRadius: 20, overflow: 'hidden' }}>
           <Kicker p={p} x={44} y={36} w={CW - 88} size={20} />
-          {showHead && <Fit k="headline" text={headline} max={150} min={52} x={44} y={84} w={CW - 88} h={220} align="center" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
-          <Question p={p} x={44} y={322} w={CW - 88} h={118} s={1.1} report={report} maxPx={38} minPx={24} />
-          <Abs x={44} y={466} w={CW - 88} h={110} style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+          {showHead && <Fit k="headline" text={headline} max={150} min={52} x={44} y={84} w={CW - 88} h={200} align="center" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
+          <Question p={p} x={44} y={300} w={CW - 88} h={110} s={1.1} report={report} maxPx={38} minPx={24} />
+          <Contacts p={p} x={44} y={430} w={CW - 88} size={23} limit={4} h={72} />
+          <Abs x={44} y={524} w={CW - 88} h={110} style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
             <div style={{ flex: 1, minWidth: 0, fontFamily: SANS, color: INK }}>
               <div style={{ fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`} ↗</div>
               <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -670,7 +671,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   } else if (format === 'story') {
     // Square or wide picture: edge to edge at the top at its own shape, the story beneath it.
     const M = 72;
-    const H1 = shape === 'landscape' ? 608 : 1000;
+    const H1 = shape === 'landscape' ? 608 : 900;
     const wide = H1 < 900;
     body = (
       <>
@@ -679,6 +680,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {showHead && <Fit k="headline" text={headline} max={180} min={56} x={M} y={H1 + 86} w={W - 2 * M} h={wide ? 286 : 196} align="bottom" report={report} style={{ ...hf, color: INK, ...HEAD_SET }} />}
         {showHead && wide && <Fit k="standfirst" text={dek} max={36} min={24} x={M} y={H1 + 384} w={W - 2 * M} h={50} report={report} style={{ fontFamily: SANS, color: MUTED, lineHeight: 1.2 }} />}
         <Question p={p} x={M} y={wide ? H1 + 456 : H1 + 302} w={W - 2 * M} h={wide ? 124 : 124} s={1.2} report={report} maxPx={40} minPx={24} />
+        {!wide && <Contacts p={p} x={M} y={H1 + 446} w={W - 2 * M} size={25} limit={4} h={1466 - (H1 + 446) - 18} />}
         {wide && <OfferList k="offer" items={offers.slice(0, 6)} x={M} y={H1 + 604} w={W - 2 * M} h={128} size={30} minSize={20} columns={2} report={report} />}
         {wide && <Contacts p={p} x={M} y={H1 + 752} w={W - 2 * M} size={26} limit={4} h={1466 - (H1 + 752) - 20} />}
         <Abs x={M} y={1466} w={W - 2 * M} h={134} style={{ background: SOFT, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', boxSizing: 'border-box' }}>

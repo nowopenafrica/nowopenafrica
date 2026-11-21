@@ -31,13 +31,13 @@ export const HEADLINE_BOX: Record<ImageFormat, { x: number; y: number; w: number
   // Mirrors the headline box in SpotlightCanvas (px / format size).
   portrait: { x: 0.059, y: 0.08, w: 0.881, h: 0.159, size: 0.11 },
   square: { x: 0.056, y: 0.087, w: 0.889, h: 0.156, size: 0.1 },
-  story: { x: 0.067, y: 0.566, w: 0.867, h: 0.102, size: 0.1 },
+  story: { x: 0.067, y: 0.514, w: 0.867, h: 0.102, size: 0.1 },
   landscape: { x: 0.583, y: 0.1, w: 0.383, h: 0.248, size: 0.05 },
 };
 
 /** Where the headline sits for this format AND picture shape (the story and landscape layouts rearrange). */
 export function headlineBox(format: ImageFormat, shape: Orientation | null) {
-  if (format === 'story' && shape === 'portrait') return { x: 0.085, y: 0.565, w: 0.83, h: 0.115, size: 0.09 };
+  if (format === 'story' && shape === 'portrait') return { x: 0.085, y: 0.528, w: 0.83, h: 0.104, size: 0.09 };
   if (format === 'story' && shape === 'landscape') return { x: 0.067, y: 0.361, w: 0.867, h: 0.149, size: 0.1 };
   if (format === 'landscape' && shape === 'landscape') return { x: 0.583, y: 0.1, w: 0.383, h: 0.306, size: 0.05 };
   return HEADLINE_BOX[format];
