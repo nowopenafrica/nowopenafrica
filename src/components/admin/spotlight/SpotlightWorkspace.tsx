@@ -17,7 +17,7 @@ import { scoreSpotlight } from '../../../lib/spotlight/quality';
 import { loadListing } from '../../../lib/spotlight/research';
 import { resolveLiveInstagram, type LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { isConflict, loadProject, saveProject, urlForMedia, type EditableFields } from '../../../lib/spotlight/store';
-import { STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
+import { heroOf, STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
 import CopyPanel from './CopyPanel';
 import DesignPanel from './DesignPanel';
 import ExportPanel from './ExportPanel';
@@ -25,6 +25,7 @@ import FactsPanel from './FactsPanel';
 import MediaPanel from './MediaPanel';
 import SpotlightCanvas, { SpotlightPreview, type CanvasReport } from './SpotlightCanvas';
 import WorkflowPanel from './WorkflowPanel';
+import StillCallout from './StillCallout';
 import { btnSmall, hint, STATUS_TONE } from './ui';
 
 type SaveState = 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
@@ -382,6 +383,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
             {quality.blocking.length ? ` · ${quality.blocking.length} to fix before approval` : ' · nothing blocking'}
             {quality.warnings.length ? ` · ${quality.warnings.length} to check` : ''}
           </p>
+          {!heroOf(project.media) && <StillCallout ctx={ctx} onOpenMedia={() => setRight('media')} />}
         </div>
 
         {/* right */}
