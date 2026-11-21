@@ -190,6 +190,14 @@ export const AFRICA_MENU: AfricaMenuItem[] = [
     tone: 'pink',
   },
   {
+    // A business's NowOpen feature, made from what it publishes about itself.
+    to: '/spotlight',
+    labelKey: 'nav.spotlight',
+    descKey: 'nav.spotlight.desc',
+    icon: Megaphone,
+    tone: 'blue',
+  },
+  {
     to: '/pricing',
     labelKey: 'nav.pricing',
     descKey: 'nav.pricing.desc',

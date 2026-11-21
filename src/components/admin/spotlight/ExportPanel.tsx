@@ -25,7 +25,8 @@ import { btnPrimary, btnQuiet, card, hint, input, label, panelTitle } from './ui
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-export default function ExportPanel({ ctx }: { ctx: WorkspaceContext }) {
+/** publicMode: the public /spotlight page (owner downloads only — nothing is stored or attached). */
+export default function ExportPanel({ ctx, publicMode = false }: { ctx: WorkspaceContext; publicMode?: boolean }) {
   const { project: p, update, nodeFor, qr, profileUrl, claimed, urlFor } = ctx;
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -35,7 +36,7 @@ export default function ExportPanel({ ctx }: { ctx: WorkspaceContext }) {
   const [videoConsent, setVideoConsent] = useState(false);
   const embedVideo = p.media.find((m) => m.kind === 'video' && m.embed);
   const hasVideoFile = p.media.some((m) => m.kind === 'video' && !m.embed && m.storagePath);
-  const needsVideoFile = !!embedVideo && !hasVideoFile;
+  const needsVideoFile = !publicMode && !!embedVideo && !hasVideoFile;
   const platformName = ({ instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', vimeo: 'Vimeo', facebook: 'Facebook' } as Record<string, string>)[embedVideo?.embed?.platform ?? ''] ?? 'linked';
   const stillNodes = useRef<Record<string, HTMLElement | null>>({});
   const name = factText(p.facts, 'name') || p.title;
@@ -115,7 +116,7 @@ export default function ExportPanel({ ctx }: { ctx: WorkspaceContext }) {
       <div className={card}>
         <h3 className={panelTitle}>Export</h3>
         <p className={`${hint} mt-1`}>
-          {approved ? 'Approved: each export is also stored with this spotlight.' : 'Not approved yet: files download for review but are not stored.'}
+          {publicMode ? 'Your files download straight to this device.' : approved ? 'Approved: each export is also stored with this spotlight.' : 'Not approved yet: files download for review but are not stored.'}
         </p>
         <button type="button" className={`${btnPrimary} w-full mt-3`} onClick={() => void all()} disabled={!!busy}>
           <Package className="w-4 h-4" /> All formats

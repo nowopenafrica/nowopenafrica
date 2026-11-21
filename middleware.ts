@@ -82,6 +82,8 @@ const RESERVED = new Set([
   // Project stories. /work/:slug is a public page with its own shareable URL,
   // so it must be reserved AND rendered, not mistaken for a business profile.
   'work',
+  // Business Spotlight, the public feature maker. A page, not a business.
+  'spotlight',
 ]);
 
 /**

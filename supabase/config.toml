@@ -189,3 +189,10 @@ verify_jwt = true
 [functions.spotlight-write]
 enabled = true
 verify_jwt = true
+
+# spotlight-public serves the public /spotlight page. verify_jwt is the outer
+# gate (it admits the anon key); the function resolves the signed-in user and
+# applies daily per-account limits.
+[functions.spotlight-public]
+enabled = true
+verify_jwt = true

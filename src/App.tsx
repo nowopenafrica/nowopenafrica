@@ -57,6 +57,7 @@ const Nominate = lazyRoute(() => import('./pages/Nominate'));
  */
 const AddBusiness = lazyRoute(() => import('./pages/AddBusiness'));
 const InstagramOnboarding = lazyRoute(() => import('./pages/InstagramOnboarding'));
+const SpotlightPublic = lazyRoute(() => import('./pages/SpotlightPublic'));
 const CreateRoute = lazyRoute(() => import('./pages/CreateRoute'));
 const IndustryExamplePage = lazyRoute(() => import('./pages/IndustryExamplePage'));
 const StudioEditor = lazyRoute(() => import('./pages/StudioEditor'));
@@ -271,6 +272,7 @@ function App() {
                 * "instagram" would otherwise take the route.
                 */}
               <Route path="/instagram" element={<InstagramOnboarding />} />
+              <Route path="/spotlight" element={<SpotlightPublic />} />
               <Route path="/join/business" element={<AddBusiness />} />
               {/* Industry page examples. NOT under /business/ — that namespace
                   belongs to real businesses, and an example living there would

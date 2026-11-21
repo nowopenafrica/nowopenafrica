@@ -12,6 +12,8 @@ const en: Dictionary = {
   'nav.promote': 'Promote',
   'nav.create': 'Create',
   'nav.africaNowOpen': 'Africa is NowOpen',
+  'nav.spotlight': 'Business Spotlight',
+  'nav.spotlight.desc': 'Feature a business, made from its own details',
   'nav.platform': 'The NowOpen Platform',
   'nav.platform.desc': 'Industry operating systems',
   'nav.os': 'The NowOpen OS',
