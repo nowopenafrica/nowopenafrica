@@ -88,7 +88,7 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
           progress: (fr) => setProgress({ done: i, total: rows.length, frac: fr }),
           note: (n) => { if (/uses the photos/.test(n) && !photoOnly.includes(name)) photoOnly.push(name); },
         });
-        let file = exportFileName(`${name}-${format}-${seconds}s`, 'mp4');
+        let file = exportFileName(name, 'mp4', undefined, `${format}-${seconds}s`);
         for (let n = 2; files[file]; n++) file = file.replace(/(-\d+)?\.mp4$/, `-${n}.mp4`);
         files[file] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
       } catch (e) {

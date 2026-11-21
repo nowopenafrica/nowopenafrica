@@ -96,7 +96,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       project: p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
       say: setBusy, progress: setProgress, note: (n) => toast(n, { icon: 'ℹ️' }),
     });
-    await keep('mp4', blob, exportFileName(`${name}-${f}-${s}s`, 'mp4'));
+    await keep('mp4', blob, exportFileName(name, 'mp4', undefined, `${f}-${s}s`));
   };
 
   const run = async (label: string, fn: () => Promise<void>) => {

@@ -21,3 +21,12 @@ describe('exportFileName', () => {
     expect(exportFileName('', 'mp4')).toBe('nowopen-spotlight-business-mp4.mp4');
   });
 });
+
+describe('exportFileName for long names', () => {
+  it('keeps the shape and length whole however long the name', () => {
+    expect(exportFileName("Gemmy's Men's Clothing & Fashion House Lagos", 'mp4', undefined, 'portrait-10s'))
+      .toBe('nowopen-spotlight-gemmy-s-men-s-clothing-fashion-house-lag-portrait-10s-mp4.mp4');
+    expect(exportFileName('Meatclub', 'mp4', undefined, 'story-15s')).toBe('nowopen-spotlight-meatclub-story-15s-mp4.mp4');
+  });
+});
+

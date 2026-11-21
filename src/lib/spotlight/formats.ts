@@ -20,8 +20,15 @@ export const FORMAT_ORDER: FormatKey[] = ['portrait', 'square', 'story', 'landsc
 export const VIDEO_SECONDS = [10, 15, 30] as const;
 export type VideoSeconds = (typeof VIDEO_SECONDS)[number];
 
-export function exportFileName(slugSource: string, kind: ExportKind, page?: number): string {
-  const slug = (slugSource || 'business').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'business';
+/**
+ * nowopen-spotlight-<name>[-<detail>]-<kind>.<ext>. Only the NAME is shortened
+ * (to 40 characters): the detail ("story-15s") is never cut, so a long
+ * business name cannot turn "-10s" into "-1".
+ */
+export function exportFileName(slugSource: string, kind: ExportKind, page?: number, detail?: string): string {
+  const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const slug = slugify(slugSource || 'business').slice(0, 40).replace(/-+$/, '') || 'business';
+  const extra = detail ? `-${slugify(detail)}` : '';
   const ext = kind === 'pdf' ? 'pdf' : kind === 'mp4' ? 'mp4' : 'png';
-  return `nowopen-spotlight-${slug}-${kind}${page != null ? `-p${page + 1}` : ''}.${ext}`;
+  return `nowopen-spotlight-${slug}${extra}-${kind}${page != null ? `-p${page + 1}` : ''}.${ext}`;
 }
