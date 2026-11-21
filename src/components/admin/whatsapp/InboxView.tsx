@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Search, Sparkles, Send, StickyNote, Paperclip, Clock, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Search, Sparkles, Send, StickyNote, Paperclip, Clock, RefreshCw, AlertTriangle, MessageSquarePlus } from 'lucide-react';
+import NewChatDialog from './NewChatDialog';
 import { useAuth } from '../../../contexts/AuthContext';
 import { card, hint, input } from '../spotlight/ui';
 import {
@@ -22,6 +23,7 @@ export default function InboxView({ initialPhone }: { initialPhone: string | nul
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [active, setActive] = useState<string | null>(initialPhone);
+  const [newChat, setNewChat] = useState(false);
 
   const refresh = useCallback(async () => {
     const { data, error } = await listThreads();
@@ -54,8 +56,13 @@ export default function InboxView({ initialPhone }: { initialPhone: string | nul
 
   return (
     <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
+      {newChat && <NewChatDialog onClose={() => setNewChat(false)} onStarted={(p) => { setNewChat(false); setActive(p); void refresh(); }} />}
       <section className={`${card} p-0 overflow-hidden flex flex-col max-h-[78vh]`}>
         <div className="p-3 space-y-2 border-b border-gray-100 dark:border-gray-700">
+          <button type="button" onClick={() => setNewChat(true)}
+            className="w-full min-h-[44px] rounded-lg bg-green-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <MessageSquarePlus className="w-4 h-4" /> New chat
+          </button>
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input className={`${input} pl-9`} placeholder="Search name, number, text, tag" value={q}
@@ -294,7 +301,7 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
           </div>
         )}
         <textarea className={`${input} min-h-[88px]`} value={draft} disabled={!open}
-          placeholder={open ? 'Write a reply…' : 'The 24-hour window has closed. WhatsApp only delivers free text within 24 hours of their last message.'}
+          placeholder={open ? 'Write a reply…' : thread.last_inbound_at ? 'The 24-hour window has closed. Use New chat to send an approved template, or message them from your phone.' : 'They have not written in yet. Use New chat to send an approved template, or message them from your phone.'}
           onChange={(e) => setDraft(e.target.value)} aria-label="Reply" maxLength={4096} />
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void doSuggest()} disabled={busy !== null}

@@ -8,7 +8,7 @@ const ContactsView = lazy(() => import('./ContactsView'));
 const PublishView = lazy(() => import('./PublishView'));
 const TemplatesView = lazy(() => import('./TemplatesView'));
 const KnowledgeView = lazy(() => import('./KnowledgeView'));
-const CampaignsView = lazy(() => import('./CampaignsView'));
+const BroadcastsView = lazy(() => import('./BroadcastsView'));
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -16,7 +16,7 @@ const SECTIONS = [
   { id: 'contacts', label: 'Contacts' },
   { id: 'channel', label: 'Channel' },
   { id: 'status', label: 'Status' },
-  { id: 'campaigns', label: 'Campaigns' },
+  { id: 'campaigns', label: 'Bulk messages' },
   { id: 'templates', label: 'Templates' },
   { id: 'ai', label: 'AI assistant' },
 ] as const;
@@ -66,7 +66,7 @@ export default function WhatsAppCommandCentre() {
         {section === 'contacts' && <ContactsView onOpenThread={goInbox} />}
         {section === 'channel' && <PublishView surface="channel" />}
         {section === 'status' && <PublishView surface="status" />}
-        {section === 'campaigns' && <CampaignsView />}
+        {section === 'campaigns' && <BroadcastsView />}
         {section === 'templates' && <TemplatesView />}
         {section === 'ai' && <KnowledgeView />}
       </Suspense>

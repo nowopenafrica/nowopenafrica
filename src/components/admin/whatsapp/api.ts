@@ -197,3 +197,59 @@ export function fmtWhen(iso: string | null): string {
     ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+
+// ── new chats, imports, broadcasts ───────────────────────────────────────
+
+export type { ParamSpec, TemplateInfo, ImportContact } from '../../../../supabase/functions/_shared/whatsappBulk';
+import type { ParamSpec, ImportContact } from '../../../../supabase/functions/_shared/whatsappBulk';
+
+export const startChat = (input: { phone: string; name: string; template: string; language: string; params: ParamSpec[]; idempotencyKey: string }) =>
+  invoke<{ ok: true; id: string }>({ action: 'start_chat', ...input });
+
+export const importContacts = (input: {
+  rows: ImportContact[]; consent: 'unknown' | 'opted_in'; consentSource: string; tag: string; fileName: string | null;
+}) => invoke<{ ok: true; importId: string; created: number; updated: number; rejected: number; tag: string | null }>({ action: 'import', ...input });
+
+export interface Broadcast {
+  id: string; name: string; mode: 'api' | 'phone'; status: 'draft' | 'sending' | 'paused' | 'done' | 'cancelled';
+  template_name: string | null; template_language: string | null; template_category: string | null;
+  params: ParamSpec[] | null; message: string | null; audience: { tags?: string[]; onlyOptedIn?: boolean };
+  total: number; sent: number; failed: number; excluded: Record<string, number>; created_at: string; confirmed_at: string | null;
+}
+export interface Recipient {
+  id: string; phone: string; display_name: string | null; status: 'queued' | 'sending' | 'sent' | 'failed' | 'skipped';
+  error: string | null; sent_at: string | null;
+}
+export type Counts = Record<'queued' | 'sending' | 'sent' | 'failed' | 'skipped', number>;
+
+export const createBroadcast = (input: {
+  name: string; mode: 'api' | 'phone'; template?: string; language?: string; params?: ParamSpec[]; message?: string;
+  audience: { tags: string[]; onlyOptedIn: boolean };
+}) => invoke<{ ok: true; id: string; total: number; excluded: Record<string, number> }>({ action: 'broadcast_create', ...input });
+
+export const startBroadcast = (id: string, confirmTotal: number) => invoke<{ ok: true }>({ action: 'broadcast_start', id, confirmTotal });
+export const processBroadcast = (id: string) =>
+  invoke<{ ok: true; status: Broadcast['status']; counts: Counts; stoppedBy?: { failure_code: number; failure_detail: string | null; failure_advice: string | null } }>({ action: 'broadcast_process', id });
+export const markRecipient = (id: string, recipientId: string, status: 'sent' | 'skipped' | 'queued') =>
+  invoke<{ ok: true; status: Broadcast['status']; counts: Counts }>({ action: 'broadcast_mark', id, recipientId, status });
+export const setBroadcastState = (id: string, to: 'paused' | 'sending' | 'cancelled') =>
+  invoke<{ ok: true; status: Broadcast['status'] }>({ action: 'broadcast_state', id, to });
+
+/**
+ * A wa.me link opens the WhatsApp app on THIS device with the message typed.
+ * It sends from whichever WhatsApp account that device uses, not from the
+ * official Cloud API number, and nothing is sent until the person taps send.
+ */
+export function waMeLink(phone: string, text: string): string {
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+export function personalise(message: string, name: string | null): string {
+  return message.replace(/\{name\}/gi, name?.trim() || 'there');
+}
+
+export const EXCLUDED_LABEL: Record<string, string> = {
+  opted_out: 'opted out',
+  no_marketing_consent: 'no marketing opt-in',
+  category_not_allowed: 'template category not allowed',
+};

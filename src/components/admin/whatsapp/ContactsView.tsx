@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Download, Search } from 'lucide-react';
+import { Download, Search, Upload } from 'lucide-react';
+import ImportDialog from './ImportDialog';
 import { card, hint, input } from '../spotlight/ui';
 import { describeError, fmtPhone, fmtWhen, listThreads, updateThread, type Consent, type Thread } from './api';
 
@@ -12,9 +13,8 @@ function csvCell(v: unknown): string {
 }
 
 /**
- * Everyone who has written to the official number. A contact exists only
- * because the person messaged us; nobody is added from a list here, because a
- * number we were merely given carries no consent to be contacted at all.
+ * Everyone who has written to the official number, plus contacts imported or
+ * started by an admin. Each import records what consent those people gave.
  */
 export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: string) => void }) {
   const [rows, setRows] = useState<Thread[]>([]);
@@ -23,6 +23,7 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
   const [consentFilter, setConsentFilter] = useState<'all' | Consent>('all');
   const [editing, setEditing] = useState<string | null>(null);
   const [source, setSource] = useState('');
+  const [importing, setImporting] = useState(false);
 
   const load = async () => {
     const { data, error: e } = await listThreads();
@@ -70,6 +71,7 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
 
   return (
     <section className={card}>
+      {importing && <ImportDialog onClose={() => setImporting(false)} onDone={(tag) => { setImporting(false); if (tag) setQ(tag); void load(); }} />}
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -81,6 +83,10 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
           <option value="unknown">Consent unknown</option>
           <option value="opted_out">Opted out</option>
         </select>
+        <button type="button" onClick={() => setImporting(true)}
+          className="min-h-[44px] px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold inline-flex items-center gap-2">
+          <Upload className="w-4 h-4" /> Import CSV / contacts
+        </button>
         <button type="button" onClick={exportCsv} disabled={!shown.length}
           className="min-h-[44px] px-4 rounded-lg border text-sm inline-flex items-center gap-2 disabled:opacity-50">
           <Download className="w-4 h-4" /> Export CSV
@@ -88,10 +94,10 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
       </div>
       <p className={`${hint} mb-3`}>
         Writing in is not consent to marketing. Only "opted in" contacts may ever receive a campaign, and each opt-in needs a
-        source. Anyone who sends STOP or UNSUBSCRIBE is opted out automatically.
+        source. Anyone who sends STOP or UNSUBSCRIBE is opted out automatically, and no import can undo that.
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {!error && rows.length === 0 && <p className={`${hint} py-8 text-center`}>No contacts yet. People appear here when they message the number.</p>}
+      {!error && rows.length === 0 && <p className={`${hint} py-8 text-center`}>No contacts yet. People appear here when they message the number, or import them above.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
