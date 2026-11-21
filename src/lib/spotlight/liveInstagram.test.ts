@@ -41,3 +41,17 @@ describe('TikTok', () => {
     }
   });
 });
+
+describe('playableVideos', () => {
+  it('lists only videos with a file, most engaging first', async () => {
+    const { playableVideos } = await import('./liveInstagram');
+    const out = playableVideos([
+      { permalink: 'a', mediaType: 'VIDEO', mediaUrl: 'https://v/a.mp4', likeCount: 5, commentsCount: 0 },
+      { permalink: 'b', mediaType: 'VIDEO', mediaUrl: null, thumbnailUrl: 'https://t/b.jpg', likeCount: 900 },
+      { permalink: 'c', mediaType: 'IMAGE', mediaUrl: 'https://i/c.jpg', likeCount: 999 },
+      { permalink: 'd', mediaType: 'VIDEO', mediaUrl: 'https://v/d.mp4', likeCount: 2, commentsCount: 10, thumbnailUrl: 'https://t/d.jpg' },
+    ]);
+    expect(out.map((x) => x.src)).toEqual(['https://v/d.mp4', 'https://v/a.mp4']);
+    expect(out[0]).toEqual({ src: 'https://v/d.mp4', kind: 'video', poster: 'https://t/d.jpg' });
+  });
+});

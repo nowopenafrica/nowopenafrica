@@ -75,9 +75,12 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     await document.fonts?.ready;
     await nextFrame();
     const cover = stillNodes.current[`${f}-cover`]; const end = stillNodes.current[`${f}-end`];
+    const page = nodeFor(f);
     if (!cover || !end) { setStills(null); throw new Error('The video stills could not be drawn.'); }
     setBusy('Drawing the cover and end card…');
     const [cBlob, eBlob] = [await capturePng(cover, f), await capturePng(end, f)];
+    // The full page (headline in place) is held before the outro; the cover stands in if it cannot be drawn.
+    const dBlob = page ? await capturePng(page, f).catch(() => null) : null;
     setStills(null);
     // Approved Studio exports keep their cover and end card with the spotlight; the public page keeps nothing.
     let stored: { cover: string; end: string } | null = null;
@@ -90,7 +93,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       stored = { cover: cUp.path, end: eUp.path };
     }
     const blob = await renderSpotlightMp4({
-      project: p, format: f, seconds: s, cover: cBlob, end: eBlob, stored, liveSources: ctx.liveSources,
+      project: p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
       say: setBusy, progress: setProgress, note: (n) => toast(n, { icon: 'ℹ️' }),
     });
     await keep('mp4', blob, exportFileName(`${name}-${f}-${s}s`, 'mp4'));

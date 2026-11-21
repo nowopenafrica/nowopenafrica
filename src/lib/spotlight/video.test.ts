@@ -40,11 +40,22 @@ describe('spotlightToVideo', () => {
     expect(JSON.stringify(doc)).not.toContain('instagram.com');
   });
 
-  it('holds the cover and end card when the business supplied nothing', () => {
+  it('holds the cover, then the page again, then the outro when the business supplied nothing', () => {
     const doc = spotlightToVideo(project(), 'square', 10, stills);
     const pics = doc.tracks.find((t) => t.kind === 'video')!.clips;
-    expect(pics.map((c) => (c.type === 'media' ? c.assetId : c.type))).toEqual(['cover', 'end']);
+    expect(pics.map((c) => (c.type === 'media' ? c.assetId : c.type))).toEqual(['cover', 'cover', 'end']);
     expect(videoDurationMs(doc)).toBe(10_000);
+  });
+
+  it('holds the full details page before the outro, longest in the 30-second cut', () => {
+    const doc = spotlightToVideo(project(), 'story', 30, { ...stills, details: 'details.png' });
+    const pics = doc.tracks.find((t) => t.kind === 'video')!.clips.filter((c) => c.type === 'media');
+    const details = pics.find((c) => c.type === 'media' && c.assetId === 'details')!;
+    const end = pics.find((c) => c.type === 'media' && c.assetId === 'end')!;
+    expect(details.durationMs).toBe(6000);
+    expect(details.startMs + details.durationMs).toBe(end.startMs);
+    expect(end.startMs + end.durationMs).toBe(30_000);
+    expect(doc.assets.details).toMatchObject({ kind: 'image', path: 'details.png' });
   });
 
   it('uses the business’s footage first, with its sound', () => {
@@ -56,10 +67,13 @@ describe('spotlightToVideo', () => {
     expect(pics[2]).toMatchObject({ type: 'media', assetId: img.id });
   });
 
-  it('puts words on a text track: headline, three offers, the question', () => {
+  it('puts words on a text track: headline, three offers, the question, and the headline again on the held page', () => {
     const doc = spotlightToVideo(project(), 'landscape', 15, stills);
     const words = doc.tracks.find((t) => t.kind === 'text')!.clips.map((c) => (c.type === 'text' ? c.text : ''));
-    expect(words).toEqual(['More than meat', 'Beef', 'Goat', 'Ram', 'What is on your grill?']);
+    expect(words).toEqual(['More than meat', 'Beef', 'Goat', 'Ram', 'What is on your grill?', 'More than meat']);
+    // With a captured details page the headline is already in the picture: not drawn twice.
+    const withPage = spotlightToVideo(project(), 'landscape', 15, { ...stills, details: 'd.png' });
+    expect(withPage.tracks.find((t) => t.kind === 'text')!.clips).toHaveLength(5);
   });
 
   it('shows a vertical Reel whole in a wide video, and fills when the shapes match', () => {

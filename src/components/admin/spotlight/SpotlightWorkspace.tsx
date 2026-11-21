@@ -15,7 +15,7 @@ import { isClaimed, profileUrlFor, sameName, type ListingRow } from '../../../li
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { scoreSpotlight } from '../../../lib/spotlight/quality';
 import { loadListing } from '../../../lib/spotlight/research';
-import { resolveLiveInstagram, type LiveSource } from '../../../lib/spotlight/liveInstagram';
+import { resolveLiveInstagramFull, type LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { isConflict, loadProject, saveProject, urlForMedia, type EditableFields } from '../../../lib/spotlight/store';
 import { heroOf, STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
 import CopyPanel from './CopyPanel';
@@ -53,6 +53,8 @@ export interface WorkspaceContext {
   onDeleted: () => void;
   /** Playable files behind Instagram posts (memory only), by media id. */
   liveSources?: Record<string, LiveSource>;
+  /** The account's other playable videos, for the MP4 when the featured post has no file. */
+  liveAlternates?: LiveSource[];
 }
 
 
@@ -71,6 +73,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   const [previewWidth, setPreviewWidth] = useState(560);
   const [playing, setPlaying] = useState(false);
   const [liveSources, setLiveSources] = useState<Record<string, LiveSource>>({});
+  const [liveAlternates, setLiveAlternates] = useState<LiveSource[]>([]);
 
   const versionRef = useRef(1);
   const dirtyRef = useRef(false);
@@ -127,9 +130,9 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   const igKey = (project?.media ?? []).filter((m) => m.embed?.platform === 'instagram').map((m) => m.id + m.embed!.id).join('|');
   useEffect(() => {
     const cur = projectRef.current;
-    if (!igKey || !cur?.instagramHandle) { setLiveSources({}); return; }
+    if (!igKey || !cur?.instagramHandle) { setLiveSources({}); setLiveAlternates([]); return; }
     let alive = true;
-    void resolveLiveInstagram(cur.instagramHandle, cur.media).then((r) => { if (alive) setLiveSources(r); });
+    void resolveLiveInstagramFull(cur.instagramHandle, cur.media).then((r) => { if (alive) { setLiveSources(r.matched); setLiveAlternates(r.alternates); } });
     return () => { alive = false; };
   }, [igKey]);
 
@@ -316,6 +319,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     reloadListing,
     onDeleted: () => { dirtyRef.current = false; onClose(); },
     liveSources,
+    liveAlternates,
   };
 
   const saveLabel: Record<SaveState, string> = {

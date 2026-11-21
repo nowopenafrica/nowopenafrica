@@ -7,7 +7,7 @@
  * session only. Used by the public page and by the Autopilot's bulk download.
  */
 import { supabase } from '../supabase';
-import { matchLiveSources, type LiveSource } from './liveInstagram';
+import { matchLiveSources, playableVideos, type LiveSource } from './liveInstagram';
 import { newMedia, setHero } from './media';
 import type { MediaItem, SpotlightProject } from './types';
 
@@ -61,13 +61,15 @@ export async function coverStill(media: MediaItem[], live: Record<string, LiveSo
  * An Autopilot spotlight made ready to export: the live Instagram files behind
  * its post, its logo, and the cover-frame still. One Instagram look-up.
  */
-export async function readyForExport(p: SpotlightProject, listingLogo: string | null): Promise<{ project: SpotlightProject; live: Record<string, LiveSource> }> {
+export async function readyForExport(p: SpotlightProject, listingLogo: string | null): Promise<{ project: SpotlightProject; live: Record<string, LiveSource>; alternates: LiveSource[] }> {
   let live: Record<string, LiveSource> = {};
+  let alternates: LiveSource[] = [];
   let picture: string | null = null;
   if (p.instagramHandle) {
     const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle, mediaLimit: 25, liveMedia: true } });
     if (!error && data?.ok) {
       live = matchLiveSources(p.media, (data.profile?.media ?? []) as Parameters<typeof matchLiveSources>[1]);
+      alternates = playableVideos((data.profile?.media ?? []) as Parameters<typeof playableVideos>[0]);
       picture = (data.profile?.profilePictureUrl as string | undefined) ?? null;
     }
   }
@@ -77,5 +79,5 @@ export async function readyForExport(p: SpotlightProject, listingLogo: string | 
     if (logo) media = [...media, logo];
   }
   media = await coverStill(media, live);
-  return { project: { ...p, media }, live };
+  return { project: { ...p, media }, live, alternates };
 }

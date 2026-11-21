@@ -48,6 +48,7 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
   const cancel = useRef(false);
   const coverRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const run = async () => {
     if (!rows.length || busy) return;
@@ -65,7 +66,7 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
       try {
         setBusy(`${name}: getting their video and pictures…`);
         const listing = row.businessId ? bits[row.businessId] ?? null : null;
-        const { project, live } = await readyForExport(row, listing?.logo_url ?? null);
+        const { project, live, alternates } = await readyForExport(row, listing?.logo_url ?? null);
         const profileUrl = profileUrlFor(listing);
         const qr = profileUrl ? await generateQr(profileUrl, { size: 640, dark: '#111827' }).catch(() => null) : null;
         setStage({ project, qr, profileUrl, claimed: listing?.claim_status === 'claimed' });
@@ -74,13 +75,15 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
         await nextFrame();
         const cover = coverRef.current?.firstElementChild as HTMLElement | null;
         const end = endRef.current?.firstElementChild as HTMLElement | null;
+        const page = pageRef.current?.firstElementChild as HTMLElement | null;
         if (!cover || !end) throw new Error('the cover could not be drawn');
-        await Promise.all([picturesLoaded(cover), picturesLoaded(end)]);
+        await Promise.all([picturesLoaded(cover), picturesLoaded(end), page ? picturesLoaded(page) : Promise.resolve()]);
         setBusy(`${name}: drawing the cover and end card…`);
         const cBlob = await within(60_000, 'drawing the cover', capturePng(cover, format));
         const eBlob = await within(60_000, 'drawing the end card', capturePng(end, format));
+        const dBlob = page ? await within(60_000, 'drawing the details page', capturePng(page, format)).catch(() => null) : null;
         const blob = await renderSpotlightMp4({
-          project, format, seconds, cover: cBlob, end: eBlob, liveSources: live,
+          project, format, seconds, cover: cBlob, end: eBlob, details: dBlob, liveSources: live, alternates,
           say: (s) => setBusy(s ? `${name}: ${s.charAt(0).toLowerCase()}${s.slice(1)}` : null),
           progress: (fr) => setProgress({ done: i, total: rows.length, frac: fr }),
           note: (n) => { if (/uses the photos/.test(n) && !photoOnly.includes(name)) photoOnly.push(name); },
@@ -137,6 +140,7 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
         <div aria-hidden style={{ position: 'fixed', left: -30000, top: 0, pointerEvents: 'none' }}>
           <div ref={coverRef}><SpotlightCanvas project={stage.project} format={format} variant="motion-cover" qr={stage.qr} profileUrl={stage.profileUrl} claimed={stage.claimed} urlFor={urlForMedia} /></div>
           <div ref={endRef}><SpotlightCanvas project={stage.project} format={format} variant="end-card" qr={stage.qr} profileUrl={stage.profileUrl} claimed={stage.claimed} urlFor={urlForMedia} /></div>
+          <div ref={pageRef}><SpotlightCanvas project={stage.project} format={format} qr={stage.qr} profileUrl={stage.profileUrl} claimed={stage.claimed} urlFor={urlForMedia} /></div>
         </div>
       )}
     </div>

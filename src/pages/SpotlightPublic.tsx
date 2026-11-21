@@ -17,7 +17,7 @@ import {
   handleFromInput, ownWordsFacts, profileUrlFor, type IgResult, type ListingRow, type PageResult,
 } from '../lib/spotlight/facts';
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../lib/spotlight/formats';
-import { matchLiveSources, type LiveSource } from '../lib/spotlight/liveInstagram';
+import { matchLiveSources, playableVideos, type LiveSource } from '../lib/spotlight/liveInstagram';
 import { bestInstagramPost, linkedVideo, pickListingHero, type GalleryRow } from '../lib/spotlight/media';
 import { brandLogo, coverStill } from '../lib/spotlight/instagramAssets';
 import { DEFAULT_DESIGN, readProject, type SpotlightProject } from '../lib/spotlight/types';
@@ -54,6 +54,7 @@ export default function SpotlightPublic() {
   const [owner, setOwner] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [liveSources, setLiveSources] = useState<Record<string, LiveSource>>({});
+  const [liveAlternates, setLiveAlternates] = useState<LiveSource[]>([]);
   const [qr, setQr] = useState<string | null>(null);
   const [format, setFormat] = useState<FormatKey>('portrait');
   const [playing, setPlaying] = useState(false);
@@ -168,6 +169,7 @@ export default function SpotlightPublic() {
     };
     const live = matchLiveSources(media, posts as Parameters<typeof matchLiveSources>[1]);
     setLiveSources(live);
+    setLiveAlternates(playableVideos(posts as Parameters<typeof playableVideos>[0]));
     // The image files and PDF cannot hold a playing video: use the post's own cover frame as their still.
     p.media = await coverStill(p.media, live);
     setListing(lst); setOwner(!!data.owner); setProblems(data.problems ?? []); setProject(p); setBusy(null);
@@ -197,7 +199,7 @@ export default function SpotlightPublic() {
   const ctx: WorkspaceContext | null = project ? {
     project, update: () => undefined, listing, profileUrl, claimed: listing?.claim_status === 'claimed', qr,
     urlFor: urlForMedia, nodeFor: (f, page = 0) => nodes.current[f === 'pdf' ? `pdf-${page}` : f] ?? null,
-    flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined, liveSources,
+    flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined, liveSources, liveAlternates,
   } : null;
   const spec = SPOTLIGHT_FORMATS[format];
   const showResults = parsed.kind === 'name' && !busy && (!project || query !== madeFor);

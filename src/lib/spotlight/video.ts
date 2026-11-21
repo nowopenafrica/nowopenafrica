@@ -1,10 +1,11 @@
 /**
  * A spotlight as a Video Studio document, rendered by the existing exporter.
  *
- * Three acts: the cover (a rendered still with the headline animated over
- * it), the business's own footage or photos with what they offer, and an end
- * card with the contact details and the QR code. Instagram Reel links are
- * never placed: an embed cannot be drawn into an exported file.
+ * Four acts: the cover (the spotlight page with the headline animated over
+ * it), the business's own footage or photos with what they offer, the full
+ * spotlight page again held long enough to read (about, offers, contacts),
+ * and the outro card with the contact details and the QR code. Instagram
+ * embeds are never placed: the exporter is handed a real file instead.
  */
 import {
   blankTrack, VIDEO_SCHEMA_VERSION, type MediaClip, type TextClip, type TextClipStyle,
@@ -15,11 +16,11 @@ import { SPOTLIGHT_FORMATS, type ImageFormat, type VideoSeconds } from './format
 import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf, type Orientation } from './media';
 import { copyText, factText, videoOf, type MediaItem, type SpotlightProject } from './types';
 
-/** Seconds for cover / media / end card, per preset. */
-export const SCENE_SPLIT: Record<VideoSeconds, [number, number, number]> = {
-  10: [2, 5, 3],
-  15: [3, 8, 4],
-  30: [4, 18, 8],
+/** Seconds for cover / footage / details page / outro card, per preset. */
+export const SCENE_SPLIT: Record<VideoSeconds, [number, number, number, number]> = {
+  10: [2, 4, 2, 2],
+  15: [3, 6, 3, 3],
+  30: [4, 14, 6, 6],
 };
 
 const FULL = { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 };
@@ -76,19 +77,22 @@ export interface SpotlightStills {
   cover: string;
   /** Storage path (or URL) of the end card: contact, QR, NowOpen footer. */
   end: string;
+  /** The full spotlight page (headline included), held before the outro. Defaults to the cover. */
+  details?: string;
 }
 
 export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, seconds: VideoSeconds, stills: SpotlightStills): VideoDocument {
   seq = 0;
   const spec = SPOTLIGHT_FORMATS[format];
-  const [coverS, mediaS] = SCENE_SPLIT[seconds];
-  const coverMs = coverS * 1000; const mediaMs = mediaS * 1000;
+  const [coverS, mediaS, detailsS] = SCENE_SPLIT[seconds];
+  const coverMs = coverS * 1000; const mediaMs = mediaS * 1000; const detailsMs = detailsS * 1000;
   const total = seconds * 1000;
 
   const assets: Record<string, VideoAsset> = {
     cover: { kind: 'image', path: stills.cover, width: spec.width, height: spec.height },
     end: { kind: 'image', path: stills.end, width: spec.width, height: spec.height },
   };
+  if (stills.details) assets.details = { kind: 'image', path: stills.details, width: spec.width, height: spec.height };
   const video = blankTrack('video', 'Pictures', 'track_video');
   const text = blankTrack('text', 'Words', 'track_text');
 
@@ -169,8 +173,25 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
       { in: { type: 'fade', ms: 400 }, out: { type: 'fade', ms: 300 } }));
   }
 
-  // Act 3 — end card.
-  video.clips.push(mediaClip('end', actEnd, total - actEnd));
+  // Act 3 — the full spotlight page, held to be read, with a slow drift so it is not a freeze-frame.
+  const detailsAsset = stills.details ? 'details' : 'cover';
+  const detailsEnd = actEnd + detailsMs;
+  video.clips.push(mediaClip(detailsAsset, actEnd, detailsMs, {
+    keyframes: [
+      { prop: 'w', tMs: 0, value: 1.03, ease: 'easeOut' }, { prop: 'w', tMs: detailsMs, value: 1, ease: 'easeOut' },
+      { prop: 'h', tMs: 0, value: 1.03, ease: 'easeOut' }, { prop: 'h', tMs: detailsMs, value: 1, ease: 'easeOut' },
+      { prop: 'x', tMs: 0, value: -0.015, ease: 'easeOut' }, { prop: 'x', tMs: detailsMs, value: 0, ease: 'easeOut' },
+      { prop: 'y', tMs: 0, value: -0.015, ease: 'easeOut' }, { prop: 'y', tMs: detailsMs, value: 0, ease: 'easeOut' },
+    ],
+  }));
+  if (!stills.details && headline) {
+    // The cover still has no headline (it animates in over act 1): put it back while the page is held.
+    text.clips.push(textClip(headline, actEnd, detailsMs, hb, { font: 'coolvetica', size: hb.size, weight: 700, lineHeight: 1.15, letterSpacing: -0.01 },
+      { in: { type: 'fade', ms: 300 }, out: { type: 'fade', ms: 300 } }));
+  }
+
+  // Act 4 — the outro card.
+  video.clips.push(mediaClip('end', detailsEnd, total - detailsEnd));
 
   // The footage's own sound is mixed from its media clip by the exporter; no
   // separate audio track (that would play it twice).
