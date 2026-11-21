@@ -25,7 +25,7 @@ import { btnPrimary, btnQuiet, card, hint, input, label, panelTitle } from './ui
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-/** publicMode: the public /spotlight page (owner downloads only — nothing is stored or attached). */
+/** publicMode: the public /spotlight page (files download to the device — nothing is stored or attached). */
 export default function ExportPanel({ ctx, publicMode = false }: { ctx: WorkspaceContext; publicMode?: boolean }) {
   const { project: p, update, nodeFor, qr, profileUrl, claimed, urlFor } = ctx;
   const [busy, setBusy] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
 
   const keep = async (kind: ExportKind, blob: Blob, filename: string) => {
     downloadBlob(blob, filename);
-    if (!approved) return;
+    if (publicMode || !approved) return;
     const up = await uploadSpotlightFile(p.id, blob, filename, blob.type);
     if (up.error || !up.path) { toast.error(`Downloaded, but not stored: ${up.error?.message ?? 'upload failed'}`); return; }
     const rec = await recordExport(p.id, kind, up.path, blob.size);
@@ -79,18 +79,29 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     setBusy('Drawing the cover and end card…');
     const [cBlob, eBlob] = [await capturePng(cover, f), await capturePng(end, f)];
     setStills(null);
-    const [cUp, eUp] = await Promise.all([
-      uploadSpotlightFile(p.id, cBlob, `motion-${f}-cover.png`, 'image/png'),
-      uploadSpotlightFile(p.id, eBlob, `motion-${f}-end.png`, 'image/png'),
-    ]);
-    if (!cUp.path || !eUp.path) throw new Error(cUp.error?.message ?? eUp.error?.message ?? 'The stills could not be stored.');
-    const doc = spotlightToVideo(p, f, s, { cover: cUp.path, end: eUp.path });
+    // Public page: the cover and end card stay on this device (loaded as images from blob: URLs, never fetched).
+    const local: Record<string, string> = {};
+    let stillPaths: { cover: string; end: string };
+    if (publicMode) {
+      stillPaths = { cover: `local:cover-${f}`, end: `local:end-${f}` };
+      local[stillPaths.cover] = URL.createObjectURL(cBlob);
+      local[stillPaths.end] = URL.createObjectURL(eBlob);
+    } else {
+      const [cUp, eUp] = await Promise.all([
+        uploadSpotlightFile(p.id, cBlob, `motion-${f}-cover.png`, 'image/png'),
+        uploadSpotlightFile(p.id, eBlob, `motion-${f}-end.png`, 'image/png'),
+      ]);
+      if (!cUp.path || !eUp.path) throw new Error(cUp.error?.message ?? eUp.error?.message ?? 'The stills could not be stored.');
+      stillPaths = { cover: cUp.path, end: eUp.path };
+    }
+    const doc = spotlightToVideo(p, f, s, stillPaths);
     const opts = { format: 'mp4' as const, shortSide: 0, fps: 30, quality: 'standard' as const, includeAudio: doc.tracks.some((t) => t.clips.some((c) => c.type === 'media' && doc.assets[c.assetId]?.kind === 'video')) };
     const problems = checkExport(doc, opts, { webCodecs: supportsMp4(), mediaRecorder: typeof MediaRecorder !== 'undefined' });
     if (problems.blocking.length) throw new Error(problems.blocking.join(' '));
     for (const w of problems.warnings) toast(w, { icon: 'ℹ️' });
     setBusy(`Rendering the ${s}-second ${SPOTLIGHT_FORMATS[f].label.toLowerCase()} video…`);
-    const out = await exportVideo(doc, opts, { urlFor: (path) => publicUrl(path), onProgress: (fr) => setProgress(fr) });
+    const out = await exportVideo(doc, opts, { urlFor: (path) => local[path] ?? publicUrl(path), onProgress: (fr) => setProgress(fr) })
+      .finally(() => { for (const u of Object.values(local)) URL.revokeObjectURL(u); });
     for (const n of out.notes) toast(n, { icon: 'ℹ️' });
     await keep('mp4', out.blob, exportFileName(`${name}-${f}-${s}s`, 'mp4'));
   };

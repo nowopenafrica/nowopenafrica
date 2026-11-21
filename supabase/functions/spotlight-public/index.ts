@@ -137,6 +137,17 @@ async function research(body: Record<string, unknown>) {
     if (error) problems.push("Matching a NowOpen listing failed.");
     listing = ((data ?? [])[0] as unknown as Record<string, unknown> | undefined) ?? null;
   }
+  if (!listing && typeof body.website === "string" && body.website.trim()) {
+    // A website search still finds the business's NowOpen listing, by the site's host.
+    let host = "";
+    try { host = new URL(/^https?:\/\//i.test(body.website.trim()) ? body.website.trim() : `https://${body.website.trim()}`).hostname.replace(/^www\./i, ""); } catch { host = ""; }
+    if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host)) {
+      const { data, error } = await service.from("businesses").select(LISTING_COLUMNS)
+        .ilike("website", `%${host}%`).eq("is_listable", true).eq("profile_state", "published").limit(1);
+      if (error) problems.push("Matching a NowOpen listing failed.");
+      listing = ((data ?? [])[0] as unknown as Record<string, unknown> | undefined) ?? null;
+    }
+  }
   // Only a live, listable listing is shown; a hidden or removed one is treated as absent.
   if (listing && (listing.is_listable !== true || listing.profile_state !== "published" || (listing.removal_status && listing.removal_status !== "none"))) listing = null;
   const owner = !!listing && listing.claim_status === "claimed";

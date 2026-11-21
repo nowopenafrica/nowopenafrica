@@ -21,7 +21,7 @@ export const VIDEO_SECONDS = [10, 15, 30] as const;
 export type VideoSeconds = (typeof VIDEO_SECONDS)[number];
 
 export function exportFileName(slugSource: string, kind: ExportKind, page?: number): string {
-  const slug = (slugSource || 'business').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'business';
+  const slug = (slugSource || 'business').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'business';
   const ext = kind === 'pdf' ? 'pdf' : kind === 'mp4' ? 'mp4' : 'png';
   return `nowopen-spotlight-${slug}-${kind}${page != null ? `-p${page + 1}` : ''}.${ext}`;
 }

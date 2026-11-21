@@ -119,3 +119,11 @@ describe('contactLines', () => {
     expect(lines.map((l) => l.kind)).toEqual(['address', 'hours', 'phone', 'instagram']);
   });
 });
+
+describe('dedupeAddressParts', () => {
+  it('drops a part that repeats the one before it', async () => {
+    const { dedupeAddressParts } = await import('./facts');
+    expect(dedupeAddressParts('Rond-point des Almadies, Dakar, Dakar, 16144')).toBe('Rond-point des Almadies, Dakar, 16144');
+    expect(dedupeAddressParts('12 Allen Avenue, Ikeja, Lagos')).toBe('12 Allen Avenue, Ikeja, Lagos');
+  });
+});

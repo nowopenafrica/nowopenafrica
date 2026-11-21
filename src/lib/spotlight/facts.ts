@@ -160,7 +160,7 @@ export function factsFromResearch(input: {
     put(out, 'category', c.category, 'website', false, u);
     put(out, 'phone', c.phone ?? page.details?.facts?.phones?.[0], 'website', false, u);
     put(out, 'email', c.email, 'website', false, u);
-    put(out, 'address', c.address, 'website', false, u);
+    put(out, 'address', c.address ? dedupeAddressParts(c.address) : c.address, 'website', false, u);
     put(out, 'city', c.city, 'website', false, u);
     put(out, 'whatsapp', page.details?.facts?.whatsapp, 'website', false, u);
     put(out, 'hours', page.details?.facts?.openingHours, 'website', false, u);
@@ -274,4 +274,10 @@ export function contactLines(facts: SpotlightFacts, limit = 7): Array<{ kind: Co
 export function phoneKey(s: string): string {
   const d = s.replace(/\D/g, '');
   return d.length >= 9 ? d.slice(-9) : d;
+}
+
+/** "Almadies, Dakar, Dakar, 16144" → "Almadies, Dakar, 16144": structured data often repeats city and region. */
+export function dedupeAddressParts(address: string): string {
+  const parts = address.split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.filter((x, i) => i === 0 || x.toLowerCase() !== parts[i - 1].toLowerCase()).join(', ');
 }

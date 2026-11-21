@@ -3,14 +3,13 @@
  *
  * A signed-in person finds a business by its NowOpen name, its @handle or its
  * website, and sees it as a NowOpen spotlight in every format, made only from
- * what the business publishes about itself. The verified owner of a claimed
- * listing downloads the files; everyone else can send it to the NowOpen team
- * as a feature request. Daily limits per account are applied by the server.
+ * what the business publishes about itself. Everyone signed in can export and
+ * download it; anyone can also send it to the NowOpen team as a feature request. Daily limits per account are applied by the server.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Loader2, Play, Search, Send, ShieldCheck, Sparkles, Square } from 'lucide-react';
+import { Download, Loader2, Play, Search, Send, ShieldCheck, Sparkles, Square } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { generateQr } from '../lib/studio';
@@ -142,7 +141,7 @@ export default function SpotlightPublic() {
     const p: SpotlightProject = {
       ...readProject({ id: crypto.randomUUID(), status: 'draft', title: facts.name.value }),
       businessId: lst?.id ?? null, instagramHandle: ig?.handle ?? null, websiteUrl: site?.url ?? null,
-      facts, copy, media, design: { ...DEFAULT_DESIGN },
+      facts, copy, media, design: { ...DEFAULT_DESIGN, showClaimCta: !!lst && lst.claim_status !== 'claimed' },
     };
     setLiveSources(matchLiveSources(media, posts as Parameters<typeof matchLiveSources>[1]));
     setListing(lst); setOwner(!!data.owner); setProblems(data.problems ?? []); setProject(p); setBusy(null);
@@ -246,27 +245,29 @@ export default function SpotlightPublic() {
           </div>
 
           <aside className="space-y-4">
-            {owner ? (
-              <>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-900 p-4 text-sm text-emerald-900 dark:text-emerald-100">
-                  <p className="font-semibold flex items-center gap-1.5"><ShieldCheck className="w-4 h-4" /> This is your business</p>
-                  <p className="mt-1">Download your spotlight in every format.</p>
-                </div>
-                <ExportPanel ctx={ctx} publicMode />
-              </>
-            ) : (
+            {owner && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-900 p-4 text-sm text-emerald-900 dark:text-emerald-100">
+                <p className="font-semibold flex items-center gap-1.5"><ShieldCheck className="w-4 h-4" /> This is your business</p>
+                <p className="mt-1">Download your spotlight in every format and share it.</p>
+              </div>
+            )}
+            <div>
+              <h2 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-1.5"><Download className="w-4 h-4" /> Export and download</h2>
+              <ExportPanel ctx={ctx} publicMode />
+            </div>
+            {!owner && (
               <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
                 <h2 className="font-bold text-gray-900 dark:text-white">Want NowOpen Africa to feature it?</h2>
-                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">Send it to the NowOpen team. Every feature is checked before it is published.</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">Send it to the NowOpen team. Every feature is checked before it is published on our channels.</p>
                 <button type="button" className={`${btn} w-full mt-3 bg-blue-600 text-white hover:bg-blue-700`} disabled={!!busy || requested} onClick={() => void request()}>
                   <Send className="w-4 h-4" /> {requested ? 'Sent to the NowOpen team' : 'Request a NowOpen feature'}
                 </button>
                 {listing && listing.claim_status !== 'claimed' && profileUrl && (
                   <p className="text-sm text-gray-600 dark:text-gray-300 mt-4">
-                    Is this your business? <a href={profileUrl} className="font-semibold text-blue-600 hover:underline">Claim it free</a> to download your own spotlight.
+                    Is this your business? <a href={profileUrl} className="font-semibold text-blue-600 hover:underline">Claim it free</a> to keep your details up to date.
                   </p>
                 )}
-                {!listing && <p className="text-xs text-gray-500 mt-4">This business is not on NowOpen yet, so there is no profile for the QR code. <Link to="/send-business" className="text-blue-600 hover:underline">Add it</Link>.</p>}
+                {!listing && <p className="text-xs text-gray-500 mt-4">This business is not on NowOpen yet, so there is no profile for the QR code. <Link to="/add-business" className="text-blue-600 hover:underline">Add it</Link>.</p>}
               </div>
             )}
           </aside>
