@@ -66,6 +66,14 @@ export function isMissingSchema(error: { code?: string; message?: string } | nul
 
 export function describeError(error: { code?: string; message?: string } | null | undefined): string {
   if (isMissingSchema(error)) return `The database is missing the Command Centre tables. Apply migration ${MIGRATION}.`;
+  /*
+   * Every table and function here is admin-only. "permission denied" reaches
+   * the browser when the request carries no signed-in admin session (signed
+   * out, session expired, or a local preview), not when something is broken.
+   */
+  if (error?.code === '42501' || /permission denied/i.test(error?.message ?? '')) {
+    return 'Not signed in as an admin, or the session has expired. Sign in again and reload.';
+  }
   return error?.message ?? 'Unknown error.';
 }
 
