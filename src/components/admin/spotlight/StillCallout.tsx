@@ -12,6 +12,7 @@ import { newMedia, setHero } from '../../../lib/spotlight/media';
 import { logEvent, uploadSpotlightFile } from '../../../lib/spotlight/store';
 import type { WorkspaceContext } from './SpotlightWorkspace';
 import { btnPrimary, btnQuiet } from './ui';
+import VideoFileButton from './VideoFileButton';
 
 export default function StillCallout({ ctx, onOpenMedia }: { ctx: WorkspaceContext; onOpenMedia: () => void }) {
   const { project: p, update } = ctx;
@@ -48,17 +49,18 @@ export default function StillCallout({ ctx, onOpenMedia }: { ctx: WorkspaceConte
     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-900/20 p-3 text-sm">
       <p className="font-semibold text-amber-900 dark:text-amber-100">Add a still for the image files</p>
       <p className="text-xs text-amber-900/80 dark:text-amber-100/80 mt-0.5">
-        The video plays here, but the PNG, PDF and MP4 need a photo of the business’s own.
+        The video plays here, but the PNG, PDF and MP4 need a file of the business’s own: a photo, or their video file (a frame from it becomes the still, and the video goes into the MP4).
       </p>
       <label className="flex items-start gap-2 mt-2 text-xs text-gray-800 dark:text-gray-100">
         <input type="checkbox" className="mt-0.5 w-4 h-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>This is the business’s own photo, and they agreed to NowOpen using it.</span>
+        <span>This is the business’s own photo or video, and they agreed to NowOpen using it.</span>
       </label>
       <input ref={fileRef} type="file" className="hidden" accept="image/png,image/jpeg,image/webp" onChange={(e) => void add(e.target.files)} />
       <div className="flex flex-wrap gap-2 mt-2">
         <button type="button" className={btnPrimary} disabled={!consent || busy} onClick={() => fileRef.current?.click()}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />} Choose photo
         </button>
+        {!hasFileVideo && <VideoFileButton ctx={ctx} consent={consent} className={btnQuiet} label="Or upload their video file" />}
         {hasFileVideo && (
           <button type="button" className={btnQuiet} onClick={onOpenMedia}>
             <Crosshair className="w-4 h-4" /> Use a frame from the video

@@ -19,6 +19,7 @@ import { factText } from '../../../lib/spotlight/types';
 import { spotlightToVideo } from '../../../lib/spotlight/video';
 import { capturePng, pdfFromPages, supportsMp4 } from './exportRun';
 import SpotlightCanvas from './SpotlightCanvas';
+import VideoFileButton from './VideoFileButton';
 import type { WorkspaceContext } from './SpotlightWorkspace';
 import { btnPrimary, btnQuiet, card, hint, input, label, panelTitle } from './ui';
 
@@ -31,6 +32,11 @@ export default function ExportPanel({ ctx }: { ctx: WorkspaceContext }) {
   const [seconds, setSeconds] = useState<VideoSeconds>(15);
   const [vFormat, setVFormat] = useState<ImageFormat>('story');
   const [stills, setStills] = useState<ImageFormat | null>(null);
+  const [videoConsent, setVideoConsent] = useState(false);
+  const embedVideo = p.media.find((m) => m.kind === 'video' && m.embed);
+  const hasVideoFile = p.media.some((m) => m.kind === 'video' && !m.embed && m.storagePath);
+  const needsVideoFile = !!embedVideo && !hasVideoFile;
+  const platformName = ({ instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', vimeo: 'Vimeo', facebook: 'Facebook' } as Record<string, string>)[embedVideo?.embed?.platform ?? ''] ?? 'linked';
   const stillNodes = useRef<Record<string, HTMLElement | null>>({});
   const name = factText(p.facts, 'name') || p.title;
   const approved = p.status === 'approved' || p.status === 'exported' || p.status === 'sent';
@@ -160,6 +166,19 @@ export default function ExportPanel({ ctx }: { ctx: WorkspaceContext }) {
           Cover with the headline animated in, then the business’s own video or photos with what they offer, then the contact card and QR code.
           {!supportsMp4() && ' This browser cannot make MP4 files: use Chrome or Edge.'}
         </p>
+        {needsVideoFile && (
+          <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-900/20 p-3">
+            <p className="text-xs font-semibold text-amber-900 dark:text-amber-100">Add the video file for the MP4</p>
+            <p className="text-xs text-amber-900/80 dark:text-amber-100/80 mt-0.5">
+              The {platformName} video plays in the preview but cannot go into the MP4. Upload the video file the business sends (or downloads from their own account) and it goes in with its sound.
+            </p>
+            <label className="flex items-start gap-2 mt-2 text-xs text-gray-800 dark:text-gray-100">
+              <input type="checkbox" className="mt-0.5 w-4 h-4" checked={videoConsent} onChange={(e) => setVideoConsent(e.target.checked)} />
+              <span>This is the business’s own video, and they agreed to NowOpen using it.</span>
+            </label>
+            <div className="mt-2"><VideoFileButton ctx={ctx} consent={videoConsent} className={btnPrimary} /></div>
+          </div>
+        )}
       </div>
 
       {stills && (
