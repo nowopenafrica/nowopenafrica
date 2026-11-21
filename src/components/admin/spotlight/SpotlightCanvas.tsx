@@ -14,6 +14,7 @@ import { AtSign, Clock, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide
 import { fontStack } from '../../../lib/design/typefaces';
 import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
 import { displayHeadline, displayIntro, displayOffers } from '../../../lib/spotlight/display';
+import type { LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { shrinkToFit } from '../../../lib/spotlight/fit';
 import { SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf } from '../../../lib/spotlight/media';
@@ -57,6 +58,8 @@ export interface SpotlightCanvasProps {
   live?: boolean;
   /** Preview only: the admin pressed Play preview — sound on, platform player pressable. */
   playing?: boolean;
+  /** Preview only: playable files for Instagram posts, by media id (memory only, never saved). */
+  liveSources?: Record<string, LiveSource>;
 }
 
 /** Coolvetica does display and text work through weight and size; there is no second face. */
@@ -209,13 +212,34 @@ function LogoTile({ m, urlFor, onError, size, x, bottom, top }: { m: MediaItem; 
  * the picture. Preview only — a player cannot be drawn into a PNG, PDF or MP4,
  * so files use the still.
  */
+/**
+ * A video file playing with its own sound. Browsers only allow sound once the
+ * person has interacted with the page (they have, in the workspace); if one
+ * refuses, it carries on muted rather than stopping behind a play button.
+ * No controls, loops, never captured into exports.
+ */
+function SoundVideo({ src, poster, style, crossOrigin }: { src: string; poster?: string; style: CSSProperties; crossOrigin?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1;
+    v.play().catch(() => { v.muted = true; void v.play().catch(() => undefined); });
+  }, [src]);
+  return (
+    <video ref={ref} src={src} poster={poster} autoPlay loop playsInline disablePictureInPicture preload="auto"
+      crossOrigin={crossOrigin ? 'anonymous' : undefined} style={style} />
+  );
+}
+
 /** The same player with its sound on (for Play preview). */
 function withSound(url: string): string {
   return url.replace(/([?&])mute=1/, '$1mute=0').replace(/([?&])muted=1/, '$1muted=0').replace(/([?&])muted=true/, '$1muted=false');
 }
 
-function LiveVideo({ m, urlFor, w, h, still, playing }: {
-  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null; playing?: boolean;
+function LiveVideo({ m, urlFor, w, h, still, playing, live }: {
+  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null; playing?: boolean; live?: LiveSource;
 }) {
   // Always fills the frame: the layout is chosen from the video's own shape,
   // so the crop is small; whatever is left over is trimmed evenly.
@@ -224,6 +248,13 @@ function LiveVideo({ m, urlFor, w, h, still, playing }: {
   const vw = wider ? h * ar : w;
   const vh = wider ? h : w / ar;
   const box = { position: 'absolute' as const, left: (w - vw) / 2, top: (h - vh) / 2, width: vw, height: vh };
+  if (live) {
+    // The post's own file: autoplays, loops, no player chrome at all.
+    return live.kind === 'video'
+      ? <SoundVideo key={playing ? 'playing' : 'ambient'} src={live.src} poster={live.poster ?? undefined}
+        style={{ ...box, objectFit: 'cover', maxWidth: 'none', maxHeight: 'none' }} />
+      : <img src={live.src} alt="" style={{ ...box, objectFit: 'cover', maxWidth: 'none', maxHeight: 'none' }} />;
+  }
   if (m.embed) {
     // Instagram's player carries its own header and footer; the frame is cut
     // to the picture by drawing the player taller and lifting it.
@@ -246,22 +277,23 @@ function LiveVideo({ m, urlFor, w, h, still, playing }: {
     );
   }
   return (
-    <video
+    <SoundVideo
       key={playing ? 'playing' : 'ambient'}
       src={urlFor(m)}
       poster={still ? urlFor(still) : undefined}
-      autoPlay muted={!playing} loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
+      crossOrigin
       style={{ ...box, objectFit: 'cover', maxWidth: 'none', maxHeight: 'none' }}
     />
   );
 }
 
-function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logoTop, playing }: {
+function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logoTop, playing, liveSources }: {
   p: SpotlightProject; x: number; y: number; w: number; h: number; radius: number | string;
   urlFor: (m: MediaItem) => string; onError: (l: string) => void; hints?: boolean; badge: number; live?: boolean;
   /** Put the business logo near the top (when a card covers the bottom of the picture). */
   logoTop?: number;
   playing?: boolean;
+  liveSources?: Record<string, LiveSource>;
 }) {
   const hero = heroOf(p.media);
   const logo = logoOf(p.media);
@@ -270,7 +302,7 @@ function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logo
   const showVideo = !!(live && playable);
   return (
     <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: radius, overflow: 'hidden', background: SOFT }}>
-      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} playing={playing} />
+      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} playing={playing} live={liveSources?.[playable.id]} />
         : hero ? <MediaFill m={hero} urlFor={urlFor} onError={onError} w={w} h={h} /> : hints ? (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BLUE, fontFamily: SANS, fontSize: Math.max(14, w / 30), textAlign: 'center', padding: 24 }}>
             {video ? 'The video plays in the preview. For the image files, add a still in Media' : 'Add the business’s own photo or video'}
@@ -433,7 +465,7 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
 // ── the canvas ──────────────────────────────────────────────────────────────
 
 export default function SpotlightCanvas(props: SpotlightCanvasProps) {
-  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live, playing } = props;
+  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live, playing, liveSources } = props;
   const spec = SPOTLIGHT_FORMATS[format];
   const overflow = useRef<Record<string, boolean>>({});
   const errors = useRef<Record<string, true>>({});
@@ -481,7 +513,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   const hf = HEAD;
   const showHead = variant !== 'motion-cover';
   const W = spec.width; const H = spec.height;
-  const shared = { p, urlFor, onError, hints, live, playing };
+  const shared = { p, urlFor, onError, hints, live, playing, liveSources };
   /** Shape of what the layout is built around — the business's video when there is one, else its main photo. */
   const shape = orientationOf(featuredVisual(p.media));
 

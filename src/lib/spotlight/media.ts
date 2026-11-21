@@ -149,9 +149,13 @@ export function linkedVideo(raw: string, now = new Date()): MediaItem | null {
   // parseVideoEmbed treats any facebook.com/<page> as a video; only real video links count here.
   if (e.platform === 'facebook' && !/fb\.watch|\/videos?\/|\/reels?\/|\/watch/i.test(e.originalUrl)) return null;
   const [width, height] = platformShape(e.platform, e.originalUrl);
+  // TikTok's embed player takes switches for every control; its v2 embed shows them all.
+  const embedUrl = e.platform === 'tiktok'
+    ? `https://www.tiktok.com/player/v1/${encodeURIComponent(e.id)}?autoplay=1&loop=1&muted=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption_button=0`
+    : e.embedUrl;
   return {
     ...newMedia({ role: 'video', kind: 'video', provenance: 'platform_link', width, height, note: `${e.label} link`, url: null }, now),
-    embed: { platform: e.platform, id: e.id, embedUrl: e.embedUrl, originalUrl: e.originalUrl },
+    embed: { platform: e.platform, id: e.id, embedUrl, originalUrl: e.originalUrl },
   };
 }
 
@@ -183,12 +187,16 @@ export const isPlatformVideo = (m: MediaItem | null | undefined): boolean => !!m
  * since a comment takes more than a tap). Meta's API does not say which posts
  * are pinned, so pinned cannot be preferred. Null when nothing has a link.
  */
-export function bestInstagramPost<T extends { permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null }>(media: T[]): T | null {
+export function bestInstagramPost<T extends { permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null; mediaUrl?: string | null }>(media: T[]): T | null {
   const score = (m: T) => (m.likeCount ?? 0) + 3 * (m.commentsCount ?? 0);
   const usable = media.filter((m) => m.permalink && /instagram\.com\/(p|reel|reels|tv)\//i.test(m.permalink));
   if (!usable.length) return null;
-  const videos = usable.filter((m) => (m.mediaType ?? '').toUpperCase() === 'VIDEO' || /\/(reel|reels|tv)\//i.test(m.permalink ?? ''));
-  const pool = videos.length ? videos : usable;
+  const isVideo = (m: T) => (m.mediaType ?? '').toUpperCase() === 'VIDEO' || /\/(reel|reels|tv)\//i.test(m.permalink ?? '');
+  // Videos Meta lets us play (it withholds the file of Reels with licensed music) come first,
+  // so the pick autoplays; then any video; then photos.
+  const playable = usable.filter((m) => isVideo(m) && !!m.mediaUrl);
+  const videos = usable.filter(isVideo);
+  const pool = playable.length ? playable : videos.length ? videos : usable;
   return [...pool].sort((a, b) => score(b) - score(a))[0];
 }
 

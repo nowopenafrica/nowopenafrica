@@ -111,6 +111,13 @@ describe('bestInstagramPost', () => {
     ]);
     expect(best?.permalink).toBe('https://www.instagram.com/reel/C3/');
   });
+  it('prefers a video Meta lets us play over a more liked one it withholds', () => {
+    const best = bestInstagramPost([
+      { permalink: 'https://www.instagram.com/reel/HOT/', mediaType: 'VIDEO', likeCount: 900, commentsCount: 0, mediaUrl: null },
+      { permalink: 'https://www.instagram.com/reel/OK/', mediaType: 'VIDEO', likeCount: 40, commentsCount: 0, mediaUrl: 'https://x/v.mp4' },
+    ]);
+    expect(best?.permalink).toBe('https://www.instagram.com/reel/OK/');
+  });
   it('falls back to the best photo when there is no video', () => {
     expect(bestInstagramPost([post('https://www.instagram.com/p/A1/', 'IMAGE', 5), post('https://www.instagram.com/p/A2/', 'CAROUSEL_ALBUM', 50)])?.permalink)
       .toBe('https://www.instagram.com/p/A2/');

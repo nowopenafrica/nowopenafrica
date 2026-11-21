@@ -15,6 +15,7 @@ import { isClaimed, profileUrlFor, sameName, type ListingRow } from '../../../li
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { scoreSpotlight } from '../../../lib/spotlight/quality';
 import { loadListing } from '../../../lib/spotlight/research';
+import { resolveLiveInstagram, type LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { isConflict, loadProject, saveProject, urlForMedia, type EditableFields } from '../../../lib/spotlight/store';
 import { STATUS_LABEL, type MediaItem, type SpotlightProject } from '../../../lib/spotlight/types';
 import CopyPanel from './CopyPanel';
@@ -66,6 +67,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   const [reports, setReports] = useState<Record<string, CanvasReport>>({});
   const [previewWidth, setPreviewWidth] = useState(560);
   const [playing, setPlaying] = useState(false);
+  const [liveSources, setLiveSources] = useState<Record<string, LiveSource>>({});
 
   const versionRef = useRef(1);
   const dirtyRef = useRef(false);
@@ -117,6 +119,16 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     void generateQr(profileUrl, { size: 640, dark: '#111827' }).then((d) => { if (alive) setQr(d); }).catch(() => { if (alive) setQr(null); });
     return () => { alive = false; };
   }, [profileUrl]);
+
+  // Instagram posts play as their own files in the preview (addresses held in memory only).
+  const igKey = (project?.media ?? []).filter((m) => m.embed?.platform === 'instagram').map((m) => m.id + m.embed!.id).join('|');
+  useEffect(() => {
+    const cur = projectRef.current;
+    if (!igKey || !cur?.instagramHandle) { setLiveSources({}); return; }
+    let alive = true;
+    void resolveLiveInstagram(cur.instagramHandle, cur.media).then((r) => { if (alive) setLiveSources(r); });
+    return () => { alive = false; };
+  }, [igKey]);
 
   const loaded = project !== null;
   // ── preview width follows the column ──
@@ -362,7 +374,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
           <div ref={stage} className="w-full flex justify-center rounded-2xl bg-gray-100 dark:bg-gray-900/60 p-4 sm:p-6">
             <SpotlightPreview
               project={project} format={format} page={pdfPage} qr={qr} profileUrl={profileUrl} claimed={claimed}
-              urlFor={urlForMedia} hints live playing={playing} maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
+              urlFor={urlForMedia} hints live playing={playing} liveSources={liveSources} maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
             />
           </div>
           <p className={`${hint} mt-2`}>

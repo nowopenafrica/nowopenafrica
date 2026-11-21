@@ -44,6 +44,13 @@ export interface InstagramMedia {
   timestamp: string | null;
   likeCount: number | null;
   commentsCount: number | null;
+  /**
+   * Only when a caller asks for `liveMedia`: Meta's own signed address for the
+   * post's file, for playing it live. It expires within days and may not be
+   * stored or re-hosted, so callers hold it in memory and never save it.
+   */
+  mediaUrl?: string | null;
+  thumbnailUrl?: string | null;
 }
 
 /** Fields business_discovery exposes that are useful to a directory. */
@@ -169,7 +176,7 @@ export async function lookupInstagramBusiness(
   rawHandle: string,
   env: (k: string) => string | undefined = (k) => Deno.env.get(k),
   fetchImpl: typeof fetch = fetch,
-  opts: { mediaLimit?: number } = {},
+  opts: { mediaLimit?: number; liveMedia?: boolean } = {},
 ): Promise<InstagramResult> {
   const handle = normalizeHandle(rawHandle);
   const mediaLimit = Math.max(1, Math.min(MEDIA_LIMIT_MAX, Math.round(opts.mediaLimit ?? MEDIA_LIMIT)));
@@ -198,7 +205,7 @@ export async function lookupInstagramBusiness(
    */
   const url = `${GRAPH}/${creds.igUserId}`
     + `?fields=business_discovery.username(${handle})`
-    + `{${FIELDS},media.limit(${mediaLimit}){${MEDIA_FIELDS}}}`
+    + `{${FIELDS},media.limit(${mediaLimit}){${opts.liveMedia ? `${MEDIA_FIELDS},media_url,thumbnail_url` : MEDIA_FIELDS}}}`
     + `&access_token=${encodeURIComponent(creds.accessToken)}`;
 
   let res: Response;
@@ -316,6 +323,7 @@ export async function lookupInstagramBusiness(
             timestamp: str(m.timestamp),
             likeCount: num(m.like_count),
             commentsCount: num(m.comments_count),
+            ...(opts.liveMedia ? { mediaUrl: str(m.media_url), thumbnailUrl: str(m.thumbnail_url) } : {}),
           }))
           .filter((m) => m.permalink))
         : [],

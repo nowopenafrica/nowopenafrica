@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, reason: "Staff only." }, 403);
   }
 
-  const body = await req.json().catch(() => null) as { handle?: string; mediaLimit?: number } | null;
+  const body = await req.json().catch(() => null) as { handle?: string; mediaLimit?: number; liveMedia?: boolean } | null;
   const raw = body?.handle;
   if (!raw) return json({ ok: false, reason: "Send { handle }." }, 400);
 
@@ -90,7 +90,10 @@ Deno.serve(async (req: Request) => {
 
   // Spotlight Studio asks for up to 25 recent posts to rank; everyone else gets the default 12.
   const mediaLimit = typeof body?.mediaLimit === "number" ? body.mediaLimit : undefined;
-  const result = await lookupInstagramBusiness(handle, undefined, undefined, { mediaLimit });
+  // liveMedia: Spotlight Studio plays a post's own file in its preview. The address is signed and
+  // short-lived; the browser holds it in memory and nothing stores it.
+  const liveMedia = body?.liveMedia === true;
+  const result = await lookupInstagramBusiness(handle, undefined, undefined, { mediaLimit, liveMedia });
 
   if (!result.ok) {
     /*

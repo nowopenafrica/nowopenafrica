@@ -161,7 +161,7 @@ export default function MediaPanel({ ctx }: { ctx: WorkspaceContext }) {
   const pickBestPost = async () => {
     if (!p.instagramHandle) { toast.error('This spotlight has no Instagram handle.'); return; }
     setBusy('Reading the brand’s recent Instagram posts…');
-    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle, mediaLimit: 25 } });
+    const { data, error } = await supabase.functions.invoke('extract-instagram', { body: { handle: p.instagramHandle, mediaLimit: 25, liveMedia: true } });
     setBusy(null);
     const ig = data as IgResult | null;
     if (error || !ig?.ok) { toast.error(`Instagram could not be read: ${ig?.reason ?? error?.message ?? 'unknown error'}`); return; }
