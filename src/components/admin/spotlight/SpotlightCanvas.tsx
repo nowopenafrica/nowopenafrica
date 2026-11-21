@@ -113,6 +113,7 @@ function Fit({ k, text, max, min, x, y, w, h, style, report, align = 'top' }: Fi
   return (
     <div
       ref={ref}
+      data-fit={k}
       style={{
         position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden',
         display: 'flex', flexDirection: 'column',

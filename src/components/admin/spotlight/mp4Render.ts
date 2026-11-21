@@ -16,6 +16,7 @@ import { isVideoFile, newMedia } from '../../../lib/spotlight/media';
 import { spotlightToVideo, type SpotlightStills } from '../../../lib/spotlight/video';
 import { checkExport, exportVideo } from '../../../lib/studio/videoExport';
 import { supportsMp4 } from './exportRun';
+import type { MeasuredText } from './measureText';
 
 export interface RenderMp4 {
   project: SpotlightProject;
@@ -30,6 +31,8 @@ export interface RenderMp4 {
   alternates?: LiveSource[];
   /** The full spotlight page, held before the outro. Defaults to the cover. */
   details?: Blob | null;
+  /** Where the canvas fitted the headline; the animated headline is drawn exactly there. */
+  headline?: MeasuredText | null;
   say?: (s: string | null) => void;
   progress?: (fraction: number) => void;
   note?: (message: string) => void;
@@ -52,6 +55,7 @@ export async function renderSpotlightMp4(o: RenderMp4): Promise<Blob> {
       stillPaths = { ...stillPaths, details: `local:details-${o.format}` };
       local[stillPaths.details as string] = URL.createObjectURL(o.details);
     }
+    if (o.headline) stillPaths = { ...stillPaths, headline: o.headline };
     const doc = spotlightToVideo(src, o.format, o.seconds, stillPaths);
     const opts = { format: 'mp4' as const, shortSide: 0, fps: 30, quality: 'standard' as const, includeAudio: doc.tracks.some((t) => t.clips.some((c) => c.type === 'media' && doc.assets[c.assetId]?.kind === 'video')) };
     const problems = checkExport(doc, opts, { webCodecs: supportsMp4(), mediaRecorder: typeof MediaRecorder !== 'undefined' });

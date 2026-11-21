@@ -17,6 +17,7 @@ import { logEvent, recordExport, uploadSpotlightFile } from '../../../lib/spotli
 import { factText } from '../../../lib/spotlight/types';
 import { capturePng, pdfFromPages, supportsMp4 } from './exportRun';
 import { renderSpotlightMp4 } from './mp4Render';
+import { measureFitted } from './measureText';
 import SpotlightCanvas from './SpotlightCanvas';
 import VideoFileButton from './VideoFileButton';
 import type { WorkspaceContext } from './SpotlightWorkspace';
@@ -81,6 +82,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     const [cBlob, eBlob] = [await capturePng(cover, f), await capturePng(end, f)];
     // The full page (headline in place) is held before the outro; the cover stands in if it cannot be drawn.
     const dBlob = page ? await capturePng(page, f).catch(() => null) : null;
+    const headline = page ? measureFitted(page, 'headline', SPOTLIGHT_FORMATS[f]) : null;
     setStills(null);
     // Approved Studio exports keep their cover and end card with the spotlight; the public page keeps nothing.
     let stored: { cover: string; end: string } | null = null;
@@ -93,7 +95,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       stored = { cover: cUp.path, end: eUp.path };
     }
     const blob = await renderSpotlightMp4({
-      project: p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
+      project: p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, headline, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
       say: setBusy, progress: setProgress, note: (n) => toast(n, { icon: 'ℹ️' }),
     });
     await keep('mp4', blob, exportFileName(name, 'mp4', undefined, `${f}-${s}s`));

@@ -79,6 +79,12 @@ export interface SpotlightStills {
   end: string;
   /** The full spotlight page (headline included), held before the outro. Defaults to the cover. */
   details?: string;
+  /**
+   * Where the canvas actually fitted the headline (fractions of the frame,
+   * size as a fraction of its width). The animated headline is drawn there, at
+   * that size, so a long headline never spills over the text below it.
+   */
+  headline?: { x: number; y: number; w: number; h: number; size: number } | null;
 }
 
 export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, seconds: VideoSeconds, stills: SpotlightStills): VideoDocument {
@@ -106,7 +112,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
       { prop: 'y', tMs: 0, value: 0, ease: 'linear' }, { prop: 'y', tMs: coverMs, value: -0.02, ease: 'linear' },
     ],
   }));
-  const hb = headlineBox(format, orientationOf(featuredVisual(p.media)));
+  const hb = stills.headline ?? headlineBox(format, orientationOf(featuredVisual(p.media)));
   const headline = displayHeadline(p);
   if (headline) {
     text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'coolvetica', size: hb.size, weight: 700, lineHeight: 1.15, letterSpacing: -0.01 },

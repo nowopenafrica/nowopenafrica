@@ -19,6 +19,7 @@ import { factText, type SpotlightProject } from '../../../lib/spotlight/types';
 import { urlForMedia } from '../../../lib/spotlight/store';
 import { capturePng, supportsMp4 } from './exportRun';
 import { renderSpotlightMp4 } from './mp4Render';
+import { measureFitted } from './measureText';
 import SpotlightCanvas from './SpotlightCanvas';
 import { btnPrimary, btnQuiet, hint, input } from './ui';
 
@@ -82,8 +83,9 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
         const cBlob = await within(60_000, 'drawing the cover', capturePng(cover, format));
         const eBlob = await within(60_000, 'drawing the end card', capturePng(end, format));
         const dBlob = page ? await within(60_000, 'drawing the details page', capturePng(page, format)).catch(() => null) : null;
+        const headline = page ? measureFitted(page, 'headline', SPOTLIGHT_FORMATS[format]) : null;
         const blob = await renderSpotlightMp4({
-          project, format, seconds, cover: cBlob, end: eBlob, details: dBlob, liveSources: live, alternates,
+          project, format, seconds, cover: cBlob, end: eBlob, details: dBlob, headline, liveSources: live, alternates,
           say: (s) => setBusy(s ? `${name}: ${s.charAt(0).toLowerCase()}${s.slice(1)}` : null),
           progress: (fr) => setProgress({ done: i, total: rows.length, frac: fr }),
           note: (n) => { if (/uses the photos/.test(n) && !photoOnly.includes(name)) photoOnly.push(name); },

@@ -84,4 +84,13 @@ describe('spotlightToVideo', () => {
     expect(clip(wide)).toMatchObject({ fit: 'blur-fill' });
     expect(clip(tall)).toMatchObject({ fit: 'cover' });
   });
+
+  it('draws the headline where and how big the canvas fitted it, never at a fixed size', () => {
+    const fitted = { x: 0.08, y: 0.5, w: 0.84, h: 0.12, size: 0.062 };
+    const doc = spotlightToVideo(project(), 'story', 15, { ...stills, headline: fitted });
+    const head = doc.tracks.find((t) => t.kind === 'text')!.clips[0];
+    expect(head).toMatchObject({ type: 'text', text: 'More than meat', transform: { x: 0.08, y: 0.5, w: 0.84, h: 0.12 } });
+    expect(head.type === 'text' && head.style.size).toBe(0.062);
+  });
 });
+
