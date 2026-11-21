@@ -109,6 +109,8 @@ export function checkExport(doc: VideoDocument, opts: ExportOptions, support: { 
 export interface ExportContext {
   /** Public URL of a stored asset. */
   urlFor: (path: string) => string;
+  /** A file already in memory for this path (its sound is decoded from this; blob: URLs are never fetched). */
+  blobFor?: (path: string) => Blob | undefined;
   onProgress?: (fraction: number, stage: string) => void;
   signal?: AbortSignal;
 }
@@ -217,8 +219,10 @@ export async function mixAudio(doc: VideoDocument, ctx: ExportContext, startMs: 
   for (const id of new Set(audible.map((i) => i.assetId))) {
     if (ctx.signal?.aborted) throw new ExportCancelled();
     try {
-      const res = await fetch(ctx.urlFor(doc.assets[id].path!), { signal: ctx.signal });
-      decoded.set(id, await off.decodeAudioData(await res.arrayBuffer()));
+      const path = doc.assets[id].path!;
+      const held = ctx.blobFor?.(path);
+      const bytes = held ? await held.arrayBuffer() : await (await fetch(ctx.urlFor(path), { signal: ctx.signal })).arrayBuffer();
+      decoded.set(id, await off.decodeAudioData(bytes));
     } catch {
       if (ctx.signal?.aborted) throw new ExportCancelled();
       decoded.set(id, null);

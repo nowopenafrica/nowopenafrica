@@ -10,12 +10,14 @@ import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FileText, Film, Image as ImageIcon, Loader2, Package } from 'lucide-react';
 import { downloadBlob } from '../../../lib/studio';
+import { supabase } from '../../../lib/supabase';
+import type { LiveSource } from '../../../lib/spotlight/liveInstagram';
 import { checkExport, exportVideo } from '../../../lib/studio/videoExport';
 import {
   exportFileName, IMAGE_FORMATS, SPOTLIGHT_FORMATS, VIDEO_SECONDS, type ExportKind, type ImageFormat, type VideoSeconds,
 } from '../../../lib/spotlight/formats';
 import { logEvent, publicUrl, recordExport, uploadSpotlightFile } from '../../../lib/spotlight/store';
-import { factText } from '../../../lib/spotlight/types';
+import { factText, type SpotlightProject } from '../../../lib/spotlight/types';
 import { spotlightToVideo } from '../../../lib/spotlight/video';
 import { capturePng, pdfFromPages, supportsMp4 } from './exportRun';
 import SpotlightCanvas from './SpotlightCanvas';
@@ -36,7 +38,8 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
   const [videoConsent, setVideoConsent] = useState(false);
   const embedVideo = p.media.find((m) => m.kind === 'video' && m.embed);
   const hasVideoFile = p.media.some((m) => m.kind === 'video' && !m.embed && m.storagePath);
-  const needsVideoFile = !publicMode && !!embedVideo && !hasVideoFile;
+  // Instagram's own file goes in automatically when Instagram shares it; otherwise the business's file is needed.
+  const needsVideoFile = !publicMode && !!embedVideo && !hasVideoFile && ctx.liveSources?.[embedVideo.id]?.kind !== 'video';
   const platformName = ({ instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', vimeo: 'Vimeo', facebook: 'Facebook' } as Record<string, string>)[embedVideo?.embed?.platform ?? ''] ?? 'linked';
   const stillNodes = useRef<Record<string, HTMLElement | null>>({});
   const name = factText(p.facts, 'name') || p.title;
@@ -70,6 +73,9 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
 
   const exportMp4 = async (f: ImageFormat, s: VideoSeconds) => {
     if (!supportsMp4()) throw new Error('This browser cannot make MP4 files. Use Chrome or Edge.');
+    const local: Record<string, string> = {};
+    const held: Record<string, Blob> = {};
+    const src = await withInstagramVideo(p, ctx.liveSources, local, held, setBusy);
     setStills(f);
     await nextFrame();
     await document.fonts?.ready;
@@ -80,7 +86,6 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     const [cBlob, eBlob] = [await capturePng(cover, f), await capturePng(end, f)];
     setStills(null);
     // Public page: the cover and end card stay on this device (loaded as images from blob: URLs, never fetched).
-    const local: Record<string, string> = {};
     let stillPaths: { cover: string; end: string };
     if (publicMode) {
       stillPaths = { cover: `local:cover-${f}`, end: `local:end-${f}` };
@@ -94,13 +99,13 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       if (!cUp.path || !eUp.path) throw new Error(cUp.error?.message ?? eUp.error?.message ?? 'The stills could not be stored.');
       stillPaths = { cover: cUp.path, end: eUp.path };
     }
-    const doc = spotlightToVideo(p, f, s, stillPaths);
+    const doc = spotlightToVideo(src, f, s, stillPaths);
     const opts = { format: 'mp4' as const, shortSide: 0, fps: 30, quality: 'standard' as const, includeAudio: doc.tracks.some((t) => t.clips.some((c) => c.type === 'media' && doc.assets[c.assetId]?.kind === 'video')) };
     const problems = checkExport(doc, opts, { webCodecs: supportsMp4(), mediaRecorder: typeof MediaRecorder !== 'undefined' });
     if (problems.blocking.length) throw new Error(problems.blocking.join(' '));
     for (const w of problems.warnings) toast(w, { icon: 'ℹ️' });
     setBusy(`Rendering the ${s}-second ${SPOTLIGHT_FORMATS[f].label.toLowerCase()} video…`);
-    const out = await exportVideo(doc, opts, { urlFor: (path) => local[path] ?? publicUrl(path), onProgress: (fr) => setProgress(fr) })
+    const out = await exportVideo(doc, opts, { urlFor: (path) => local[path] ?? publicUrl(path), blobFor: (path) => held[path], onProgress: (fr) => setProgress(fr) })
       .finally(() => { for (const u of Object.values(local)) URL.revokeObjectURL(u); });
     for (const n of out.notes) toast(n, { icon: 'ℹ️' });
     await keep('mp4', out.blob, exportFileName(`${name}-${f}-${s}s`, 'mp4'));
@@ -206,3 +211,51 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     </div>
   );
 }
+
+/**
+ * The Instagram video shown in the preview, put into the MP4 with its sound.
+ *
+ * The browser may not read Instagram's files itself, so the spotlight-public
+ * function passes the post's own file through (nothing is stored). It lives in
+ * memory for this one export. When Instagram does not share a post's file
+ * (it withholds some Reels), the MP4 falls back to the photos and says so.
+ */
+async function withInstagramVideo(
+  p: SpotlightProject, live: Record<string, LiveSource> | undefined,
+  local: Record<string, string>, held: Record<string, Blob>, say: (s: string | null) => void,
+): Promise<SpotlightProject> {
+  if (p.media.some((m) => m.kind === 'video' && !m.embed && m.storagePath)) return p; // their own file leads
+  const embed = p.media.find((m) => m.kind === 'video' && m.embed);
+  if (!embed) return p;
+  const withoutEmbeds = { ...p, media: p.media.filter((m) => !(m.kind === 'video' && m.embed)) };
+  const source = live?.[embed.id];
+  if (!source || source.kind !== 'video' || !source.src) {
+    toast('Instagram does not share this post’s video file, so the MP4 uses the photos. Upload the video file to include it.', { icon: 'ℹ️' });
+    return withoutEmbeds;
+  }
+  say('Fetching the video from Instagram…');
+  const { data, error } = await supabase.functions.invoke('spotlight-public', { body: { action: 'video', url: source.src } });
+  if (error || !(data instanceof Blob) || data.size < 1000) {
+    toast(`The video could not be added (${error?.message ?? 'no file'}), so the MP4 uses the photos.`, { icon: 'ℹ️' });
+    return withoutEmbeds;
+  }
+  const blob = data.type ? data : new Blob([data], { type: 'video/mp4' });
+  const path = `local:video-${embed.id}`;
+  local[path] = URL.createObjectURL(blob);
+  held[path] = blob;
+  const dims = await new Promise<{ w: number; h: number; ms: number } | null>((res) => {
+    const v = document.createElement('video');
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => res({ w: v.videoWidth, h: v.videoHeight, ms: Math.round((v.duration || 0) * 1000) });
+    v.onerror = () => res(null);
+    v.src = local[path];
+  });
+  if (!dims) { toast('The video file from Instagram could not be read, so the MP4 uses the photos.', { icon: 'ℹ️' }); return withoutEmbeds; }
+  return {
+    ...p,
+    media: p.media.map((m) => (m.id === embed.id
+      ? { ...m, embed: null, url: null, storagePath: path, width: dims.w || m.width, height: dims.h || m.height, durationMs: dims.ms || m.durationMs }
+      : m)),
+  };
+}
+

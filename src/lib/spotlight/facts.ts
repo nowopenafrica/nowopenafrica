@@ -23,6 +23,7 @@ export interface IgResult {
     website: string | null;
     followersCount?: number | null;
     mediaCount?: number | null;
+    profilePictureUrl?: string | null;
     media?: IgMedia[];
   };
   duplicate?: { id: string; name: string; claimStatus: string | null } | null;

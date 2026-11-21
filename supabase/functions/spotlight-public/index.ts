@@ -40,12 +40,15 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const service = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
 /** Per account per UTC day. */
-const LIMITS = { find: 25, research: 5, write: 10, request: 3 } as const;
+const LIMITS = { find: 25, research: 5, write: 10, request: 3, video: 15, image: 80 } as const;
 type Action = keyof typeof LIMITS;
 
 const LISTING_COLUMNS =
   "id,name,category,location,address,phone,email,website,whatsapp,opening_hours,hours,description,about,tagline,username,"
   + "claim_status,is_listable,profile_state,removal_status,social_links,logo_url,image_url,image_source,user_id";
+const IG_MEDIA_HOST = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/i;
+const VIDEO_MAX_BYTES = 120 * 1024 * 1024;
+const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function json(body: unknown, status = 200) {
@@ -74,7 +77,7 @@ async function spend(userId: string, action: Action, staff: boolean): Promise<{ 
   if (error) return { ok: false, message: "The daily allowance could not be checked. Try again shortly." };
   const hits = Number((data as { hits?: number } | null)?.hits ?? 0);
   if (hits >= LIMITS[action]) {
-    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "find" ? "Instagram searches" : action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
+    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "find" ? "Instagram searches" : action === "video" ? "video downloads" : action === "image" ? "image fetches" : action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
   }
   const { error: upErr } = await service.from("rate_limit_buckets").upsert(
     { scope, subject: userId, window_start, hits: hits + 1 }, { onConflict: "scope,subject,window_start" },
@@ -205,7 +208,7 @@ async function research(body: Record<string, unknown>) {
       const p = r.profile;
       instagram = {
         ok: true, handle, url: `https://www.instagram.com/${handle}/`,
-        profile: { name: p.name, biography: p.biography, website: p.website, followersCount: p.followersCount, mediaCount: p.mediaCount, media: p.media ?? [] },
+        profile: { name: p.name, biography: p.biography, website: p.website, followersCount: p.followersCount, mediaCount: p.mediaCount, profilePictureUrl: p.profilePictureUrl, media: p.media ?? [] },
       };
     } else problems.push(r.reason === "not_found" ? `@${handle} is not a public Instagram business or creator account.` : r.reason === "rate_limited" ? "Instagram is busy right now; try again in a few minutes." : "Instagram could not be read just now.");
   }
@@ -238,6 +241,31 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ ok: false, reason: "Invalid request." }, 400); }
   const action = body.action as Action;
   if (!(action in LIMITS)) return json({ ok: false, reason: "Unknown action." }, 400);
+
+  if (action === "video" || action === "image") {
+    // The post's own video file, for the MP4 being made on the person's device. Passed straight through:
+    // nothing is stored. Only Instagram's media hosts, so this cannot be used to fetch anything else.
+    let u: URL;
+    try { u = new URL(typeof body.url === "string" ? body.url : ""); } catch { return json({ ok: false, reason: "Invalid video link." }, 400); }
+    if (u.protocol !== "https:" || !IG_MEDIA_HOST.test(u.hostname)) return json({ ok: false, reason: "Only a business’s own Instagram media can be fetched." }, 400);
+    const allowance = await spend(who.id, action, who.staff);
+    if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 45_000);
+    try {
+      const res = await fetch(u.href, { signal: ctl.signal, redirect: "follow" });
+      const final = new URL(res.url || u.href);
+      if (final.protocol !== "https:" || !IG_MEDIA_HOST.test(final.hostname)) return json({ ok: false, reason: "The video moved somewhere NowOpen will not read." }, 502);
+      if (!res.ok || !res.body) return json({ ok: false, reason: `Instagram answered ${res.status}; the link may have expired. Search the business again.` }, 502);
+      const size = Number(res.headers.get("content-length") ?? 0);
+      if (size > (action === "image" ? IMAGE_MAX_BYTES : VIDEO_MAX_BYTES)) return json({ ok: false, reason: "That file is too large to add." }, 413);
+      return new Response(res.body, { headers: { ...corsHeaders, "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } });
+    } catch (e) {
+      return json({ ok: false, reason: (e as Error)?.name === "AbortError" ? "Instagram took too long to send the video." : "The video could not be fetched." }, 502);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   if (action === "find") {
     // Instagram cannot be searched by name, so likely usernames are checked live; only real accounts come back.
@@ -280,7 +308,7 @@ Deno.serve(async (req) => {
   const businessId = typeof s.businessId === "string" && UUID.test(s.businessId) ? s.businessId : null;
   const handle = normalizeHandle(typeof s.instagramHandle === "string" ? s.instagramHandle : null);
   const media = Array.isArray(s.media)
-    ? (s.media as Array<Record<string, unknown>>).filter((m) => (m.provenance === "platform_link" || m.provenance === "listing") && !m.storagePath).slice(0, 6)
+    ? (s.media as Array<Record<string, unknown>>).filter((m) => (m.provenance === "platform_link" || m.provenance === "listing") && !m.storagePath && !String(m.url ?? "").startsWith("data:")).slice(0, 6)
     : [];
   const allowance = await spend(who.id, "request", who.staff);
   if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });

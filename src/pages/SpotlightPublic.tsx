@@ -18,7 +18,7 @@ import {
 } from '../lib/spotlight/facts';
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../lib/spotlight/formats';
 import { matchLiveSources, type LiveSource } from '../lib/spotlight/liveInstagram';
-import { bestInstagramPost, linkedVideo, pickListingHero, type GalleryRow } from '../lib/spotlight/media';
+import { bestInstagramPost, linkedVideo, newMedia, pickListingHero, setHero, type GalleryRow } from '../lib/spotlight/media';
 import { DEFAULT_DESIGN, readProject, type SpotlightFacts, type SpotlightProject } from '../lib/spotlight/types';
 import { guardCopy, parseWriterOutput, rulesCopy, writerBrief } from '../lib/spotlight/writer';
 import { urlForMedia } from '../lib/spotlight/store';
@@ -54,7 +54,51 @@ function publicFacts(r: { instagram: IgResult | null; website: PageResult | null
     if (v.source === 'caption' && !CAPTION_KEYS.has(k)) continue;
     (out as Record<string, unknown>)[k] = { ...v, confirmed: true };
   }
+  // An Instagram bio is written for Instagram: drop its emoji and the address (printed on its own line).
+  const bio = out.bio;
+  if (bio && bio.source === 'instagram') {
+    let text = String(bio.value);
+    const addr = out.address ? String(out.address.value) : '';
+    if (addr) text = text.split(addr).join(' ');
+    text = text.replace(/\p{Extended_Pictographic}/gu, ' ').replace(/\uFE0F/g, '').replace(/\s+/g, ' ').trim();
+    out.bio = { ...bio, value: text };
+  }
   return out;
+}
+
+/**
+ * The brand's own logo: the one uploaded to its NowOpen listing, else its Instagram profile picture.
+ * The profile picture is passed through our server and held in memory as a data: image (never stored),
+ * because the image downloads cannot read Instagram's servers directly.
+ */
+async function instagramImage(url: string): Promise<string | null> {
+  const { data, error } = await supabase.functions.invoke('spotlight-public', { body: { action: 'image', url } });
+  if (error || !(data instanceof Blob) || data.size < 200) return null;
+  const typed = data.type.startsWith('image/') ? data : new Blob([data], { type: 'image/jpeg' });
+  return new Promise<string | null>((res) => {
+    const r = new FileReader();
+    r.onload = () => res(typeof r.result === 'string' ? r.result : null);
+    r.onerror = () => res(null);
+    r.readAsDataURL(typed);
+  });
+}
+
+const imageSize = (src: string) => new Promise<{ w: number; h: number } | null>((res) => {
+  const i = new Image();
+  i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight });
+  i.onerror = () => res(null);
+  i.src = src;
+});
+
+async function brandLogo(lst: ListingRow | null, ig: IgResult | null) {
+  const own = (lst as { logo_url?: string | null } | null)?.logo_url ?? null;
+  if (own && /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\//i.test(own)) {
+    return newMedia({ role: 'logo', kind: 'image', provenance: 'listing', url: own, note: 'Logo from their NowOpen listing' });
+  }
+  const pic = ig?.profile?.profilePictureUrl;
+  if (!pic) return null;
+  const url = await instagramImage(pic);
+  return url ? newMedia({ role: 'logo', kind: 'image', provenance: 'platform_link', url, width: 320, height: 320, note: 'Their Instagram profile picture' }) : null;
 }
 
 export default function SpotlightPublic() {
@@ -168,6 +212,8 @@ export default function SpotlightPublic() {
       const hero = pickListingHero(gErr ? [] : (g ?? []) as GalleryRow[], lst);
       if (hero) media.push(hero);
     }
+    const logo = await brandLogo(lst, ig);
+    if (logo) media.push(logo);
     const posts = ig?.profile?.media ?? [];
     const best = bestInstagramPost(posts as Array<{ permalink: string | null; mediaType?: string | null; likeCount?: number | null; commentsCount?: number | null; mediaUrl?: string | null }>);
     const bestVideo = best?.permalink ? linkedVideo(best.permalink) : null;
@@ -178,7 +224,19 @@ export default function SpotlightPublic() {
       businessId: lst?.id ?? null, instagramHandle: ig?.handle ?? null, websiteUrl: site?.url ?? null,
       facts, copy, media, design: { ...DEFAULT_DESIGN, showClaimCta: !!lst && lst.claim_status !== 'claimed' },
     };
-    setLiveSources(matchLiveSources(media, posts as Parameters<typeof matchLiveSources>[1]));
+    const live = matchLiveSources(media, posts as Parameters<typeof matchLiveSources>[1]);
+    setLiveSources(live);
+    // The image files and PDF cannot hold a playing video: use the post's own cover frame as their still.
+    if (bestVideo && !media.some((m) => m.role === 'hero' && m.kind === 'image')) {
+      const ls = live[bestVideo.id];
+      const frame = ls ? (ls.kind === 'video' ? ls.poster : ls.src) : null;
+      const data = frame ? await instagramImage(frame) : null;
+      const size = data ? await imageSize(data) : null;
+      if (data) {
+        const still = newMedia({ role: 'hero', kind: 'image', provenance: 'platform_link', url: data, width: size?.w ?? null, height: size?.h ?? null, posterOf: bestVideo.id, note: 'Cover frame of their Instagram post' });
+        p.media = setHero([...p.media, still], still.id);
+      }
+    }
     setListing(lst); setOwner(!!data.owner); setProblems(data.problems ?? []); setProject(p); setBusy(null);
     setMadeFor(query);
   }, [query]);
@@ -206,7 +264,7 @@ export default function SpotlightPublic() {
   const ctx: WorkspaceContext | null = project ? {
     project, update: () => undefined, listing, profileUrl, claimed: listing?.claim_status === 'claimed', qr,
     urlFor: urlForMedia, nodeFor: (f, page = 0) => nodes.current[f === 'pdf' ? `pdf-${page}` : f] ?? null,
-    flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined,
+    flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined, liveSources,
   } : null;
   const spec = SPOTLIGHT_FORMATS[format];
   const showResults = parsed.kind === 'name' && !busy && (!project || query !== madeFor);

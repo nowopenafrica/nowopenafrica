@@ -51,6 +51,8 @@ export interface WorkspaceContext {
   reloadListing: () => Promise<void>;
   /** Called after the spotlight was deleted: leave the workspace. */
   onDeleted: () => void;
+  /** Playable files behind Instagram posts (memory only), by media id. */
+  liveSources?: Record<string, LiveSource>;
 }
 
 
@@ -313,6 +315,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     flushSave: save,
     reloadListing,
     onDeleted: () => { dirtyRef.current = false; onClose(); },
+    liveSources,
   };
 
   const saveLabel: Record<SaveState, string> = {
