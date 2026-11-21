@@ -42,12 +42,16 @@ function readQuery(q: string): { kind: 'handle' | 'website' | 'name'; value: str
   return { kind: 'name', value: t };
 }
 
+const CAPTION_KEYS = new Set<string>(['phone', 'whatsapp', 'email', 'services', 'products']);
+
 /** Only what the business states about itself: listing, its own profile fields, its site's structured data. */
 function publicFacts(r: { instagram: IgResult | null; website: PageResult | null; listing: ListingRow | null }): SpotlightFacts {
   const f = factsFromResearch(r);
   const out: SpotlightFacts = {};
   for (const [k, v] of Object.entries(f) as Array<[keyof SpotlightFacts, SpotlightFacts[keyof SpotlightFacts]]>) {
-    if (!v || v.source === 'caption') continue; // caption scraps are evidence, not facts
+    if (!v) continue;
+    // From their own posts, only marked lists and contact details (and only when nothing better has them: ranking already ensures that).
+    if (v.source === 'caption' && !CAPTION_KEYS.has(k)) continue;
     (out as Record<string, unknown>)[k] = { ...v, confirmed: true };
   }
   return out;

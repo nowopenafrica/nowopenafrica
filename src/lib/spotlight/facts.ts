@@ -144,6 +144,14 @@ export function factsFromResearch(input: {
     put(out, 'website', ig.profile.website, 'instagram', true, url);
     if (ig.handle) put(out, 'instagram', `@${ig.handle}`, 'instagram', true, url);
 
+    // The bio is the business's own profile text: its contacts, location and service list outrank post captions.
+    const bio = readBio(ig.profile.biography);
+    put(out, 'phone', bio.phone, 'instagram', false, url);
+    put(out, 'email', bio.email, 'instagram', false, url);
+    put(out, 'whatsapp', bio.whatsapp, 'instagram', false, url);
+    put(out, 'address', bio.location, 'instagram', false, url);
+    putList(out, 'services', bio.services, 'instagram', false, url);
+
     const found = readCaptions((ig.profile.media ?? []).map((m) => ({ caption: m.caption, permalink: m.permalink })));
     put(out, 'phone', found.phones[0], 'caption', false, url);
     put(out, 'email', found.emails[0], 'caption', false, url);
@@ -281,3 +289,39 @@ export function dedupeAddressParts(address: string): string {
   const parts = address.split(',').map((x) => x.trim()).filter(Boolean);
   return parts.filter((x, i) => i === 0 || x.toLowerCase() !== parts[i - 1].toLowerCase()).join(', ');
 }
+
+export interface BioFindings { phone: string | null; email: string | null; whatsapp: string | null; location: string | null; services: string[] }
+
+/**
+ * What an Instagram bio says about the business, in its own words.
+ *
+ * Bios are short and formulaic: a pin line for the location, a phone number,
+ * and often a dotted list of what they do ("Steaks • Ribs • Burgers"). Only
+ * those shapes are read; free prose is left to the writer.
+ */
+export function readBio(raw: string | null | undefined): BioFindings {
+  const text = String(raw ?? '');
+  const out: BioFindings = { phone: null, email: null, whatsapp: null, location: null, services: [] };
+  if (!text.trim()) return out;
+  const found = readCaptions([{ caption: text, permalink: null }]);
+  out.phone = found.phones[0] ?? null;
+  out.email = found.emails[0] ?? null;
+  out.whatsapp = found.whatsapp[0] ?? null;
+
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const pin = line.match(/^(?:\u{1F4CD}|\u{1F4CC}|\u{1F3E0}|\u{1F3EA}|(?:location|address|find us|visit us)\s*[:-])\s*(.+)$/iu);
+    if (pin && !out.location) {
+      const loc = pin[1].replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ').replace(/\s+/g, ' ').trim();
+      if (loc.length >= 3 && loc.length <= 120 && !/https?:|www\./i.test(loc)) out.location = loc;
+    }
+    if (!out.services.length && /[\u2022\u00B7|]/.test(line)) {
+      const items = line.split(/\s*[\u2022\u00B7|]\s*/)
+        .map((x) => x.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\uFE0F/g, '').trim())
+        .filter((x) => x.length >= 2 && x.length <= 30 && !/\d{4,}|@|https?:|www\./i.test(x));
+      if (items.length >= 2 && items.length <= 10) out.services = items;
+    }
+  }
+  return out;
+}
+

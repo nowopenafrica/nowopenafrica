@@ -117,8 +117,50 @@ async function readWebsite(raw: string) {
   const page = await fetchText(safe, WEBSITE_FETCH_TIMEOUT_MS, WEBSITE_MAX_BYTES);
   if (!page.ok) return { ok: false as const, reason: page.reason };
   const parsed = parseWebsitePage(page.body, page.finalUrl);
-  // Facts only: authored copy, logos and photos (`owned`) are the business's to republish, not ours.
-  return { ok: true as const, url: page.finalUrl, candidate: parsed.candidate, details: { facts: parsed.details.facts } };
+  const candidate = { ...(parsed.candidate ?? {}) } as Record<string, unknown>;
+  const facts = { ...parsed.details.facts, phones: [...parsed.details.facts.phones] };
+  let services = [...parsed.details.owned.services];
+  let products = [...parsed.details.owned.products];
+  const pages = [page.finalUrl];
+
+  // Contact details often live one click away. Read the site's own Contact page too (same site, same robots rules).
+  const missing = () => !candidate.address || !(candidate.phone || facts.phones.length) || !facts.openingHours;
+  if (missing()) {
+    const next = contactPageUrl(page.body, page.finalUrl);
+    if (next && robotsAllowUrl(robots.ok ? robots.body : "", next, WEBSITE_USER_AGENT).allow) {
+      const extra = await fetchText(next, WEBSITE_FETCH_TIMEOUT_MS, WEBSITE_MAX_BYTES);
+      if (extra.ok) {
+        const more = parseWebsitePage(extra.body, extra.finalUrl);
+        const c = (more.candidate ?? {}) as Record<string, unknown>;
+        for (const k of ["address", "city", "phone", "email", "category", "name"]) if (!candidate[k] && c[k]) candidate[k] = c[k];
+        for (const ph of more.details.facts.phones) if (!facts.phones.includes(ph)) facts.phones.push(ph);
+        if (!facts.whatsapp) facts.whatsapp = more.details.facts.whatsapp;
+        if (!facts.openingHours) facts.openingHours = more.details.facts.openingHours;
+        if (!services.length) services = more.details.owned.services;
+        if (!products.length) products = more.details.owned.products;
+        pages.push(extra.finalUrl);
+      }
+    }
+  }
+  // Facts and the NAMES of services/products only: authored copy, logos and photos are the business's, not ours.
+  return { ok: true as const, url: page.finalUrl, pages, candidate, details: { facts, owned: { services: services.slice(0, 12), products: products.slice(0, 12) } } };
+}
+
+/** The site's own Contact (or Find us / Location) page: a same-site link, else /contact. */
+function contactPageUrl(html: string, base: string): string | null {
+  const home = new URL(base);
+  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+    const href = m[1]; const text = m[2].replace(/<[^>]+>/g, " ");
+    if (!/contact|find[-\s]?us|location|visit[-\s]?us|reach[-\s]?us/i.test(`${href} ${text}`)) continue;
+    try {
+      const u = new URL(href, home);
+      if (u.hostname.replace(/^www\./, "") !== home.hostname.replace(/^www\./, "") || u.href === home.href) continue;
+      if (!checkFetchUrl(u.href).safe) continue;
+      return u.href;
+    } catch { /* not a URL */ }
+  }
+  const fallback = new URL("/contact", home).href;
+  return checkFetchUrl(fallback).safe ? fallback : null;
 }
 
 async function research(body: Record<string, unknown>) {

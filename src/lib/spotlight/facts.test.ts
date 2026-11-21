@@ -127,3 +127,18 @@ describe('dedupeAddressParts', () => {
     expect(dedupeAddressParts('12 Allen Avenue, Ikeja, Lagos')).toBe('12 Allen Avenue, Ikeja, Lagos');
   });
 });
+
+describe('readBio', () => {
+  it('reads the location pin, phone and dotted service list from a bio', async () => {
+    const { readBio } = await import('./facts');
+    const b = readBio('Steaks • Ribs • Burgers • Platters 🔥\n📍Broadway Plaza, Birmingham B16-8LP\nCall 07030841169');
+    expect(b.location).toBe('Broadway Plaza, Birmingham B16-8LP');
+    expect(b.services).toEqual(['Steaks', 'Ribs', 'Burgers', 'Platters']);
+    expect(b.phone).toContain('07030841169');
+  });
+  it('reads nothing from plain prose', async () => {
+    const { readBio } = await import('./facts');
+    const b = readBio('We are your preferred meat distribution centre.');
+    expect(b).toEqual({ phone: null, email: null, whatsapp: null, location: null, services: [] });
+  });
+});
