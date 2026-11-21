@@ -22,6 +22,13 @@ function contactsOf(b: BusinessHit): ContactFinding[] {
 
 const KIND_ICON = { whatsapp: MessageCircle, phone: Phone, email: Mail } as const;
 
+/** Listings store "@shop", "shop" or "https://instagram.com/shop/"; show "@shop". */
+function igHandle(raw: string | null): string | null {
+  if (!raw) return null;
+  const h = raw.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  return h ? `@${h}` : null;
+}
+
 /**
  * Type a business name, handle or city: matching businesses appear with
  * every contact NowOpen knows for them. "Find contacts" reads the listing,
@@ -97,7 +104,7 @@ export default function BusinessContactSearch({ onChat, compact = false }: {
                     {b.claim_status === 'claimed' && <span className="ml-2 text-[10px] font-bold uppercase text-green-600">claimed</span>}
                     {!b.is_listable && <span className="ml-2 text-[10px] font-bold uppercase text-gray-400">hidden</span>}
                   </div>
-                  <div className={hint}>{[b.category, b.location, b.instagram ? `@${b.instagram.replace(/^@/, '')}` : null].filter(Boolean).join(' · ')}</div>
+                  <div className={hint}>{[b.category, b.location, igHandle(b.instagram)].filter(Boolean).join(' · ')}</div>
                 </div>
                 <button type="button" onClick={() => void find(b)} disabled={busyId !== null}
                   className="min-h-[36px] px-3 rounded-lg border text-xs inline-flex items-center gap-1 disabled:opacity-50">
