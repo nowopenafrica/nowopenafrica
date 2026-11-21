@@ -9,6 +9,7 @@
  *   start_chat     message a new number with an approved template
  *   import         add contacts from a CSV the browser parsed (re-validated here)
  *   broadcast_*    create / start / process / mark / state
+ *   enrich         look a business up now (listing, Instagram, website) and record its contacts
  *
  * Reuses `_shared/notify.ts` (the same Cloud API sender onboarding uses) and
  * `_shared/llm.ts` (the same model chain as the rest of the platform). No new
@@ -32,6 +33,7 @@ import {
   checkParams, cleanTag, eligibleFor, mergeConsent, renderBody, renderParams, templateUsable,
   type Consent, type TemplateInfo,
 } from "../_shared/whatsappBulk.ts";
+import { enrichBusiness } from "../_shared/contactEnrich.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -277,7 +279,7 @@ async function startChat(userId: string, input: Record<string, unknown>) {
 // ── import ───────────────────────────────────────────────────────────────
 
 const MAX_IMPORT = 5000;
-type ThreadLite = { display_name: string | null; tags: string[]; marketing_consent: Consent };
+type ThreadLite = { display_name: string | null; tags: string[]; marketing_consent: Consent; business_id: string | null };
 
 async function importContacts(userId: string, input: Record<string, unknown>) {
   const rows = Array.isArray(input.rows) ? input.rows as Array<Record<string, unknown>> : [];
@@ -290,7 +292,7 @@ async function importContacts(userId: string, input: Record<string, unknown>) {
   const tag = typeof input.tag === "string" ? cleanTag(input.tag) : "";
 
   // Re-validate everything the browser sent; the browser is not trusted.
-  const clean = new Map<string, { name: string | null; tags: string[] }>();
+  const clean = new Map<string, { name: string | null; tags: string[]; businessId: string | null }>();
   let rejected = 0;
   for (const r of rows) {
     if (!isWaId(r.waId)) { rejected += 1; continue; }
@@ -299,7 +301,8 @@ async function importContacts(userId: string, input: Record<string, unknown>) {
     if (tag) tags.push(tag);
     const name = typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 120) : null;
     const prev = clean.get(r.waId);
-    clean.set(r.waId, { name: prev?.name ?? name, tags: [...new Set([...(prev?.tags ?? []), ...tags])] });
+    const businessId = typeof r.businessId === "string" && /^[0-9a-f-]{36}$/i.test(r.businessId) ? r.businessId : null;
+    clean.set(r.waId, { name: prev?.name ?? name, tags: [...new Set([...(prev?.tags ?? []), ...tags])], businessId: prev?.businessId ?? businessId });
   }
   if (!clean.size) return json({ ok: false, error: "None of the numbers were valid." }, 400);
 
@@ -314,7 +317,7 @@ async function importContacts(userId: string, input: Record<string, unknown>) {
   const existing = new Map<string, ThreadLite>();
   for (let i = 0; i < phones.length; i += 500) {
     const { data, error } = await service.from("whatsapp_threads")
-      .select("phone, display_name, tags, marketing_consent").in("phone", phones.slice(i, i + 500));
+      .select("phone, display_name, tags, marketing_consent, business_id").in("phone", phones.slice(i, i + 500));
     if (error) return json({ ok: false, error: `Could not read existing contacts: ${error.message}` }, 500);
     for (const t of (data ?? []) as Array<ThreadLite & { phone: string }>) existing.set(t.phone, t);
   }
@@ -326,7 +329,7 @@ async function importContacts(userId: string, input: Record<string, unknown>) {
     const e = existing.get(phone);
     if (!e) {
       inserts.push({
-        phone, display_name: c.name, tags: c.tags, source: "import", import_id: imp.id, status: "open",
+        phone, display_name: c.name, tags: c.tags, source: "import", import_id: imp.id, status: "open", business_id: c.businessId,
         marketing_consent: consent, consent_at: consent === "opted_in" ? now : null,
         consent_source: consent === "opted_in" ? consentSource : null,
       });
@@ -336,6 +339,7 @@ async function importContacts(userId: string, input: Record<string, unknown>) {
     const patch: Record<string, unknown> = {
       display_name: e.display_name ?? c.name,
       tags: [...new Set([...(e.tags ?? []), ...c.tags])],
+      business_id: e.business_id ?? c.businessId,
     };
     if (merged !== e.marketing_consent) {
       patch.marketing_consent = merged; patch.consent_at = now; patch.consent_source = consentSource;
@@ -638,6 +642,12 @@ Deno.serve(async (req) => {
       case "broadcast_process": return await broadcastProcess(who.userId, input);
       case "broadcast_mark": return await broadcastMark(input);
       case "broadcast_state": return await broadcastState(input);
+      case "enrich": {
+        const id = typeof input.businessId === "string" && /^[0-9a-f-]{36}$/i.test(input.businessId) ? input.businessId : null;
+        if (!id) return json({ ok: false, error: "Unknown business." }, 400);
+        const r = await enrichBusiness(service, id, "admin");
+        return json({ ok: r.ok, findings: r.findings, added: r.added, outcome: r.outcome, problems: r.problems, ...(r.ok ? {} : { error: r.problems[0] }) }, r.ok ? 200 : 502);
+      }
       default: return json({ ok: false, error: "Unknown action." }, 400);
     }
   } catch (e) {

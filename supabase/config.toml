@@ -158,6 +158,13 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+# Scheduled contact finder (pg_cron -> tick_contact_sweep). Authenticates with
+# x-automation-key against AUTOMATION_SECRET and fails closed; records
+# findings only, never sends.
+[functions.whatsapp-contact-sweep]
+enabled = true
+verify_jwt = true
+
 # Brand social dispatcher. Zoho Flow's report-back carries no Supabase JWT.
 # The function authenticates every caller itself: admin actions re-check
 # is_admin() with the caller's own token, and the Flow callback must present

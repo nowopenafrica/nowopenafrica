@@ -3,16 +3,22 @@ import toast from 'react-hot-toast';
 import { X, Send, Smartphone, Building2 } from 'lucide-react';
 import { hint, input } from '../spotlight/ui';
 import TemplatePicker, { type TemplateChoice } from './TemplatePicker';
+import BusinessContactSearch from './BusinessContactSearch';
 import { importContacts, newSendKey, personalise, startChat, waMeLink } from './api';
 import { normalizePhone } from '../../../../supabase/functions/_shared/whatsappBulk';
 
 type Mode = 'api' | 'phone';
 
-export default function NewChatDialog({ onClose, onStarted }: { onClose: () => void; onStarted: (phone: string) => void }) {
+export default function NewChatDialog({ onClose, onStarted, initial }: {
+  onClose: () => void; onStarted: (phone: string) => void;
+  initial?: { waId: string; name: string; businessId: string } | null;
+}) {
   const [mode, setMode] = useState<Mode>('api');
-  const [rawPhone, setRawPhone] = useState('');
+  const [rawPhone, setRawPhone] = useState(initial ? `+${initial.waId}` : '');
+  const [businessId, setBusinessId] = useState<string | null>(initial?.businessId ?? null);
+  const [searching, setSearching] = useState(false);
   const [cc, setCc] = useState('');
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initial?.name ?? '');
   const [choice, setChoice] = useState<TemplateChoice>({ template: null, params: [] });
   const [message, setMessage] = useState('Hi {name}, this is NowOpen Africa. ');
   const [busy, setBusy] = useState(false);
@@ -42,7 +48,7 @@ export default function NewChatDialog({ onClose, onStarted }: { onClose: () => v
     // Keep the person as a contact so the conversation has a home here.
     setBusy(true);
     const r = await importContacts({
-      rows: [{ waId: phone.waId, name: name.trim() || null, tags: ['started-from-phone'] }],
+      rows: [{ waId: phone.waId, name: name.trim() || null, tags: ['started-from-phone'], businessId }],
       consent: 'unknown', consentSource: '', tag: '', fileName: null,
     });
     setBusy(false);
@@ -70,6 +76,13 @@ export default function NewChatDialog({ onClose, onStarted }: { onClose: () => v
             </button>
           ))}
         </div>
+
+        <button type="button" onClick={() => setSearching((v) => !v)} className="text-sm text-blue-600 font-semibold">
+          {searching ? 'Hide business search' : 'Find a business on NowOpen'}
+        </button>
+        {searching && (
+          <BusinessContactSearch compact onChat={(c) => { setRawPhone(`+${c.waId}`); setName(c.name); setBusinessId(c.businessId); setSearching(false); }} />
+        )}
 
         <div className="grid gap-2 sm:grid-cols-[1fr_120px]">
           <input className={input} placeholder="+234 803 000 0000" value={rawPhone} onChange={(e) => setRawPhone(e.target.value)} aria-label="WhatsApp number" inputMode="tel" />

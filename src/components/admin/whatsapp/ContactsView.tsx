@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Download, Search, Upload } from 'lucide-react';
 import ImportDialog from './ImportDialog';
+import BusinessContactSearch from './BusinessContactSearch';
+import NewChatDialog from './NewChatDialog';
 import { card, hint, input } from '../spotlight/ui';
 import { describeError, fmtPhone, fmtWhen, listThreads, updateThread, type Consent, type Thread } from './api';
+import { supabase } from '../../../lib/supabase';
 
 function csvCell(v: unknown): string {
   const s = v == null ? '' : String(v);
@@ -24,6 +27,7 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
   const [editing, setEditing] = useState<string | null>(null);
   const [source, setSource] = useState('');
   const [importing, setImporting] = useState(false);
+  const [chatWith, setChatWith] = useState<{ waId: string; name: string; businessId: string } | null>(null);
 
   const load = async () => {
     const { data, error: e } = await listThreads();
@@ -70,6 +74,18 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
   };
 
   return (
+    <div className="space-y-4">
+    {chatWith && <NewChatDialog initial={chatWith} onClose={() => setChatWith(null)} onStarted={(p) => { setChatWith(null); onOpenThread(p); }} />}
+    <section className={card}>
+      <h3 className="font-bold text-gray-900 dark:text-white">Find business contacts</h3>
+      <p className={`${hint} mt-1 mb-3 max-w-3xl`}>
+        Every NowOpen business, with the numbers and emails it publishes: from its listing, its Instagram profile and its own
+        website. Businesses with a website or Instagram but no number are looked up automatically every 15 minutes. Nothing is
+        sent until you choose to message someone.
+      </p>
+      <SweepStatus />
+      <BusinessContactSearch onChat={setChatWith} />
+    </section>
     <section className={card}>
       {importing && <ImportDialog onClose={() => setImporting(false)} onDone={(tag) => { setImporting(false); if (tag) setQ(tag); void load(); }} />}
       <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -141,5 +157,32 @@ export default function ContactsView({ onOpenThread }: { onOpenThread: (phone: s
         </table>
       </div>
     </section>
+    </div>
+  );
+}
+
+/** What the automatic finder has done so far, from its own log. */
+function SweepStatus() {
+  const [stats, setStats] = useState<{ checked: number; found: number; findings: number; last: string | null } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const [all, found, findings, last] = await Promise.all([
+        supabase.from('business_contact_sweeps').select('business_id', { count: 'exact', head: true }),
+        supabase.from('business_contact_sweeps').select('business_id', { count: 'exact', head: true }).eq('outcome', 'found'),
+        supabase.from('business_contact_findings').select('id', { count: 'exact', head: true }),
+        supabase.from('business_contact_sweeps').select('last_run_at').order('last_run_at', { ascending: false }).limit(1),
+      ]);
+      if (!alive || all.error || found.error || findings.error || last.error) return;
+      setStats({ checked: all.count ?? 0, found: found.count ?? 0, findings: findings.count ?? 0, last: last.data?.[0]?.last_run_at ?? null });
+    })();
+    return () => { alive = false; };
+  }, []);
+  if (!stats) return null;
+  return (
+    <p className={`${hint} mb-3`}>
+      Automatic finder: {stats.checked} businesses looked up, {stats.found} with contacts, {stats.findings} contacts recorded
+      {stats.last ? ` · last run ${fmtWhen(stats.last)}` : ' · first run pending'}.
+    </p>
   );
 }

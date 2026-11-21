@@ -61,11 +61,12 @@ export const MIGRATION = '20261122010000_whatsapp_command_centre';
 export function isMissingSchema(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
   return error.code === '42P01' || error.code === 'PGRST205' || error.code === '42703' || error.code === 'PGRST204'
-    || /does not exist|could not find the table/i.test(error.message ?? '');
+    || error.code === 'PGRST202' || error.code === '42883'
+    || /does not exist|could not find the (table|function)/i.test(error.message ?? '');
 }
 
 export function describeError(error: { code?: string; message?: string } | null | undefined): string {
-  if (isMissingSchema(error)) return `The database is missing the Command Centre tables. Apply migration ${MIGRATION}.`;
+  if (isMissingSchema(error)) return 'The database is missing part of the Command Centre (a migration has not been applied yet).';
   /*
    * Every table and function here is admin-only. "permission denied" reaches
    * the browser when the request carries no signed-in admin session (signed
@@ -215,7 +216,7 @@ export const startChat = (input: { phone: string; name: string; template: string
   invoke<{ ok: true; id: string }>({ action: 'start_chat', ...input });
 
 export const importContacts = (input: {
-  rows: ImportContact[]; consent: 'unknown' | 'opted_in'; consentSource: string; tag: string; fileName: string | null;
+  rows: Array<ImportContact & { businessId?: string | null }>; consent: 'unknown' | 'opted_in'; consentSource: string; tag: string; fileName: string | null;
 }) => invoke<{ ok: true; importId: string; created: number; updated: number; rejected: number; tag: string | null }>({ action: 'import', ...input });
 
 export interface Broadcast {
@@ -260,4 +261,30 @@ export const EXCLUDED_LABEL: Record<string, string> = {
   opted_out: 'opted out',
   no_marketing_consent: 'no marketing opt-in',
   category_not_allowed: 'template category not allowed',
+};
+
+// ── business contact finder ──────────────────────────────────────────────
+
+export interface ContactFinding {
+  kind: 'phone' | 'whatsapp' | 'email'; value: string; waId: string | null;
+  source: 'listing' | 'instagram' | 'website'; sourceUrl: string | null; foundAt?: string;
+}
+export interface BusinessHit {
+  id: string; name: string; username: string | null; category: string | null; location: string | null;
+  is_listable: boolean; claim_status: string | null;
+  phone: string | null; whatsapp: string | null; email: string | null; website: string | null; instagram: string | null;
+  findings: ContactFinding[]; last_checked_at: string | null; last_outcome: string | null; thread_phone: string | null;
+}
+
+export async function searchBusinesses(q: string): Promise<{ rows: BusinessHit[]; error: string | null }> {
+  const { data, error } = await supabase.rpc('whatsapp_business_search', { p_q: q, p_limit: 20 });
+  if (error) return { rows: [], error: describeError(error) };
+  return { rows: (data ?? []) as BusinessHit[], error: null };
+}
+
+export const enrichBusiness = (businessId: string) =>
+  invoke<{ ok: true; findings: ContactFinding[]; added: number; outcome: string; problems: string[] }>({ action: 'enrich', businessId });
+
+export const SOURCE_LABEL: Record<ContactFinding['source'], string> = {
+  listing: 'NowOpen listing', instagram: 'Instagram', website: 'Website',
 };
