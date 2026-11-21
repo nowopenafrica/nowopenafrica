@@ -46,3 +46,27 @@ Admin → **WhatsApp** tab (`/admin?tab=whatsapp`, admin role only). Branch `wha
 3. Deploy the site from this worktree: `npx vercel --prod --yes`, then confirm the bundle hash changed.
 4. Test: message +234 704 676 4907 from a phone, see it in the Inbox, reply, and watch for "delivered". If it fails with 131042, the payment method is the fix.
 5. Founder, in Meta: add a payment method to the WABA; add the Channel link in the Channel tab.
+
+## 5. Unblocking the official number (founder, in Meta)
+
+These are account settings only the account owner can change. No code can route around them, and unofficial
+WhatsApp Web automation would put the number at risk of a ban.
+
+1. **Payment method (fixes 131042, the blocker on every template send).** business.facebook.com → Business settings →
+   Accounts → WhatsApp accounts → NowOpen Africa → Settings → Payment settings (or WhatsApp Manager → Overview →
+   Add payment method). Add a card and make sure the WABA shows it as the payment method. Retry a New chat afterwards:
+   the reply should show "delivered".
+2. **Business verification (status: pending_submission).** Business settings → Security Centre → Start verification.
+   Upload the CAC certificate (or utility bill / bank statement in the business name) and confirm by email, phone or
+   domain. Until then sending is capped at the lowest tier (250 business-initiated chats per 24 hours).
+3. **Number status ("not code-verified").** WhatsApp Manager → Phone numbers → +234 704 676 4907. If it offers
+   "Verify" or "Register", follow it with the SMS/voice code sent to that line.
+
+## 6. New chat, import and bulk (added 2026-11-22)
+
+- **New chat** (Inbox): official number (approved template) or from my phone (wa.me link, any text).
+- **Import CSV / contacts** (Contacts): file or paste; country code for 0-numbers chosen per import; consent basis
+  required (service only, or opted in with a source); opt-outs can never be overwritten.
+- **Bulk messages**: audience by tag; MARKETING templates go to opted-in contacts only; typed-count confirmation;
+  official-number sends run in batches of 10 while the screen is open and pause themselves on Meta blocker codes;
+  phone mode is a tap-through queue with undo. Migration `20261122030000_whatsapp_bulk.sql`.
