@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Loader2, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Play, Redo2, Square, Undo2 } from 'lucide-react';
 import { generateQr } from '../../../lib/studio';
 import { isClaimed, profileUrlFor, sameName, type ListingRow } from '../../../lib/spotlight/facts';
 import { FORMAT_ORDER, SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
@@ -47,6 +47,8 @@ export interface WorkspaceContext {
   nodeFor: (format: FormatKey, page?: number) => HTMLElement | null;
   flushSave: () => Promise<boolean>;
   reloadListing: () => Promise<void>;
+  /** Called after the spotlight was deleted: leave the workspace. */
+  onDeleted: () => void;
 }
 
 
@@ -63,6 +65,7 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
   const [saveNote, setSaveNote] = useState('');
   const [reports, setReports] = useState<Record<string, CanvasReport>>({});
   const [previewWidth, setPreviewWidth] = useState(560);
+  const [playing, setPlaying] = useState(false);
 
   const versionRef = useRef(1);
   const dirtyRef = useRef(false);
@@ -296,12 +299,14 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
     nodeFor: (f, page = 0) => nodes.current[f === 'pdf' ? `pdf-${page}` : f] ?? null,
     flushSave: save,
     reloadListing,
+    onDeleted: () => { dirtyRef.current = false; onClose(); },
   };
 
   const saveLabel: Record<SaveState, string> = {
     saved: 'All changes saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Not saved', conflict: 'Changed elsewhere',
   };
   const spec = SPOTLIGHT_FORMATS[format];
+  const hasVideo = project.media.some((m) => m.kind === 'video' && (m.embed || m.storagePath || m.url));
   const maxH = typeof window !== 'undefined' ? Math.max(420, window.innerHeight - 260) : 900;
 
   return (
@@ -346,12 +351,18 @@ export default function SpotlightWorkspace({ id, onClose }: { id: string; onClos
                 ))}
               </div>
             )}
+            {hasVideo && (
+              <button type="button" onClick={() => setPlaying((v) => !v)} aria-pressed={playing}
+                className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-full text-xs font-semibold border transition ${playing ? 'bg-gray-900 border-gray-900 text-white dark:bg-white dark:text-gray-900' : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-400'}`}>
+                {playing ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} {playing ? 'Stop' : 'Play preview'}
+              </button>
+            )}
             <span className={`${hint} ml-auto`}>{spec.width}×{spec.height} · {spec.note}</span>
           </div>
           <div ref={stage} className="w-full flex justify-center rounded-2xl bg-gray-100 dark:bg-gray-900/60 p-4 sm:p-6">
             <SpotlightPreview
               project={project} format={format} page={pdfPage} qr={qr} profileUrl={profileUrl} claimed={claimed}
-              urlFor={urlForMedia} hints live maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
+              urlFor={urlForMedia} hints live playing={playing} maxWidth={Math.max(200, previewWidth - 48)} maxHeight={maxH}
             />
           </div>
           <p className={`${hint} mt-2`}>

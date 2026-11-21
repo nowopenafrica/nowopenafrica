@@ -4,6 +4,7 @@
  */
 import { phoneKey } from './facts';
 import { SPOTLIGHT_FORMATS, type FormatKey } from './formats';
+import { displayIntro } from './display';
 import { featuredVisual, fitFor, orientationOf, type Orientation } from './media';
 import { copyText, COPY_KEYS, factText, heroOf, videoOf, type SpotlightProject } from './types';
 
@@ -72,8 +73,8 @@ export function scoreSpotlight(p: SpotlightProject, ctx: QualityContext): Qualit
   if (!name) block('no_name', 'There is no business name.');
   else if (!p.facts.name?.confirmed) block('name_unconfirmed', 'The business name is not confirmed. Tick it in Facts once checked.');
 
-  if (!copyText(p.copy, 'headline')) block('no_headline', 'The headline is empty.');
-  if (!copyText(p.copy, 'intro')) block('no_intro', 'The introduction is empty.');
+  if (!copyText(p.copy, 'headline') && !name) block('no_headline', 'The headline is empty.');
+  if (!displayIntro(p)) block('no_intro', 'The introduction is empty: write the copy, or tick the business description in Facts.');
   if (name && !`${copyText(p.copy, 'headline')} ${copyText(p.copy, 'intro')}`.toLowerCase().includes(name.toLowerCase().split(' ')[0])) {
     warn('name_absent', 'The business name appears in neither the headline nor the introduction.');
   }

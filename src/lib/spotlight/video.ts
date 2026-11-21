@@ -10,9 +10,10 @@ import {
   blankTrack, VIDEO_SCHEMA_VERSION, type MediaClip, type TextClip, type TextClipStyle,
   type VideoAsset, type VideoDocument,
 } from '../studio/videoDocument';
+import { displayHeadline, displayOffers } from './display';
 import { SPOTLIGHT_FORMATS, type ImageFormat, type VideoSeconds } from './formats';
 import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf, type Orientation } from './media';
-import { copyText, factText, offerItems, videoOf, type MediaItem, type SpotlightProject } from './types';
+import { copyText, factText, videoOf, type MediaItem, type SpotlightProject } from './types';
 
 /** Seconds for cover / media / end card, per preset. */
 export const SCENE_SPLIT: Record<VideoSeconds, [number, number, number]> = {
@@ -102,7 +103,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
     ],
   }));
   const hb = headlineBox(format, orientationOf(featuredVisual(p.media)));
-  const headline = copyText(p.copy, 'headline') || factText(p.facts, 'name');
+  const headline = displayHeadline(p);
   if (headline) {
     text.clips.push(textClip(headline, 200, coverMs - 200, hb, { font: 'coolvetica', size: hb.size, weight: 700, lineHeight: 1.15, letterSpacing: -0.01 },
       { in: { type: 'letters-rise', ms: 700 }, out: { type: 'fade', ms: 300 } }));
@@ -152,7 +153,7 @@ export function spotlightToVideo(p: SpotlightProject, format: ImageFormat, secon
     ? { x: 0.05, y: 0.72, w: 0.6, h: 0.14 }
     : { x: 0.07, y: format === 'story' ? 0.68 : 0.74, w: 0.86, h: 0.12 };
   const card = { background: { color: '#ffffff', opacity: 0.94, padding: 0.4, radius: 0.25 } };
-  const offers = offerItems(p.copy).slice(0, 3);
+  const offers = displayOffers(p).slice(0, 3);
   const question = copyText(p.copy, 'question');
   const offerSpan = question ? Math.round(mediaMs * 0.6) : mediaMs;
   if (offers.length) {

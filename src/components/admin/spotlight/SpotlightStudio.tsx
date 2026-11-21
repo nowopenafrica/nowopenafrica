@@ -5,11 +5,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertTriangle, Loader2, Plus, Search, Sparkles } from 'lucide-react';
-import { factsFromResearch, handleFromInput } from '../../../lib/spotlight/facts';
+import { AlertTriangle, Loader2, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import ConfirmDialog from '../../ConfirmDialog';
+import { confirmedFacts, factsFromResearch, handleFromInput } from '../../../lib/spotlight/facts';
+import { guardCopy, rulesCopy } from '../../../lib/spotlight/writer';
 import { bestInstagramPost, linkedVideo, pickListingHero, platformStill } from '../../../lib/spotlight/media';
 import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
-import { createProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
+import { createProject, deleteProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
 import { DEFAULT_DESIGN, heroOf, STATUS_LABEL, type SpotlightProject, type SpotlightStatus } from '../../../lib/spotlight/types';
 import SpotlightWorkspace from './SpotlightWorkspace';
 import { btnPrimary, btnQuiet, card, hint, input, label, STATUS_TONE } from './ui';
@@ -39,6 +41,16 @@ function SpotlightList({ onOpen }: { onOpen: (id: string) => void }) {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
+  const [toDelete, setToDelete] = useState<SpotlightProject | null>(null);
+  const removeOne = async () => {
+    const target = toDelete;
+    setToDelete(null);
+    if (!target) return;
+    const r = await deleteProject(target.id);
+    if (!r.ok) { toast.error(`Not deleted: ${r.error}`); return; }
+    setRows((prev) => prev.filter((x) => x.id !== target.id));
+    toast.success(r.filesLeft ? `Deleted. ${r.filesLeft} file(s) uploaded by someone else stay in storage.` : 'Deleted.');
+  };
 
   const load = useCallback(async (pg = 0) => {
     setLoading(true);
@@ -92,13 +104,19 @@ function SpotlightList({ onOpen }: { onOpen: (id: string) => void }) {
             const hero = heroOf(r.media);
             const src = hero ? (hero.storagePath ? publicUrl(hero.storagePath) : hero.url ?? '') : '';
             return (
-              <li key={r.id}>
+              <li key={r.id} className="relative group">
+                {r.status !== 'sent' && (
+                  <button type="button" onClick={() => setToDelete(r)} aria-label={`Delete ${r.title}`} title="Delete"
+                    className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
                 <button type="button" onClick={() => onOpen(r.id)}
                   className="w-full text-left flex gap-3 rounded-xl border border-gray-200 dark:border-gray-700 p-3 hover:border-blue-400 hover:shadow-sm transition bg-white dark:bg-gray-900">
                   <div className="w-16 h-20 rounded-lg overflow-hidden bg-blue-50 dark:bg-gray-800 flex-none">
                     {src && <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" />}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 pr-8">
                     <div className="font-semibold text-gray-900 dark:text-white truncate">{r.title}</div>
                     <div className={`${hint} truncate`}>{r.instagramHandle ? `@${r.instagramHandle}` : 'No handle'}</div>
                     <div className="flex items-center gap-2 mt-2">
@@ -112,6 +130,15 @@ function SpotlightList({ onOpen }: { onOpen: (id: string) => void }) {
           })}
         </ul>
         {loading && <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>}
+        <ConfirmDialog
+          open={!!toDelete}
+          tone="danger"
+          title={`Delete “${toDelete?.title ?? ''}”?`}
+          message="This permanently deletes the spotlight, its facts, copy, media list, exports and activity, and the files you uploaded for it. It cannot be undone. To keep it but hide it, open it and use Archive."
+          confirmLabel="Delete for good"
+          onConfirm={() => void removeOne()}
+          onCancel={() => setToDelete(null)}
+        />
         {more && !loading && (
           <div className="flex justify-center mt-4"><button type="button" className={btnQuiet} onClick={() => void load(page + 1)}>Load more</button></div>
         )}
@@ -164,7 +191,7 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
       websiteUrl: (website.trim() || r.instagram?.profile?.website || null),
       businessId: r.listing?.id ?? null,
       facts,
-      copy: {},
+      copy: guardCopy(rulesCopy(confirmedFacts(facts)), facts).copy,
       media: [...(hero ? [hero] : []), ...featured, ...(featuredStill ? [featuredStill] : [])],
       design: { ...DEFAULT_DESIGN, issue, candidateFiled: filed.filed || undefined, igName: r.instagram?.profile?.name ?? null },
       quality: {},

@@ -13,11 +13,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { AtSign, Clock, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { fontStack } from '../../../lib/design/typefaces';
 import { contactLines, type ContactKind } from '../../../lib/spotlight/facts';
+import { displayHeadline, displayIntro, displayOffers } from '../../../lib/spotlight/display';
 import { shrinkToFit } from '../../../lib/spotlight/fit';
 import { SPOTLIGHT_FORMATS, type FormatKey } from '../../../lib/spotlight/formats';
 import { aspectOf, featuredVisual, fitFor, galleryImages, orientationOf } from '../../../lib/spotlight/media';
 import {
-  copyText, factText, heroOf, logoOf, offerItems, videoOf, type MediaItem, type SpotlightProject,
+  copyText, factText, heroOf, logoOf, videoOf, type MediaItem, type SpotlightProject,
 } from '../../../lib/spotlight/types';
 
 /*
@@ -54,6 +55,8 @@ export interface SpotlightCanvasProps {
   hints?: boolean;
   /** Preview only: play the business's video in the frame. Exports always use the still. */
   live?: boolean;
+  /** Preview only: the admin pressed Play preview — sound on, platform player pressable. */
+  playing?: boolean;
 }
 
 /** Coolvetica does display and text work through weight and size; there is no second face. */
@@ -206,8 +209,13 @@ function LogoTile({ m, urlFor, onError, size, x, bottom, top }: { m: MediaItem; 
  * the picture. Preview only — a player cannot be drawn into a PNG, PDF or MP4,
  * so files use the still.
  */
-function LiveVideo({ m, urlFor, w, h, still }: {
-  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null;
+/** The same player with its sound on (for Play preview). */
+function withSound(url: string): string {
+  return url.replace(/([?&])mute=1/, '$1mute=0').replace(/([?&])muted=1/, '$1muted=0').replace(/([?&])muted=true/, '$1muted=false');
+}
+
+function LiveVideo({ m, urlFor, w, h, still, playing }: {
+  m: MediaItem; urlFor: (m: MediaItem) => string; w: number; h: number; still: MediaItem | null; playing?: boolean;
 }) {
   // Always fills the frame: the layout is chosen from the video's own shape,
   // so the crop is small; whatever is left over is trimmed evenly.
@@ -225,32 +233,35 @@ function LiveVideo({ m, urlFor, w, h, still }: {
     return (
       <div style={{ ...box, overflow: 'hidden', background: INK }}>
         <iframe
+          key={playing ? 'playing' : 'ambient'}
           title="Business video"
-          src={m.embed.embedUrl}
+          src={playing ? withSound(m.embed.embedUrl) : m.embed.embedUrl}
           allow="autoplay; encrypted-media; picture-in-picture"
           loading="lazy"
           scrolling="no"
           tabIndex={-1}
-          style={{ position: 'absolute', left: 0, top: -head, width: vw, height: vh + head + foot, border: 0, pointerEvents: 'none' }}
+          style={{ position: 'absolute', left: 0, top: -head, width: vw, height: vh + head + foot, border: 0, pointerEvents: playing ? 'auto' : 'none' }}
         />
       </div>
     );
   }
   return (
     <video
+      key={playing ? 'playing' : 'ambient'}
       src={urlFor(m)}
       poster={still ? urlFor(still) : undefined}
-      autoPlay muted loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
+      autoPlay muted={!playing} loop playsInline disablePictureInPicture preload="metadata" crossOrigin="anonymous"
       style={{ ...box, objectFit: 'cover', maxWidth: 'none', maxHeight: 'none' }}
     />
   );
 }
 
-function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logoTop }: {
+function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logoTop, playing }: {
   p: SpotlightProject; x: number; y: number; w: number; h: number; radius: number | string;
   urlFor: (m: MediaItem) => string; onError: (l: string) => void; hints?: boolean; badge: number; live?: boolean;
   /** Put the business logo near the top (when a card covers the bottom of the picture). */
   logoTop?: number;
+  playing?: boolean;
 }) {
   const hero = heroOf(p.media);
   const logo = logoOf(p.media);
@@ -259,7 +270,7 @@ function Hero({ p, x, y, w, h, radius, urlFor, onError, hints, badge, live, logo
   const showVideo = !!(live && playable);
   return (
     <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: radius, overflow: 'hidden', background: SOFT }}>
-      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} />
+      {showVideo && playable ? <LiveVideo m={playable} urlFor={urlFor} w={w} h={h} still={hero} playing={playing} />
         : hero ? <MediaFill m={hero} urlFor={urlFor} onError={onError} w={w} h={h} /> : hints ? (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BLUE, fontFamily: SANS, fontSize: Math.max(14, w / 30), textAlign: 'center', padding: 24 }}>
             {video ? 'The video plays in the preview. For the image files, add a still in Media' : 'Add the business’s own photo or video'}
@@ -422,7 +433,7 @@ function OfferList({ items, x, y, w, h, size, minSize, k, report, columns = 1 }:
 // ── the canvas ──────────────────────────────────────────────────────────────
 
 export default function SpotlightCanvas(props: SpotlightCanvasProps) {
-  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live } = props;
+  const { project: p, format, page = 0, variant = 'full', qr, claimed, urlFor, onReport, hints, live, playing } = props;
   const spec = SPOTLIGHT_FORMATS[format];
   const overflow = useRef<Record<string, boolean>>({});
   const errors = useRef<Record<string, true>>({});
@@ -462,15 +473,15 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
   }, [mediaKey, flush]);
 
   const name = factText(p.facts, 'name') || p.title;
-  const headline = copyText(p.copy, 'headline') || name;
+  const headline = displayHeadline(p);
   const dek = copyText(p.copy, 'dek');
-  const intro = copyText(p.copy, 'intro');
+  const intro = displayIntro(p);
   const about = copyText(p.copy, 'about') || intro;
-  const offers = offerItems(p.copy);
+  const offers = displayOffers(p);
   const hf = HEAD;
   const showHead = variant !== 'motion-cover';
   const W = spec.width; const H = spec.height;
-  const shared = { p, urlFor, onError, hints, live };
+  const shared = { p, urlFor, onError, hints, live, playing };
   /** Shape of what the layout is built around — the business's video when there is one, else its main photo. */
   const shape = orientationOf(featuredVisual(p.media));
 
@@ -536,7 +547,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {offers.length > 0 && <Label x={RX} y={760} w={RW} size={17}>WHAT THEY OFFER</Label>}
         <OfferList k="offer" items={offers.slice(0, 7)} x={RX} y={792} w={RW} h={260} size={32} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />
-        <Contacts p={p} x={M} y={1176} w={W - 2 * M} size={20} limit={3} h={30} />
+        <Contacts p={p} x={M} y={1170} w={W - 2 * M} size={19} limit={4} h={48} />
         <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
       </>
     );
@@ -554,7 +565,7 @@ export default function SpotlightCanvas(props: SpotlightCanvasProps) {
         {offers.length > 0 && <Label x={M + 608} y={872} w={344} size={17}>WHAT THEY OFFER</Label>}
         <OfferList k="offer" items={offers.slice(0, 6)} x={M + 608} y={904} w={344} h={160} size={24} minSize={17} report={report} />
         <Question p={p} x={M} y={1078} w={W - 2 * M} h={84} s={1} report={report} maxPx={30} minPx={20} />
-        <Contacts p={p} x={M} y={1176} w={W - 2 * M} size={20} limit={3} h={30} />
+        <Contacts p={p} x={M} y={1170} w={W - 2 * M} size={19} limit={4} h={48} />
         <Footer p={p} x={0} y={1222} w={W} h={128} s={1} qr={qr} claimed={claimed} hints={hints} />
       </>
     );

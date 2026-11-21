@@ -128,3 +128,22 @@ export async function uploadSpotlightFile(projectId: string, blob: Blob, name: s
 
 /** Where a media item is served from: our storage path when there is one, else its own URL. */
 export const urlForMedia = (m: MediaItem): string => (m.storagePath ? publicUrl(m.storagePath) : m.url ?? '');
+
+/**
+ * Delete a spotlight for good: the row (its exports and activity go with it)
+ * and then, best effort, its files. Storage lets each person delete only what
+ * they uploaded, so files left behind are counted and reported, not hidden.
+ * A delete RLS refuses comes back as zero rows, so the row is read back.
+ */
+export async function deleteProject(id: string): Promise<{ ok: boolean; error: string | null; filesLeft: number }> {
+  const { data: files, error: listErr } = await supabase.storage.from(SPOTLIGHT_BUCKET).list(`spotlight/${id}`, { limit: 1000 });
+  const { data, error } = await supabase.from('spotlight_projects').delete().eq('id', id).select('id');
+  if (error) return { ok: false, error: error.message, filesLeft: 0 };
+  if (!data || data.length === 0) return { ok: false, error: 'Nothing was deleted: you may not have permission, or it was already gone.', filesLeft: 0 };
+  // The spotlight is gone either way; a folder that could not be listed is reported, not guessed at.
+  if (listErr) return { ok: true, error: `Its files could not be listed for clean-up: ${listErr.message}`, filesLeft: 0 };
+  const paths = (files ?? []).map((f) => `spotlight/${id}/${f.name}`);
+  if (!paths.length) return { ok: true, error: null, filesLeft: 0 };
+  const { data: removed, error: rmErr } = await supabase.storage.from(SPOTLIGHT_BUCKET).remove(paths);
+  return { ok: true, error: rmErr ? rmErr.message : null, filesLeft: paths.length - (removed?.length ?? 0) };
+}

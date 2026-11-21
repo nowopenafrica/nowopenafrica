@@ -8,6 +8,7 @@
  * removed when it does not match, and the removals are reported to the admin
  * rather than hidden.
  */
+import { cleanOfferItems } from './display';
 import { phoneKey } from './facts';
 import { COPY_KEYS, type CopyKey, type CopySection, type SpotlightCopy, type SpotlightFacts } from './types';
 
@@ -29,7 +30,7 @@ export function rulesCopy(facts: SpotlightFacts): SpotlightCopy {
   const category = t(facts.category?.value);
   const city = t(facts.city?.value);
   const bio = t(facts.bio?.value);
-  const offers = [...(facts.services?.value ?? []), ...(facts.products?.value ?? [])].slice(0, 6);
+  const offers = cleanOfferItems([...(facts.services?.value ?? []), ...(facts.products?.value ?? [])], 6);
   const where = city ? ` in ${city}` : '';
 
   const headlines = [

@@ -6,7 +6,8 @@
  * media set and Meta takes a feed image, a story image and a reel video as
  * different things.
  */
-import { copyText, factText, offerItems, type SpotlightProject } from './types';
+import { displayHeadline, displayIntro, displayOffers } from './display';
+import { copyText, factText, type SpotlightProject } from './types';
 
 export type SpotlightPostKind = 'feed' | 'story' | 'reel';
 
@@ -62,9 +63,9 @@ export function spotlightCaption(
   p: SpotlightProject, channel: 'facebook' | 'instagram', profileUrl: string, kind: SpotlightPostKind = 'feed',
 ): string {
   const name = factText(p.facts, 'name') || p.title;
-  const hook = sentence(copyText(p.copy, 'headline') || `Meet ${name}`);
-  const intro = firstSentence(copyText(p.copy, 'intro'));
-  const offers = offerItems(p.copy).slice(0, 4);
+  const hook = sentence(displayHeadline(p) || `Meet ${name}`);
+  const intro = firstSentence(displayIntro(p));
+  const offers = displayOffers(p).slice(0, 4);
   const question = copyText(p.copy, 'question');
   const offerLine = offers.length ? `What they offer: ${joinList(offers)}.` : '';
   const ask = question ? `${sentence(question)} Tell us in the comments.` : '';
@@ -111,7 +112,7 @@ export function buildBrandSocialPosts(
   const name = factText(p.facts, 'name') || p.title;
   const base = {
     pillar: 'spotlights' as const, audience: 'consumers' as const, objective: 'website_visits' as const,
-    hook: copyText(p.copy, 'headline') || null,
+    hook: displayHeadline(p) || null,
     cta: copyText(p.copy, 'cta') || `Find ${name} on NowOpen Africa`,
     destination_url: profileUrl,
     evidence: `Spotlight Studio project ${p.id}. Facts confirmed in the workspace. Media: ${mediaSources(p)}.`,

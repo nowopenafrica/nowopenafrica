@@ -247,7 +247,8 @@ export type ContactKind = 'instagram' | 'phone' | 'whatsapp' | 'website' | 'emai
 
 /** Contact lines to print: confirmed facts only, in reading order. */
 export function contactLines(facts: SpotlightFacts, limit = 7): Array<{ kind: ContactKind; text: string }> {
-  const order: ContactKind[] = ['instagram', 'phone', 'whatsapp', 'website', 'email', 'address', 'hours'];
+  // Where and when first (that is what sends a customer through the door), then how to reach them.
+  const order: ContactKind[] = ['address', 'hours', 'phone', 'whatsapp', 'instagram', 'website', 'email'];
   const out: Array<{ kind: ContactKind; text: string }> = [];
   for (const k of order) {
     const f = facts[k];

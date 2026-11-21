@@ -7,14 +7,14 @@
  */
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertOctagon, AlertTriangle, Archive, CheckCircle2, Copy, Loader2, Send } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, Archive, CheckCircle2, Copy, Loader2, Send, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../../ConfirmDialog';
 import { supabase } from '../../../lib/supabase';
 import { checkVariant, isBlocked } from '../../../lib/brandSocial';
 import { formatProblem } from '../../../lib/brandPublish';
 import { buildBrandSocialPosts } from '../../../lib/spotlight/brandSocial';
 import type { QualityReport } from '../../../lib/spotlight/quality';
-import { createProject, latestExports, listEvents, logEvent, publicUrl, uploadSpotlightFile } from '../../../lib/spotlight/store';
+import { createProject, deleteProject, latestExports, listEvents, logEvent, publicUrl, uploadSpotlightFile } from '../../../lib/spotlight/store';
 import { factText } from '../../../lib/spotlight/types';
 import { capturePng, toJpeg } from './exportRun';
 import type { WorkspaceContext } from './SpotlightWorkspace';
@@ -27,6 +27,7 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
   const [note, setNote] = useState(p.approvalNote ?? '');
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmSend, setConfirmSend] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [events, setEvents] = useState<Ev[]>([]);
   const [eventsError, setEventsError] = useState<string | null>(null);
   const blocked = quality.blocking.length > 0;
@@ -142,6 +143,14 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
     if (ev.error) toast.error(`Activity log: ${ev.error.message}`);
   };
 
+  const remove = async () => {
+    setConfirmDelete(false);
+    const r = await deleteProject(p.id);
+    if (!r.ok) { toast.error(`Not deleted: ${r.error}`); return; }
+    toast.success(r.filesLeft ? `Deleted. ${r.filesLeft} file(s) uploaded by someone else stay in storage.` : 'Deleted.');
+    ctx.onDeleted();
+  };
+
   const canSend = !!profileUrl && (p.status === 'approved' || p.status === 'exported');
 
   return (
@@ -192,6 +201,11 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btnSmall} onClick={() => void duplicate()}><Copy className="w-3.5 h-3.5" /> Duplicate</button>
           <button type="button" className={btnSmall} onClick={() => void archive()}><Archive className="w-3.5 h-3.5" /> {p.status === 'archived' ? 'Restore' : 'Archive'}</button>
+          {p.status !== 'sent' && (
+            <button type="button" className={`${btnSmall} text-red-700 border-red-300 dark:text-red-300 dark:border-red-800`} onClick={() => setConfirmDelete(true)}>
+              <Trash2 className="w-3.5 h-3.5" /> Delete
+            </button>
+          )}
         </div>
       </div>
 
@@ -208,6 +222,15 @@ export default function WorkflowPanel({ ctx, quality }: { ctx: WorkspaceContext;
         </ul>
       </div>
 
+      <ConfirmDialog
+        open={confirmDelete}
+        tone="danger"
+        title={`Delete “${p.title}”?`}
+        message="This permanently deletes the spotlight, its facts, copy, media list, exports and activity, and the files you uploaded for it. It cannot be undone. To keep it but hide it, use Archive instead."
+        confirmLabel="Delete for good"
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirmDelete(false)}
+      />
       <ConfirmDialog
         open={confirmSend}
         title={`Send ${name} to Brand Social?`}
