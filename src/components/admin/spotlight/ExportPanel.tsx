@@ -11,10 +11,11 @@ import toast from 'react-hot-toast';
 import { FileText, Film, Image as ImageIcon, Loader2, Package } from 'lucide-react';
 import { downloadBlob } from '../../../lib/studio';
 import {
-  exportFileName, IMAGE_FORMATS, SPOTLIGHT_FORMATS, VIDEO_SECONDS, type ExportKind, type ImageFormat, type VideoSeconds,
+  exportFileName, IMAGE_FORMATS, SPOTLIGHT_FORMATS, VIDEO_SECONDS, type ExportKind, type FormatKey, type ImageFormat, type VideoSeconds,
 } from '../../../lib/spotlight/formats';
 import { logEvent, recordExport, uploadSpotlightFile } from '../../../lib/spotlight/store';
-import { factText } from '../../../lib/spotlight/types';
+import { factText, heroOf, type SpotlightProject } from '../../../lib/spotlight/types';
+import { coverStill } from '../../../lib/spotlight/instagramAssets';
 import { capturePng, pdfFromPages, supportsMp4 } from './exportRun';
 import { renderSpotlightMp4 } from './mp4Render';
 import { measureFitted } from './measureText';
@@ -40,6 +41,28 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
   const needsVideoFile = !publicMode && !!embedVideo && !hasVideoFile && ctx.liveSources?.[embedVideo.id]?.kind !== 'video';
   const platformName = ({ instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', vimeo: 'Vimeo', facebook: 'Facebook' } as Record<string, string>)[embedVideo?.embed?.platform ?? ''] ?? 'linked';
   const stillNodes = useRef<Record<string, HTMLElement | null>>({});
+  /*
+   * A spotlight whose only picture is an Instagram video would download with an
+   * empty picture frame: files cannot hold a playing video. For the length of
+   * an export the post's own cover frame fills it (held in memory, never
+   * saved), and the files are drawn from this prepared copy.
+   */
+  const [prepared, setPrepared] = useState<SpotlightProject | null>(null);
+  const preparedRef = useRef<SpotlightProject | null>(null);
+  const prepNodes = useRef<Record<string, HTMLElement | null>>({});
+  const prepare = async () => {
+    if (heroOf(p.media)) return;
+    setBusy('Getting the cover frame of their Instagram post…');
+    const media = await coverStill(p.media, ctx.liveSources ?? {});
+    if (media === p.media) return;
+    const sp = { ...p, media };
+    preparedRef.current = sp;
+    setPrepared(sp);
+    await nextFrame();
+    await document.fonts?.ready;
+    await nextFrame();
+  };
+  const nodeOf = (f: FormatKey, page = 0) => (preparedRef.current ? prepNodes.current[f === 'pdf' ? `pdf-${page}` : f] ?? null : nodeFor(f, page));
   const name = factText(p.facts, 'name') || p.title;
   const approved = p.status === 'approved' || p.status === 'exported' || p.status === 'sent';
 
@@ -56,14 +79,14 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
   };
 
   const exportImage = async (f: ImageFormat) => {
-    const node = nodeFor(f);
+    const node = nodeOf(f);
     if (!node) throw new Error('The layout is not ready yet.');
     const blob = await capturePng(node, f);
     await keep(f, blob, exportFileName(name, f));
   };
 
   const exportPdf = async () => {
-    const a = nodeFor('pdf', 0); const b = nodeFor('pdf', 1);
+    const a = nodeOf('pdf', 0); const b = nodeOf('pdf', 1);
     if (!a || !b) throw new Error('The PDF pages are not ready yet.');
     const pages = [await capturePng(a, 'pdf'), await capturePng(b, 'pdf')];
     await keep('pdf', await pdfFromPages(pages), exportFileName(name, 'pdf'));
@@ -76,7 +99,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     await document.fonts?.ready;
     await nextFrame();
     const cover = stillNodes.current[`${f}-cover`]; const end = stillNodes.current[`${f}-end`];
-    const page = nodeFor(f);
+    const page = nodeOf(f);
     if (!cover || !end) { setStills(null); throw new Error('The video stills could not be drawn.'); }
     setBusy('Drawing the cover and end card…');
     const [cBlob, eBlob] = [await capturePng(cover, f), await capturePng(end, f)];
@@ -95,7 +118,7 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       stored = { cover: cUp.path, end: eUp.path };
     }
     const blob = await renderSpotlightMp4({
-      project: p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, headline, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
+      project: preparedRef.current ?? p, format: f, seconds: s, cover: cBlob, end: eBlob, details: dBlob, headline, stored, liveSources: ctx.liveSources, alternates: ctx.liveAlternates,
       say: setBusy, progress: setProgress, note: (n) => toast(n, { icon: 'ℹ️' }),
     });
     await keep('mp4', blob, exportFileName(name, 'mp4', undefined, `${f}-${s}s`));
@@ -106,8 +129,8 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
     const ok = await ctx.flushSave();
     if (!ok) toast('Saving first did not finish; exporting what is on screen.', { icon: '⚠️' });
     setBusy(label); setProgress(null);
-    try { await fn(); toast.success('Done.'); } catch (e) { toast.error((e as Error).message || 'The export failed.'); }
-    finally { setBusy(null); setProgress(null); setStills(null); }
+    try { await prepare(); setBusy(label); await fn(); toast.success('Done.'); } catch (e) { toast.error((e as Error).message || 'The export failed.'); }
+    finally { setBusy(null); setProgress(null); setStills(null); preparedRef.current = null; setPrepared(null); }
   };
 
   const all = () => run('Exporting every format…', async () => {
@@ -191,11 +214,25 @@ export default function ExportPanel({ ctx, publicMode = false }: { ctx: Workspac
       {stills && (
         <div aria-hidden style={{ position: 'fixed', left: -60000, top: 0, pointerEvents: 'none' }}>
           <div ref={(el) => { stillNodes.current[`${stills}-cover`] = el?.firstElementChild as HTMLElement | null; }}>
-            <SpotlightCanvas project={p} format={stills} variant="motion-cover" qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
+            <SpotlightCanvas project={prepared ?? p} format={stills} variant="motion-cover" qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
           </div>
           <div ref={(el) => { stillNodes.current[`${stills}-end`] = el?.firstElementChild as HTMLElement | null; }}>
-            <SpotlightCanvas project={p} format={stills} variant="end-card" qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
+            <SpotlightCanvas project={prepared ?? p} format={stills} variant="end-card" qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
           </div>
+        </div>
+      )}
+      {prepared && (
+        <div aria-hidden style={{ position: 'fixed', left: -90000, top: 0, pointerEvents: 'none' }}>
+          {IMAGE_FORMATS.map((f) => (
+            <div key={f} ref={(el) => { prepNodes.current[f] = el?.firstElementChild as HTMLElement | null; }}>
+              <SpotlightCanvas project={prepared} format={f} qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
+            </div>
+          ))}
+          {[0, 1].map((pg) => (
+            <div key={`pdf-${pg}`} ref={(el) => { prepNodes.current[`pdf-${pg}`] = el?.firstElementChild as HTMLElement | null; }}>
+              <SpotlightCanvas project={prepared} format="pdf" page={pg} qr={qr} profileUrl={profileUrl} claimed={claimed} urlFor={urlFor} />
+            </div>
+          ))}
         </div>
       )}
     </div>
