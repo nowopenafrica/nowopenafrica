@@ -23,6 +23,7 @@ import { brandLogo, coverStill } from '../lib/spotlight/instagramAssets';
 import { DEFAULT_DESIGN, readProject, type SpotlightProject } from '../lib/spotlight/types';
 import { guardCopy, parseWriterOutput, rulesCopy, writerBrief } from '../lib/spotlight/writer';
 import { urlForMedia } from '../lib/spotlight/store';
+import { withFindings, type ContactFindingRow } from '../lib/spotlight/contactFindings';
 import SpotlightCanvas, { SpotlightPreview } from '../components/admin/spotlight/SpotlightCanvas';
 import ExportPanel from '../components/admin/spotlight/ExportPanel';
 import type { WorkspaceContext } from '../components/admin/spotlight/SpotlightWorkspace';
@@ -136,7 +137,8 @@ export default function SpotlightPublic() {
     const ig = (data.instagram ?? null) as IgResult | null;
     const site = (data.website ?? null) as PageResult | null;
     const lst = (data.listing ?? null) as ListingRow | null;
-    const facts = ownWordsFacts({ instagram: ig, website: site, listing: lst });
+    // Same contacts Spotlight Studio gets: the business's own words, then any contacts already recorded for its listing.
+    const facts = withFindings(ownWordsFacts({ instagram: ig, website: site, listing: lst }), data.findings as ContactFindingRow[] | undefined).facts;
     if (!facts.name) { setBusy(null); setProblems(data.problems ?? []); toast.error('Not enough was found to make a spotlight. Try the business’s NowOpen name, its @handle or its website.'); return; }
 
     setBusy('Writing the feature…');

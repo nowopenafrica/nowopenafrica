@@ -10,6 +10,7 @@ import { buildInstagramCandidate, type InstagramProfile } from '../instagramCand
 import { supabase } from '../supabase';
 import { LISTING_SELECT, ownWordsFacts, profileUrlFor, type IgResult, type ListingRow, type PageResult } from './facts';
 import type { GalleryRow } from './media';
+import { withFindings, type ContactFindingRow } from './contactFindings';
 
 export interface Research {
   handle: string;
@@ -18,6 +19,8 @@ export interface Research {
   listing: ListingRow | null;
   gallery: GalleryRow[];
   problems: string[];
+  /** Contacts the WhatsApp contact finder already recorded for the listing (server research only). */
+  findings?: ContactFindingRow[];
 }
 
 const hostOf = (u: string) => {
@@ -60,7 +63,10 @@ async function serverResearch(handle: string | null, opts: { website?: string | 
     gallery = g.rows;
   }
   const ig = (data.instagram ?? null) as IgResult | null;
-  return { handle: ig?.handle ?? handle ?? '', instagram: ig, website: (data.website ?? null) as PageResult | null, listing, gallery, problems };
+  return {
+    handle: ig?.handle ?? handle ?? '', instagram: ig, website: (data.website ?? null) as PageResult | null, listing, gallery, problems,
+    findings: (data.findings ?? []) as ContactFindingRow[],
+  };
 }
 
 export async function research(handle: string, opts: { website?: string | null; businessId?: string | null } = {}): Promise<Research> {
@@ -163,5 +169,5 @@ export async function nextIssue(): Promise<number | null> {
 export async function freshFacts(p: { instagramHandle: string | null; websiteUrl: string | null; businessId: string | null }) {
   const r = await serverResearch(p.instagramHandle, { website: p.websiteUrl, businessId: p.businessId });
   if (!r) return { facts: null, problems: ['The business could not be read just now.'] };
-  return { facts: ownWordsFacts({ instagram: r.instagram, website: r.website, listing: r.listing }), problems: r.problems };
+  return { facts: withFindings(ownWordsFacts({ instagram: r.instagram, website: r.website, listing: r.listing }), r.findings).facts, problems: r.problems };
 }

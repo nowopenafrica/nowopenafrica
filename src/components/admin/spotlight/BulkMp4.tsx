@@ -11,12 +11,13 @@ import toast from 'react-hot-toast';
 import { zipSync } from 'fflate';
 import { Download, Loader2, X } from 'lucide-react';
 import { downloadBlob, generateQr } from '../../../lib/studio';
-import { profileUrlFor } from '../../../lib/spotlight/facts';
+import { fillMissingFacts, hasContact, profileUrlFor } from '../../../lib/spotlight/facts';
+import { freshFacts } from '../../../lib/spotlight/research';
 import { exportFileName, IMAGE_FORMATS, SPOTLIGHT_FORMATS, VIDEO_SECONDS, type ImageFormat, type VideoSeconds } from '../../../lib/spotlight/formats';
 import { readyForExport } from '../../../lib/spotlight/instagramAssets';
 import { listingBits, type QueueRow } from '../../../lib/spotlight/autopilot';
 import { factText, type SpotlightProject } from '../../../lib/spotlight/types';
-import { urlForMedia } from '../../../lib/spotlight/store';
+import { saveProject, urlForMedia } from '../../../lib/spotlight/store';
 import { capturePng, supportsMp4 } from './exportRun';
 import { renderSpotlightMp4 } from './mp4Render';
 import { measureFitted } from './measureText';
@@ -39,6 +40,27 @@ function within<T>(ms: number, what: string, p: Promise<T>): Promise<T> {
 }
 
 interface Stage { project: SpotlightProject; qr: string | null; profileUrl: string | null; claimed: boolean }
+
+/**
+ * Fetch contact details for a spotlight that has none, exactly as Studio does
+ * when one is opened, and use them for this download. Drafts and spotlights
+ * waiting for review also keep them (a save would send an approved one back
+ * to draft, so approved spotlights only get them in the file).
+ */
+async function withFreshContacts(row: QueueRow, say: (s: string) => void): Promise<QueueRow> {
+  if (hasContact(row.facts)) return row;
+  say('fetching contact details…');
+  const r = await freshFacts(row);
+  if (!r.facts) return row;
+  const merged = fillMissingFacts(row.facts, r.facts);
+  if (!merged.filled.length) return row;
+  if (row.status === 'draft' || row.status === 'needs_review') {
+    const design = { ...row.design, contactsFetchedAt: new Date().toISOString() };
+    const saved = await saveProject(row.id, row.version, { facts: merged.facts, design });
+    if (saved.version !== null) return { ...row, facts: merged.facts, design, version: saved.version };
+  }
+  return { ...row, facts: merged.facts };
+}
 
 export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: () => void }) {
   const [format, setFormat] = useState<ImageFormat>('story');
@@ -65,9 +87,11 @@ export default function BulkMp4({ rows, onDone }: { rows: QueueRow[]; onDone?: (
       const name = factText(row.facts, 'name') || row.title;
       setProgress({ done: i, total: rows.length, frac: 0 });
       try {
-        setBusy(`${name}: getting their video and pictures…`);
         const listing = row.businessId ? bits[row.businessId] ?? null : null;
-        const { project, live, alternates } = await readyForExport(row, listing?.logo_url ?? null);
+        // Same as opening it in Studio: a spotlight with no phone, WhatsApp, email or hours gets them fetched first.
+        const source = await withFreshContacts(row, (s) => setBusy(`${name}: ${s}`));
+        setBusy(`${name}: getting their video and pictures…`);
+        const { project, live, alternates } = await readyForExport(source, listing?.logo_url ?? null);
         const profileUrl = profileUrlFor(listing);
         const qr = profileUrl ? await generateQr(profileUrl, { size: 640, dark: '#111827' }).catch(() => null) : null;
         setStage({ project, qr, profileUrl, claimed: listing?.claim_status === 'claimed' });

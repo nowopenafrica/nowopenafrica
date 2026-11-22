@@ -21,6 +21,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { lookupInstagramBusiness, normalizeHandle } from "../_shared/discovery/instagram.ts";
 import { research } from "../_shared/spotlightResearch.ts";
+import { hasContact, ownWordsFacts, type IgResult, type ListingRow, type PageResult } from "../_shared/spotlight/facts.ts";
 import { runAgent } from "../_shared/llm.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "../_shared/spotlightWriter.ts";
@@ -84,6 +85,51 @@ const sanitiseObject = (v: unknown, maxLen = 40_000) => {
   return s.length > maxLen ? {} : JSON.parse(s);
 };
 
+/**
+ * The same look-up Spotlight Studio gets. When the first read finds no phone,
+ * WhatsApp, email or hours, read once more with EVERY source it discovered
+ * (the listing, the Instagram handle and the website together), as Studio's
+ * "Fetch contact details" does, and keep whichever read of each source
+ * worked. Then add any contacts the WhatsApp contact finder has already
+ * recorded for the listing. One allowance is spent, not two.
+ */
+async function researchWithContacts(body: Record<string, unknown>) {
+  const first = await research(service, body);
+  let { listing, instagram, website, problems, owner, listingOwnerId } = first;
+  const contactsOf = () => ownWordsFacts({
+    instagram: instagram as IgResult | null, website: website as PageResult | null, listing: listing as unknown as ListingRow | null,
+  });
+
+  if (!hasContact(contactsOf())) {
+    const igWebsite = (instagram as { profile?: { website?: string | null } } | null)?.profile?.website ?? null;
+    const sources: Record<string, unknown> = {
+      businessId: (listing as { id?: string } | null)?.id ?? body.businessId,
+      handle: first.handle || body.handle,
+      website: (website as { url?: string } | null)?.url ?? igWebsite ?? (listing as { website?: string | null } | null)?.website ?? body.website,
+    };
+    const learned = (sources.businessId && !body.businessId) || (sources.handle && !body.handle) || (sources.website && !body.website);
+    const igFailed = !!sources.handle && !(instagram as { ok?: boolean } | null)?.ok;
+    if (learned || igFailed) {
+      const second = await research(service, sources);
+      if (!(instagram as { ok?: boolean } | null)?.ok && second.instagram) instagram = second.instagram;
+      if (!(website as { ok?: boolean } | null)?.ok && second.website) website = second.website;
+      if (!listing && second.listing) { listing = second.listing; owner = second.owner; listingOwnerId = second.listingOwnerId; }
+      problems = [...new Set([...problems, ...second.problems])];
+    }
+  }
+
+  let findings: unknown[] = [];
+  const id = (listing as { id?: string } | null)?.id;
+  if (id) {
+    const { data, error } = await service.from("business_contact_findings")
+      .select("kind, value, wa_id, source, source_url").eq("business_id", id).limit(20);
+    if (!error) {
+      findings = (data ?? []).map((f) => ({ kind: f.kind, value: f.value, waId: f.wa_id, source: f.source, sourceUrl: f.source_url }));
+    }
+  }
+  return { listing, instagram, website, problems, owner, listingOwnerId, findings };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ ok: false, reason: "Method not allowed" }, 405);
@@ -140,9 +186,12 @@ Deno.serve(async (req) => {
     if (!body.handle && !body.website && !body.businessId) return json({ ok: false, reason: "Give a business, an @handle or a website." }, 400);
     const allowance = await spend(who.id, "research", who.staff);
     if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
-    const r = await research(service, body);
+    const r = await researchWithContacts(body);
     const owner = r.owner && r.listingOwnerId === who.id;
-    return json({ ok: true, listing: r.listing, owner, instagram: r.instagram, website: r.website, problems: r.problems, left: allowance.left });
+    return json({
+      ok: true, listing: r.listing, owner, instagram: r.instagram, website: r.website, problems: r.problems,
+      findings: r.findings, left: allowance.left,
+    });
   }
 
   if (action === "write") {
