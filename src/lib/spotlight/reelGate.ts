@@ -12,7 +12,7 @@
  * (cover, details page, end card), so the gate checks what viewers will read,
  * not just what the record holds.
  */
-import { factText, type SpotlightProject } from './types';
+import { factText, heroOf, type MediaItem, type SpotlightProject } from './types';
 
 export interface GateInput {
   project: SpotlightProject;
@@ -56,6 +56,16 @@ export function phoneProblem(label: string, value: string): string | null {
   if (d.length < MIN_DIGITS) return `${label} "${short(v)}" is too short to be a phone number`;
   if (/[a-z]/i.test(v.replace(/^tel:/i, '').replace(/\b(ext|x)\.?\s*\d+$/i, ''))) return `${label} "${short(v)}" has letters in it`;
   return null;
+}
+
+/**
+ * The media a still is drawn from: no video (a <video> captures as a black
+ * frame), so the hero photo, a gallery photo or a video's poster frame leads.
+ * Null when no photo is left, and the still cannot be made.
+ */
+export function stillMedia(media: MediaItem[]): MediaItem[] | null {
+  const photos = media.filter((m) => m.kind !== 'video');
+  return heroOf(photos) ? photos : null;
 }
 
 export function reelGate({ project, drawnText, liveVideoCount = 0 }: GateInput): GateResult {

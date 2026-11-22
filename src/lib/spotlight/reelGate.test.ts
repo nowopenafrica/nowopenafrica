@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { numberRuns, phoneProblem, reelGate } from './reelGate';
+import { numberRuns, phoneProblem, reelGate, stillMedia } from './reelGate';
 import { readProject, type SpotlightFacts, type SpotlightProject } from './types';
 
 const fact = (value: string) => ({ value, source: 'website' as const, confirmed: true });
@@ -90,5 +90,16 @@ describe('layout problems seen in the first real reels', () => {
     expect(reelGate({ project: project({ website: fact(deep) }), drawnText: clean }).reasons.join(' ')).toMatch(/page link/);
     expect(reelGate({ project: project({ website: fact('https://www.landmarkafrica.com/') }), drawnText: clean }).ok).toBe(true);
     expect(reelGate({ project: project({ website: fact('linktr.ee/twisco') }), drawnText: clean }).ok).toBe(true);
+  });
+});
+
+describe('stillMedia', () => {
+  const base = { focalX: 50, focalY: 50, provenance: 'business_supplied' as const, addedAt: '' };
+  it('drops the video so the photo leads the still', () => {
+    const m = stillMedia([{ id: 'v', role: 'hero', kind: 'video', storagePath: 'x.mp4', ...base }, { id: 'g', role: 'gallery', kind: 'image', ...base }]);
+    expect(m?.map((x) => x.id)).toEqual(['g']);
+  });
+  it('refuses when only a video and a logo exist', () => {
+    expect(stillMedia([{ id: 'v', role: 'hero', kind: 'video', storagePath: 'x.mp4', ...base }, { id: 'l', role: 'logo', kind: 'image', ...base }])).toBeNull();
   });
 });
