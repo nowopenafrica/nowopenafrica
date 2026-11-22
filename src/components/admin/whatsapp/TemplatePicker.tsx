@@ -4,6 +4,7 @@ import { fetchTemplates, type ParamSpec, type TemplateInfo } from './api';
 import {
   bodyParamCount, paramWarnings, renderBody, renderParams, slotContext, slotExample, templateUsable,
 } from '../../../../supabase/functions/_shared/whatsappBulk';
+import { NOWOPEN_TEMPLATES, templatePurpose } from '../../../../supabase/functions/_shared/nowopenTemplates';
 
 export interface TemplateChoice { template: TemplateInfo | null; params: ParamSpec[] }
 
@@ -27,7 +28,14 @@ export default function TemplatePicker({ value, onChange, sampleName, allowField
     return () => { alive = false; };
   }, []);
 
-  const usable = useMemo(() => (list ?? []).map((t) => ({ t, u: templateUsable(t) })), [list]);
+  // NowOpen's own templates first (in catalogue order), then everything else usable, then the rest.
+  const usable = useMemo(() => {
+    const rank = (t: TemplateInfo) => {
+      const i = NOWOPEN_TEMPLATES.findIndex((x) => x.name === t.name);
+      return i >= 0 ? i : templatePurpose(t.name) ? 50 : templateUsable(t).ok ? 100 : 200;
+    };
+    return [...(list ?? [])].sort((a, b) => rank(a) - rank(b)).map((t) => ({ t, u: templateUsable(t) }));
+  }, [list]);
   const t = value.template;
   const warnings = t ? paramWarnings(t, value.params) : [];
 
@@ -44,13 +52,17 @@ export default function TemplatePicker({ value, onChange, sampleName, allowField
     <div className="space-y-3">
       {error && <p className="text-sm text-red-600">Could not load templates from Meta: {error}</p>}
       <select className={input} value={t ? `${t.name}|${t.language}` : ''} onChange={(e) => choose(e.target.value)} aria-label="Template">
-        <option value="">{list ? 'Choose an approved template' : 'Loading templates from Meta…'}</option>
+        <option value="">{list ? 'Choose a template (NowOpen templates first)' : 'Loading templates from Meta…'}</option>
         {usable.map(({ t: x, u }) => (
           <option key={`${x.name}|${x.language}`} value={`${x.name}|${x.language}`} disabled={!u.ok}>
-            {x.name} ({x.language}, {x.category}){u.ok ? '' : ` — ${u.reason}`}
+            {templatePurpose(x.name) ? `${templatePurpose(x.name)} · ` : ''}{x.name} ({x.category}){u.ok ? '' : ` — ${u.reason}`}
           </option>
         ))}
       </select>
+      {t && templatePurpose(t.name) && <p className="text-sm text-gray-800 dark:text-gray-100">Use for: {templatePurpose(t.name)}.</p>}
+      {list && !list.some((x) => NOWOPEN_TEMPLATES.some((n) => n.name === x.name && x.status === 'APPROVED')) && (
+        <p className={hint}>NowOpen's own templates are not approved yet. Submit them in Templates → Official NowOpen Africa templates.</p>
+      )}
       {t && t.category === 'MARKETING' && <p className={hint}>Marketing template: only contacts with a recorded opt-in will receive it.</p>}
       {t && value.params.map((p, i) => {
         const ctx = slotContext(t, i + 1);

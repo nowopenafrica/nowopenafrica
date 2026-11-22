@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { card, hint } from '../spotlight/ui';
 import { fetchTemplates, type Template } from './api';
+import OfficialTemplates from './OfficialTemplates';
 
 /** Meta's sample templates exist on every account and must never be sent. */
 const SAMPLE = /^(hello_world|jaspers_market_)/;
@@ -22,9 +23,11 @@ export default function TemplatesView() {
   useEffect(() => { void load(); }, []);
 
   return (
+    <div className="space-y-4">
+    <OfficialTemplates onMeta={rows} onSubmitted={() => void load()} />
     <section className={card}>
       <div className="flex items-center gap-3">
-        <h3 className="font-bold text-gray-900 dark:text-white">Message templates</h3>
+        <h3 className="font-bold text-gray-900 dark:text-white">All templates on the account</h3>
         <button type="button" onClick={() => void load()} className="ml-auto min-h-[40px] px-3 rounded-lg border text-sm inline-flex items-center gap-2">
           <RefreshCw className="w-4 h-4" /> {loading ? 'Asking Meta…' : 'Refresh'}
         </button>
@@ -57,5 +60,6 @@ export default function TemplatesView() {
         </ul>
       )}
     </section>
+    </div>
   );
 }

@@ -288,3 +288,6 @@ export const enrichBusiness = (businessId: string) =>
 export const SOURCE_LABEL: Record<ContactFinding['source'], string> = {
   listing: 'NowOpen listing', instagram: 'Instagram', website: 'Website',
 };
+
+export const submitTemplate = (name: string) =>
+  invoke<{ ok: true; name: string; id: string | null; status: string; category: string }>({ action: 'submit_template', name });

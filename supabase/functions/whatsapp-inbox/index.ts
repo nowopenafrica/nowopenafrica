@@ -9,6 +9,7 @@
  *   start_chat     message a new number with an approved template
  *   import         add contacts from a CSV the browser parsed (re-validated here)
  *   broadcast_*    create / start / process / mark / state
+ *   submit_template  send one of NowOpen's own templates to Meta for approval (messages nobody)
  *   enrich         look a business up now (listing, Instagram, website) and record its contacts
  *
  * Reuses `_shared/notify.ts` (the same Cloud API sender onboarding uses) and
@@ -34,6 +35,7 @@ import {
   type Consent, type TemplateInfo,
 } from "../_shared/whatsappBulk.ts";
 import { enrichBusiness } from "../_shared/contactEnrich.ts";
+import { NOWOPEN_TEMPLATES, templateProblems } from "../_shared/nowopenTemplates.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -221,6 +223,34 @@ async function usableTemplate(name: unknown, language: unknown): Promise<{ t: Te
   const u = templateUsable(t);
   if (!u.ok) return { error: `${name} cannot be sent: ${u.reason}.` };
   return { t };
+}
+
+// ── NowOpen's own templates ──────────────────────────────────────────────
+
+/** Only names from the catalogue: the wording is reviewed in code, not typed in a browser. */
+async function submitTemplate(input: Record<string, unknown>) {
+  const t = NOWOPEN_TEMPLATES.find((x) => x.name === input.name);
+  if (!t) return json({ ok: false, error: "Not one of NowOpen's templates." }, 400);
+  const problems = templateProblems(t);
+  if (problems.length) return json({ ok: false, error: `Template has problems: ${problems.join("; ")}` }, 400);
+  if (!WHATSAPP_TOKEN || !WABA_ID) return json({ ok: false, error: "WHATSAPP_TOKEN or WHATSAPP_WABA_ID is not set." }, 503);
+
+  const res = await fetch(`${GRAPH}/${WABA_ID}/message_templates`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: t.name, language: "en", category: t.category,
+      components: [{ type: "BODY", text: t.body, example: { body_text: [t.example] } }],
+    }),
+  });
+  const out = await res.json().catch(() => null) as
+    { id?: string; status?: string; category?: string; error?: { message?: string; error_user_msg?: string } } | null;
+  templateCache = null; // the next list shows it
+  if (!res.ok) {
+    // Meta's own words: "already exists", a wording rule, a category refusal.
+    return json({ ok: false, error: out?.error?.error_user_msg ?? out?.error?.message ?? `Meta returned ${res.status}` }, 502);
+  }
+  return json({ ok: true, name: t.name, id: out?.id ?? null, status: out?.status ?? "PENDING", category: out?.category ?? t.category });
 }
 
 // ── new chat ─────────────────────────────────────────────────────────────
@@ -642,6 +672,7 @@ Deno.serve(async (req) => {
       case "broadcast_process": return await broadcastProcess(who.userId, input);
       case "broadcast_mark": return await broadcastMark(input);
       case "broadcast_state": return await broadcastState(input);
+      case "submit_template": return await submitTemplate(input);
       case "enrich": {
         const id = typeof input.businessId === "string" && /^[0-9a-f-]{36}$/i.test(input.businessId) ? input.businessId : null;
         if (!id) return json({ ok: false, error: "Unknown business." }, 400);
