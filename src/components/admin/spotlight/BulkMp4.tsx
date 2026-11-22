@@ -205,7 +205,7 @@ export default function BulkMp4({ rows, onDone, autoStart }: {
         const why = reasonOf(e) || 'failed';
         console.error('Bulk MP4 failed for', name, e);
         sum.failed.push(`${name} (${why})`);
-        if (mode === 'brand' && project) {
+        if (mode === 'brand' && project && alive.current) {
           await supabase.rpc('spotlight_reel_refuse', { p_project_id: project.id, p_version: project.version, p_kind: 'failed', p_reason: why });
         }
       } finally {
@@ -229,6 +229,11 @@ export default function BulkMp4({ rows, onDone, autoStart }: {
     else if (count || sum.refused.length) toast.success(msg, { duration: photoOnly.length || refused ? 10000 : 4000 });
     onDone?.(sum);
   };
+
+  // Leaving the page (or switching admin tab) ends the run after the current
+  // spotlight; whatever fails because the canvases are gone is not its fault.
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; cancel.current = true; }; }, []);
 
   const started = useRef(false);
   useEffect(() => {
