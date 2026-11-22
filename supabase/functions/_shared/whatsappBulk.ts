@@ -48,9 +48,35 @@ export function normalizePhone(raw: unknown, defaultCountryCode?: string | null)
     s = cc + s.slice(1);
   }
   if (!/^\d+$/.test(s)) return { ok: false, reason: "Contains letters or symbols" };
+  /*
+   * "+234 0803…" and "+234 (0) 803…" keep the local trunk 0 after the
+   * country code. In these countries a number never continues with 0 after
+   * the code, so the 0 is dropped. MEASURED 2026-11-22: a New chat saved
+   * "23408…" (14 digits, a number that does not exist) and the message
+   * could never arrive; 216 listings store their phone this way.
+   */
+  const cc = TRUNK_ZERO_CODES.find((c) => s.startsWith(c));
+  if (cc && s[cc.length] === "0") s = cc + s.slice(cc.length + 1);
   if (!/^[1-9]\d{7,14}$/.test(s)) return { ok: false, reason: "Wrong length for an international number" };
+  const len = cc ? MOBILE_LENGTH[cc] : undefined;
+  if (len && s.length !== len) {
+    return { ok: false, reason: `A +${cc} mobile number has ${len - cc.length} digits after the country code; this one has ${s.length - cc.length}` };
+  }
   return { ok: true, waId: s };
 }
+
+/**
+ * Country codes whose numbers never continue with 0 (the 0 is only the
+ * domestic trunk prefix). Côte d'Ivoire (+225), Senegal (+221) and Cameroon
+ * (+237) are deliberately absent: their national numbers can begin with 0.
+ * Longest codes first so +234 is not read as +23.
+ */
+const TRUNK_ZERO_CODES = ["234", "233", "254", "255", "256", "250", "251", "260", "263", "212", "27", "20", "44"];
+
+/** Full WhatsApp id length for mobile numbers, where the length is fixed. */
+const MOBILE_LENGTH: Record<string, number> = {
+  "234": 13, "233": 12, "254": 12, "255": 12, "256": 12, "250": 12, "27": 11,
+};
 
 // ── CSV → contacts ───────────────────────────────────────────────────────
 

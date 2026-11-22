@@ -17,6 +17,18 @@ describe("normalizePhone", () => {
     expect(normalizePhone("0704 676 4907", "+234")).toEqual({ ok: true, waId: "2347046764907" });
     expect(normalizePhone("0712345678", "254")).toEqual({ ok: true, waId: "254712345678" });
   });
+  it("drops the local 0 kept after a country code (the Brightstar bug)", () => {
+    expect(normalizePhone("+234 0803 000 0028")).toEqual({ ok: true, waId: "2348030000028" });
+    expect(normalizePhone("+234 (0) 803 000 0028")).toEqual({ ok: true, waId: "2348030000028" });
+    expect(normalizePhone("23408030000028")).toEqual({ ok: true, waId: "2348030000028" });
+    expect(normalizePhone("+254 0712 345678")).toEqual({ ok: true, waId: "254712345678" });
+    // Côte d'Ivoire numbers legitimately start with 0 after +225.
+    expect(normalizePhone("+225 07 07 12 34 56")).toEqual({ ok: true, waId: "2250707123456" });
+  });
+  it("refuses a Nigerian or Kenyan mobile with the wrong number of digits", () => {
+    expect(normalizePhone("+234 803 000 002")).toMatchObject({ ok: false, reason: expect.stringMatching(/10 digits/) });
+    expect(normalizePhone("+254 712 3456")).toMatchObject({ ok: false });
+  });
   it("refuses junk, wrong lengths and spreadsheet scientific notation", () => {
     expect(normalizePhone("").ok).toBe(false);
     expect(normalizePhone("call me").ok).toBe(false);
