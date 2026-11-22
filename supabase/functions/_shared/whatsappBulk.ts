@@ -59,7 +59,7 @@ export function normalizePhone(raw: unknown, defaultCountryCode?: string | null)
   if (cc && s[cc.length] === "0") s = cc + s.slice(cc.length + 1);
   if (!/^[1-9]\d{7,14}$/.test(s)) return { ok: false, reason: "Wrong length for an international number" };
   const len = cc ? MOBILE_LENGTH[cc] : undefined;
-  if (len && s.length !== len) {
+  if (cc && len && s.length !== len) {
     return { ok: false, reason: `A +${cc} mobile number has ${len - cc.length} digits after the country code; this one has ${s.length - cc.length}` };
   }
   return { ok: true, waId: s };
