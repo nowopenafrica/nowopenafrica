@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { hint, input } from '../spotlight/ui';
 import { fetchTemplates, type ParamSpec, type TemplateInfo } from './api';
-import { bodyParamCount, renderBody, renderParams, templateUsable } from '../../../../supabase/functions/_shared/whatsappBulk';
+import {
+  bodyParamCount, paramWarnings, renderBody, renderParams, slotContext, slotExample, templateUsable,
+} from '../../../../supabase/functions/_shared/whatsappBulk';
 
 export interface TemplateChoice { template: TemplateInfo | null; params: ParamSpec[] }
 
@@ -27,6 +29,7 @@ export default function TemplatePicker({ value, onChange, sampleName, allowField
 
   const usable = useMemo(() => (list ?? []).map((t) => ({ t, u: templateUsable(t) })), [list]);
   const t = value.template;
+  const warnings = t ? paramWarnings(t, value.params) : [];
 
   const choose = (key: string) => {
     const next = (list ?? []).find((x) => `${x.name}|${x.language}` === key) ?? null;
@@ -49,9 +52,19 @@ export default function TemplatePicker({ value, onChange, sampleName, allowField
         ))}
       </select>
       {t && t.category === 'MARKETING' && <p className={hint}>Marketing template: only contacts with a recorded opt-in will receive it.</p>}
-      {t && value.params.map((p, i) => (
-        <div key={i} className="grid gap-2 sm:grid-cols-[90px_150px_1fr] items-center">
-          <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">{`{{${i + 1}}}`}</span>
+      {t && value.params.map((p, i) => {
+        const ctx = slotContext(t, i + 1);
+        const ex = slotExample(t, i + 1);
+        const warn = warnings.find((w) => w.slot === i + 1);
+        return (
+        <div key={i} className="space-y-1">
+        <p className="text-xs text-gray-600 dark:text-gray-300">
+          {ctx.before && <span>…{ctx.before} </span>}
+          <span className="font-bold text-blue-700 dark:text-blue-300">{`{{${i + 1}}}`}</span>
+          {ctx.after && <span> {ctx.after}…</span>}
+          {ex && <span className="text-gray-400"> · Meta's example: {ex}</span>}
+        </p>
+        <div className="grid gap-2 sm:grid-cols-[150px_1fr] items-center">
           <select className={input} value={p.kind === 'text' ? 'text' : p.field} aria-label={`Value ${i + 1} type`}
             onChange={(e) => setParam(i, e.target.value === 'text' ? { kind: 'text', value: '' } : { kind: 'field', field: e.target.value as 'name' | 'phone', fallback: 'there' })}>
             <option value="text">Fixed text</option>
@@ -59,10 +72,13 @@ export default function TemplatePicker({ value, onChange, sampleName, allowField
             {allowFields && <option value="phone">Contact's number</option>}
           </select>
           {p.kind === 'text'
-            ? <input className={input} value={p.value} onChange={(e) => setParam(i, { kind: 'text', value: e.target.value })} placeholder="Text" aria-label={`Value ${i + 1}`} />
+            ? <input className={input} value={p.value} onChange={(e) => setParam(i, { kind: 'text', value: e.target.value })} placeholder={ex ?? 'Text'} aria-label={`Value ${i + 1}`} />
             : <input className={input} value={p.fallback} onChange={(e) => setParam(i, { ...p, fallback: e.target.value })} placeholder="If the contact has none" aria-label={`Fallback ${i + 1}`} />}
         </div>
-      ))}
+        {warn && <p className="text-xs text-amber-700 dark:text-amber-400">{warn.message}</p>}
+        </div>
+        );
+      })}
       {t && (
         <div className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-3 text-sm whitespace-pre-wrap text-gray-800 dark:text-gray-100">
           {preview}

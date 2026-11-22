@@ -4,6 +4,7 @@ import { Building2, Smartphone, Pause, Play, XCircle, ExternalLink, Undo2, Plus 
 import { supabase } from '../../../lib/supabase';
 import { card, hint, input } from '../spotlight/ui';
 import TemplatePicker, { type TemplateChoice } from './TemplatePicker';
+import { paramWarnings } from '../../../../supabase/functions/_shared/whatsappBulk';
 import CampaignsView from './CampaignsView';
 import {
   createBroadcast, describeError, EXCLUDED_LABEL, fmtWhen, markRecipient, personalise, processBroadcast,
@@ -97,6 +98,10 @@ function Composer({ onCancel, onCreated }: { onCancel: () => void; onCreated: (i
   const toggle = (t: string) => setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
 
   const create = async () => {
+    if (mode === 'api' && choice.template) {
+      const warns = paramWarnings(choice.template, choice.params);
+      if (warns.length && !window.confirm(`${warns.map((w) => w.message).join('\n')}\n\nPrepare it anyway?`)) return;
+    }
     setBusy(true);
     const r = await createBroadcast({
       name, mode, audience: { tags, onlyOptedIn },

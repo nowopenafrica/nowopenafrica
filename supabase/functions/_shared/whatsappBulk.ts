@@ -181,6 +181,8 @@ export function mergeConsent(existing: Consent | null, imported: Consent): Conse
 
 export interface TemplateComponent {
   type: string; format?: string; text?: string;
+  /** Meta keeps the sample values the template was approved with. */
+  example?: { body_text?: string[][] };
   buttons?: Array<{ type?: string; url?: string; example?: unknown }>;
 }
 export interface TemplateInfo { name: string; language: string; status: string; category: string; components?: TemplateComponent[] }
@@ -249,4 +251,59 @@ export function checkParams(t: TemplateInfo, spec: unknown): { ok: true; spec: P
 export function renderBody(t: TemplateInfo, values: string[]): string {
   const body = t.components?.find((c) => c.type === "BODY")?.text ?? "";
   return body.replace(/\{\{\s*(\d+)\s*\}\}/g, (_, n) => values[Number(n) - 1] ?? `{{${n}}}`);
+}
+
+// ── what each {{n}} is for ───────────────────────────────────────────────
+
+function bodyText(t: TemplateInfo): string {
+  return t.components?.find((c) => c.type === "BODY")?.text ?? "";
+}
+
+/**
+ * The words around {{n}}, so the admin sees "your listing for [ {{2}} ] is now
+ * live" instead of a bare "{{2}}". MEASURED 2026-11-22: with only the number
+ * shown, a name went into the business slot and a phone into the link slot.
+ */
+export function slotContext(t: TemplateInfo, n: number): { before: string; after: string } {
+  const body = bodyText(t);
+  const m = body.match(new RegExp("([^\\n]*?)\\{\\{\\s*" + n + "\\s*\\}\\}([^\\n]*)"));
+  if (!m) return { before: "", after: "" };
+  const clean = (x: string) => x.replace(/\{\{\s*\d+\s*\}\}/g, "…").replace(/\s+/g, " ");
+  const before = clean(m[1]).split(" ").slice(-6).join(" ").trim();
+  const after = clean(m[2]).split(/(?<=[.!?:,])\s/)[0].split(" ").slice(0, 6).join(" ").trim();
+  return { before, after };
+}
+
+/** The value Meta approved the template with, for slot n (1-based). */
+export function slotExample(t: TemplateInfo, n: number): string | null {
+  const body = t.components?.find((c) => c.type === "BODY");
+  const v = body?.example?.body_text?.[0]?.[n - 1];
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
+const LOOKS_URL = /^(https?:\/\/|www\.)\S+$|^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+const LOOKS_PHONE = /^\+?[\d\s().-]{8,}$/;
+
+/**
+ * A value that plainly does not fit its slot: a phone number where the
+ * template expects a link, or plain words where it expects a link. Advice,
+ * not a block; the admin confirms before sending anyway.
+ */
+export function paramWarnings(t: TemplateInfo, spec: ParamSpec[]): Array<{ slot: number; message: string }> {
+  const out: Array<{ slot: number; message: string }> = [];
+  spec.forEach((p, i) => {
+    const n = i + 1;
+    const ex = slotExample(t, n) ?? "";
+    const { before } = slotContext(t, n);
+    const wantsLink = LOOKS_URL.test(ex) || /(here|link|visit|view)\s*:?\s*$/i.test(before);
+    const wantsPhone = LOOKS_PHONE.test(ex) || /(call|phone|number|whatsapp)\s*:?\s*$/i.test(before);
+    const isPhone = p.kind === "field" ? p.field === "phone" : LOOKS_PHONE.test(p.value.trim());
+    const isUrl = p.kind === "text" && LOOKS_URL.test(p.value.trim());
+    if (wantsLink && !isUrl) {
+      out.push({ slot: n, message: `{{${n}}} should be a web link${ex ? ` (Meta's example: ${ex})` : ""}.` });
+    } else if (isPhone && !wantsPhone) {
+      out.push({ slot: n, message: `{{${n}}} is a phone number, but the template does not expect one here${ex ? ` (Meta's example: ${ex})` : ""}.` });
+    }
+  });
+  return out;
 }

@@ -5,7 +5,7 @@ import { hint, input } from '../spotlight/ui';
 import TemplatePicker, { type TemplateChoice } from './TemplatePicker';
 import BusinessContactSearch from './BusinessContactSearch';
 import { importContacts, newSendKey, personalise, startChat, waMeLink } from './api';
-import { normalizePhone } from '../../../../supabase/functions/_shared/whatsappBulk';
+import { normalizePhone, paramWarnings } from '../../../../supabase/functions/_shared/whatsappBulk';
 
 type Mode = 'api' | 'phone';
 
@@ -29,6 +29,8 @@ export default function NewChatDialog({ onClose, onStarted, initial }: {
   const sendApi = async () => {
     if (!phone.ok) { toast.error(phone.reason); return; }
     if (!choice.template) { toast.error('Choose a template.'); return; }
+    const warns = paramWarnings(choice.template, choice.params);
+    if (warns.length && !window.confirm(`${warns.map((w) => w.message).join('\n')}\n\nSend anyway?`)) return;
     setBusy(true);
     const r = await startChat({
       phone: phone.waId, name, template: choice.template.name, language: choice.template.language,

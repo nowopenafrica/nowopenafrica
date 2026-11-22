@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 
 import {
-  bodyParamCount, checkParams, cleanTag, eligibleFor, mergeConsent, normalizePhone, planImport,
+  bodyParamCount, checkParams, cleanTag, eligibleFor, mergeConsent, normalizePhone, paramWarnings, planImport,
+  slotContext, slotExample,
   renderBody, renderParams, templateUsable, type TemplateInfo,
 } from "./whatsappBulk.ts";
 
@@ -113,5 +114,48 @@ describe("templates", () => {
     expect(checkParams(listing, []).ok).toBe(false);
     expect(checkParams(listing, [{ kind: "text", value: " " }, { kind: "text", value: "a" }, { kind: "text", value: "b" }]).ok).toBe(false);
     expect(checkParams(listing, [{ kind: "field", field: "name", fallback: "" }, { kind: "text", value: "a" }, { kind: "text", value: "b" }]).ok).toBe(false);
+  });
+});
+
+describe("what each template slot is for (the Adeyemi message)", () => {
+  const live: TemplateInfo = {
+    name: "nowopen_listing_live_v2", language: "en", status: "APPROVED", category: "UTILITY",
+    components: [{
+      type: "BODY",
+      text: "Hi {{1}}, your NowOpen Africa listing for {{2}} is now live.\n\nView or update it here: {{3}}\n\nReply to this message if anything on the listing is wrong.",
+      example: { body_text: [["Ada", "Mama Put Kitchen", "https://www.nowopenafrica.com/mamaput"]] },
+    }],
+  };
+
+  it("shows the words around each slot and Meta's example", () => {
+    expect(slotContext(live, 2)).toEqual({ before: "your NowOpen Africa listing for", after: "is now live." });
+    expect(slotContext(live, 3).before).toBe("View or update it here:");
+    expect(slotExample(live, 3)).toBe("https://www.nowopenafrica.com/mamaput");
+  });
+
+  it("warns about a phone number in the link slot", () => {
+    const w = paramWarnings(live, [
+      { kind: "text", value: "Adeyemi" },
+      { kind: "text", value: "Adeyemi" },
+      { kind: "text", value: "+2349074849923" },
+    ]);
+    expect(w).toEqual([{ slot: 3, message: expect.stringMatching(/should be a web link/) }]);
+  });
+
+  it("warns when the contact's number is chosen for a non-number slot", () => {
+    const w = paramWarnings(live, [
+      { kind: "field", field: "phone", fallback: "x" },
+      { kind: "text", value: "Shop" },
+      { kind: "text", value: "https://www.nowopenafrica.com/shop" },
+    ]);
+    expect(w.map((x) => x.slot)).toEqual([1]);
+  });
+
+  it("is quiet when the values fit", () => {
+    expect(paramWarnings(live, [
+      { kind: "field", field: "name", fallback: "there" },
+      { kind: "text", value: "Mama Put Kitchen" },
+      { kind: "text", value: "https://www.nowopenafrica.com/mamaput" },
+    ])).toEqual([]);
   });
 });
