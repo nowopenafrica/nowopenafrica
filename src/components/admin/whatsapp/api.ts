@@ -32,7 +32,7 @@ export interface InboundRow {
   media_mime: string | null; received_at: string; reference: string | null;
 }
 export interface OutboundRow {
-  id: string; body: string | null; status: 'sending' | 'sent' | 'failed' | 'refused'; error: string | null;
+  id: string; body: string | null; status: 'sending' | 'sent' | 'failed' | 'refused' | 'opened_on_phone'; error: string | null;
   delivery_status: 'accepted' | 'delivered' | 'read' | 'failed' | null; failure_detail: string | null;
   failure_advice: string | null; ai_drafted: boolean; created_at: string; sent_by: string | null;
 }
@@ -291,3 +291,17 @@ export const SOURCE_LABEL: Record<ContactFinding['source'], string> = {
 
 export const submitTemplate = (name: string) =>
   invoke<{ ok: true; name: string; id: string | null; status: string; category: string }>({ action: 'submit_template', name });
+
+export const deleteThread = (phone: string) =>
+  invoke<{ ok: true; deletedMessages: number; keptOptOut: boolean }>({ action: 'delete_thread', phone });
+
+/**
+ * Hand a message to WhatsApp on this device and record that it was handed
+ * over. The window opens first, synchronously, so the browser does not block
+ * it as a popup; the record follows.
+ */
+export async function sendFromPhone(phone: string, body: string, name?: string | null): Promise<{ error: string | null; warning?: string }> {
+  window.open(waMeLink(phone, body), '_blank', 'noopener');
+  const r = await invoke<{ ok: true; warning?: string }>({ action: 'log_phone_send', phone, body, name: name ?? null, idempotencyKey: newSendKey() });
+  return { error: r.error, warning: r.data?.warning };
+}

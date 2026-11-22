@@ -9,6 +9,8 @@
  *   start_chat     message a new number with an approved template
  *   import         add contacts from a CSV the browser parsed (re-validated here)
  *   broadcast_*    create / start / process / mark / state
+ *   delete_thread  delete a conversation and its messages (an opt-out is kept)
+ *   log_phone_send record a message handed to the admin's own WhatsApp app (wa.me)
  *   submit_template  send one of NowOpen's own templates to Meta for approval (messages nobody)
  *   enrich         look a business up now (listing, Instagram, website) and record its contacts
  *
@@ -223,6 +225,71 @@ async function usableTemplate(name: unknown, language: unknown): Promise<{ t: Te
   const u = templateUsable(t);
   if (!u.ok) return { error: `${name} cannot be sent: ${u.reason}.` };
   return { t };
+}
+
+// ── delete a chat ────────────────────────────────────────────────────────
+
+/**
+ * Deletes every message, reply and note for a number. If the person opted
+ * out, the contact row itself stays (emptied), because deleting it would
+ * forget their STOP and let a later import or bulk send reach them again.
+ */
+async function deleteThread(input: Record<string, unknown>) {
+  if (!isWaId(input.phone)) return json({ ok: false, error: "Unknown WhatsApp number." }, 400);
+  const phone = input.phone;
+  const { data: t, error: te } = await service.from("whatsapp_threads").select("phone, marketing_consent").eq("phone", phone).maybeSingle();
+  if (te) return json({ ok: false, error: te.message }, 500);
+  if (!t) return json({ ok: false, error: "That conversation no longer exists." }, 404);
+
+  const inbound = await service.from("whatsapp_inbound").delete({ count: "exact" }).eq("from_phone", phone);
+  if (inbound.error) return json({ ok: false, error: `Could not delete messages: ${inbound.error.message}` }, 500);
+
+  if (t.marketing_consent === "opted_out") {
+    const [o, n] = await Promise.all([
+      service.from("whatsapp_outbound").delete({ count: "exact" }).eq("phone", phone),
+      service.from("whatsapp_thread_notes").delete().eq("phone", phone),
+    ]);
+    if (o.error || n.error) return json({ ok: false, error: (o.error ?? n.error)?.message }, 500);
+    await service.from("whatsapp_threads").update({
+      last_message_preview: null, unread_count: 0, last_inbound_at: null, last_outbound_at: null, status: "resolved", tags: [],
+    }).eq("phone", phone);
+    return json({ ok: true, deletedMessages: (inbound.count ?? 0) + (o.count ?? 0), keptOptOut: true });
+  }
+
+  // Replies, notes and bulk-recipient rows go with the thread (foreign keys cascade).
+  const { count: replies } = await service.from("whatsapp_outbound").select("id", { count: "exact", head: true }).eq("phone", phone);
+  const { error: de } = await service.from("whatsapp_threads").delete().eq("phone", phone);
+  if (de) return json({ ok: false, error: `Could not delete the conversation: ${de.message}` }, 500);
+  return json({ ok: true, deletedMessages: (inbound.count ?? 0) + (replies ?? 0), keptOptOut: false });
+}
+
+// ── a message sent from the admin's phone ────────────────────────────────
+
+async function logPhoneSend(userId: string, input: Record<string, unknown>) {
+  if (!isWaId(input.phone)) return json({ ok: false, error: "Unknown WhatsApp number." }, 400);
+  const key = checkIdempotencyKey(input.idempotencyKey);
+  if (!key) return json({ ok: false, error: "Missing key." }, 400);
+  const body = checkReplyBody(input.body);
+  if (!body.ok) return json({ ok: false, error: body.reason }, 400);
+  const { data: t } = await service.from("whatsapp_threads").select("phone, marketing_consent").eq("phone", input.phone).maybeSingle();
+  if (!t) {
+    const name = typeof input.name === "string" && input.name.trim() ? input.name.trim().slice(0, 120) : null;
+    const { error } = await service.from("whatsapp_threads").insert({ phone: input.phone, display_name: name, source: "manual", status: "open" });
+    if (error && error.code !== "23505") return json({ ok: false, error: error.message }, 500);
+  } else if (t.marketing_consent === "opted_out") {
+    // Still recorded (the admin chose to), but they should know.
+    await service.from("whatsapp_outbound").insert({
+      phone: input.phone, kind: "text", body: body.body, idempotency_key: key, sent_by: userId, status: "opened_on_phone",
+    });
+    return json({ ok: true, warning: "This person opted out of messages from NowOpen." });
+  }
+  const { error } = await service.from("whatsapp_outbound").insert({
+    phone: input.phone, kind: "text", body: body.body, idempotency_key: key, sent_by: userId, status: "opened_on_phone",
+  });
+  if (error && error.code !== "23505") return json({ ok: false, error: error.message }, 500);
+  await service.from("whatsapp_threads").update({ last_outbound_at: new Date().toISOString(), last_message_preview: body.body.slice(0, 160) })
+    .eq("phone", input.phone);
+  return json({ ok: true });
 }
 
 // ── NowOpen's own templates ──────────────────────────────────────────────
@@ -673,6 +740,8 @@ Deno.serve(async (req) => {
       case "broadcast_mark": return await broadcastMark(input);
       case "broadcast_state": return await broadcastState(input);
       case "submit_template": return await submitTemplate(input);
+      case "delete_thread": return await deleteThread(input);
+      case "log_phone_send": return await logPhoneSend(who.userId, input);
       case "enrich": {
         const id = typeof input.businessId === "string" && /^[0-9a-f-]{36}$/i.test(input.businessId) ? input.businessId : null;
         if (!id) return json({ ok: false, error: "Unknown business." }, 400);

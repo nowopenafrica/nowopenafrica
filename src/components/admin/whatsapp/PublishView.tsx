@@ -6,6 +6,10 @@ import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
 import { card, hint, input } from '../spotlight/ui';
 import { describeError, fmtWhen, type PublishItem, type Settings } from './api';
+import MediaSourceInput from '../../MediaSourceInput';
+import VideoEmbedFrame from '../../VideoEmbedFrame';
+import { isVideoUrl } from '../../../lib/galleryMedia';
+import { parseVideoEmbed } from '../../../lib/videoEmbeds';
 
 const COPY = {
   channel: {
@@ -116,7 +120,18 @@ export default function PublishView({ surface }: { surface: 'channel' | 'status'
           <input className={input} placeholder="Title (for the team, e.g. Business of the Day: Meat Club)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} aria-label="Title" />
           <input className={input} type="datetime-local" value={form.scheduled_for} onChange={(e) => setForm({ ...form, scheduled_for: e.target.value })} aria-label="Planned time" />
           <textarea className={`${input} md:col-span-2 min-h-[96px]`} placeholder="Caption" value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} aria-label="Caption" />
-          <input className={input} placeholder="Image or video link" value={form.media_url} onChange={(e) => setForm({ ...form, media_url: e.target.value })} aria-label="Media link" />
+          <div className="md:col-span-2">
+            <MediaSourceInput
+              value={form.media_url}
+              onChange={(url) => setForm({ ...form, media_url: url })}
+              accept="both"
+              allowCamera
+              cameraMaxSeconds={60}
+              pathPrefix={surface === 'status' ? 'whatsapp-status' : 'whatsapp-channel'}
+              label={surface === 'status' ? 'Status image or video' : 'Image or video'}
+              hint="Upload a file, paste a link (YouTube, TikTok, Instagram, a direct video), or record with OpenReel."
+            />
+          </div>
           <input className={input} placeholder="Link to include (optional)" value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} aria-label="Link" />
         </div>
         <button type="button" onClick={() => void save()} disabled={saving}
@@ -129,9 +144,11 @@ export default function PublishView({ surface }: { surface: 'channel' | 'status'
           <article key={it.id} className={`${card} flex flex-col gap-2`}>
             {it.media_url && (
               <div className={`${surface === 'status' ? 'aspect-[9/16] max-h-80' : 'aspect-video'} w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-900`}>
-                {/\.(mp4|webm|mov)(\?|$)/i.test(it.media_url)
-                  ? <video src={it.media_url} className="w-full h-full object-cover" muted controls />
-                  : <img src={it.media_url} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                {parseVideoEmbed(it.media_url)
+                  ? <VideoEmbedFrame url={it.media_url} fill className="w-full h-full" />
+                  : isVideoUrl(it.media_url) || /\.(mp4|webm|mov)(\?|$)/i.test(it.media_url)
+                    ? <video src={it.media_url} className="w-full h-full object-cover" muted controls playsInline />
+                    : <img src={it.media_url} alt="" className="w-full h-full object-cover" loading="lazy" />}
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -151,7 +168,7 @@ export default function PublishView({ surface }: { surface: 'channel' | 'status'
             {it.status !== 'published' && it.status !== 'skipped' && (
               <div className="flex flex-wrap gap-2 mt-auto pt-2">
                 <button type="button" onClick={() => void copyCaption(it)} className="min-h-[40px] px-3 rounded-lg border text-xs inline-flex items-center gap-1"><Copy className="w-3.5 h-3.5" /> Copy caption</button>
-                {it.media_url && <a href={it.media_url} target="_blank" rel="noreferrer" className="min-h-[40px] px-3 rounded-lg border text-xs inline-flex items-center gap-1"><ExternalLink className="w-3.5 h-3.5" /> Open media</a>}
+                {it.media_url && <a href={it.media_url} target="_blank" rel="noreferrer" className="min-h-[40px] px-3 rounded-lg border text-xs inline-flex items-center gap-1"><ExternalLink className="w-3.5 h-3.5" /> {parseVideoEmbed(it.media_url) ? 'Open video link' : 'Open / save media'}</a>}
                 {surface === 'channel' && settings?.channel_url && (
                   <a href={settings.channel_url} target="_blank" rel="noreferrer" className="min-h-[40px] px-3 rounded-lg border text-xs inline-flex items-center gap-1"><ExternalLink className="w-3.5 h-3.5" /> Open Channel</a>
                 )}

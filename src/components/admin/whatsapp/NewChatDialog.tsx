@@ -4,8 +4,8 @@ import { X, Send, Smartphone, Building2 } from 'lucide-react';
 import { hint, input } from '../spotlight/ui';
 import TemplatePicker, { type TemplateChoice } from './TemplatePicker';
 import BusinessContactSearch from './BusinessContactSearch';
-import { importContacts, newSendKey, personalise, startChat, waMeLink } from './api';
-import { normalizePhone, paramWarnings } from '../../../../supabase/functions/_shared/whatsappBulk';
+import { importContacts, newSendKey, personalise, sendFromPhone, startChat } from './api';
+import { normalizePhone, paramWarnings, renderBody, renderParams } from '../../../../supabase/functions/_shared/whatsappBulk';
 
 type Mode = 'api' | 'phone';
 
@@ -26,6 +26,8 @@ export default function NewChatDialog({ onClose, onStarted, initial }: {
 
   const phone = normalizePhone(rawPhone, cc || null);
 
+  const [apiFailed, setApiFailed] = useState<{ reason: string; text: string } | null>(null);
+
   const sendApi = async () => {
     if (!phone.ok) { toast.error(phone.reason); return; }
     if (!choice.template) { toast.error('Choose a template.'); return; }
@@ -38,24 +40,33 @@ export default function NewChatDialog({ onClose, onStarted, initial }: {
     });
     setBusy(false);
     key.current = newSendKey();
-    if (r.error) { toast.error(r.error); return; }
-    toast.success('Accepted by WhatsApp. Delivery shows in the chat when Meta confirms it.');
+    if (r.error) {
+      // The same words can still go out from the admin's phone.
+      const text = renderBody(choice.template, renderParams(choice.params, { name: name || null, phone: phone.waId }));
+      setApiFailed({ reason: r.error, text });
+      return;
+    }
+    toast.success('Accepted by WhatsApp. Delivery shows in the chat when Meta confirms it. If Meta reports a failure, the chat offers to resend from your phone.');
     onStarted(phone.waId);
   };
 
   const openPhone = async () => {
     if (!phone.ok) { toast.error(phone.reason); return; }
     if (!message.trim()) { toast.error('Write the message.'); return; }
-    window.open(waMeLink(phone.waId, personalise(message, name)), '_blank', 'noopener');
-    // Keep the person as a contact so the conversation has a home here.
     setBusy(true);
-    const r = await importContacts({
-      rows: [{ waId: phone.waId, name: name.trim() || null, tags: ['started-from-phone'], businessId }],
-      consent: 'unknown', consentSource: '', tag: '', fileName: null,
-    });
+    // Opens WhatsApp first (synchronously, so it is not blocked as a popup), then records the message in this chat.
+    const r = await sendFromPhone(phone.waId, personalise(message, name), name.trim() || null);
+    // Link the contact to its business and tag it, without touching consent.
+    if (!r.error) {
+      await importContacts({
+        rows: [{ waId: phone.waId, name: name.trim() || null, tags: ['started-from-phone'], businessId }],
+        consent: 'unknown', consentSource: '', tag: '', fileName: null,
+      });
+    }
     setBusy(false);
-    if (r.error) toast.error(`Opened WhatsApp, but could not save the contact: ${r.error}`);
-    else toast.success('Opened WhatsApp with the message typed. Press send there.');
+    if (r.error) { toast.error(`Opened WhatsApp, but could not record it here: ${r.error}`); return; }
+    toast.success(r.warning ?? 'Opened WhatsApp with the message typed. Press send there.');
+    onStarted(phone.waId);
   };
 
   return (
@@ -101,6 +112,15 @@ export default function NewChatDialog({ onClose, onStarted, initial }: {
               className="w-full min-h-[44px] rounded-lg bg-green-600 text-white font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50">
               <Send className="w-4 h-4" /> {busy ? 'Sending…' : 'Send template'}
             </button>
+            {apiFailed && phone.ok && (
+              <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 p-3 text-sm space-y-2">
+                <p className="text-amber-900 dark:text-amber-200">The official number could not send it: {apiFailed.reason}</p>
+                <button type="button" onClick={() => { void sendFromPhone(phone.waId, apiFailed.text, name).then((r) => { if (r.error) toast.error(r.error); else onStarted(phone.waId); }); }}
+                  className="w-full min-h-[44px] rounded-lg bg-green-600 text-white font-semibold inline-flex items-center justify-center gap-2">
+                  <Smartphone className="w-4 h-4" /> Send the same message from my phone
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <>

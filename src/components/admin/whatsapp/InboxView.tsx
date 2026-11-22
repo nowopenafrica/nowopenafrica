@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Search, Sparkles, Send, StickyNote, Paperclip, Clock, RefreshCw, AlertTriangle, MessageSquarePlus } from 'lucide-react';
+import { Search, Sparkles, Send, StickyNote, Paperclip, Clock, RefreshCw, AlertTriangle, MessageSquarePlus, Trash2, Smartphone } from 'lucide-react';
+import ConfirmDialog from '../../ConfirmDialog';
 import NewChatDialog from './NewChatDialog';
 import { useAuth } from '../../../contexts/AuthContext';
 import { card, hint, input } from '../spotlight/ui';
 import {
-  addNote, describeError, fetchMedia, fmtPhone, fmtWhen, listThreads, loadConversation, newSendKey, sendReply,
+  addNote, deleteThread, describeError, sendFromPhone, fetchMedia, fmtPhone, fmtWhen, listThreads, loadConversation, newSendKey, sendReply,
   suggestReply, updateThread, windowOpen, SERVICE_WINDOW_MS,
   type Message, type Note, type Priority, type Suggestion, type Thread, type ThreadStatus,
 } from './api';
@@ -124,13 +125,19 @@ export default function InboxView({ initialPhone }: { initialPhone: string | nul
       </section>
 
       {current
-        ? <Conversation key={current.phone} thread={current} me={me} onChanged={refresh} />
+        ? <Conversation key={current.phone} thread={current} me={me} onChanged={refresh} onDeleted={() => { setActive(null); void refresh(); }} />
         : <section className={`${card} flex items-center justify-center min-h-[320px]`}><p className={hint}>Choose a conversation.</p></section>}
     </div>
   );
 }
 
-function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | null; onChanged: () => Promise<void> }) {
+function Conversation({ thread, me, onChanged, onDeleted }: {
+  thread: Thread; me: string | null; onChanged: () => Promise<void>; onDeleted: () => void;
+}) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // Set when the official number could not send: offers the same text from the admin's phone.
+  const [fallback, setFallback] = useState<{ body: string; reason: string } | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -197,9 +204,9 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
     const r = await sendReply(thread.phone, body, sendKey.current, aiDrafted);
     setBusy(null);
     if (r.error) {
-      toast.error(r.error);
       // A refusal or failure is final for that key; the next attempt is a new message.
       sendKey.current = newSendKey();
+      setFallback({ body, reason: r.error });
       await load();
       return;
     }
@@ -207,6 +214,27 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
     setDraft(''); setAiDrafted(false); setSuggestion(null);
     sendKey.current = newSendKey();
     await load(); await onChanged();
+  };
+
+  const doPhone = async (body: string) => {
+    const r = await sendFromPhone(thread.phone, body, thread.display_name);
+    if (r.error) toast.error(`WhatsApp opened, but it was not recorded here: ${r.error}`);
+    else toast.success(r.warning ?? 'WhatsApp opened on this device with the message typed. Press send there.');
+    if (body === draft.trim()) { setDraft(''); setAiDrafted(false); setSuggestion(null); }
+    setFallback(null);
+    await load(); await onChanged();
+  };
+
+  const doDelete = async () => {
+    setDeleting(true);
+    const r = await deleteThread(thread.phone);
+    setDeleting(false);
+    setConfirmDelete(false);
+    if (r.error || !r.data) { toast.error(r.error ?? 'Could not delete.'); return; }
+    toast.success(r.data.keptOptOut
+      ? `Deleted ${r.data.deletedMessages} messages. The contact stays because they opted out, so they are never messaged again.`
+      : `Chat deleted (${r.data.deletedMessages} messages).`);
+    onDeleted();
   };
 
   const doNote = async () => {
@@ -252,6 +280,10 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
             : <button type="button" className="min-h-[44px] px-3 rounded-lg border text-sm" onClick={() => void patch({ assigned_to: me }, 'Assigned to you')}>
                 {thread.assigned_to ? 'Assigned to another admin · take it' : 'Assign to me'}
               </button>}
+          <button type="button" onClick={() => setConfirmDelete(true)} aria-label="Delete chat" title="Delete chat"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border text-gray-500 hover:text-red-600 hover:border-red-300">
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {thread.tags.map((t) => (
@@ -269,7 +301,7 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-900/40">
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {messages.map((m) => <Bubble key={`${m.dir}-${m.id}`} m={m} />)}
+        {messages.map((m) => <Bubble key={`${m.dir}-${m.id}`} m={m} onResendFromPhone={(b) => void doPhone(b)} />)}
         {notes.length > 0 && (
           <div className="pt-2 space-y-2">
             {notes.map((n) => (
@@ -300,8 +332,26 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
             </div>
           </div>
         )}
-        <textarea className={`${input} min-h-[88px]`} value={draft} disabled={!open}
-          placeholder={open ? 'Write a reply…' : thread.last_inbound_at ? 'The 24-hour window has closed. Use New chat to send an approved template, or message them from your phone.' : 'They have not written in yet. Use New chat to send an approved template, or message them from your phone.'}
+        {fallback && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 p-3 text-sm space-y-2">
+            <p className="text-amber-900 dark:text-amber-200">The official number could not send this: {fallback.reason}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => void doPhone(fallback.body)}
+                className="min-h-[40px] px-3 rounded-lg bg-green-600 text-white text-sm font-semibold inline-flex items-center gap-2">
+                <Smartphone className="w-4 h-4" /> Send it from my phone instead
+              </button>
+              <button type="button" onClick={() => setFallback(null)} className="min-h-[40px] px-3 text-sm">Dismiss</button>
+            </div>
+          </div>
+        )}
+        {!open && (
+          <p className={hint}>
+            {thread.last_inbound_at ? 'The 24-hour window has closed, so the official number can only send an approved template (New chat).' : 'They have not written in yet, so the official number can only send an approved template (New chat).'}
+            {' '}You can still send any message from your phone.
+          </p>
+        )}
+        <textarea className={`${input} min-h-[88px]`} value={draft}
+          placeholder={open ? 'Write a reply…' : 'Write a message to send from your phone…'}
           onChange={(e) => setDraft(e.target.value)} aria-label="Reply" maxLength={4096} />
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void doSuggest()} disabled={busy !== null}
@@ -310,10 +360,17 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
           </button>
           {aiDrafted && <span className={hint}>AI-drafted, edited by you</span>}
           <span className={`${hint} ml-auto`}>{draft.length}/4096</span>
-          <button type="button" onClick={() => void doSend()} disabled={!open || !draft.trim() || busy !== null}
-            className="min-h-[44px] px-5 rounded-lg bg-green-600 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50">
-            <Send className="w-4 h-4" /> {busy === 'send' ? 'Sending…' : 'Send'}
+          <button type="button" onClick={() => void doPhone(draft.trim())} disabled={!draft.trim() || busy !== null}
+            title="Opens WhatsApp on this device with the message typed. Sends from that phone's WhatsApp account."
+            className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50 ${open ? 'border border-green-600 text-green-700 dark:text-green-400' : 'bg-green-600 text-white'}`}>
+            <Smartphone className="w-4 h-4" /> From my phone
           </button>
+          {open && (
+            <button type="button" onClick={() => void doSend()} disabled={!draft.trim() || busy !== null}
+              className="min-h-[44px] px-5 rounded-lg bg-green-600 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50">
+              <Send className="w-4 h-4" /> {busy === 'send' ? 'Sending…' : 'Send from official number'}
+            </button>
+          )}
         </div>
         <div className="flex gap-2">
           <input className={input} placeholder="Internal note (never sent)" value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)}
@@ -322,6 +379,18 @@ function Conversation({ thread, me, onChanged }: { thread: Thread; me: string | 
             className="min-h-[44px] px-4 rounded-lg border text-sm disabled:opacity-50">Add note</button>
         </div>
       </footer>
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this chat?"
+        message={thread.marketing_consent === 'opted_out'
+          ? 'All messages, replies and notes with this number are deleted for good. The contact itself stays, marked opted out, so nobody can message them again by mistake.'
+          : 'All messages, replies and notes with this number are deleted for good. This cannot be undone. It does not delete anything from WhatsApp on their phone.'}
+        confirmLabel="Delete chat"
+        tone="danger"
+        busy={deleting}
+        onConfirm={() => void doDelete()}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </section>
   );
 }
@@ -330,7 +399,7 @@ const DELIVERY_LABEL: Record<string, string> = {
   accepted: 'accepted by Meta', delivered: 'delivered', read: 'read', failed: 'not delivered',
 };
 
-function Bubble({ m }: { m: Message }) {
+function Bubble({ m, onResendFromPhone }: { m: Message; onResendFromPhone?: (body: string) => void }) {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaErr, setMediaErr] = useState<string | null>(null);
   const [loadingMedia, setLoadingMedia] = useState(false);
@@ -368,11 +437,17 @@ function Bubble({ m }: { m: Message }) {
     <div className={`ml-auto max-w-[80%] rounded-2xl rounded-tr-sm p-3 text-sm ${failed ? 'bg-red-50 dark:bg-red-900/20 border border-red-200' : 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'}`}>
       <p className="whitespace-pre-wrap text-gray-900 dark:text-gray-100">{m.body}</p>
       <div className="text-[11px] text-gray-500 mt-1">
-        {fmtWhen(m.at)} · {m.status === 'sent' ? (DELIVERY_LABEL[m.delivery_status ?? 'accepted'] ?? m.delivery_status) : m.status}
+        {fmtWhen(m.at)} · {m.status === 'sent' ? (DELIVERY_LABEL[m.delivery_status ?? 'accepted'] ?? m.delivery_status)
+          : m.status === 'opened_on_phone' ? 'opened on your phone · delivery not tracked' : m.status}
         {m.ai_drafted && ' · AI-drafted'}
       </div>
       {(m.error || m.failure_detail) && <p className="text-xs text-red-700 mt-1">{m.failure_detail ?? m.error}</p>}
       {m.failure_advice && <p className="text-xs text-red-700 mt-1">{m.failure_advice}</p>}
+      {failed && m.body && onResendFromPhone && (
+        <button type="button" onClick={() => onResendFromPhone(m.body!)} className="mt-2 text-xs font-semibold text-green-700 inline-flex items-center gap-1">
+          <Smartphone className="w-3 h-3" /> Resend from my phone
+        </button>
+      )}
     </div>
   );
 }
