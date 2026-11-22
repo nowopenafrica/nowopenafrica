@@ -22,6 +22,7 @@ import {
 import { heroOf, STATUS_LABEL } from '../../../lib/spotlight/types';
 import { publicUrl } from '../../../lib/spotlight/store';
 import BulkMp4 from './BulkMp4';
+import ReelRenderPanel from './ReelRenderPanel';
 import { btnQuiet, card, hint, input, label, STATUS_TONE } from './ui';
 
 const ago = (iso: string | null) => {
@@ -75,6 +76,7 @@ export default function AutopilotView({ onOpen }: { onOpen: (id: string) => void
   return (
     <div className="space-y-6">
       {loadErr && <p className="text-sm text-red-600">Could not load the Autopilot: {loadErr}</p>}
+      <ReelRenderPanel />
       <div className="grid gap-4 lg:grid-cols-2">
         <JobCard
           icon={<Bot className="w-5 h-5" />} title="Spotlight Autopilot" s={sp} last={lastOf('spotlight')} onChange={(p) => void change('spotlight', p)}
