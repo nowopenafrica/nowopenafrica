@@ -141,7 +141,7 @@ export default function SpotlightPublic() {
     const facts = withFindings(ownWordsFacts({ instagram: ig, website: site, listing: lst }), data.findings as ContactFindingRow[] | undefined).facts;
     if (!facts.name) { setBusy(null); setProblems(data.problems ?? []); toast.error('Not enough was found to make a spotlight. Try the business’s NowOpen name, its @handle or its website.'); return; }
 
-    setBusy('Writing the feature…');
+    setBusy('Writing the feature… (up to a minute when the AI is busy)');
     let copy = rulesCopy(facts);
     const w = await supabase.functions.invoke('spotlight-public', { body: { action: 'write', facts: writerBrief(facts) } });
     if (!w.error && w.data?.ok) {

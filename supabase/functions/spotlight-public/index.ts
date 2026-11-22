@@ -22,7 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { lookupInstagramBusiness, normalizeHandle } from "../_shared/discovery/instagram.ts";
 import { research } from "../_shared/spotlightResearch.ts";
 import { hasContact, ownWordsFacts, type IgResult, type ListingRow, type PageResult } from "../_shared/spotlight/facts.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "../_shared/spotlightWriter.ts";
 
@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
     if (!facts.name) return json({ ok: false, reason: "A business name is needed before anything can be written." }, 400);
     const allowance = await spend(who.id, "write", who.staff);
     if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
-    const outcome = await runAgent(SPOTLIGHT_SYSTEM, [{ role: "user", content: spotlightUserPrompt(facts, null, null) }], [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS });
+    const outcome = await runAgent(SPOTLIGHT_SYSTEM, [{ role: "user", content: spotlightUserPrompt(facts, null, null) }], [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS, retry: PATIENT_RETRY });
     if (!outcome.ok) return json({ ok: false, reason: outcome.reason === "rate_limited" ? "The writer is busy; plain copy is shown instead." : "The writer did not answer; plain copy is shown instead.", fallback: true });
     return json({ ok: true, text: outcome.text, left: allowance.left });
   }

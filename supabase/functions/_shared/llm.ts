@@ -252,21 +252,32 @@ const MAX_TOOL_ROUNDS = 3;
  * or four upstream calls, so a busy moment trips the limit routinely. Without
  * this the user gets the search-only fallback for no reason they can see.
  *
- * Deliberately ONE retry, capped at 4s: a chat widget has someone waiting, and
+ * By default ONE retry, capped at 4s: a chat widget has someone waiting, and
  * a longer wait is worse than a fast degraded answer.
+ *
+ * A caller that is not a live chat (the Spotlight writer, a press of "Write
+ * copy") can ask for more: MEASURED 2026-11-22, Groq's free tier asks for
+ * 10-30s after a burst, so the 4s cap turned every busy minute into
+ * "AI writing failed" even though waiting a little would have worked.
  */
-async function postWithRetry(url: string, init: RequestInit, label: string): Promise<Response> {
-  const res = await fetch(url, init);
-  if (res.status !== 429) return res;
+export interface RetryPolicy { retries: number; maxWaitMs: number }
+export const CHAT_RETRY: RetryPolicy = { retries: 1, maxWaitMs: 4000 };
+/** For writing that a person waits on with a progress message, not a chat reply. */
+export const PATIENT_RETRY: RetryPolicy = { retries: 2, maxWaitMs: 25000 };
 
-  const header = Number(res.headers.get("retry-after"));
-  const waitMs = Math.min(Number.isFinite(header) && header > 0 ? header * 1000 : 1500, 4000);
-  console.warn(`${label} rate-limited; retrying once in ${waitMs}ms`);
-  await res.text().catch(() => "");
-  await new Promise((r) => setTimeout(r, waitMs));
-
+export async function postWithRetry(url: string, init: RequestInit, label: string, policy: RetryPolicy = CHAT_RETRY): Promise<Response> {
+  let res = await fetch(url, init);
+  for (let attempt = 0; res.status === 429 && attempt < policy.retries; attempt++) {
+    const header = Number(res.headers.get("retry-after"));
+    const asked = Number.isFinite(header) && header > 0 ? header * 1000 : 1500 * (attempt + 1);
+    const waitMs = Math.min(asked, policy.maxWaitMs);
+    console.warn(`${label} rate-limited; retry ${attempt + 1}/${policy.retries} in ${waitMs}ms`);
+    await res.text().catch(() => "");
+    await new Promise((r) => setTimeout(r, waitMs));
+    res = await fetch(url, init);
+  }
   // Whatever comes back is final — the caller reads the status and degrades.
-  return await fetch(url, init);
+  return res;
 }
 
 const OPENAI_BASE: Record<string, string> = {
@@ -284,6 +295,7 @@ async function runOpenAICompatible(
   runTool: RunTool,
   maxTokens: number,
   diag: Diag,
+  retry: RetryPolicy = CHAT_RETRY,
 ): Promise<AgentResult | null> {
   const key = Deno.env.get(
     cfg.name === "groq" ? "GROQ_API_KEY"
@@ -320,7 +332,7 @@ async function runOpenAICompatible(
         // the keys only when there are actual tools (e.g. translation has none).
         ...(withTools && toolSpec.length ? { tools: toolSpec, tool_choice: "auto" } : {}),
       }),
-    }, cfg.name);
+    }, cfg.name, retry);
     if (!res.ok) {
       const body = await res.text();
 
@@ -404,6 +416,7 @@ async function runAnthropic(
   runTool: RunTool,
   maxTokens: number,
   diag: Diag,
+  retry: RetryPolicy = CHAT_RETRY,
 ): Promise<AgentResult | null> {
   const messages: any[] = [...turns];
   const toolSpec = tools.map((t) => ({
@@ -427,7 +440,7 @@ async function runAnthropic(
         ...(withTools && toolSpec.length ? { tools: toolSpec } : {}),
         messages,
       }),
-    }, "anthropic");
+    }, "anthropic", retry);
     if (!res.ok) {
       const body = await res.text();
       note(diag, statusToReason(res.status), res.status, body.slice(0, 300));
@@ -575,7 +588,7 @@ export async function runAgent(
   turns: AgentTurn[],
   tools: ToolDef[] = [],
   runTool: RunTool = async () => ({ error: "no tools" }),
-  opts: { maxTokens?: number; model?: string } = {},
+  opts: { maxTokens?: number; model?: string; retry?: RetryPolicy } = {},
 ): Promise<AgentOutcome> {
   const maxTokens = opts.maxTokens ?? 1024;
   let providers = resolveProviders();
@@ -597,8 +610,8 @@ export async function runAgent(
   for (const cfg of providers) {
     try {
       const result = cfg.name === "anthropic"
-        ? await runAnthropic(cfg, system, turns, tools, runTool, maxTokens, diag)
-        : await runOpenAICompatible(cfg, system, turns, tools, runTool, maxTokens, diag);
+        ? await runAnthropic(cfg, system, turns, tools, runTool, maxTokens, diag, opts.retry)
+        : await runOpenAICompatible(cfg, system, turns, tools, runTool, maxTokens, diag, opts.retry);
       if (result?.text) return { ok: true, ...result };
       console.warn(`Provider ${cfg.name} gave no answer — trying the next one.`);
     } catch (e) {

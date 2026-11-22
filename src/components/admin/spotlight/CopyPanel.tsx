@@ -16,7 +16,8 @@ import { area, btnPrimary, btnQuiet, btnSmall, card, hint, panelTitle } from './
 
 const WHY: Record<string, string> = {
   no_provider: 'No AI provider is configured.',
-  rate_limited: 'The AI provider is busy (free tier limit). Wait a minute and try again.',
+  // The server already waited and retried (up to about a minute) before saying this.
+  rate_limited: 'The free AI tier stayed busy even after waiting. Try again in a minute. Adding a second AI key (a free OpenRouter key, or Anthropic credit) gives it a fallback.',
   auth: 'The AI provider refused the request.',
   error: 'The AI provider did not answer.',
 };

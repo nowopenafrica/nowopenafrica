@@ -10,7 +10,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { runAgent } from "../_shared/llm.ts";
+import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
 import {
   sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SECTIONS, SPOTLIGHT_SYSTEM, spotlightUserPrompt,
   type SpotlightSection,
@@ -58,7 +58,8 @@ Deno.serve(async (req) => {
   const outcome = await runAgent(
     SPOTLIGHT_SYSTEM,
     [{ role: "user", content: spotlightUserPrompt(facts, section, tone) }],
-    [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS },
+    // Someone pressed Write and is watching a progress message: wait out a busy free tier.
+    [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS, retry: PATIENT_RETRY },
   );
 
   const { error: auditErr } = await who.db.from("audit_log").insert({
