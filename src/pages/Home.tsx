@@ -14,6 +14,7 @@ import HeroSearch from '../components/home/HeroSearch';
 import SendYourBusiness from '../components/home/SendYourBusiness';
 import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } from '../lib/heroSettings';
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
+import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 
 function HomeContent() {
   const { cacheKey } = useCacheBuster();
@@ -38,6 +39,8 @@ function HomeContent() {
   });
   // Bumped by the retry button, which re-runs the effect.
   const [reloadNonce, setReloadNonce] = useState(0);
+  /** Set when the live read failed and the cards are the saved public copy. */
+  const [savedListings, setSavedListings] = useState<{ generatedAt: string; total: number } | null>(null);
   const [textVisible, setTextVisible] = useState(true);
   // Exact row counts for the stats band. head:true fetches no rows, so this
   // is three cheap COUNT queries rather than three more result sets.
@@ -249,7 +252,22 @@ function HomeContent() {
         return true;
       });
 
-      setBusinesses(merged.length > 0 ? merged : generateBusinesses(30));
+      // The live read failed: show the saved public copy (src/lib/snapshot) in
+      // the same grid, in directory order, and say how old it is.
+      if (businessRes.error) {
+        const saved = await loadSnapshotDirectory();
+        if (saved) {
+          setSavedListings({ generatedAt: saved.generatedAt, total: saved.total });
+          // The top 60, not all 600: the live homepage shows ~80, and a
+          // phone should not render the whole saved directory here.
+          setBusinesses(saved.data.slice(0, 60) as unknown as Business[]);
+        } else {
+          setBusinesses(merged.length > 0 ? merged : generateBusinesses(30));
+        }
+      } else {
+        setSavedListings(null);
+        setBusinesses(merged.length > 0 ? merged : generateBusinesses(30));
+      }
       setMediaServices(mediaRes.data && mediaRes.data.length > 0 ? mediaRes.data : generateMediaServices(30));
     };
 
@@ -416,6 +434,14 @@ function HomeContent() {
       {/* Browse — search, type toggle, category chips and the card grid,
           in one block. Replaces the standalone search band and the separate
           tabbed listings section. */}
+      {savedListings && (
+        <div className="site-container pt-4">
+          <div role="status" className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+            <strong>Saved listings from {formatSnapshotDate(savedListings.generatedAt)}.</strong> We cannot reach the live
+            directory right now, so these businesses are shown as they were then.
+          </div>
+        </div>
+      )}
       <ListingExplorer
         businesses={businesses}
         adverts={adverts}

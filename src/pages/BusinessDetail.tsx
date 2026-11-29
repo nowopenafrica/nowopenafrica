@@ -1035,6 +1035,18 @@ export default function BusinessDetail() {
    * had already been fixed, and the tab BAR still lied.
    */
   const tabCount = (n: number) => (contentFailed ? undefined : n);
+  /*
+   * On a saved copy (snapshotAt) the menu, gallery and reviews were never in
+   * the snapshot, so "We could not load this business's details" with a retry
+   * button reads like a fault the visitor can fix. Say what is true instead.
+   */
+  const contentFailureNotice = snapshotAt ? (
+    <div role="status" className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+      Services, products, photos and reviews will be back when full service is restored. The details above are from our saved copy of {formatSnapshotDate(snapshotAt)}.
+    </div>
+  ) : (
+    <LoadFailure what="this business’s details" onRetry={retryContent} />
+  );
 
   const tabs: TabConfig[] = [
     { id: 'overview', label: 'Overview', icon: <Grid size={18} /> },
@@ -1680,7 +1692,7 @@ export default function BusinessDetail() {
                     what happened. The other tabs repeat it in place. */}
                 {contentFailed && (
                   <div className="mb-6">
-                    <LoadFailure what="this business’s details" onRetry={retryContent} />
+                    {contentFailureNotice}
                   </div>
                 )}
 
@@ -2068,7 +2080,7 @@ export default function BusinessDetail() {
                   />
                 ) : contentFailed ? (
                   <div className="py-4">
-                    <LoadFailure what="this business’s details" onRetry={retryContent} />
+                    {contentFailureNotice}
                   </div>
                 ) : services.length > 0 ? (
                   <div className="space-y-4">
@@ -2211,7 +2223,7 @@ export default function BusinessDetail() {
                   />
                 ) : contentFailed ? (
                   <div className="py-4">
-                    <LoadFailure what="this business’s details" onRetry={retryContent} />
+                    {contentFailureNotice}
                   </div>
                 ) : products.length > 0 ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
@@ -2348,7 +2360,7 @@ export default function BusinessDetail() {
 
                 {contentFailed ? (
                   <div className="py-4">
-                    <LoadFailure what="this business’s details" onRetry={retryContent} />
+                    {contentFailureNotice}
                   </div>
                 ) : gallery.length > 0 ? (
                   <>
@@ -2511,7 +2523,7 @@ export default function BusinessDetail() {
                 
                 {contentFailed ? (
                   <div className="py-4">
-                    <LoadFailure what="this business’s details" onRetry={retryContent} />
+                    {contentFailureNotice}
                   </div>
                 ) : reviews.length > 0 ? (
                   <div className="space-y-6">
