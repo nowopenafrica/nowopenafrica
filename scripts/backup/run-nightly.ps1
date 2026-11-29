@@ -29,7 +29,22 @@ function Invoke-Step($name, $command) {
   return $code
 }
 
+# Docker Desktop is not always running at 02:30 (it was found stopped on
+# 2026-11-29 and the database dump failed). Start it and wait up to 4 minutes.
 cmd /c "docker info >NUL 2>&1"
+if ($LASTEXITCODE -ne 0) {
+  $dockerExe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
+  if (Test-Path $dockerExe) {
+    Add-Content $log "== $(Get-Date -Format s) Docker not running; starting Docker Desktop"
+    Start-Process -FilePath $dockerExe
+    for ($i = 0; $i -lt 48; $i++) {
+      Start-Sleep -Seconds 5
+      cmd /c "docker info >NUL 2>&1"
+      if ($LASTEXITCODE -eq 0) { Add-Content $log "== $(Get-Date -Format s) Docker is up"; break }
+    }
+  }
+  cmd /c "docker info >NUL 2>&1"
+}
 if ($LASTEXITCODE -ne 0) { Add-Content $log "== $(Get-Date -Format s) Docker is not running: database backup and restore test will fail" }
 
 $results = [ordered]@{}

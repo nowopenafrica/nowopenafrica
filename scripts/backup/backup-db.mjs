@@ -65,11 +65,24 @@ async function main() {
     for (const dump of DUMPS) {
       const plain = join(tmp, `${dump.name}.sql`);
       process.stdout.write(`dumping ${dump.name}…\n`);
-      execFileSync('supabase', ['db', 'dump', '--linked', ...dump.args, '-f', plain], {
-        shell,
-        stdio: ['ignore', 'ignore', 'pipe'],
-        maxBuffer: 64 * 1024 * 1024,
-      });
+      // The CLI creates a short-lived login role per dump, and connecting with
+      // it right away intermittently fails ("failed to connect as temp role",
+      // seen twice on 2026-11-29). Retried, not treated as a failed backup.
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          execFileSync('supabase', ['db', 'dump', '--linked', ...dump.args, '-f', plain], {
+            shell,
+            stdio: ['ignore', 'ignore', 'pipe'],
+            maxBuffer: 64 * 1024 * 1024,
+          });
+          break;
+        } catch (error) {
+          const stderr = String(error?.stderr ?? '');
+          if (attempt >= 3 || !/temp role|Failed to connect|connection refused|timeout/i.test(stderr)) throw error;
+          process.stdout.write(`  ${dump.name}: connection failed (attempt ${attempt}), retrying in 20 s\n`);
+          await new Promise((r) => setTimeout(r, 20_000));
+        }
+      }
       const bytes = statSync(plain).size;
       // pg_dump writes a header even for an empty database; a data dump this
       // small means the dump failed, not that the directory is empty.
