@@ -1,8 +1,8 @@
 /**
  * Turns raw probe results into the platform's health state.
  *
- * Pure, so api/health.ts and its tests share one definition. Imported from
- * api/ with a .js extension (scripts/check-api-imports.mjs).
+ * Pure, so probe.ts (served by middleware.ts) and its tests share one
+ * definition. Imported with a .js extension (scripts/check-api-imports.mjs).
  *
  * WHY 402 IS ITS OWN STATE
  *

@@ -13,7 +13,7 @@ and Functions all answering 402 since 2026-11-28).
 | Storage copy | `npm run backup:storage [-- --include-social] [--max-mb=300]` → `D:\NowOpen Backups\storage\` | Incremental, public buckets only, 300 MB per run, stops at the first 402. Social-media reels skipped unless asked. |
 | Saved listings (snapshot) | `npm run snapshot:build` → `public/snapshot/` (gitignored, ships in `dist/`) | All listable businesses, selected **as the `anon` role**, so only what a visitor can see. Live claims (open status, 24h confirmation) left out. |
 | Limited mode | `src/lib/serviceStatus.ts`, `LimitedModeBanner.tsx` | The Supabase client's fetch is observed. One 402, or two 502/503/504 in a minute, switches on the banner; the next good answer switches it off. Profiles and the directory fall back to the snapshot and say how old it is. Sign-in and sign-up say they are unavailable. |
-| Health | `GET /api/health` | Probes REST, Auth, Storage, Functions with the anon key. 200 only when all answer; 503 with `SUPABASE_RESTRICTED` / `DATABASE_UNAVAILABLE` / … otherwise. Cached 30 s at the edge. No secrets in the body. |
+| Health | `GET /health` (middleware.ts; not api/, which is at the Hobby 12-function cap) | Probes REST, Auth, Storage, Functions with the anon key. 200 only when all answer; 503 with `SUPABASE_RESTRICTED` / `DATABASE_UNAVAILABLE` / … otherwise. Cached 30 s at the edge. No secrets in the body. |
 | Nightly run | `scripts/backup/run-nightly.ps1` (Task Scheduler, 02:30) | backup:db → backup:storage → backup:verify (full restore on Sundays) → snapshot:build. Log: `D:\NowOpen Backups\logs\<date>.log`. |
 
 ## Before every production deploy
@@ -22,11 +22,11 @@ and Functions all answering 402 since 2026-11-28).
    current saved listings. A deploy without it ships no `/snapshot/`, and
    limited mode then falls back to the plain "could not load" screens.
 2. After deploy: `https://www.nowopenafrica.com/snapshot/meta.json` must be
-   JSON (not HTML), and `/api/health` must show `snapshot.generated_at`.
+   JSON (not HTML), and `/health` must show `snapshot.generated_at`.
 
 ## When Supabase fails
 
-1. `/api/health` names the failure. `SUPABASE_RESTRICTED` = billing/quota
+1. `/health` names the failure. `SUPABASE_RESTRICTED` = billing/quota
    (dashboard → Usage); anything else = check status.supabase.com.
 2. The site switches to limited mode by itself. Nothing to deploy.
 3. Do not run `backup:storage` while restricted: it stops at once anyway.

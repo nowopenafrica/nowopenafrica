@@ -27,6 +27,7 @@
 
 import { next, rewrite } from '@vercel/edge';
 import { marketingPageFor } from './src/lib/marketingPageRender.js';
+import { healthResponse } from './src/lib/health/probe.js';
 
 export const config = {
   // Only the bare one-segment paths can be usernames. Everything with a known
@@ -53,6 +54,9 @@ const RESERVED = new Set([
   // screen. Unreserved, a crawler asking for it is rewritten to the business
   // profile renderer and served a 404 for a business nobody has.
   'install',
+  // GET /health: the Supabase health check (src/lib/health/probe.ts), answered
+  // here for everyone. Never a username.
+  'health',
   // The NowOpen Credits wallet (signed-in page).
   'wallet',
   // Consumer surfaces. Without these a crawler asking for /keeps is rewritten
@@ -278,6 +282,16 @@ export function shouldRenderMarketing(pathname: string, userAgent: string | null
 export default function middleware(request: Request) {
   const url = new URL(request.url);
   const ua = request.headers.get('user-agent');
+
+  // The health check lives here, not in api/, because the Hobby plan caps a
+  // deployment at 12 serverless functions and middleware does not count.
+  if (url.pathname === '/health') {
+    return healthResponse({
+      supabaseUrl: process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '',
+      anonKey: process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '',
+      siteUrl: process.env.APP_BASE_URL || 'https://www.nowopenafrica.com',
+    });
+  }
 
   const marketing = shouldRenderMarketing(url.pathname, ua);
   if (marketing) {
