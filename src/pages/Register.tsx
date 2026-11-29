@@ -10,6 +10,7 @@ import { applySeo } from '../lib/seo';
 import { authRedirectTarget, safeNextPath } from '../lib/safeNext';
 import { takePendingIntent } from '../lib/universalCreate/pendingIntent';
 import { ACCOUNT_KINDS, DEFAULT_SIGNUP_ROLE, SignupRole } from '../lib/accountRoles';
+import { LimitedModeNotice } from '../components/LimitedModeBanner';
 
 export default function Register() {
   const [identifier, setIdentifier] = useState('');
@@ -163,6 +164,7 @@ export default function Register() {
           )}
         </div>
 
+        <LimitedModeNotice action="Creating an account" />
         {pendingPhone ? (
           <PhoneOtpForm phone={pendingPhone} onVerified={() => navigate(authRedirectTarget(location.search, null,
             /* Back to whatever they were opening before we asked them to

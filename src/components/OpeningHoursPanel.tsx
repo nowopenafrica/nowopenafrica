@@ -18,8 +18,14 @@ export default function OpeningHoursPanel({
   hours,
   timeZone,
   className = '',
+  showLiveState = true,
 }: {
   hours?: string | null;
+  /**
+   * false for a saved copy of the profile (src/lib/snapshot): the week's
+   * hours are still worth showing, "Open now" computed from them is not.
+   */
+  showLiveState?: boolean;
   /** IANA timezone of the business — makes "Open now" mean their local clock. */
   timeZone?: string | null;
   className?: string;
@@ -83,13 +89,13 @@ export default function OpeningHoursPanel({
         <p className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-200">
           <Clock size={13} className="text-gray-400" /> Opening hours
         </p>
-        <span className="inline-flex items-center gap-1.5">
+        {showLiveState && <span className="inline-flex items-center gap-1.5">
           <span className={`w-2 h-2 rounded-full ${open ? 'bg-green-500' : 'bg-gray-400'}`} aria-hidden="true" />
           <span className={`text-[11px] font-bold ${open ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}>
             {open ? 'Open now' : 'Closed'}
           </span>
           {changeLabel && <span className="text-[11px] text-gray-400">· {changeLabel}</span>}
-        </span>
+        </span>}
       </div>
 
       <ul className="mt-2 divide-y divide-gray-100 dark:divide-gray-700">

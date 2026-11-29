@@ -5,6 +5,7 @@ import AdvertiseRedirect from './components/promote/AdvertiseRedirect';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/layout/Navigation';
 import InstallBanner from './components/InstallBanner';
+import LimitedModeBanner from './components/LimitedModeBanner';
 import Footer from './components/layout/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import UniversalCreateButton from './components/universalCreate/UniversalCreateButton';
@@ -156,6 +157,8 @@ function App() {
         nicer one is genuinely shown.
       */}
       <InstallBanner />
+      {/* Renders nothing unless Supabase is known to be failing (serviceStatus.ts). */}
+      <LimitedModeBanner />
       {/* tabIndex={-1} so the skip target can actually receive focus; without it
           the browser scrolls but focus stays in the nav. */}
       {/* lang on <main>, not just <html>: the chrome is translated and the page

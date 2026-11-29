@@ -8,6 +8,7 @@ import { authErrorText } from '../lib/authErrors';
 import { applySeo } from '../lib/seo';
 import { authRedirectTarget } from '../lib/safeNext';
 import { takePendingIntent } from '../lib/universalCreate/pendingIntent';
+import { LimitedModeNotice } from '../components/LimitedModeBanner';
 
 export default function Login() {
   const [identifier, setIdentifier] = useState('');
@@ -83,6 +84,7 @@ export default function Login() {
           </p>
         </div>
 
+        <LimitedModeNotice action="Signing in" />
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>

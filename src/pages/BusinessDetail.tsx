@@ -144,6 +144,7 @@ import { websiteHref, businessWebsiteLink } from '../lib/webLink';
 import { publicContent } from '../lib/contentProvenance';
 import { focalToCss } from '../lib/coverPosition';
 import SuggestedContentNotice from '../components/business/SuggestedContentNotice';
+import { findSnapshotBusiness, formatSnapshotDate } from '../lib/snapshot/client';
 
 interface TabConfig {
   id: string;
@@ -218,6 +219,12 @@ export default function BusinessDetail() {
    */
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  /*
+   * Set when the live read failed and the profile is the public snapshot
+   * (src/lib/snapshot). The page then says how old it is, and nothing on it
+   * may claim to be live.
+   */
+  const [snapshotAt, setSnapshotAt] = useState<string | null>(null);
   /**
    * Tab state lives in the URL, not in useState alone.
    *
@@ -347,9 +354,18 @@ export default function BusinessDetail() {
 
   useEffect(() => {
     setLoadError(false);
+    setSnapshotAt(null);
     if (id || username) fetchBusiness();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, username, reloadKey]);
+
+  const fallBackToSnapshot = async (key: { username?: string; id?: string }) => {
+    const hit = await findSnapshotBusiness(key);
+    if (!hit) return false;
+    setBusiness(hit.data);
+    setSnapshotAt(hit.generatedAt);
+    return true;
+  };
 
   const fetchBusiness = async () => {
     try {
@@ -370,6 +386,7 @@ export default function BusinessDetail() {
           setBusiness(data);
           return;
         }
+        if (error && (await fallBackToSnapshot({ username }))) return;
         // Sample businesses also have usernames, so /business/<slug> works
         // for fallback data too
         const sample = generateBusinesses(30).find(b => b.username === username.toLowerCase());
@@ -410,6 +427,7 @@ export default function BusinessDetail() {
           setBusiness(data);
           return;
         }
+        if (error && (await fallBackToSnapshot({ id: id! }))) return;
       }
 
       const foundBusiness = generateBusinesses(30).find(b => b.id === id);
@@ -430,6 +448,7 @@ export default function BusinessDetail() {
     } catch (err) {
       console.error('Error fetching business:', err);
       setLoadError(true);
+      await fallBackToSnapshot(username ? { username } : { id: id! });
     } finally {
       setLoading(false);
     }
@@ -1142,6 +1161,18 @@ export default function BusinessDetail() {
         Full width, above everything, and it names what is placeholder. It is
         not dismissible — a demo does not stop being a demo once you scroll.
       */}
+      {snapshotAt && (
+        <div className="bg-amber-50 dark:bg-amber-900/40 border-b border-amber-200 dark:border-amber-800">
+          <div className="site-container py-2.5 flex items-start gap-2">
+            <Info size={15} className="mt-0.5 shrink-0 text-amber-800 dark:text-amber-300" />
+            <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+              <strong>Saved copy from {formatSnapshotDate(snapshotAt)}.</strong> We cannot reach live
+              listings right now. Contact details and hours may have changed, and reviews, offers and
+              opening status are unavailable until service is restored.
+            </p>
+          </div>
+        </div>
+      )}
       {isSample && (
         <div className="bg-amber-100 dark:bg-amber-900/40 border-b border-amber-300 dark:border-amber-800">
           <div className="site-container py-2.5 flex items-start gap-2">
@@ -1321,7 +1352,7 @@ export default function BusinessDetail() {
                 * nobody checked about almost every business on the platform,
                 * and the few that mean it would look identical to the rest.
                 */}
-              <OpenRing business={business} thickness={4} className="relative">
+              <OpenRing business={snapshotAt ? { ...business, opening_hours: null, hours: null } : business} thickness={4} className="relative">
                 <div className="w-16 h-16 sm:w-32 sm:h-32 bg-gray-300 dark:bg-gray-600 rounded-full border-2 sm:border-4 border-white dark:border-gray-800 shadow-lg flex items-center justify-center overflow-hidden">
                   {business.logo_url || publishedLogo ? (
                     <SmartImg
@@ -1414,7 +1445,7 @@ export default function BusinessDetail() {
                     so needs no fallback here. */}
                 {liveStatus === 'live' ? (
                   <BusinessStatusBadge status="live" category={business.category} showSub />
-                ) : (
+                ) : snapshotAt ? null : (
                   <OpenStateBadge business={business} />
                 )}
               </div>
@@ -1740,6 +1771,7 @@ export default function BusinessDetail() {
                     <OpeningHoursPanel
                       hours={business.opening_hours || business.hours}
                       timeZone={business.timezone}
+                      showLiveState={!snapshotAt}
                     />
                   </div>
                 </div>

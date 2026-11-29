@@ -37,6 +37,7 @@ const openRank = (state: OpenState | undefined): 'open' | 'closed' =>
   state?.kind === 'open' || state?.kind === 'closing-soon' ? 'open' : 'closed';
 import { applySeo } from '../lib/seo';
 import { track } from '../lib/telemetry';
+import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 
 // Icon + accent + one-liner per business category group (keyed by group label).
 /*
@@ -123,6 +124,8 @@ export default function Businesses() {
    */
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  /** Set when the live read failed and the cards are the public snapshot. */
+  const [snapshot, setSnapshot] = useState<{ generatedAt: string; total: number } | null>(null);
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const [location, setLocation] = useState(searchParams.get('location') ?? '');
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
@@ -230,12 +233,21 @@ export default function Businesses() {
         // Say so, rather than falling through to the empty state. In DEV the
         // sample list still stands in so the page is workable offline.
         setLoadError(true);
-        setBusinesses(shuffle(generateBusinesses(30)));
+        // The saved public copy, in directory order and NOT shuffled: it is
+        // the top of the ranking, and saying so is only true if it stays so.
+        const saved = await loadSnapshotDirectory();
+        if (saved) {
+          setSnapshot({ generatedAt: saved.generatedAt, total: saved.total });
+          setBusinesses(saved.data as unknown as Business[]);
+        } else {
+          setBusinesses(shuffle(generateBusinesses(30)));
+        }
       } finally {
         setLoading(false);
       }
     };
     setLoadError(false);
+    setSnapshot(null);
     fetchBusinesses();
   }, [reloadKey]);
 
@@ -636,6 +648,17 @@ export default function Businesses() {
             </button>
           )}
         </div>
+
+        {snapshot && (
+          <div role="status" className="mb-4 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+            <strong>Saved listings from {formatSnapshotDate(snapshot.generatedAt)}.</strong> We cannot reach the live
+            directory right now, so this shows the top {businesses.length.toLocaleString()} of{' '}
+            {snapshot.total.toLocaleString()} businesses as they were then. Search covers these saved listings only.{' '}
+            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="font-medium underline">
+              Try the live directory again
+            </button>
+          </div>
+        )}
 
         {/* Checked before the empty state on purpose: "no businesses listed
             yet" is a claim about the directory, and we cannot make it when we

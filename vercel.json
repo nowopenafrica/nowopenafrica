@@ -20,7 +20,7 @@
       "source": "/live/:id",
       "destination": "/api/live/:id"
     },
-    { "source": "/((?!api/|assets/|fonts/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|fonts/|snapshot/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
