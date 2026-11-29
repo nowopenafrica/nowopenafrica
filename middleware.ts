@@ -28,7 +28,7 @@
 import { next, rewrite } from '@vercel/edge';
 import { marketingPageFor } from './src/lib/marketingPageRender.js';
 import { healthResponse } from './src/lib/health/probe.js';
-import { SEARCH_CRAWLER } from './src/lib/crawlerPatterns.js';
+import { SEARCH_CRAWLER, PREVIEW_CRAWLER } from './src/lib/crawlerPatterns.js';
 
 export const config = {
   // Only the bare one-segment paths can be usernames. Everything with a known
@@ -108,8 +108,8 @@ const RESERVED = new Set([
  * business link actually travels, and a shared profile with no preview card
  * looks broken before anybody clicks it.
  */
-const PREVIEW_CRAWLER =
-  /(facebookexternalhit|facebookcatalog|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|redditbot|pinterest|embedly|quora link preview|skypeuripreview|nuzzel|bitlybot|vkshare|developers\.google\.com\/\+\/web\/snippet)/i;
+// PREVIEW_CRAWLER lives in src/lib/crawlerPatterns.ts (also used by the
+// Truehost backup build).
 
 /**
  * The AI assistants and their retrieval crawlers.

@@ -57,3 +57,39 @@ GoTrue tables), so it counts `auth.users` rows inside the dump instead.
 - The nightly task needs this PC on, signed in, with Docker Desktop running.
 - Tests on this machine need `NODE_OPTIONS=--no-experimental-webstorage`
   (Node 26's built-in localStorage shadows jsdom's); CI on Node 20 does not.
+
+## Truehost backup copy (added 2026-11-29)
+
+Truehost Nigeria, WebHosting Starter (shared cPanel, server das126.truehost.cloud,
+IP 102.212.247.51, user kegjvmyf, paid to 2027-05-26). The DNS zone for
+nowopenafrica.com is in the same account. A Let's Encrypt wildcard certificate
+for *.nowopenafrica.com + nowopenafrica.com is installed (valid to 2027-02-23).
+
+| Piece | Where |
+|---|---|
+| Backup site | https://backup.nowopenafrica.com → `~/backup.nowopenafrica.com` (symlink to `~/nowopen-backup-releases/<stamp>`, last 3 kept) |
+| Deploy access | SSH alias `nowopen-truehost` (port 1624, key `~/.ssh/nowopen_truehost`, host key pinned in `~/.ssh/known_hosts_nowopen_truehost`). No password stored. |
+| Build / upload | `npm run truehost:build` then `npm run truehost:deploy` (after `snapshot:build` + `build`). The nightly task does this every night. |
+| Health on Truehost | https://backup.nowopenafrica.com/health (`"host":"truehost-backup"`) |
+| Old Laravel app | still in `~/public_html`, untouched until a switch-over moves it to `~/public_html.laravel-original` |
+
+What the Truehost copy can and cannot do (shared hosting has no Supabase):
+- Vercel down, Supabase up: full site from Truehost, sign-in and live data work
+  (the app talks to Supabase directly). Lost: sitemap, share-link renderer
+  `/r/`, `/live/`, and the full server-rendered profiles (previews get the
+  pre-rendered saved copy instead).
+- Vercel and Supabase both down: the same limited mode as on Vercel: saved
+  listings, no sign-in, edits, uploads or payments. Photos stored in Supabase
+  Storage do not load.
+
+### Switching
+
+    node scripts/truehost/switch-dns.mjs status
+    node scripts/truehost/switch-dns.mjs ttl --confirm           # once, ahead of time
+    node scripts/truehost/switch-dns.mjs to-truehost --confirm   # outage
+    node scripts/truehost/switch-dns.mjs to-vercel --confirm     # recovery
+
+Each `--confirm` changes live DNS: founder's word only. With TTL 300 a switch
+reaches most visitors in about 5 minutes; with the original 14400 it can take
+4 hours. `to-truehost` first points `~/public_html` at the backup copy (moving
+the Laravel app aside once), then changes DNS.

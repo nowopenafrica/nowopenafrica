@@ -4,6 +4,7 @@
 #   2. Incremental storage file copy    (npm run backup:storage)
 #   3. Checksum verify of the new run   (npm run backup:verify; full restore test on Sundays)
 #   4. Fresh public snapshot            (npm run snapshot:build)
+#   5. Truehost backup copy             (npm run build, truehost:build, truehost:deploy)
 #
 # Step 4 refreshes public/snapshot/ in this folder only. It reaches www at the
 # next production deploy; nothing here deploys.
@@ -37,6 +38,15 @@ $results.storage = Invoke-Step 'storage backup' 'npm run backup:storage --silent
 $verifyArgs = if ((Get-Date).DayOfWeek -eq 'Sunday') { ' -- --restore' } else { '' }
 $results.verify = Invoke-Step 'verify' ("npm run backup:verify --silent" + $verifyArgs)
 $results.snapshot = Invoke-Step 'snapshot' 'npm run snapshot:build --silent'
+# Truehost backup copy: rebuild with tonight's snapshot and upload, so the
+# backup host's saved listings are never more than a day old. Skipped if the
+# snapshot step failed (it would only re-upload yesterday's).
+if ($results.snapshot -eq 0) {
+  $results.build = Invoke-Step 'build' 'npm run build --silent'
+  if ($results.build -eq 0) {
+    $results.truehost = Invoke-Step 'truehost build+deploy' 'npm run truehost:build --silent && npm run truehost:deploy --silent'
+  }
+}
 
 $summary = ($results.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
 Add-Content $log "== $(Get-Date -Format s) done: $summary"

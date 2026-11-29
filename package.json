@@ -46,6 +46,8 @@
     "backup:db": "node scripts/backup/backup-db.mjs",
     "backup:storage": "node scripts/backup/backup-storage.mjs",
     "backup:verify": "node scripts/backup/verify-backup.mjs",
+    "truehost:build": "vite-node scripts/truehost/build-truehost.ts",
+    "truehost:deploy": "node scripts/truehost/deploy-truehost.mjs",
     "verify:quick": "node scripts/verify-quick.mjs",
     "check:query-errors": "node scripts/check-query-errors.mjs",
     "record:query-errors": "node scripts/check-query-errors.mjs --record",
