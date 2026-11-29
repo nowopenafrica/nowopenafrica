@@ -10,6 +10,7 @@ import BrandAutopilot from './BrandAutopilot';
 import BrandDirectPublish from './BrandDirectPublish';
 import BrandConnections from './BrandConnections';
 import BrandDriveLibrary from './BrandDriveLibrary';
+import ContentCommandCentre from './ContentCommandCentre';
 import {
   CHANNEL_RULES, checkVariant, countChars, findNearDuplicates, formatLagos, isBlocked, isSensitive,
   lagosLocalToUtc, postsThatDay, trackedUrl, utcToLagosLocal,
@@ -131,7 +132,7 @@ function CheckList({ checks }: { checks: RuleCheck[] }) {
 }
 
 export default function BrandSocialPanel() {
-  const [tab, setTab] = useState<'queue' | 'new' | 'drive' | 'autopilot' | 'baseline' | 'channels'>('queue');
+  const [tab, setTab] = useState<'queue' | 'new' | 'command' | 'drive' | 'autopilot' | 'baseline' | 'channels'>('queue');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -309,6 +310,7 @@ export default function BrandSocialPanel() {
         {([
           ['queue', `Queue${counts.review ? ` · ${counts.review} to approve` : ''}`],
           ['new', editing ? `Editing ${editing.code}` : 'New post'],
+          ['command', 'Command Centre'],
           ['drive', 'Drive library'],
           ['autopilot', 'AI drafting'],
           ['baseline', 'Baseline'],
@@ -320,6 +322,8 @@ export default function BrandSocialPanel() {
           </button>
         ))}
       </div>
+
+      {tab === 'command' && <ContentCommandCentre />}
 
       {tab === 'drive' && <BrandDriveLibrary onDrafted={() => void load()} />}
 
