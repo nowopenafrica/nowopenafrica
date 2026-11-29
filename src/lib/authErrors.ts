@@ -149,6 +149,17 @@ const BY_CODE: Record<string, Mapped> = {
     message: 'That is your current password. Choose a different one.',
     ours: false,
   },
+  /*
+   * The Supabase project is restricted (billing/quota, HTTP 402). Seen on
+   * production 2026-11-29: the sign-in pop-up showed Supabase's own text,
+   * "Service for this project is restricted… exceed_cached_egress_quota. The
+   * project owner must upgrade their plan…", to every visitor. Not their
+   * problem, and not something to tell them about our billing.
+   */
+  service_restricted: {
+    message: 'Signing in is unavailable right now while we restore full service. Please try again later.',
+    ours: true,
+  },
 };
 
 /**
@@ -160,6 +171,9 @@ const BY_CODE: Record<string, Mapped> = {
  */
 function byMessage(raw: string): Mapped | null {
   const t = raw.toLowerCase();
+  if (t.includes('service for this project is restricted') || t.includes('egress_quota') || t.includes('spend cap')) {
+    return BY_CODE.service_restricted;
+  }
   if (t.includes('otp') && (t.includes('provider') || t.includes('sending'))) return BY_CODE.sms_send_failed;
   if (t.includes('sms') && t.includes('rate')) return BY_CODE.over_sms_send_rate_limit;
   if (t.includes('already registered') || t.includes('already exists')) return BY_CODE.user_already_exists;
@@ -188,6 +202,7 @@ export function authErrorMessage(error: unknown, context = 'auth'): Mapped {
   console.error(`[${context}]`, code || e.status || 'unknown', raw || error);
 
   if (code && BY_CODE[code]) return BY_CODE[code];
+  if (e.status === 402) return BY_CODE.service_restricted;
   const guessed = raw ? byMessage(raw) : null;
   return guessed ?? GENERIC;
 }

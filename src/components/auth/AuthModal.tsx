@@ -6,6 +6,8 @@ import { providerEnabled } from '../../lib/authProviders';
 import PasswordToggle from '../PasswordToggle';
 import { useAuth, isEmail, normalizePhone } from '../../contexts/AuthContext';
 import PhoneOtpForm from './PhoneOtpForm';
+import { authErrorText } from '../../lib/authErrors';
+import { LimitedModeNotice } from '../LimitedModeBanner';
 
 interface AuthModalProps {
   onClose: () => void;
@@ -32,6 +34,14 @@ function friendlyAuthError(message: string): string {
   }
   if (m.includes('email not confirmed')) {
     return 'Please confirm your email address first — check your inbox for the link.';
+  }
+  /*
+   * The Supabase project is restricted (billing/quota). Its text, "…the
+   * project owner must upgrade their plan…", reached visitors here on
+   * 2026-11-29; the shared mapper has the visitor-facing sentence.
+   */
+  if (m.includes('service for this project is restricted') || m.includes('egress_quota') || m.includes('spend cap')) {
+    return authErrorText({ message }, 'auth-modal');
   }
   return message;
 }
@@ -135,6 +145,8 @@ export default function AuthModal({ onClose }: AuthModalProps) {
         ) : (
         <>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Before anyone types a password: sign-in cannot work right now. */}
+          {!error && <LimitedModeNotice action={isSignUp ? 'Creating an account' : 'Signing in'} />}
           {error && (
             <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-xs">
               {error}
