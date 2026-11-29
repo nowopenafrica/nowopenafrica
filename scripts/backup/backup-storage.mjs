@@ -29,6 +29,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { queryRows } from './cliJson.mjs';
 
 const DEST = process.env.NOWOPEN_STORAGE_BACKUP_DIR || 'D:\\NowOpen Backups\\storage';
 const SUPABASE_URL = 'https://wvayqqfqqocwjripugnb.supabase.co';
@@ -48,11 +49,10 @@ function listObjects() {
     order by array_position(array[${list}], o.bucket_id), o.updated_at desc
   ) t;`);
   try {
-    const out = execFileSync('supabase', ['db', 'query', '--linked', '-f', file], {
+    const out = execFileSync('supabase', ['db', 'query', '--linked', '--agent', 'yes', '-f', file], {
       encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'],
     });
-    const parsed = JSON.parse(out.slice(out.indexOf('{')));
-    return JSON.parse(parsed.rows[0].payload);
+    return JSON.parse(queryRows(out)[0].payload);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

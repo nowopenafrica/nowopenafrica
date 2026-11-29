@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync, renameSync, existsSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { queryRows } from '../backup/cliJson.mjs';
 import { buildSnapshotFiles, SNAPSHOT_COLUMNS, type SnapshotRow } from '../../src/lib/snapshot/shape';
 
 const PAGE = 2000;
@@ -33,16 +34,13 @@ function query(sql: string): unknown[] {
   const file = join(dir, 'q.sql');
   writeFileSync(file, sql);
   try {
-    const out = execFileSync('supabase', ['db', 'query', '--linked', '-f', file], {
+    const out = execFileSync('supabase', ['db', 'query', '--linked', '--agent', 'yes', '-f', file], {
       encoding: 'utf8',
       maxBuffer: 512 * 1024 * 1024,
       shell: process.platform === 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    const start = out.indexOf('{');
-    const parsed = JSON.parse(out.slice(start)) as { rows?: unknown[] };
-    if (!Array.isArray(parsed.rows)) throw new Error('supabase db query returned no rows array');
-    return parsed.rows;
+    return queryRows(out);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

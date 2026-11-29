@@ -51,3 +51,14 @@ describe('backup retention', () => {
     expect(kept).toContain(names[names.length - 1]);
   });
 });
+
+describe('supabase CLI output', () => {
+  it('finds the rows whether the CLI prints one pretty object or several compact ones', async () => {
+    const { queryRows } = await import('../../scripts/backup/cliJson.mjs');
+    const pretty = 'Initialising login role...\n{\n  "boundary": "x",\n  "rows": [\n    { "payload": "[{\\"a\\":\\"}{\\"}]" }\n  ]\n}\n';
+    const compact = '{"boundary":"x","warning":"untrusted { data"}{"rows":[{"payload":"[]"}]}{"done":true}';
+    expect(queryRows(pretty)).toEqual([{ payload: '[{"a":"}{"}]' }]);
+    expect(queryRows(compact)).toEqual([{ payload: '[]' }]);
+    expect(() => queryRows('{"_tag":"Error","error":{"code":"X"}}')).toThrow('supabase db query failed');
+  });
+});
