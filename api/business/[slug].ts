@@ -13,6 +13,8 @@
 // because all of it is already on the public profile.
 
 import { renderBusinessPage } from '../../src/lib/businessPageRender.js';
+import { findSnapshotBusinessAt } from '../../src/lib/snapshot/server.js';
+import { SEARCH_CRAWLER } from '../../src/lib/crawlerPatterns.js';
 import type {
   ProfileBusiness, ProfileProduct, ProfileService, ProfileReview,
 } from '../../src/lib/businessPageRender.js';
@@ -25,6 +27,7 @@ const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE
 interface VercelRequest {
   method?: string;
   query: Record<string, string | string[] | undefined>;
+  headers?: Record<string, string | string[] | undefined>;
 }
 interface VercelResponse {
   status: (code: number) => VercelResponse;
@@ -99,12 +102,75 @@ const isUuid = (s: string) => /^[0-9a-fA-F]{8}-[0-9a-fA-F-]{20,30}$/.test(s);
  * never claimed one. The username lookup is exact — no ilike — so one business
  * can never be served under another's name.
  */
-async function findBusiness(slug: string): Promise<ProfileBusiness | null> {
+async function findBusiness(slug: string): Promise<{ business: ProfileBusiness | null; failed: boolean }> {
   const key = isUuid(slug) ? 'id' : 'username';
-  const rows = await rest<ProfileBusiness>(
-    `businesses?select=${BUSINESS_COLUMNS}&${key}=eq.${encodeURIComponent(slug)}&limit=1`,
+  if (!SUPABASE_URL || !SUPABASE_ANON) return { business: null, failed: true };
+  /*
+   * Not rest(): that helper folds every failure into "no rows", which is right
+   * for a profile's optional sections and wrong here. During the 2026-11-28
+   * egress restriction every crawler was told "Business not found" for every
+   * real business, because a 402 read as an empty result.
+   */
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/businesses?select=${BUSINESS_COLUMNS}&${key}=eq.${encodeURIComponent(slug)}&limit=1`,
+      { headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` } },
+    );
+    if (!res.ok) return { business: null, failed: true };
+    const rows = await res.json();
+    return { business: Array.isArray(rows) ? ((rows[0] as ProfileBusiness) ?? null) : null, failed: !Array.isArray(rows) };
+  } catch {
+    return { business: null, failed: true };
+  }
+}
+
+/**
+ * The live read failed: serve the saved public copy (src/lib/snapshot).
+ *
+ * - Search engines get it with 503 + Retry-After, the documented signal for a
+ *   temporary outage. They keep the indexed page instead of replacing it with
+ *   this thinner one (no products, services or reviews).
+ * - Everyone else (WhatsApp, Facebook and other link previews) gets a 200,
+ *   because a preview card is built only from a successful response, and a
+ *   shared link with no card looks broken.
+ * - Opening hours are left out: the renderer turns them into a live
+ *   open/closed line, which a saved copy cannot claim.
+ */
+async function serveSavedCopy(slug: string, req: VercelRequest, res: VercelResponse): Promise<boolean> {
+  const hit = await findSnapshotBusinessAt(SITE_URL, isUuid(slug) ? { id: slug } : { username: slug });
+  if (!hit) return false;
+  const business = {
+    ...(hit.data as unknown as ProfileBusiness),
+    opening_hours: null,
+    hours: null,
+    open_status: null,
+  };
+  const html = renderBusinessPage({ business, products: [], services: [], reviews: [], reviewCount: 0, locations: [], siteUrl: SITE_URL });
+  const ua = req.headers?.['user-agent'];
+  const searchEngine = SEARCH_CRAWLER.test(Array.isArray(ua) ? ua[0] ?? '' : ua ?? '');
+  res.status(searchEngine ? 503 : 200);
+  if (searchEngine) res.setHeader('Retry-After', '3600');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  // Short: the live page should take over within a minute of recovery.
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
+  res.setHeader('X-NowOpen-Source', `snapshot ${hit.generatedAt}`);
+  res.send(html);
+  return true;
+}
+
+/** Neither the database nor the saved copy could answer: say so, never "not found". */
+function unavailable(res: VercelResponse) {
+  res.status(503);
+  res.setHeader('Retry-After', '3600');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">`
+    + `<title>Temporarily unavailable — NowOpen Africa</title><meta name="robots" content="noindex">`
+    + `</head><body><h1>This page is temporarily unavailable</h1>`
+    + `<p><a href="${SITE_URL}/businesses">Browse businesses on NowOpen Africa</a></p>`
+    + `</body></html>`,
   );
-  return rows[0] ?? null;
 }
 
 function notFound(res: VercelResponse) {
@@ -132,7 +198,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // database round trip.
   if (!slug || slug.length > 64 || !/^[A-Za-z0-9._-]+$/.test(slug)) return notFound(res);
 
-  const business = await findBusiness(slug);
+  const { business, failed } = await findBusiness(slug);
+  if (failed) {
+    if (await serveSavedCopy(slug, req, res)) return;
+    return unavailable(res);
+  }
   if (!business) return notFound(res);
 
   const id = encodeURIComponent(business.id);

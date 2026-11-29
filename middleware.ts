@@ -28,6 +28,7 @@
 import { next, rewrite } from '@vercel/edge';
 import { marketingPageFor } from './src/lib/marketingPageRender.js';
 import { healthResponse } from './src/lib/health/probe.js';
+import { SEARCH_CRAWLER } from './src/lib/crawlerPatterns.js';
 
 export const config = {
   // Only the bare one-segment paths can be usernames. Everything with a known
@@ -96,8 +97,8 @@ const RESERVED = new Set([
  * Matched on the user agent, which is spoofable — and that is fine. The worst a
  * spoofer gets is the same public profile in plainer HTML.
  */
-const SEARCH_CRAWLER =
-  /(googlebot|bingbot|yandex|duckduckbot|baiduspider|applebot|slurp|google-inspectiontool|petalbot|ia_archiver|semrushbot|ahrefsbot|screaming frog|lighthouse|chrome-lighthouse|w3c_validator)/i;
+// SEARCH_CRAWLER lives in src/lib/crawlerPatterns.ts, shared with the profile
+// renderer's outage fallback.
 
 /**
  * The preview crawlers behind every link anyone shares — WhatsApp, Facebook, X,

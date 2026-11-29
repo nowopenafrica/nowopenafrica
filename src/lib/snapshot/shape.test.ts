@@ -85,3 +85,21 @@ describe('snapshot client', () => {
     served['/snapshot/meta.json'] = files.meta;
   });
 });
+
+describe('snapshot server lookup', () => {
+  it('reads the deployment\'s own files by absolute URL and ignores HTML answers', async () => {
+    const { findSnapshotBusinessAt } = await import('./server');
+    const files = buildSnapshotFiles([row(3)], '2026-11-29T00:00:00Z');
+    const site = 'https://www.example.test';
+    const served: Record<string, unknown> = { [`${site}/snapshot/meta.json`]: files.meta };
+    files.profiles.forEach((p, n) => { served[`${site}/snapshot/p/${n}.json`] = p; });
+    files.ids.forEach((p, n) => { served[`${site}/snapshot/i/${n}.json`] = p; });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url in served
+      ? new Response(JSON.stringify(served[url]), { headers: { 'content-type': 'application/json' } })
+      : new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }))));
+    expect((await findSnapshotBusinessAt(`${site}/`, { username: 'biz3' }))?.data.name).toBe('Business 3');
+    expect((await findSnapshotBusinessAt(site, { id: row(3).id }))?.generatedAt).toBe('2026-11-29T00:00:00Z');
+    expect(await findSnapshotBusinessAt(site, { username: 'nobody' })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
