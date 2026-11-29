@@ -1,0 +1,3 @@
+# The Truehost backup build (npm run truehost:build): ~15k files, not part of
+# the Vercel deployment. Without this the upload exceeds Vercel's 15,000-file cap.
+dist-truehost
