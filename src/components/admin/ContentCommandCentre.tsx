@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, CalendarDays, Columns3, Loader2, RefreshCw, Save, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, BarChart3, CalendarDays, Columns3, Loader2, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
 import { formatLagos } from '../../lib/brandSocial';
+import CommandCentrePerformance from './CommandCentrePerformance';
 import {
   COLUMNS, STAGES, STAGE_LABEL, calendarWeeks, columnCounts, columnOf, conceptCode, conceptTitle, dayLabel, isOverdue, isStage,
   type Stage,
@@ -51,7 +52,7 @@ export default function ContentCommandCentre() {
   const [consents, setConsents] = useState<Consent[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
-  const [view, setView] = useState<'calendar' | 'board'>('calendar');
+  const [view, setView] = useState<'calendar' | 'board' | 'performance'>('calendar');
   const [series, setSeries] = useState('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Row>>({});
@@ -144,6 +145,7 @@ export default function ContentCommandCentre() {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setView('calendar')} aria-pressed={view === 'calendar'} className={view === 'calendar' ? btnPrimary : btnQuiet}><CalendarDays size={16} /> Calendar</button>
         <button type="button" onClick={() => setView('board')} aria-pressed={view === 'board'} className={view === 'board' ? btnPrimary : btnQuiet}><Columns3 size={16} /> Production board</button>
+        <button type="button" onClick={() => setView('performance')} aria-pressed={view === 'performance'} className={view === 'performance' ? btnPrimary : btnQuiet}><BarChart3 size={16} /> Performance</button>
         <label className="sr-only" htmlFor="cc-series">Series</label>
         <select id="cc-series" value={series} onChange={(e) => setSeries(e.target.value)} className={`${input} w-auto`}>
           <option value="all">All series</option>
@@ -152,6 +154,7 @@ export default function ContentCommandCentre() {
         <button type="button" onClick={() => void load()} className={btnQuiet}><RefreshCw size={16} /> Refresh</button>
       </div>
 
+      {view === 'performance' ? <CommandCentrePerformance /> : (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           {view === 'calendar' ? (
@@ -223,6 +226,7 @@ export default function ContentCommandCentre() {
           )}
         </aside>
       </div>
+      )}
 
       <details className="rounded-xl border border-gray-200 dark:border-gray-700 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white inline-flex items-center gap-2 min-h-[44px]">

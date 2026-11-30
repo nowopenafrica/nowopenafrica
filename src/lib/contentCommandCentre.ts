@@ -106,3 +106,57 @@ export interface StageCount { column: ColumnId; label: string; count: number }
 export function columnCounts(stages: Stage[]): StageCount[] {
   return COLUMNS.map((c) => ({ column: c.id, label: c.label, count: stages.filter((s) => columnOf(s) === c.id).length }));
 }
+
+// ── Performance (phase 6) ─────────────────────────────────────────────────────
+
+export interface PostMetric {
+  platform: 'facebook' | 'instagram';
+  reach: number | null; views: number | null; likes: number | null; comments: number | null;
+  shares: number | null; saves: number | null; clicks: number | null;
+}
+
+/** Likes + comments + shares + saves per person reached. Null when reach is unknown or zero. */
+export function engagementRate(m: PostMetric): number | null {
+  if (!m.reach || m.reach <= 0) return null;
+  const acts = (m.likes ?? 0) + (m.comments ?? 0) + (m.shares ?? 0) + (m.saves ?? 0);
+  return acts / m.reach;
+}
+
+export interface GroupSummary {
+  key: string; posts: number; withReach: number; avgReach: number | null; bestReach: number | null;
+  likes: number; comments: number; shares: number; saves: number; engagement: number | null;
+}
+
+/**
+ * Group posts and summarise them. Averages only count posts that have a reach figure, so a
+ * platform that reports nothing never drags a series down to a fake zero. Sorted by average reach.
+ */
+export function summarise<T extends PostMetric>(rows: T[], keyOf: (r: T) => string): GroupSummary[] {
+  const groups = new Map<string, T[]>();
+  for (const r of rows) {
+    const k = keyOf(r);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  const out: GroupSummary[] = [];
+  for (const [key, list] of groups) {
+    const reached = list.filter((r) => typeof r.reach === 'number' && r.reach > 0);
+    const sum = (f: (r: T) => number | null) => list.reduce((a, r) => a + (f(r) ?? 0), 0);
+    const reachTotal = reached.reduce((a, r) => a + (r.reach as number), 0);
+    const actsOnReached = reached.reduce((a, r) => a + (r.likes ?? 0) + (r.comments ?? 0) + (r.shares ?? 0) + (r.saves ?? 0), 0);
+    out.push({
+      key, posts: list.length, withReach: reached.length,
+      avgReach: reached.length ? reachTotal / reached.length : null,
+      bestReach: reached.length ? Math.max(...reached.map((r) => r.reach as number)) : null,
+      likes: sum((r) => r.likes), comments: sum((r) => r.comments), shares: sum((r) => r.shares), saves: sum((r) => r.saves),
+      engagement: reachTotal > 0 ? actsOnReached / reachTotal : null,
+    });
+  }
+  return out.sort((a, b) => (b.avgReach ?? -1) - (a.avgReach ?? -1) || b.posts - a.posts);
+}
+
+/** True when a platform returned posts but every reach figure is zero or missing. */
+export function platformReportsNothing<T extends PostMetric>(rows: T[], platform: PostMetric['platform']): boolean {
+  const list = rows.filter((r) => r.platform === platform);
+  return list.length > 0 && list.every((r) => !r.reach && !r.views && !r.likes && !r.comments);
+}

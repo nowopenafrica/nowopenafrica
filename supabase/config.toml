@@ -190,6 +190,12 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+# Post performance collector (phase 6). Read-only towards Meta. pg_cron calls it daily with
+# x-automation-key (fails closed); the admin screen calls it as a signed-in admin (re-checked).
+[functions.brand-social-insights]
+enabled = true
+verify_jwt = false
+
 # create-concept-ideas writes ideas and copy for Create's three concepts
 # (decision D2). NOT DEPLOYED: trialled and taken down on 2026-11-16. It reaches a model, so JWT
 # verification is on: only signed-in callers. Deploy WITHOUT --no-verify-jwt.
