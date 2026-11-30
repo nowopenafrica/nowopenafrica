@@ -1,4 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+// generate-image serves signed-in people only; pretend one is signed in unless a
+// test says otherwise.
+const authHeader = vi.hoisted(() => ({ value: 'Bearer user-token' as string | null }));
+vi.mock('./generationAuth', () => ({ generationAuthHeader: async () => authHeader.value }));
 import type { DirectorScene } from './creativeDirector';
 import {
   AI_VIDEO_GEN_MODELS, VIDEO_GEN_TIERS, videoGenModelsForTier, videoGenModelByKey,
@@ -145,6 +150,28 @@ describe('videoGen — clip generation through the edge function', () => {
     // The Pollinations key must never be in a browser request — it stays a
     // Supabase secret and the proxy is the only caller.
     expect(JSON.stringify(init.headers)).not.toContain('sk_');
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the signed-in token, never the anon key', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ ok: true, dataUrl: 'data:video/mp4;base64,AAAA' }),
+    }) as any));
+    await resolveAiVideoClips(base);
+    const [, init] = (globalThis.fetch as any).mock.calls[0];
+    expect(init.headers.Authorization).toBe('Bearer user-token');
+    vi.unstubAllGlobals();
+  });
+
+  it('spends no request when nobody is signed in', async () => {
+    authHeader.value = null;
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const map = await resolveAiVideoClips(base);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(map).toEqual({});
+    authHeader.value = 'Bearer user-token';
     vi.unstubAllGlobals();
   });
 

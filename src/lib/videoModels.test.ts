@@ -36,7 +36,12 @@ describe('autoSelectVideoModel', () => {
     expect(sel.pick.key).toBe('wan-2.2');
     expect(sel.upscaled).toBe(false);
     expect(sel.ranked[0]).toBe(sel.pick);
-    expect(sel.reason).toContain('closest to Seedance 2.5');
+    expect(sel.reason).toContain('top-ranked open-weight');
+    // Open weights are not free inference; the reason must never say "free model".
+    expect(sel.reason).not.toMatch(/free model/i);
+    expect(sel.reason).toContain('billed per clip');
+    // closeness is an unmeasured editorial ranking, never shown as a score.
+    expect(sel.reason).not.toMatch(/\/100/);
   });
 
   it('still picks Wan 2.2 at 1080p and flags the upscale', () => {

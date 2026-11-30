@@ -208,7 +208,7 @@ export default function CreativeDirectorStudio({ business }: { business: Busines
         pick: meta,
         ranked: [meta],
         upscaled: false,
-        reason: `Manual — ${meta.name} by ${meta.maker}. ${meta.license}, ${meta.maxRes}@${meta.fps}fps, up to ${meta.maxSeconds}s per clip, ${meta.closeness}/100 Seedance-closeness.`,
+        reason: `Manual — ${meta.name} by ${meta.maker}. ${meta.license}, ${meta.maxRes}@${meta.fps}fps, up to ${meta.maxSeconds}s per clip.`,
       };
     }
     return autoSelectVideoModel({ quality, length });
@@ -1188,7 +1188,7 @@ export default function CreativeDirectorStudio({ business }: { business: Busines
                     ))}
                   </select>
                   <span className="text-[11px] text-purple-700 dark:text-purple-300 font-semibold">
-                    {resolvedModel.pick.name} · {resolvedModel.pick.license} · {resolvedModel.pick.maxRes}@{resolvedModel.pick.fps}fps · {resolvedModel.pick.closeness}/100 Seedance-closeness
+                    {resolvedModel.pick.name} · {resolvedModel.pick.license} · {resolvedModel.pick.maxRes}@{resolvedModel.pick.fps}fps
                   </span>
                 </div>
                 <p className="mt-2 text-[11px] text-gray-600 dark:text-gray-300 leading-snug">{resolvedModel.reason}</p>

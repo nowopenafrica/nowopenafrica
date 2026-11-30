@@ -11,6 +11,8 @@
 // It does pass through our edge function to reach the provider, which the panel
 // says out loud — anything else would be a lie of omission.
 
+import { generationAuthHeader } from './generationAuth';
+
 export type GenerateKind = 'image' | 'video';
 
 export interface StudioModel {
@@ -103,7 +105,12 @@ export interface GenerateRequest {
   signal?: AbortSignal;
 }
 
-export type GenerateReason = 'no_provider' | 'rate_limited' | 'auth' | 'loading' | 'error';
+export type GenerateReason =
+  | 'no_provider' | 'rate_limited' | 'auth' | 'loading' | 'error'
+  /** The provider account has no balance left (HTTP 402). */
+  | 'out_of_credit'
+  /** Nobody is signed in; the function only serves signed-in people. */
+  | 'auth_required';
 
 export type GenerateResult =
   | { ok: true; dataUrl: string; provider: string; model: string }
@@ -112,12 +119,11 @@ export type GenerateResult =
 export async function generateMedia(req: GenerateRequest): Promise<GenerateResult> {
   const { signal, ...body } = req;
   try {
+    const auth = await generationAuthHeader();
+    if (!auth) return { ok: false, reason: 'auth_required' };
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-image`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify(body),
       signal,
     });
@@ -137,6 +143,12 @@ export function generateMessage(reason: GenerateReason, model: StudioModel | nul
       ? 'That key was not accepted for this model. Check it matches the provider.'
       : `This model needs ${secret} on the server, or your own key below.`;
   }
+  if (reason === 'auth_required') return 'Sign in to generate images and clips.';
+  if (reason === 'out_of_credit') {
+    return hasOwnKey
+      ? 'Your provider account has no credit left. Top it up with the provider, then try again.'
+      : 'AI generation is paused: our image provider account is out of credit. Designed graphics still work.';
+  }
   if (reason === 'auth') return 'The provider rejected the key. Check it and try again.';
   if (reason === 'rate_limited') return 'The provider is rate limiting right now — wait a moment and retry.';
   if (reason === 'loading') return 'The model is warming up (normal on the free tier after it has been idle). Try again in about a minute.';
@@ -145,9 +157,16 @@ export function generateMessage(reason: GenerateReason, model: StudioModel | nul
 
 // --- provider status ---------------------------------------------------------
 
+/**
+ * The result of the function's last real call, not just which key is set.
+ * 'busy' still counts as ok: the key answered and only asked us to wait.
+ */
+export type ProviderState = 'working' | 'busy' | 'out_of_credit' | 'auth' | 'failing' | 'none';
+
 export interface ProviderStatus {
-  /** True when the deployment has a model configured and generation can work. */
+  /** True when the last real call worked (or was only rate limited / warming up). */
   ok: boolean;
+  state: ProviderState;
   /** 'cloudflare' | 'huggingface' | 'replicate' | 'pollinations' | 'none' */
   provider: string;
   model: string | null;
@@ -169,6 +188,7 @@ export interface ProviderStatus {
 export async function fetchProviderStatus(signal?: AbortSignal): Promise<ProviderStatus> {
   const offline: ProviderStatus = {
     ok: false,
+    state: 'none',
     provider: 'none',
     model: null,
     label: 'No image model configured',
@@ -182,8 +202,11 @@ export async function fetchProviderStatus(signal?: AbortSignal): Promise<Provide
     if (!res.ok) return offline;
     const body = await res.json().catch(() => null);
     if (!body || typeof body.ok !== 'boolean') return offline;
+    const states: ProviderState[] = ['working', 'busy', 'out_of_credit', 'auth', 'failing', 'none'];
+    const state = states.includes(body.state) ? body.state as ProviderState : (body.ok ? 'working' : 'none');
     return {
       ok: body.ok,
+      state,
       provider: String(body.provider ?? 'none'),
       model: body.model ?? null,
       label: String(body.label ?? offline.label),
@@ -195,7 +218,13 @@ export async function fetchProviderStatus(signal?: AbortSignal): Promise<Provide
 
 /** What to show beside the generate controls, given the provider status. */
 export function providerStatusMessage(status: ProviderStatus): string {
+  if (status.state === 'busy') return `${status.label} is busy right now; generating may take a moment.`;
   if (status.ok) return `Generating with ${status.label}.`;
+  if (status.state === 'out_of_credit') {
+    return `AI generation is paused: the ${status.label} account is out of credit, so generating will fall back to designed graphics.`;
+  }
+  if (status.state === 'auth') return `The ${status.label} key was rejected, so generating will fall back to designed graphics.`;
+  if (status.state === 'failing') return `${status.label} is not answering right now, so generating will fall back to designed graphics.`;
   return 'No image model is connected, so generating will fall back to designed graphics. '
     + 'Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for the free tier, or use your own key below.';
 }
