@@ -133,7 +133,7 @@ export async function fileCandidateIfNeeded(r: Research): Promise<{ filed: boole
 
   const url = r.instagram.url ?? `https://www.instagram.com/${r.handle}/`;
   const { data: existing, error: exErr } = await supabase.from('radar_candidates')
-    .select('id,status').eq('source_key', 'manual_extraction').eq('source_record_id', url).maybeSingle();
+    .select('id,status').eq('source_record_id', url).limit(1).maybeSingle();
   if (exErr) return { filed: false, message: `Could not check the Review queue: ${exErr.message}` };
   if (existing) return { filed: false, message: `Already in the Review queue (${(existing as { status: string }).status}).` };
 

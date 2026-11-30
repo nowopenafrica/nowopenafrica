@@ -13,6 +13,7 @@ import { Download, Loader2, Play, Search, Send, ShieldCheck, Sparkles, Square } 
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { generateQr } from '../lib/studio';
+import { looksLikeNumber, matchLabel, suggestBusinesses, type Suggestion } from '../lib/spotlight/suggest';
 import {
   handleFromInput, ownWordsFacts, profileUrlFor, type IgResult, type ListingRow, type PageResult,
 } from '../lib/spotlight/facts';
@@ -28,7 +29,7 @@ import SpotlightCanvas, { SpotlightPreview } from '../components/admin/spotlight
 import ExportPanel from '../components/admin/spotlight/ExportPanel';
 import type { WorkspaceContext } from '../components/admin/spotlight/SpotlightWorkspace';
 
-interface Hit { id: string; name: string; location: string | null; username: string | null; claim_status: string | null }
+type Hit = Suggestion;
 interface IgAccount { handle: string; name: string | null; biography: string; followersCount: number | null; profilePictureUrl: string | null; website: string | null }
 
 const compact = (n: number | null) => n == null ? '' : n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K` : String(n);
@@ -74,27 +75,24 @@ export default function SpotlightPublic() {
 
   // Name search across live NowOpen listings.
   useEffect(() => {
-    if (parsed.kind !== 'name' || parsed.value.length < 2) { setHits([]); return; }
+    // One box for everything on NowOpen: name, @handle, phone, RC number, location, or several words.
+    const text = query.trim();
+    if (parsed.kind === 'website' || text.length < 2) { setHits([]); return; }
     let alive = true;
     const t = setTimeout(async () => {
       setSearching(true);
-      // Spaces optional: 'Meat Club' also finds Meatclub. Characters PostgREST filters treat as syntax are dropped.
-      const safe = parsed.value.replace(/[%,().*:]/g, ' ').trim();
-      const { data, error } = await supabase.from('businesses').select('id,name,location,username,claim_status')
-        .eq('is_listable', true).eq('profile_state', 'published')
-        .or(`name.ilike.%${safe}%,name.ilike.%${safe.replace(/\s+/g, '')}%,username.ilike.%${safe.replace(/\s+/g, '')}%`).order('name').range(0, 7);
+      const r = await suggestBusinesses(text, 8);
       if (!alive) return;
       setSearching(false);
-      if (error) { setHits([]); return; }
-      setHits((data ?? []) as Hit[]);
-    }, 300);
+      setHits(r.rows);
+    }, 250);
     return () => { alive = false; clearTimeout(t); };
-  }, [parsed.kind, parsed.value]);
+  }, [parsed.kind, query]);
 
   // Instagram, live: it cannot be searched by name, so the server checks the likely usernames and returns real accounts only.
   useEffect(() => {
     const q = parsed.value.trim();
-    if (!user || parsed.kind !== 'name' || q.length < 3) { setIg(null); return; }
+    if (!user || parsed.kind !== 'name' || q.length < 3 || looksLikeNumber(q)) { setIg(null); return; }
     const key = q.toLowerCase();
     const hit = igCache.current.get(key);
     if (hit) { setIg({ q: key, ...hit }); return; }
@@ -134,6 +132,10 @@ export default function SpotlightPublic() {
     const { data, error } = await supabase.functions.invoke('spotlight-public', { body: { action: 'research', ...target } });
     if (error || !data?.ok) { setBusy(null); toast.error(data?.reason ?? error?.message ?? 'The business could not be read.'); return; }
     if (typeof data.left === 'number') setLeft(data.left);
+    // Not on NowOpen yet: the server added it to the review queue.
+    const filed = data.filed as { status: string; message: string } | null;
+    if (filed?.status === 'filed') toast.success(filed.message, { duration: 7000 });
+    else if (filed?.status === 'already_filed') toast(filed.message, { icon: 'ℹ️' });
     const ig = (data.instagram ?? null) as IgResult | null;
     const site = (data.website ?? null) as PageResult | null;
     const lst = (data.listing ?? null) as ListingRow | null;
@@ -204,7 +206,7 @@ export default function SpotlightPublic() {
     flushSave: async () => true, reloadListing: async () => undefined, onDeleted: () => undefined, liveSources, liveAlternates,
   } : null;
   const spec = SPOTLIGHT_FORMATS[format];
-  const showResults = parsed.kind === 'name' && !busy && (!project || query !== madeFor);
+  const showResults = (parsed.kind === 'name' || parsed.kind === 'handle') && !busy && (!project || query !== madeFor);
   const hasVideo = !!project?.media.some((m) => m.kind === 'video');
 
   return (
@@ -221,7 +223,7 @@ export default function SpotlightPublic() {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input className={`${input} pl-10`} placeholder="Business name, @handle or website" value={query} onChange={(e) => setQuery(e.target.value)}
+            <input className={`${input} pl-10`} placeholder="Business name, @handle, phone, RC number, location or website" value={query} onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && user && !busy) go(); }} aria-label="Business name, Instagram handle or website" />
           </div>
           {user ? (
@@ -247,6 +249,7 @@ export default function SpotlightPublic() {
                     className="w-full text-left px-4 py-3 hover:bg-blue-50 dark:hover:bg-gray-800 disabled:opacity-60">
                     <span className="font-semibold text-gray-900 dark:text-white">{h.name}</span>
                     {h.location && <span className="text-gray-500 text-sm"> · {h.location}</span>}
+                    {matchLabel(h) && <span className="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200">{matchLabel(h)}</span>}
                     {h.claim_status === 'claimed' && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck className="w-3.5 h-3.5" /> Claimed</span>}
                   </button>
                 </li>
@@ -254,7 +257,7 @@ export default function SpotlightPublic() {
             </ul>
           </div>
         )}
-        {showResults && user && parsed.value.trim().length >= 3 && (
+        {showResults && user && parsed.kind === 'name' && !looksLikeNumber(query) && parsed.value.trim().length >= 3 && (
           <div className="mt-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1.5">
               On Instagram {igSearching && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

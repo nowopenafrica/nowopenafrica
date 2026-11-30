@@ -21,6 +21,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { lookupInstagramBusiness, normalizeHandle } from "../_shared/discovery/instagram.ts";
 import { research } from "../_shared/spotlightResearch.ts";
+import { fileFromSearch } from "../_shared/spotlightFiling.ts";
 import { hasContact, ownWordsFacts, type IgResult, type ListingRow, type PageResult } from "../_shared/spotlight/facts.ts";
 import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
@@ -188,9 +189,11 @@ Deno.serve(async (req) => {
     if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
     const r = await researchWithContacts(body);
     const owner = r.owner && r.listingOwnerId === who.id;
+    // Not on NowOpen yet: file it in the Review queue for a person to approve (never published from here).
+    const filed = r.listing ? null : await fileFromSearch(service, r, { id: who.id, staff: who.staff }).catch(() => null);
     return json({
       ok: true, listing: r.listing, owner, instagram: r.instagram, website: r.website, problems: r.problems,
-      findings: r.findings, left: allowance.left,
+      findings: r.findings, filed, left: allowance.left,
     });
   }
 

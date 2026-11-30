@@ -12,6 +12,7 @@ import { guardCopy, rulesCopy } from '../../../lib/spotlight/writer';
 import { bestInstagramPost, linkedVideo, pickListingHero, platformStill } from '../../../lib/spotlight/media';
 import { fileCandidateIfNeeded, nextIssue, research } from '../../../lib/spotlight/research';
 import { createProject, deleteProject, findDuplicates, listProjects, logEvent, publicUrl } from '../../../lib/spotlight/store';
+import { matchLabel, suggestBusinesses, type Suggestion } from '../../../lib/spotlight/suggest';
 import { DEFAULT_DESIGN, heroOf, STATUS_LABEL, type SpotlightProject, type SpotlightStatus } from '../../../lib/spotlight/types';
 import AutopilotView from './AutopilotView';
 import SpotlightWorkspace from './SpotlightWorkspace';
@@ -172,6 +173,18 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [dupes, setDupes] = useState<SpotlightProject[]>([]);
   const handle = handleFromInput(handleText);
+  // NowOpen businesses as you type: name, @handle, phone, RC number, location, several words.
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  useEffect(() => {
+    const text = handleText.trim();
+    if (text.length < 2 || busy) { setSuggestions([]); return; }
+    let alive = true;
+    const t = setTimeout(async () => {
+      const r = await suggestBusinesses(text, 6);
+      if (alive) setSuggestions(r.rows);
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+  }, [handleText, busy]);
 
   const checkDupes = useCallback(async (h: string | null) => {
     if (!h) { setDupes([]); return; }
@@ -180,10 +193,13 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
   }, []);
   useEffect(() => { const t = setTimeout(() => void checkDupes(handle), 400); return () => clearTimeout(t); }, [handle, checkDupes]);
 
-  const start = async () => {
-    if (!handle) { toast.error('That is not an Instagram handle or profile link.'); return; }
-    setBusy('Reading the Instagram profile and website…');
-    const r = await research(handle, { website: website.trim() || null });
+  const start = async (pick?: Suggestion) => {
+    // A picked NowOpen listing is researched from the listing (its own Instagram, if it has one).
+    const h = pick ? handleFromInput(pick.instagram ?? '') : handle;
+    if (!pick && !h) { toast.error('Pick a business from the list, or type an Instagram handle or profile link.'); return; }
+    setSuggestions([]);
+    setBusy(pick ? `Reading ${pick.name}…` : 'Reading the Instagram profile and website…');
+    const r = await research(h ?? '', { website: website.trim() || null, businessId: pick?.id ?? null });
     if (!r.instagram && !r.listing && !r.website) {
       setBusy(null);
       toast.error(r.problems.join(' ') || 'Nothing could be read for that handle.');
@@ -205,9 +221,9 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
     const listingDupes = r.listing ? await findDuplicates(null, r.listing.id) : { rows: [], error: null };
 
     const { id, error } = await createProject({
-      title: facts.name?.value || `@${handle}`,
+      title: facts.name?.value || (h ? `@${h}` : pick?.name ?? 'Spotlight'),
       status: 'draft',
-      instagramHandle: handle,
+      instagramHandle: r.instagram?.handle ?? h ?? null,
       websiteUrl: (website.trim() || r.instagram?.profile?.website || null),
       businessId: r.listing?.id ?? null,
       facts,
@@ -218,7 +234,7 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
     });
     setBusy(null);
     if (error || !id) { toast.error(`Could not save the spotlight: ${error?.message ?? 'unknown error'}`); return; }
-    const { error: evErr } = await logEvent(id, 'created', { handle, problems: r.problems, listing: r.listing?.id ?? null, candidate: filed.message });
+    const { error: evErr } = await logEvent(id, 'created', { handle: h, picked: pick?.id ?? null, problems: r.problems, listing: r.listing?.id ?? null, candidate: filed.message });
     if (evErr) toast.error(`Saved, but the activity log failed: ${evErr.message}`);
     if (r.problems.length) toast(r.problems.join('\n'), { icon: '⚠️', duration: 8000 });
     if (filed.filed) toast.success(filed.message, { duration: 7000 });
@@ -230,9 +246,9 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
     <section className={`${card} border-blue-200 dark:border-blue-900`}>
       <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto] md:items-end">
         <div>
-          <label className={label} htmlFor="sp-handle">Instagram handle or profile link</label>
-          <input id="sp-handle" className={input} placeholder="@meatclubng" value={handleText} onChange={(e) => setHandleText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !busy) void start(); }} />
+          <label className={label} htmlFor="sp-handle">Business name, @handle, phone, RC number or location</label>
+          <input id="sp-handle" className={input} placeholder="Meatclub · @meatclubng · 0803… · RC123456 · Lekki" value={handleText} onChange={(e) => setHandleText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !busy) void start(); }} autoComplete="off" />
         </div>
         <div>
           <label className={label} htmlFor="sp-site">Business website (optional)</label>
@@ -242,8 +258,22 @@ function NewSpotlight({ onCreated }: { onCreated: (id: string) => void }) {
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Generate spotlight
         </button>
       </div>
+      {suggestions.length > 0 && (
+        <ul className="mt-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden" aria-label="NowOpen businesses">
+          {suggestions.map((sg) => (
+            <li key={sg.id}>
+              <button type="button" className="w-full text-left px-3 py-2.5 hover:bg-blue-50 dark:hover:bg-gray-800 text-sm" onClick={() => void start(sg)}>
+                <span className="font-semibold text-gray-900 dark:text-white">{sg.name}</span>
+                {sg.location && <span className="text-gray-500"> · {sg.location}</span>}
+                {matchLabel(sg) && <span className="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200">{matchLabel(sg)}</span>}
+                {sg.claim_status === 'claimed' && <span className="ml-2 text-[11px] text-emerald-700">Claimed</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {busy && <p className={`${hint} mt-3`}>{busy}</p>}
-      {handleText && !handle && <p className="text-xs text-red-600 mt-2">Use letters, numbers, dots and underscores, as Instagram does.</p>}
+      {handleText && !handle && !suggestions.length && <p className="text-xs text-gray-600 dark:text-gray-300 mt-2">No NowOpen business matches yet. Type their Instagram @handle to look them up.</p>}
       {dupes.length > 0 && (
         <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200 text-sm p-3">
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-none" />
