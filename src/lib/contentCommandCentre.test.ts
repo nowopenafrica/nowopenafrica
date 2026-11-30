@@ -96,3 +96,40 @@ describe('dayLabel', () => {
     expect(dayLabel('unscheduled')).toBe('Not scheduled');
   });
 });
+
+import { engagementRate, platformReportsNothing, summarise, type PostMetric } from './contentCommandCentre';
+
+const pm = (o: Partial<PostMetric> & { k?: string }): PostMetric & { k: string } => ({
+  platform: 'instagram', reach: null, views: null, likes: null, comments: null, shares: null, saves: null, clicks: null, k: 'a', ...o,
+});
+
+describe('performance', () => {
+  it('engagement is actions per person reached, null without reach', () => {
+    expect(engagementRate(pm({ reach: 100, likes: 5, comments: 2, shares: 1, saves: 2 }))).toBeCloseTo(0.1);
+    expect(engagementRate(pm({ reach: 0, likes: 5 }))).toBeNull();
+    expect(engagementRate(pm({ reach: null, likes: 5 }))).toBeNull();
+  });
+
+  it('averages only posts that have a reach figure, and sorts by average reach', () => {
+    const rows = [
+      pm({ k: 'reels', reach: 120, likes: 2 }), pm({ k: 'reels', reach: 80 }),
+      pm({ k: 'cards', reach: 3, likes: 1 }), pm({ k: 'cards', reach: null, likes: 4 }),
+    ];
+    const s = summarise(rows, (r) => r.k);
+    expect(s.map((g) => g.key)).toEqual(['reels', 'cards']);
+    expect(s[0]).toMatchObject({ posts: 2, withReach: 2, avgReach: 100, bestReach: 120 });
+    expect(s[1]).toMatchObject({ posts: 2, withReach: 1, avgReach: 3, likes: 5 });
+  });
+
+  it('a group with no reach at all has null averages, not zero', () => {
+    const s = summarise([pm({ k: 'fb', platform: 'facebook', reach: 0 })], (r) => r.k);
+    expect(s[0].avgReach).toBeNull();
+    expect(s[0].engagement).toBeNull();
+  });
+
+  it('flags a platform that returned posts but no numbers', () => {
+    expect(platformReportsNothing([pm({ platform: 'facebook', reach: 0 }), pm({ platform: 'facebook' })], 'facebook')).toBe(true);
+    expect(platformReportsNothing([pm({ platform: 'facebook', reach: 0, likes: 1 })], 'facebook')).toBe(false);
+    expect(platformReportsNothing([pm({ platform: 'instagram', reach: 5 })], 'facebook')).toBe(false);
+  });
+});
