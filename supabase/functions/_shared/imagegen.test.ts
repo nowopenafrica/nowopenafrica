@@ -344,3 +344,61 @@ describe('out of credit and health', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('generateImage — fal.ai', () => {
+  const FAL = 'fal:fal-ai/flux/schnell';
+
+  it('submits to the queue, polls the returned status_url, inlines the image', async () => {
+    env.FAL_KEY = 'fal_x';
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push(String(url));
+      if (url === 'https://queue.fal.run/fal-ai/flux/schnell') {
+        expect((init?.headers as Record<string, string>).Authorization).toBe('Key fal_x');
+        expect(JSON.parse(String(init?.body))).toMatchObject({
+          prompt: REQ.prompt, image_size: { width: 512, height: 512 }, num_images: 1,
+        });
+        return Response.json({
+          request_id: 'r1',
+          status_url: 'https://queue.fal.run/fal-ai/flux/requests/r1/status',
+          response_url: 'https://queue.fal.run/fal-ai/flux/requests/r1',
+        });
+      }
+      if (url.endsWith('/status')) return Response.json({ status: 'COMPLETED' });
+      if (url === 'https://queue.fal.run/fal-ai/flux/requests/r1') {
+        return Response.json({ images: [{ url: 'https://v3.fal.media/x.jpg', content_type: 'image/jpeg' }], has_nsfw_concepts: [false] });
+      }
+      return new Response(pngBytes(), { headers: { 'content-type': 'image/jpeg' } });
+    }));
+    const out = await generateImage({ ...REQ, model: FAL });
+    expect(out).toMatchObject({ ok: true, provider: 'fal', model: 'fal-ai/flux/schnell' });
+    // The status URL fal returns drops the sub-path; a hand-built one answers 405.
+    expect(calls).toContain('https://queue.fal.run/fal-ai/flux/requests/r1/status');
+    expect(calls.some((c) => c.includes('fal-ai/flux/schnell/requests'))).toBe(false);
+  });
+
+  it('reports an exhausted balance as out_of_credit', async () => {
+    env.FAL_KEY = 'fal_x';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"detail":"User is locked. Reason: Exhausted balance."}', { status: 403 })));
+    expect(await generateImage({ ...REQ, model: FAL })).toMatchObject({ ok: false, reason: 'out_of_credit' });
+  });
+
+  it('refuses without FAL_KEY and without calling out', async () => {
+    const spy = vi.fn();
+    vi.stubGlobal('fetch', spy);
+    expect(await generateImage({ ...REQ, model: FAL })).toMatchObject({ ok: false, reason: 'no_provider' });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('treats a safety-checker block as a failure, not an image', async () => {
+    env.FAL_KEY = 'fal_x';
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === 'https://queue.fal.run/fal-ai/flux/schnell') {
+        return Response.json({ status_url: 'https://q/s', response_url: 'https://q/r' });
+      }
+      if (url === 'https://q/s') return Response.json({ status: 'COMPLETED' });
+      return Response.json({ images: [{ url: 'https://v3.fal.media/x.jpg' }], has_nsfw_concepts: [true] });
+    }));
+    expect(await generateImage({ ...REQ, model: FAL })).toMatchObject({ ok: false, reason: 'error' });
+  });
+});

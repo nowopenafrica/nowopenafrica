@@ -139,7 +139,9 @@ export async function fetchAiImage(opts: AiImageFetchOptions): Promise<string | 
         height: opts.height,
         seed: opts.seed,
         kind: 'image',
-        model: `pollinations:${opts.model}`,
+        // No model: the function uses the default ACTIVE registry model. A
+        // hardcoded "pollinations:" ref stopped working when Pollinations
+        // started needing a key, and named refs are never silently swapped.
       }),
       signal: opts.signal,
     });

@@ -44,6 +44,7 @@ import SigningVault from './SigningVault';
 import ApplicationsReview from './ApplicationsReview';
 import AiCommandCenter from './AiCommandCenter';
 import ModelAvailability from './ModelAvailability';
+import AiModelRegistry from './AiModelRegistry';
 import MediaIntelligencePanel from './MediaIntelligencePanel';
 import ChangeProposalsPanel from './ChangeProposalsPanel';
 import EnrichmentOpsPanel from './EnrichmentOpsPanel';
@@ -93,6 +94,7 @@ const LIVE_MODULES: Record<string, (open: (id: string) => void) => JSX.Element> 
    */
   'ai-command': (open) => (
     <div className="space-y-4">
+      <AiModelRegistry />
       <ModelAvailability />
       <AiCommandCenter onOpenSection={open} />
     </div>

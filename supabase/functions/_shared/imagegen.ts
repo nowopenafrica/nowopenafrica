@@ -42,7 +42,7 @@
 // The point of this layer is that the next such change costs one secret, not a
 // rewrite.
 
-export type ImageProviderName = "cloudflare" | "huggingface" | "replicate" | "pollinations" | "none";
+export type ImageProviderName = "cloudflare" | "fal" | "huggingface" | "replicate" | "pollinations" | "none";
 
 export interface ImageProviderConfig {
   name: ImageProviderName;
@@ -55,6 +55,7 @@ const DEFAULTS: Record<Exclude<ImageProviderName, "none">, string> = {
   // on the free allowance; it returns base64 JSON rather than image bytes,
   // which runCloudflare handles alongside the SD models that return bytes.
   cloudflare: "@cf/black-forest-labs/flux-1-schnell",
+  fal: "fal-ai/flux/schnell",
   // Open-weight, and — the part that matters — actually served by the
   // `hf-inference` provider. FLUX.1-schnell is the more obvious pick but HF
   // routes it through nscale/together, not hf-inference, so asking for it on
@@ -68,6 +69,7 @@ const DEFAULTS: Record<Exclude<ImageProviderName, "none">, string> = {
 /** The secret each provider is configured by, for the no-key check. */
 const SECRETS: Record<Exclude<ImageProviderName, "none">, string> = {
   cloudflare: "CLOUDFLARE_API_TOKEN",
+  fal: "FAL_KEY",
   huggingface: "HUGGINGFACE_API_KEY",
   replicate: "REPLICATE_API_TOKEN",
   pollinations: "POLLINATIONS_API_KEY",
@@ -80,6 +82,7 @@ const HF_ROUTER = "https://router.huggingface.co/hf-inference/models";
 
 const LABELS: Record<Exclude<ImageProviderName, "none">, string> = {
   cloudflare: "Cloudflare Workers AI · FLUX.1 schnell",
+  fal: "fal.ai · FLUX.1 schnell",
   huggingface: "Hugging Face · SD3 Medium",
   replicate: "Replicate · FLUX schnell",
   pollinations: "Pollinations · Flux Schnell",
@@ -94,6 +97,7 @@ const LABELS: Record<Exclude<ImageProviderName, "none">, string> = {
  */
 const PROVIDER_ORDER: Exclude<ImageProviderName, "none">[] = [
   "cloudflare",
+  "fal",
   "huggingface",
   "replicate",
   "pollinations",
@@ -152,6 +156,7 @@ export function parseModelRef(ref?: string): { provider?: Exclude<ImageProviderN
   const prefix = ref.slice(0, i);
   const rest = ref.slice(i + 1);
   if (prefix === "cf" || prefix === "cloudflare") return { provider: "cloudflare", model: rest };
+  if (prefix === "fal") return { provider: "fal", model: rest };
   if (prefix === "hf" || prefix === "huggingface") return { provider: "huggingface", model: rest };
   if (prefix === "replicate") return { provider: "replicate", model: rest };
   if (prefix === "pol" || prefix === "pollinations") return { provider: "pollinations", model: rest };
@@ -418,6 +423,95 @@ async function runPollinations(cfg: ImageProviderConfig, req: ImageRequest): Pro
   return { ok: true, dataUrl: toDataUrl(bytes, contentType), provider: cfg.name, model: cfg.model };
 }
 
+// --- fal.ai ------------------------------------------------------------------
+//
+// Queue API (docs read 2026-11-30): POST https://queue.fal.run/<endpoint> with
+// the model input as the JSON body and "Authorization: Key <FAL_KEY>". The
+// answer carries status_url and response_url. Those URLs drop the endpoint's
+// sub-path (fal-ai/flux/schnell -> fal-ai/flux/requests/<id>), and building
+// them by hand with the full path answers 405, so only the returned URLs are
+// used. Status values: IN_QUEUE, IN_PROGRESS, COMPLETED (with `error` on
+// failure). Images finish in seconds; video goes through the webhook path in
+// Stage 4, never this poll.
+
+const FAL_QUEUE = "https://queue.fal.run";
+const FAL_POLL_MS = 1000;
+const FAL_MAX_POLLS = 60;
+
+/** fal reports an empty balance in prose; map it to the 402 meaning. */
+function falReason(status: number, detail: string): ImageFailure["reason"] {
+  if (/balance|exhausted|credit|billing|payment/i.test(detail)) return "out_of_credit";
+  return statusToReason(status);
+}
+
+async function runFal(cfg: ImageProviderConfig, req: ImageRequest): Promise<ImageOutcome> {
+  if (req.kind === "video") {
+    return { ok: false, reason: "error", detail: "fal.ai video runs as a queued job (Stage 4), not through this call." };
+  }
+  const key = req.apiKey || Deno.env.get("FAL_KEY") || "";
+  const headers = { Authorization: `Key ${key}`, "Content-Type": "application/json" };
+
+  const submit = await fetch(`${FAL_QUEUE}/${cfg.model}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      prompt: req.prompt,
+      image_size: { width: req.width, height: req.height },
+      seed: req.seed,
+      num_images: 1,
+    }),
+  });
+  if (!submit.ok) {
+    const detail = (await submit.text()).slice(0, 300);
+    return { ok: false, reason: falReason(submit.status, detail), status: submit.status, detail };
+  }
+  const queued = await submit.json().catch(() => null);
+  const statusUrl = typeof queued?.status_url === "string" ? queued.status_url : "";
+  const responseUrl = typeof queued?.response_url === "string" ? queued.response_url : "";
+  if (!statusUrl || !responseUrl) {
+    return { ok: false, reason: "error", detail: "fal.ai returned no status_url/response_url." };
+  }
+
+  let state = "IN_QUEUE";
+  let polled: Record<string, unknown> | null = null;
+  for (let i = 0; i < FAL_MAX_POLLS; i++) {
+    const res = await fetch(statusUrl, { headers });
+    if (!res.ok) {
+      const detail = (await res.text()).slice(0, 300);
+      return { ok: false, reason: falReason(res.status, detail), status: res.status, detail };
+    }
+    polled = await res.json().catch(() => null);
+    state = String(polled?.status ?? "");
+    if (state === "COMPLETED") break;
+    await new Promise((r) => setTimeout(r, FAL_POLL_MS));
+  }
+  if (state !== "COMPLETED") return { ok: false, reason: "error", detail: `fal.ai did not finish in time (${state}).` };
+  if (polled?.error) return { ok: false, reason: "error", detail: String(polled.error).slice(0, 300) };
+
+  const result = await fetch(responseUrl, { headers });
+  if (!result.ok) {
+    const detail = (await result.text()).slice(0, 300);
+    return { ok: false, reason: falReason(result.status, detail), status: result.status, detail };
+  }
+  const body = await result.json().catch(() => null);
+  const url = body?.images?.[0]?.url;
+  if (typeof url !== "string" || !url) return { ok: false, reason: "error", detail: "fal.ai returned no image." };
+  if (Array.isArray(body?.has_nsfw_concepts) && body.has_nsfw_concepts[0] === true) {
+    return { ok: false, reason: "error", detail: "The provider's safety check blocked this image." };
+  }
+
+  // Inline it server-side, like Replicate: no new CSP host, and the canvas stays clean.
+  const img = await fetch(url);
+  if (!img.ok) return { ok: false, reason: "error", status: img.status, detail: "Could not download the result." };
+  const bytes = new Uint8Array(await img.arrayBuffer());
+  return {
+    ok: true,
+    dataUrl: toDataUrl(bytes, img.headers.get("content-type") || body.images[0].content_type || "image/png"),
+    provider: cfg.name,
+    model: cfg.model,
+  };
+}
+
 // --- entry point ------------------------------------------------------------
 
 export async function generateImage(req: ImageRequest): Promise<ImageOutcome> {
@@ -450,6 +544,7 @@ export async function generateImage(req: ImageRequest): Promise<ImageOutcome> {
 
   try {
     if (cfg.name === "cloudflare") return await runCloudflare(cfg, req);
+    if (cfg.name === "fal") return await runFal(cfg, req);
     if (cfg.name === "huggingface") return await runHuggingFace(cfg, req);
     if (cfg.name === "replicate") return await runReplicate(cfg, req);
     return await runPollinations(cfg, req);
@@ -498,10 +593,25 @@ export function healthFromOutcome(cfg: ImageProviderConfig, outcome: ImageOutcom
   return { ...base, ok: state === "busy", state, detail: outcome.detail?.slice(0, 200) };
 }
 
-/** The smallest real call: one 256x256 image of a fixed prompt. */
-export async function probeImageProvider(): Promise<ImageHealth> {
-  const cfg = resolveImageProvider();
+/**
+ * The smallest real call: one small image of a fixed prompt.
+ *
+ * With `ref` ("fal:fal-ai/flux/schnell") it probes that registry model;
+ * without, the first configured provider (the pre-registry fallback).
+ */
+export async function probeImageProvider(ref?: string, label?: string, side = 256): Promise<ImageHealth> {
+  let cfg = resolveImageProvider();
+  if (ref) {
+    const { provider, model } = parseModelRef(ref);
+    if (provider) cfg = { name: provider, model: model || DEFAULTS[provider], label: label || LABELS[provider] };
+  }
   if (cfg.name === "none") return healthFromOutcome(cfg, { ok: false, reason: "no_provider" });
-  const outcome = await generateImage({ prompt: "a plain white ceramic cup on a grey table", width: 256, height: 256, seed: 1 });
+  const outcome = await generateImage({
+    prompt: "a plain white ceramic cup on a grey table",
+    width: side,
+    height: side,
+    seed: 1,
+    model: ref,
+  });
   return healthFromOutcome(cfg, outcome);
 }
