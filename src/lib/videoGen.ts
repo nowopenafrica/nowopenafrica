@@ -15,6 +15,7 @@
 // `planAiVideoClips`, so it is safe to unit-test; `resolveAiVideoClips` only
 // fetches when a plan asks for it.
 
+import { generationAuthHeader } from './generationAuth';
 import type { DirectorScene } from './creativeDirector';
 import type { RenderAspect } from './renderVideo';
 import {
@@ -137,12 +138,12 @@ async function generateClip(req: AiVideoClipRequest, signal?: AbortSignal): Prom
   const hit = clipCache.get(cacheKey);
   if (hit) return hit;
   try {
+    // Signed-in only: the function refuses anyone else.
+    const auth = await generationAuthHeader();
+    if (!auth) return null;
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-image`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify({
         prompt: req.prompt,
         width: req.width,

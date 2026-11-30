@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { resolveImageProvider, generateImage, parseModelRef } from './imagegen';
+import { resolveImageProvider, generateImage, parseModelRef, healthFromOutcome, probeImageProvider } from './imagegen';
 
 // Runs under Vitest with Deno.env and fetch stubbed, same as llm.test.ts.
 // The two provider shapes are completely different — Hugging Face returns image
@@ -304,5 +304,43 @@ describe('Cloudflare Workers AI', () => {
     expect(out.ok).toBe(false);
     if (out.ok) return;
     expect(out.detail).toContain('Replicate or Pollinations');
+  });
+});
+
+describe('out of credit and health', () => {
+  it('maps a 402 to out_of_credit, not a generic error', async () => {
+    env.HUGGINGFACE_API_KEY = 'hf_x';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"Purchase pre-paid credits"}', { status: 402 })));
+    const out = await generateImage(REQ);
+    expect(out).toMatchObject({ ok: false, reason: 'out_of_credit', status: 402 });
+  });
+
+  it('health is not ok when the configured provider is out of credit', async () => {
+    // The live bug of 2026-11-30: the key was set, so health said ok:true,
+    // while every call answered 402.
+    env.HUGGINGFACE_API_KEY = 'hf_x';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 402 })));
+    const h = await probeImageProvider();
+    expect(h).toMatchObject({ ok: false, state: 'out_of_credit', provider: 'huggingface' });
+  });
+
+  it('health is working only after a real image comes back', async () => {
+    env.HUGGINGFACE_API_KEY = 'hf_x';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(pngBytes(), { status: 200, headers: { 'content-type': 'image/png' } })));
+    expect(await probeImageProvider()).toMatchObject({ ok: true, state: 'working' });
+  });
+
+  it('rate limited or warming up counts as busy but ok', () => {
+    const cfg = { name: 'huggingface' as const, model: 'm', label: 'HF' };
+    expect(healthFromOutcome(cfg, { ok: false, reason: 'rate_limited' })).toMatchObject({ ok: true, state: 'busy' });
+    expect(healthFromOutcome(cfg, { ok: false, reason: 'loading' })).toMatchObject({ ok: true, state: 'busy' });
+    expect(healthFromOutcome(cfg, { ok: false, reason: 'auth' })).toMatchObject({ ok: false, state: 'auth' });
+  });
+
+  it('no provider is reported as none without calling anything', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    expect(await probeImageProvider()).toMatchObject({ ok: false, state: 'none' });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

@@ -167,7 +167,12 @@ export interface ImageResult {
 
 export interface ImageFailure {
   ok: false;
-  reason: "no_provider" | "rate_limited" | "auth" | "loading" | "error";
+  /**
+   * "out_of_credit" is the provider's 402: the key is valid but the account has
+   * no balance. It used to be reported as a generic "error", so the panel told
+   * people to simplify their prompt while the real fix was a top-up.
+   */
+  reason: "no_provider" | "rate_limited" | "auth" | "loading" | "out_of_credit" | "error";
   status?: number;
   detail?: string;
 }
@@ -175,6 +180,7 @@ export interface ImageFailure {
 export type ImageOutcome = ({ ok: true } & ImageResult) | ImageFailure;
 
 function statusToReason(status: number): ImageFailure["reason"] {
+  if (status === 402) return "out_of_credit";
   if (status === 429) return "rate_limited";
   if (status === 401 || status === 403) return "auth";
   // Hugging Face answers 503 while a cold model spins up. That is "try again in
@@ -451,4 +457,51 @@ export async function generateImage(req: ImageRequest): Promise<ImageOutcome> {
     console.error("Image generation threw:", e);
     return { ok: false, reason: "error", detail: String(e).slice(0, 300) };
   }
+}
+
+// --- health -----------------------------------------------------------------
+
+/**
+ * What the health check reports. "configured" alone is not health: on
+ * 2026-11-30 the endpoint said ok:true while every call answered 402, the same
+ * configured-is-not-answering bug llm.ts records for Groq.
+ */
+export type ImageHealthState =
+  | "working"        // the probe produced an image
+  | "busy"           // rate limited or warming up: the key works, try later
+  | "out_of_credit"  // 402
+  | "auth"           // key rejected
+  | "failing"        // any other failure
+  | "none";          // no provider configured
+
+export interface ImageHealth {
+  ok: boolean;
+  state: ImageHealthState;
+  provider: ImageProviderName;
+  model: string | null;
+  label: string;
+  checkedAt: string;
+  detail?: string;
+}
+
+export function healthFromOutcome(cfg: ImageProviderConfig, outcome: ImageOutcome, now = new Date()): ImageHealth {
+  const base = { provider: cfg.name, model: cfg.model || null, label: cfg.label, checkedAt: now.toISOString() };
+  if (cfg.name === "none") return { ...base, ok: false, state: "none" };
+  if (outcome.ok) return { ...base, ok: true, state: "working" };
+  const state: ImageHealthState =
+    outcome.reason === "out_of_credit" ? "out_of_credit"
+    : outcome.reason === "auth" ? "auth"
+    : outcome.reason === "rate_limited" || outcome.reason === "loading" ? "busy"
+    : outcome.reason === "no_provider" ? "none"
+    : "failing";
+  // "busy" still counts as ok: the key answered, it only asked us to wait.
+  return { ...base, ok: state === "busy", state, detail: outcome.detail?.slice(0, 200) };
+}
+
+/** The smallest real call: one 256x256 image of a fixed prompt. */
+export async function probeImageProvider(): Promise<ImageHealth> {
+  const cfg = resolveImageProvider();
+  if (cfg.name === "none") return healthFromOutcome(cfg, { ok: false, reason: "no_provider" });
+  const outcome = await generateImage({ prompt: "a plain white ceramic cup on a grey table", width: 256, height: 256, seed: 1 });
+  return healthFromOutcome(cfg, outcome);
 }

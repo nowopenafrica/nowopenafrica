@@ -1,14 +1,15 @@
 // NowOpen Studio — AI Video Model router.
 //
-// The AI Creative Director hands its finished brief to the best FREE text-to-
-// video model available, ranked by how close each model's realism, motion and
-// control get to Seedance 2.0 / 2.5 (ByteDance's flagship, closed-source and
-// paid). Every model below is free to use, and the selection is deterministic
-// so the same brief + settings always pick the same engine.
+// The AI Creative Director hands its finished brief to the top-ranked
+// OPEN-WEIGHT text-to-video model. Open weights are free to download; they are
+// not free to run. Every hosted route to these models is billed per clip, so
+// nothing here may be described to a business owner as "free" (corrected
+// 2026-11-30, Stage 0 of the AI generation engine).
 //
-// Seedance 2.0/2.5 is the quality bar (Elo ~1268 T2V, native audio, top-tier
-// control). No free model matches it outright — the closest is Alibaba's
-// open-source Wan 2.2 (VBench ~84.7%, Apache 2.0), which is what Auto picks.
+// `closeness` is an editorial ranking against Seedance 2.5, taken from public
+// benchmarks (VBench, arena Elo). It has never been measured on this platform,
+// so it orders the list but is not shown to people as a score. Measured
+// benchmarks arrive with the model registry (Stage 8).
 
 export type VideoModelRes = '480p' | '720p' | '1080p';
 
@@ -21,12 +22,12 @@ export interface VideoModelMeta {
   maxRes: VideoModelRes;
   maxSeconds: number;
   fps: number;
-  /** How close this model's output gets to Seedance 2.5, 0–100. */
+  /** Editorial ranking vs Seedance 2.5, 0–100. Orders the list; not shown as a score. */
   closeness: number;
   notes: string;
 }
 
-/** The closed-source quality bar every free model is ranked against. */
+/** The closed-source quality bar every open-weight model is ranked against. */
 export const SEEDANCE_REFERENCE: VideoModelMeta = {
   key: 'seedance-2.5',
   name: 'Seedance 2.5',
@@ -37,13 +38,12 @@ export const SEEDANCE_REFERENCE: VideoModelMeta = {
   maxSeconds: 30,
   fps: 30,
   closeness: 100,
-  notes: 'The bar. Elo ~1268 T2V with native audio and scene control — not free, so Auto never picks it.',
+  notes: 'The bar. Native audio and scene control. Closed-source and paid, so Auto never picks it.',
 };
 
 /**
- * Free / open-source video models, ordered closest-to-Seedance first. Auto
- * selection always lands on the top entry — today that is Wan 2.2, the
- * open-source VBench leader and the closest free model to Seedance 2.5.
+ * Open-weight video models, best-ranked first. Auto selection always lands on
+ * the top entry — today Wan 2.2, the open-source VBench leader.
  */
 export const VIDEO_MODELS: VideoModelMeta[] = [
   {
@@ -92,7 +92,7 @@ export const VIDEO_MODELS: VideoModelMeta[] = [
     maxSeconds: 10,
     fps: 24,
     closeness: 74,
-    notes: 'Fastest free model — great for iterating on hooks. Runs on 8–12GB GPUs, so it is the budget pick.',
+    notes: 'Fastest open-weight model — great for iterating on hooks. Runs on 8–12GB GPUs, so it is the budget pick.',
   },
   {
     key: 'mochi-1',
@@ -117,11 +117,11 @@ export const modelLabel = (key: string): string =>
   modelMeta(key) ? `${modelMeta(key)!.name} (${modelMeta(key)!.maker})` : key || 'Auto';
 
 export interface ModelSelection {
-  /** The free model Auto chose. */
+  /** The open-weight model Auto chose. */
   pick: VideoModelMeta;
-  /** Every free model that supports the target resolution, best first. */
+  /** Every open-weight model, best first. */
   ranked: VideoModelMeta[];
-  /** True when no free model reaches the requested resolution — we take the highest available. */
+  /** True when the pick does not reach the requested resolution natively, so clips are upscaled. */
   upscaled: boolean;
   /** Human-readable why, for the director pack and UI. */
   reason: string;
@@ -132,11 +132,11 @@ function resIndex(m: VideoModelMeta): number {
 }
 
 /**
- * Auto-select the best free video model for the current render settings.
- * Deterministic: the pick is ALWAYS the free model closest to Seedance 2.5
+ * Auto-select the top-ranked open-weight video model for the current render settings.
+ * Deterministic: the pick is ALWAYS the highest-ranked entry
  * (highest closeness — today Wan 2.2, the open-source VBench leader). The
  * requested resolution/length become part of the why, not a disqualifier:
- * free models cap at 1080p, so higher targets are upscaled on render and long
+ * open-weight models cap at 1080p, so higher targets are upscaled on render and long
  * reels are stitched from the model's per-clip limit.
  */
 export function autoSelectVideoModel(opts: { quality?: string; length?: number } = {}): ModelSelection {
@@ -151,18 +151,18 @@ export function autoSelectVideoModel(opts: { quality?: string; length?: number }
   const upscaled = resIndex(pick) < wantedIdx;
   const hdAlt = ranked.find((m) => resIndex(m) >= wantedIdx);
   const altNote = hdAlt && hdAlt.key !== pick.key
-    ? ` Need native ${wanted}? Switch to ${hdAlt.name} (${hdAlt.maker}) — slightly further from Seedance at ${hdAlt.closeness}/100, but it renders ${wanted} out of the box.`
+    ? ` Need native ${wanted}? Switch to ${hdAlt.name} (${hdAlt.maker}), which renders ${wanted} out of the box.`
     : '';
   const clipNote = opts.length && opts.length > pick.maxSeconds
-    ? ` (${pick.maxSeconds}s clips stitched into the ${opts.length}s reel — no free model generates long single takes)`
+    ? ` (${pick.maxSeconds}s clips stitched into the ${opts.length}s reel; no open-weight model generates long single takes)`
     : '';
   const resNote = upscaled
-    ? ` — no free model reaches ${opts.quality ?? '4K'} natively, so ${pick.maxRes} clips are upscaled on render`
+    ? `; ${pick.name} does not reach ${opts.quality ?? '4K'} natively, so ${pick.maxRes} clips are upscaled on render`
     : '';
 
-  const reason = `Auto chose ${pick.name} by ${pick.maker} — the best free model closest to Seedance 2.5. ` +
-    `${pick.license}, ${pick.maxRes}@${pick.fps}fps, up to ${pick.maxSeconds}s per clip${clipNote}. ` +
-    `Seedance-closeness ${pick.closeness}/100${resNote}.${altNote}`;
+  const reason = `Auto chose ${pick.name} by ${pick.maker}, the top-ranked open-weight video model. ` +
+    `${pick.license}, ${pick.maxRes}@${pick.fps}fps, up to ${pick.maxSeconds}s per clip${clipNote}${resNote}. ` +
+    `Open weights are free to download; generating through a hosted provider is billed per clip.${altNote}`;
 
   return { pick, ranked, upscaled, reason };
 }

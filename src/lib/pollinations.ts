@@ -21,6 +21,7 @@
 // `fetchAiImage` is guarded so importing this module never needs a real
 // browser or network.
 
+import { generationAuthHeader } from './generationAuth';
 import type { DirectorScene } from './creativeDirector';
 import { renderSeed } from './renderVideo';
 import type { RenderAspect } from './renderVideo';
@@ -126,12 +127,12 @@ export async function fetchAiImage(opts: AiImageFetchOptions): Promise<string | 
   // jsdom) we skip the network entirely so tests stay hermetic.
   if (typeof fetch === 'undefined' || typeof URL.createObjectURL !== 'function') return null;
   try {
+    // Signed-in only: the function refuses anyone else.
+    const auth = await generationAuthHeader();
+    if (!auth) return null;
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-image`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify({
         prompt: opts.prompt,
         width: opts.width,
