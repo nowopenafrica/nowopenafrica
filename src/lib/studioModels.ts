@@ -12,85 +12,79 @@
 // says out loud — anything else would be a lie of omission.
 
 import { generationAuthHeader } from './generationAuth';
+import { supabase } from './supabase';
 
 export type GenerateKind = 'image' | 'video';
 
+/**
+ * One model Studio can offer, read from the `ai_models` registry.
+ *
+ * Until Stage 1 (2026-11-30) this was a hardcoded list of seven ids, two of
+ * which (Cloudflare SDXL) the provider had already retired. The registry lists
+ * only models whose test generation passed and that an admin switched on, so
+ * nothing offered here is a name without an endpoint behind it.
+ */
 export interface StudioModel {
-  /** "hf:owner/name" or "replicate:owner/name" — the provider prefix is parsed server-side. */
+  /** Registry id, e.g. "fal:fal-ai/flux/schnell". */
   id: string;
   label: string;
   kind: GenerateKind;
-  /**
-   * What it costs to CALL, not what the weights cost.
-   *
-   * 'free'  — a real free allowance, no card. Only Workers AI today.
-   * 'free-tier' — open weights on a host with limited free credits that run
-   *   out, and models that may be gated. Works, until it doesn't.
-   * 'paid'  — billed per image.
-   *
-   * The old two-way split called every Hugging Face model "free", which is the
-   * claim that leaves someone wondering why generation stopped working.
-   */
-  tier: 'free' | 'free-tier' | 'paid';
+  /** free = a provider's free allowance; standard/premium = paid by the provider call. */
+  tier: 'free' | 'standard' | 'premium';
+  dailyLimit: number;
   /** Shown under the dropdown so the cost is never a surprise. */
   note: string;
-  /** Which secret the platform would need for this to work without a personal key. */
-  needs: 'CLOUDFLARE_API_TOKEN' | 'HUGGINGFACE_API_KEY' | 'REPLICATE_API_TOKEN';
 }
 
-// Kept deliberately short. A long list of ids that may or may not be live is
-// worse than a few that are, plus the Custom option for anything else.
-export const STUDIO_MODELS: StudioModel[] = [
-  {
-    id: 'cf:@cf/black-forest-labs/flux-1-schnell',
-    label: 'FLUX.1 schnell',
-    kind: 'image', tier: 'free',
-    note: 'Free daily allowance, no card, no cold start. The best free option — the default.',
-    needs: 'CLOUDFLARE_API_TOKEN',
-  },
-  {
-    id: 'cf:@cf/stabilityai/stable-diffusion-xl-base-1.0',
-    label: 'SDXL 1.0',
-    kind: 'image', tier: 'free',
-    note: 'Also on the free allowance. Softer than FLUX — good for backgrounds.',
-    needs: 'CLOUDFLARE_API_TOKEN',
-  },
-  {
-    id: 'hf:stabilityai/stable-diffusion-3-medium-diffusers',
-    label: 'Stable Diffusion 3 Medium',
-    kind: 'image', tier: 'free-tier',
-    note: 'Open weights on Hugging Face credits. Good all-rounder; cold starts on first use.',
-    needs: 'HUGGINGFACE_API_KEY',
-  },
-  {
-    id: 'hf:stabilityai/sdxl-turbo',
-    label: 'SDXL Turbo',
-    kind: 'image', tier: 'free-tier',
-    note: 'Fastest of the Hugging Face set. Lower detail, good for backgrounds.',
-    needs: 'HUGGINGFACE_API_KEY',
-  },
-  {
-    id: 'hf:black-forest-labs/FLUX.1-dev',
-    label: 'FLUX.1 dev',
-    kind: 'image', tier: 'free-tier',
-    note: 'Highest quality on Hugging Face, and the slowest. Often gated — may need a licence accepted.',
-    needs: 'HUGGINGFACE_API_KEY',
-  },
-  {
-    id: 'replicate:black-forest-labs/flux-schnell',
-    label: 'FLUX schnell',
-    kind: 'image', tier: 'paid',
-    note: 'About $0.003 an image. Fast, no cold start.',
-    needs: 'REPLICATE_API_TOKEN',
-  },
-  {
-    id: 'replicate:black-forest-labs/flux-dev',
-    label: 'FLUX dev',
-    kind: 'image', tier: 'paid',
-    note: 'About $0.025 an image. The best quality here.',
-    needs: 'REPLICATE_API_TOKEN',
-  },
-];
+interface ModelRegistryRow {
+  id: string;
+  label: string;
+  developer: string | null;
+  modality: string;
+  access_tier: 'free' | 'standard' | 'premium';
+  daily_limit_per_user: number;
+  classification: string;
+  sort: number;
+}
+
+export function noteForModel(row: Pick<ModelRegistryRow, 'developer' | 'access_tier' | 'daily_limit_per_user'>): string {
+  const by = row.developer ? `By ${row.developer}. ` : '';
+  if (row.access_tier === 'free') {
+    return `${by}Runs on a provider's free daily allowance, shared by everyone. Up to ${row.daily_limit_per_user} a day each.`;
+  }
+  return `${by}A paid model. Included while AI generation is in preview: up to ${row.daily_limit_per_user} a day each.`;
+}
+
+const TIER_RANK = { free: 0, standard: 1, premium: 2 } as const;
+
+/** Map registry rows to Studio models: images only, free first, then by sort. */
+export function toStudioModels(rows: ModelRegistryRow[]): StudioModel[] {
+  return rows
+    .filter((r) => r.modality === 'image')
+    .sort((a, b) => TIER_RANK[a.access_tier] - TIER_RANK[b.access_tier] || a.sort - b.sort)
+    .map((r) => ({
+      id: r.id,
+      label: r.label,
+      kind: 'image' as const,
+      tier: r.access_tier,
+      dailyLimit: r.daily_limit_per_user,
+      note: noteForModel(r),
+    }));
+}
+
+/**
+ * The active image models. RLS lets anyone read active rows, so this works
+ * before sign-in. Empty on error: an empty list is shown as "nothing is
+ * switched on yet", never as a made-up default.
+ */
+export async function fetchStudioModels(): Promise<StudioModel[]> {
+  const { data, error } = await supabase
+    .from('ai_models')
+    .select('id, label, developer, modality, access_tier, daily_limit_per_user, classification, sort')
+    .eq('lifecycle', 'active');
+  if (error) return [];
+  return toStudioModels((data ?? []) as ModelRegistryRow[]);
+}
 
 export const CUSTOM_MODEL_ID = '__custom__';
 
@@ -110,10 +104,14 @@ export type GenerateReason =
   /** The provider account has no balance left (HTTP 402). */
   | 'out_of_credit'
   /** Nobody is signed in; the function only serves signed-in people. */
-  | 'auth_required';
+  | 'auth_required'
+  /** This person used today's allowance for the model (preview limit). */
+  | 'daily_limit'
+  /** The named model is not active (or not in the catalogue). */
+  | 'model_unavailable';
 
 export type GenerateResult =
-  | { ok: true; dataUrl: string; provider: string; model: string }
+  | { ok: true; dataUrl: string; provider: string; model: string; jobId?: string; modelLabel?: string }
   | { ok: false; reason: GenerateReason; detail?: string };
 
 export async function generateMedia(req: GenerateRequest): Promise<GenerateResult> {
@@ -136,13 +134,16 @@ export async function generateMedia(req: GenerateRequest): Promise<GenerateResul
 }
 
 /** Plain-language explanation of a failure, for the panel. */
-export function generateMessage(reason: GenerateReason, model: StudioModel | null, hasOwnKey: boolean): string {
+export function generateMessage(reason: GenerateReason, model: StudioModel | null, hasOwnKey: boolean, detail?: string): string {
   if (reason === 'no_provider') {
-    const secret = model?.needs ?? 'an API key';
     return hasOwnKey
       ? 'That key was not accepted for this model. Check it matches the provider.'
-      : `This model needs ${secret} on the server, or your own key below.`;
+      : 'No AI model is switched on yet. Designed graphics still work.';
   }
+  if (reason === 'daily_limit') {
+    return detail || `You have used today's ${model?.label ?? 'AI'} allowance. Try again tomorrow, or pick another model.`;
+  }
+  if (reason === 'model_unavailable') return detail || 'That model is not available right now. Pick another one.';
   if (reason === 'auth_required') return 'Sign in to generate images and clips.';
   if (reason === 'out_of_credit') {
     return hasOwnKey

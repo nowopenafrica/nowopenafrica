@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Sparkles, Loader2, KeyRound, ChevronDown, Image as ImageIcon, Video as VideoIcon, AlertCircle, CheckCircle2 } from 'lucide-react';
 import {
-  STUDIO_MODELS, CUSTOM_MODEL_ID, generateMedia, generateMessage,
+  fetchStudioModels, CUSTOM_MODEL_ID, generateMedia, generateMessage,
   fetchProviderStatus, providerStatusMessage,
   type StudioModel, type GenerateKind, type ProviderStatus,
 } from '../../lib/studioModels';
@@ -26,7 +26,9 @@ export default function GeneratePanel({
   height: number;
 }) {
   const [prompt, setPrompt] = useState(defaultPrompt ?? '');
-  const [modelId, setModelId] = useState(STUDIO_MODELS[0].id);
+  // The registry's active models; null while loading.
+  const [models, setModels] = useState<StudioModel[] | null>(null);
+  const [modelId, setModelId] = useState('');
   const [customId, setCustomId] = useState('');
   const [ownKey, setOwnKey] = useState('');
   const [showKey, setShowKey] = useState(false);
@@ -45,9 +47,20 @@ export default function GeneratePanel({
     return () => ac.abort();
   }, []);
 
+  useEffect(() => {
+    let live = true;
+    fetchStudioModels().then((list) => {
+      if (!live) return;
+      setModels(list);
+      // Nothing active: start on Custom, which works with a personal key.
+      setModelId((cur) => cur || (list[0]?.id ?? CUSTOM_MODEL_ID));
+    });
+    return () => { live = false; };
+  }, []);
+
   const selected: StudioModel | null = useMemo(
-    () => STUDIO_MODELS.find((m) => m.id === modelId) ?? null,
-    [modelId],
+    () => models?.find((m) => m.id === modelId) ?? null,
+    [models, modelId],
   );
   const isCustom = modelId === CUSTOM_MODEL_ID;
   const kind: GenerateKind = isCustom
@@ -73,21 +86,19 @@ export default function GeneratePanel({
       });
       if (out.ok) {
         onGenerated(out.dataUrl, kind);
-        setStatus(`Added — ${out.model}`);
+        setStatus(`Added — ${out.modelLabel ?? out.model}`);
       } else {
-        setStatus(generateMessage(out.reason, selected, Boolean(ownKey.trim())));
+        setStatus(generateMessage(out.reason, selected, Boolean(ownKey.trim()), out.detail));
       }
     } finally {
       setBusy(false);
     }
   };
 
-  // Three groups, not two. The middle one exists because "free" was doing two
-  // jobs: a real free allowance, and open weights on credits that run out.
-  // Someone choosing between them deserves to know which they are getting.
-  const free = STUDIO_MODELS.filter((m) => m.tier === 'free');
-  const freeTier = STUDIO_MODELS.filter((m) => m.tier === 'free-tier');
-  const paid = STUDIO_MODELS.filter((m) => m.tier === 'paid');
+  // Two groups: a provider's genuine free allowance, and paid models NowOpen
+  // covers while generation is in preview. "Free" is used for the first only.
+  const free = (models ?? []).filter((m) => m.tier === 'free');
+  const paid = (models ?? []).filter((m) => m.tier !== 'free');
 
   return (
     <div className="rounded-xl border border-purple-200 dark:border-purple-800/60 bg-purple-50/50 dark:bg-purple-900/10 p-3">
@@ -131,16 +142,18 @@ export default function GeneratePanel({
             onChange={(e) => { setModelId(e.target.value); setStatus(null); }}
             className="w-full appearance-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 pl-2.5 pr-7 min-h-[44px] text-xs font-medium text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
-            <optgroup label="Free — no card, daily allowance">
-              {free.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </optgroup>
-            <optgroup label="Free credits — open weights, limited">
-              {freeTier.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </optgroup>
-            <optgroup label="Paid — needs a Replicate key">
-              {paid.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </optgroup>
-            <optgroup label="Anything else">
+            {models === null && <option value="">Loading models…</option>}
+            {free.length > 0 && (
+              <optgroup label="Free daily allowance">
+                {free.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </optgroup>
+            )}
+            {paid.length > 0 && (
+              <optgroup label="Included while in preview">
+                {paid.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </optgroup>
+            )}
+            <optgroup label="With your own key">
               <option value={CUSTOM_MODEL_ID}>Custom model id…</option>
             </optgroup>
           </select>
@@ -162,15 +175,17 @@ export default function GeneratePanel({
         <input
           value={customId}
           onChange={(e) => setCustomId(e.target.value)}
-          placeholder="replicate:owner/model-name  or  hf:owner/model-name"
+          placeholder="fal:owner/model-name  or  replicate:owner/model-name"
           className="mt-2 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 min-h-[44px] text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
         />
       )}
 
       <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400">
         {isCustom
-          ? 'Any Hugging Face or Replicate model. Video models run on Replicate and take a few minutes.'
-          : selected?.note}
+          ? 'Any fal.ai, Replicate or Hugging Face model, paid with your own key below.'
+          : models !== null && models.length === 0
+            ? 'No platform model is switched on yet. You can still use your own key with a custom model.'
+            : selected?.note}
       </p>
 
       <button
@@ -194,7 +209,7 @@ export default function GeneratePanel({
             autoComplete="off"
             value={ownKey}
             onChange={(e) => setOwnKey(e.target.value)}
-            placeholder={selected?.needs === 'REPLICATE_API_TOKEN' ? 'r8_…' : 'hf_…'}
+            placeholder="Your provider key"
             className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 pl-2.5 pr-11 min-h-[44px] text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
           {/* A mistyped API key fails with a bare 401, so being able to read
