@@ -4,7 +4,7 @@ import { AlertTriangle, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
 import { formatLagos } from '../../lib/brandSocial';
-import { engagementRate, platformReportsNothing, summarise, type PostMetric } from '../../lib/contentCommandCentre';
+import { engagementRate, platformReportsNothing, summarise, topPosts, type PostMetric } from '../../lib/contentCommandCentre';
 
 /**
  * Performance — what Facebook and Instagram actually report for NowOpen Africa's own posts,
@@ -74,7 +74,7 @@ export default function CommandCentrePerformance() {
     : (r.media_type ?? 'Post');
   const groups = useMemo(() => summarise(mine, keyOf), [mine, groupBy]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = useMemo(() => summarise(mine, () => 'all')[0], [mine]);
-  const top = useMemo(() => [...mine].filter((r) => (r.reach ?? 0) > 0).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0)).slice(0, 10), [mine]);
+  const top = useMemo(() => topPosts(mine, 10), [mine]);
 
   if (loading) return <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 p-6"><Loader2 className="animate-spin" size={16} /> Loading performance…</div>;
   if (err) return (
@@ -115,8 +115,8 @@ export default function CommandCentrePerformance() {
       )}
 
       {total && (
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-          {[['Posts', n0(total.posts)], ['Average reach', n0(total.avgReach)], ['Best reach', n0(total.bestReach)],
+        <div className="grid grid-cols-2 sm:grid-cols-7 gap-2">
+          {[['Posts', n0(total.posts)], ['Average reach', n0(total.avgReach)], ['Best reach', n0(total.bestReach)], ['Views', n0(total.views)],
             ['Likes', n0(total.likes)], ['Shares', n0(total.shares)], ['Saves', n0(total.saves)]].map(([l, v]) => (
             <div key={l} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
               <div className="text-xs text-gray-500 dark:text-gray-400">{l}</div>
@@ -129,14 +129,14 @@ export default function CommandCentrePerformance() {
       <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 dark:bg-gray-800 text-left text-xs text-gray-600 dark:text-gray-300">
-            <tr>{['', 'Posts', 'With reach', 'Avg reach', 'Best', 'Likes', 'Comments', 'Shares', 'Saves', 'Engagement'].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr>
+            <tr>{['', 'Posts', 'With reach', 'Avg reach', 'Best', 'Views', 'Likes', 'Comments', 'Shares', 'Saves', 'Engagement'].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr>
           </thead>
           <tbody>
             {groups.map((g) => (
               <tr key={g.key} className="border-t border-gray-100 dark:border-gray-800 text-gray-800 dark:text-gray-100">
                 <td className="px-3 py-2 font-semibold">{g.key}</td>
                 <td className="px-3 py-2">{g.posts}</td><td className="px-3 py-2">{g.withReach}</td>
-                <td className="px-3 py-2">{n0(g.avgReach)}</td><td className="px-3 py-2">{n0(g.bestReach)}</td>
+                <td className="px-3 py-2">{n0(g.avgReach)}</td><td className="px-3 py-2">{n0(g.bestReach)}</td><td className="px-3 py-2">{n0(g.views)}</td>
                 <td className="px-3 py-2">{g.likes}</td><td className="px-3 py-2">{g.comments}</td>
                 <td className="px-3 py-2">{g.shares}</td><td className="px-3 py-2">{g.saves}</td>
                 <td className="px-3 py-2">{pct(g.engagement)}</td>
@@ -151,8 +151,8 @@ export default function CommandCentrePerformance() {
       </p>
 
       <section>
-        <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Top posts by reach</h3>
-        {top.length === 0 ? <p className="text-sm text-gray-600 dark:text-gray-300">No post on this platform has a reach figure yet.</p> : (
+        <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Top posts {platform === 'facebook' ? 'by views' : 'by reach'}</h3>
+        {top.length === 0 ? <p className="text-sm text-gray-600 dark:text-gray-300">No post on this platform has reach or views yet.</p> : (
           <ol className="space-y-2">
             {top.map((r) => (
               <li key={r.id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 text-sm">

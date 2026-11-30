@@ -97,7 +97,7 @@ describe('dayLabel', () => {
   });
 });
 
-import { engagementRate, platformReportsNothing, summarise, type PostMetric } from './contentCommandCentre';
+import { engagementRate, platformReportsNothing, summarise, topPosts, type PostMetric } from './contentCommandCentre';
 
 const pm = (o: Partial<PostMetric> & { k?: string }): PostMetric & { k: string } => ({
   platform: 'instagram', reach: null, views: null, likes: null, comments: null, shares: null, saves: null, clicks: null, k: 'a', ...o,
@@ -131,5 +131,17 @@ describe('performance', () => {
     expect(platformReportsNothing([pm({ platform: 'facebook', reach: 0 }), pm({ platform: 'facebook' })], 'facebook')).toBe(true);
     expect(platformReportsNothing([pm({ platform: 'facebook', reach: 0, likes: 1 })], 'facebook')).toBe(false);
     expect(platformReportsNothing([pm({ platform: 'instagram', reach: 5 })], 'facebook')).toBe(false);
+  });
+});
+
+describe('views and top posts', () => {
+  it('sums views per group even when reach is missing (Facebook)', () => {
+    const s = summarise([pm({ k: 'fb', platform: 'facebook', reach: 0, views: 17 }), pm({ k: 'fb', platform: 'facebook', views: 3 })], (r) => r.k);
+    expect(s[0].views).toBe(20);
+    expect(s[0].avgReach).toBeNull();
+  });
+  it('ranks by reach, then by views, and drops posts with neither', () => {
+    const rows = [pm({ k: 'a', reach: 0, views: 9 }), pm({ k: 'b', reach: 5, views: 1 }), pm({ k: 'c', views: 0 }), pm({ k: 'd', reach: 0, views: 12 })];
+    expect(topPosts(rows).map((r) => r.k)).toEqual(['b', 'd', 'a']);
   });
 });

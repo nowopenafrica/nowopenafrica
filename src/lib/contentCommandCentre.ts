@@ -124,7 +124,7 @@ export function engagementRate(m: PostMetric): number | null {
 
 export interface GroupSummary {
   key: string; posts: number; withReach: number; avgReach: number | null; bestReach: number | null;
-  likes: number; comments: number; shares: number; saves: number; engagement: number | null;
+  views: number; likes: number; comments: number; shares: number; saves: number; engagement: number | null;
 }
 
 /**
@@ -148,7 +148,7 @@ export function summarise<T extends PostMetric>(rows: T[], keyOf: (r: T) => stri
       key, posts: list.length, withReach: reached.length,
       avgReach: reached.length ? reachTotal / reached.length : null,
       bestReach: reached.length ? Math.max(...reached.map((r) => r.reach as number)) : null,
-      likes: sum((r) => r.likes), comments: sum((r) => r.comments), shares: sum((r) => r.shares), saves: sum((r) => r.saves),
+      views: sum((r) => r.views), likes: sum((r) => r.likes), comments: sum((r) => r.comments), shares: sum((r) => r.shares), saves: sum((r) => r.saves),
       engagement: reachTotal > 0 ? actsOnReached / reachTotal : null,
     });
   }
@@ -159,4 +159,11 @@ export function summarise<T extends PostMetric>(rows: T[], keyOf: (r: T) => stri
 export function platformReportsNothing<T extends PostMetric>(rows: T[], platform: PostMetric['platform']): boolean {
   const list = rows.filter((r) => r.platform === platform);
   return list.length > 0 && list.every((r) => !r.reach && !r.views && !r.likes && !r.comments);
+}
+
+/** Best first: by reach where a platform reports it, otherwise by views. Posts with neither are left out. */
+export function topPosts<T extends PostMetric>(rows: T[], n = 10): T[] {
+  return rows.filter((r) => (r.reach ?? 0) > 0 || (r.views ?? 0) > 0)
+    .sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0) || (b.views ?? 0) - (a.views ?? 0))
+    .slice(0, n);
 }
