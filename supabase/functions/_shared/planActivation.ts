@@ -7,6 +7,7 @@
 // the plan columns on `users` (a DB trigger freezes them for everyone else).
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { planGrantRefusal } from "./payments/rules.ts";
 
 export interface PaidIntent {
   kind?: string | null;
@@ -16,7 +17,12 @@ export interface PaidIntent {
   currency?: string | null;
   user_id?: string | null;
   reference?: string | null;
+  /** 'server' when payment-checkout / initialize-transaction priced it. */
+  price_source?: string | null;
+  /** The verified charge's domain: "live" money or "test" money. */
+  provider_domain?: string | null;
 }
+
 
 // Only these two kinds represent an account subscription. ai_addon / module /
 // ad_boost / *_booking are one-off purchases and never change the plan.
@@ -30,6 +36,12 @@ export async function activatePlanFromIntent(
   const kind = intent.kind ?? "";
   if (kind !== BUSINESS_KIND && kind !== CREATIVE_KIND) return; // not a plan
   if (!intent.user_id || !intent.item_id) return; // anonymous or malformed — nothing to grant
+
+  const refusal = planGrantRefusal(intent, Deno.env.get("PAYMENTS_GRANT_TEST_CHARGES") === "1");
+  if (refusal) {
+    console.warn(`plan not granted for ${intent.reference}: ${refusal}`);
+    return;
+  }
 
   const isCreative = kind === CREATIVE_KIND;
   const tier = intent.item_id;

@@ -77,6 +77,114 @@ export async function launchPaystackCheckout(opts: PaystackChargeOptions): Promi
   });
 }
 
+export interface ResumeCheckoutOptions {
+  /** From payment-checkout: Paystack's access code for an order NowOpen priced. */
+  accessCode: string;
+  onSuccess: () => void;
+  onCancel: () => void;
+  onError?: (err: unknown) => void;
+}
+
+/** Opens Paystack's popup for a transaction the server already initialised,
+ * so the browser never states an amount (InlineJS v2 resumeTransaction). */
+export async function resumePaystackCheckout(opts: ResumeCheckoutOptions): Promise<void> {
+  await loadPaystackScript();
+  const PaystackPop = (window as any).PaystackPop;
+  const popup = new PaystackPop();
+  popup.resumeTransaction(opts.accessCode, {
+    onSuccess: () => opts.onSuccess(),
+    onCancel: opts.onCancel,
+    onError: (err: unknown) => (opts.onError ?? opts.onCancel)(err),
+  });
+}
+
+// ── Server-priced checkout (payment-checkout edge function) ─────────────────
+
+export interface CheckoutProduct {
+  kind: string;
+  itemId?: string | null;
+  cycle?: 'monthly' | 'annual' | null;
+  days?: number | null;
+}
+
+export interface OfferedGateway {
+  code: string;
+  name: string;
+  methods: string[];
+  local: boolean;
+  testMode: boolean;
+}
+
+export interface CheckoutQuote {
+  title: string;
+  note: string;
+  usd: number;
+  currency: string;
+  amountMinor: number;
+  amountMajor: number;
+  fxRate: number | null;
+  fxSource: string | null;
+  providers: OfferedGateway[];
+}
+
+export interface StartedCheckout {
+  reference: string;
+  provider: string;
+  currency: string;
+  amountMajor: number;
+  title: string;
+  checkoutUrl?: string;
+  accessCode?: string;
+  testMode: boolean;
+}
+
+async function callCheckout<T>(body: Record<string, unknown>, accessToken?: string | null): Promise<T> {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const response = await fetch(`${supabaseUrl}/functions/v1/payment-checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken || supabaseAnonKey}`, apikey: supabaseAnonKey },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error || `Checkout failed (${response.status})`);
+  return data as T;
+}
+
+export function quoteCheckout(product: CheckoutProduct, currency: string, country: string | null): Promise<CheckoutQuote> {
+  return callCheckout<CheckoutQuote>({ action: 'quote', ...product, currency, country });
+}
+
+export function startCheckout(
+  product: CheckoutProduct,
+  opts: { currency: string; country: string | null; provider: string; email: string; name?: string | null; callbackUrl?: string },
+  accessToken?: string | null,
+): Promise<StartedCheckout> {
+  return callCheckout<StartedCheckout>({ action: 'start', ...product, ...opts }, accessToken);
+}
+
+const TZ_COUNTRY: Record<string, string> = {
+  'Africa/Lagos': 'NG', 'Africa/Accra': 'GH', 'Africa/Nairobi': 'KE', 'Africa/Johannesburg': 'ZA',
+  'Africa/Kampala': 'UG', 'Africa/Dar_es_Salaam': 'TZ', 'Africa/Kigali': 'RW', 'Africa/Lusaka': 'ZM',
+  'Africa/Abidjan': 'CI', 'Africa/Dakar': 'SN', 'Africa/Douala': 'CM', 'Africa/Cairo': 'EG',
+  'Europe/London': 'GB', 'America/New_York': 'US', 'America/Chicago': 'US', 'America/Los_Angeles': 'US', 'America/Toronto': 'CA',
+};
+
+/** The buyer's likely country, used only to put local gateways first. */
+export function detectCountry(): string | null {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (TZ_COUNTRY[tz]) return TZ_COUNTRY[tz];
+  } catch { /* fall through */ }
+  const region = (typeof navigator !== 'undefined' ? navigator.language : '').split('-')[1];
+  return region && /^[A-Za-z]{2}$/.test(region) ? region.toUpperCase() : null;
+}
+
+export const METHOD_LABELS: Record<string, string> = {
+  card: 'Card', bank_transfer: 'Bank transfer', ussd: 'USSD', mobile_money: 'Mobile money',
+  bank: 'Bank', paypal: 'PayPal', wallet: 'Wallet',
+};
+
 export function makeReference(kind: string): string {
   return `nowopen-${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -84,6 +192,8 @@ export function makeReference(kind: string): string {
 export interface VerifyPaymentResult {
   verified: boolean;
   message: string;
+  /** True when the charge was test money: confirmed, but nothing is activated. */
+  testMode?: boolean;
 }
 
 /** Server-side confirmation that a Paystack charge actually succeeded — the

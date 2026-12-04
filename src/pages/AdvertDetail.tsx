@@ -743,6 +743,7 @@ export default function AdvertDetail() {
             title: `${advert.title} — ${effectiveDays}-day campaign starting ${new Date(startDate).toLocaleDateString()}`,
             amountUsd: totalPrice,
             amountNote: `for ${effectiveDays} days`,
+            days: effectiveDays,
           }}
           onClose={() => setCheckoutOpen(false)}
         />

@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
 import { activatePlanFromIntent } from "../_shared/planActivation.ts";
 import { fulfilNocPurchase } from "../_shared/nocFulfil.ts";
+import { ADAPTERS } from "../_shared/payments/registry.ts";
 
 
 
@@ -57,12 +58,22 @@ Deno.serve(async (req: Request) => {
 
     const { data: intent, error: intentError } = await supabase
       .from("payment_intents")
-      .select("id, amount_local, currency, status, kind, item_id, item_title, amount_usd, user_id")
+      .select("id, amount_local, currency, status, kind, item_id, item_title, amount_usd, user_id, provider, price_source, provider_domain")
       .eq("reference", reference)
       .maybeSingle();
 
     if (intentError || !intent) {
       return jsonResponse({ verified: false, message: "Unknown payment reference." }, 404);
+    }
+
+    /*
+     * Gateways other than Paystack verify through their own adapter. None is
+     * registered yet (2026-12-04); until one is, such an intent is refused
+     * here rather than checked against Paystack, which never saw it.
+     */
+    if (intent.provider && intent.provider !== "paystack") {
+      const adapter = ADAPTERS[intent.provider];
+      if (!adapter) return jsonResponse({ verified: false, message: "This payment method can't be confirmed yet. Contact support with your reference." }, 501);
     }
 
     /*
@@ -125,14 +136,22 @@ Deno.serve(async (req: Request) => {
     const currencyMatches = String(tx.currency).toUpperCase() === String(intent.currency).toUpperCase();
 
     if (tx.status === "success" && amountMatches && currencyMatches) {
+      const domain = tx.domain === "live" || tx.domain === "test" ? tx.domain : null;
       await supabase.from("payment_intents").update({
         status: "paid",
         updated_at: new Date().toISOString(),
         verified_via: "client",
+        provider_domain: domain,
       }).eq("id", intent.id);
-      // If this was a plan subscription, grant it on the account now.
-      await activatePlanFromIntent(supabase, { ...intent, reference });
-      return jsonResponse({ verified: true, message: "Payment confirmed." });
+      // If this was a plan subscription, grant it on the account now. A test
+      // charge or a browser-priced row is confirmed but grants nothing (see
+      // planGrantRefusal).
+      await activatePlanFromIntent(supabase, { ...intent, reference, provider_domain: domain });
+      return jsonResponse({
+        verified: true,
+        testMode: domain === "test",
+        message: domain === "test" ? "Test payment confirmed. Test money does not activate a plan." : "Payment confirmed.",
+      });
     }
 
     if (tx.status === "success") {

@@ -59,7 +59,9 @@ describe('the webhook is secured', () => {
   it('returns 200 for events it cannot act on', () => {
     // Paystack retries non-2xx, and neither a missing reference nor an
     // unhandled event type will resolve itself on retry.
-    expect(webhook).toMatch(/if \(!reference\) return new Response\("ok", \{ status: 200 \}\)/);
+    // Since 2026-12-04 the delivery is logged as "ignored" first.
+    expect(webhook).toMatch(/if \(!reference\) \{\s*await finish\(logId, "ignored", "no reference"\);\s*return new Response\("ok", \{ status: 200 \}\);/);
+    expect(webhook).toMatch(/await finish\(logId, "ignored", "event not handled"\)/);
   });
 
   it('marks its own confirmations as coming from the webhook', () => {
