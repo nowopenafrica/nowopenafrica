@@ -3,6 +3,9 @@
 // into brand_social_post_metrics, then links each post to the Brand Social variant it came from.
 //
 // POST { action: "collect", days?: 1..90 (default 30), maxPosts?: per platform (default 150) }
+//   Also (5 Dec 2026, Growth Engine phase 1): reel retention (avg/total watch time, 3-second skip rate),
+//   follows + profile visits per feed post, and one brand_social_account_daily row per platform per
+//   Lagos day for the last `accountDays` (default 7) days.
 // POST { action: "probe" }  → which reads and insights the Meta token is allowed (no writes)
 // Caller: pg_cron with x-automation-key (fails closed without AUTOMATION_SECRET), or a signed-in admin.
 // Read-only towards Meta: it never posts, edits or deletes anything there.
@@ -129,6 +132,45 @@ async function collectFacebook(pageId: string, since: number, maxPosts: number, 
   return { rows, error: null as string | null, insightsOk, insightsErr };
 }
 
+const IG_BASE = ["reach", "saved", "shares", "total_interactions", "views"];
+const IG_REEL_EXTRA = ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate"];
+const IG_FEED_EXTRA = ["follows", "profile_visits"];
+/** Metrics Meta refused in this run, per product type, so we stop asking for them. */
+const refused = new Map<string, Set<string>>();
+
+/** Asks for every metric at once; when Meta rejects one by name, drops it and asks again. */
+export async function mediaInsights(id: string, kind: string, wanted: string[], token: string) {
+  const skip = refused.get(kind) ?? new Set<string>();
+  refused.set(kind, skip);
+  let metrics = wanted.filter((m) => !skip.has(m));
+  for (let attempt = 0; attempt < 6 && metrics.length; attempt++) {
+    const i = await graph(`/${id}/insights`, token, { metric: metrics.join(",") });
+    if (i.ok) return { ins: readInsights(i.body), error: null as string | null, code: 0 };
+    const msg = errText(i.body), code = Number(i.body?.error?.code);
+    if (code !== 100) return { ins: {}, error: msg, code };
+    const bad = metrics.filter((m) => msg.includes(m));
+    if (!bad.length) {
+      // Unnamed rejection: fall back to the base set once.
+      if (metrics.some((m) => !IG_BASE.includes(m))) { metrics.filter((m) => !IG_BASE.includes(m)).forEach((m) => skip.add(m)); metrics = metrics.filter((m) => IG_BASE.includes(m)); continue; }
+      if (metrics.includes("views")) { skip.add("views"); metrics = metrics.filter((m) => m !== "views"); continue; }
+      return { ins: {}, error: msg, code };
+    }
+    bad.forEach((m) => skip.add(m));
+    metrics = metrics.filter((m) => !bad.includes(m));
+  }
+  return { ins: {}, error: "No metric was accepted for this media.", code: 100 };
+}
+
+/** Runs fn over items, at most `limit` at a time, keeping order. */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) { const k = next++; out[k] = await fn(items[k]); }
+  }));
+  return out;
+}
+
 async function collectInstagram(igId: string, since: number, maxPosts: number, deadline: number) {
   if (!META_TOKEN) return { rows: [] as Row[], error: "META_PAGE_ACCESS_TOKEN is not set.", insightsOk: 0, insightsErr: 0 };
   const rows: Row[] = [];
@@ -136,47 +178,130 @@ async function collectInstagram(igId: string, since: number, maxPosts: number, d
   let params: Record<string, string> = {
     fields: "id,caption,timestamp,permalink,media_type,media_product_type,like_count,comments_count", limit: "50",
   };
-  let insightsOk = 0, insightsErr = 0, withViews = true, insightsBlocked: string | null = null;
-  outer: while (next && rows.length < maxPosts && Date.now() < deadline) {
+  let insightsOk = 0, insightsErr = 0, insightsBlocked: string | null = null;
+  const media: any[] = [];
+  outer: while (next && media.length < maxPosts && Date.now() < deadline) {
     const r = await graph(next, META_TOKEN, params);
     if (!r.ok) return { rows, error: `Instagram media: ${errText(r.body)}`, insightsOk, insightsErr };
     for (const m of r.body?.data ?? []) {
       if (Date.parse(m.timestamp) / 1000 < since) break outer;   // newest first: everything after is older
-      if (rows.length >= maxPosts || Date.now() > deadline) break outer;
-      let ins: Record<string, number> = {}, insErr: string | null = insightsBlocked;
-      if (!insightsBlocked) {
-        let i = await graph(`/${m.id}/insights`, META_TOKEN, { metric: withViews ? "reach,saved,shares,total_interactions,views" : "reach,saved,shares,total_interactions" });
-        if (!i.ok && withViews && Number(i.body?.error?.code) === 100) {   // older API: no "views" for this media
-          i = await graph(`/${m.id}/insights`, META_TOKEN, { metric: "reach,saved,shares,total_interactions" });
-          if (i.ok) withViews = false;
-        }
-        if (i.ok) { ins = readInsights(i.body); insightsOk++; }
-        else {
-          insErr = errText(i.body); insightsErr++;
-          if ([10, 200, 190].includes(Number(i.body?.error?.code))) insightsBlocked = insErr;
-        }
-      }
-      rows.push({
-        platform: "instagram", platform_post_id: m.id, permalink: m.permalink ?? null, posted_at: m.timestamp,
-        media_type: m.media_product_type === "REELS" ? "REEL" : m.media_type ?? null,
-        caption_head: (m.caption ?? "").slice(0, 300), fingerprint: fingerprint(m.caption),
-        reach: ins.reach ?? null, views: ins.views ?? null, likes: m.like_count ?? null, comments: m.comments_count ?? null,
-        shares: ins.shares ?? null, saves: ins.saved ?? null, clicks: null, insights_error: insErr,
-        raw: { insights: ins }, fetched_at: new Date().toISOString(),
-      });
+      if (media.length >= maxPosts) break outer;
+      media.push(m);
     }
     next = r.body?.paging?.next ?? null; params = {};
   }
+  const built = await mapLimit(media, 6, async (m) => {
+    const isReel = m.media_product_type === "REELS";
+    let ins: Record<string, number> = {}, insErr: string | null = insightsBlocked;
+    if (!insightsBlocked && Date.now() < deadline) {
+      const kind = isReel ? "REELS" : `FEED_${m.media_type}`;
+      const res = await mediaInsights(m.id, kind, [...IG_BASE, ...(isReel ? IG_REEL_EXTRA : IG_FEED_EXTRA)], META_TOKEN);
+      if (!res.error) { ins = res.ins; insightsOk++; }
+      else {
+        insErr = res.error; insightsErr++;
+        if ([10, 200, 190].includes(res.code)) insightsBlocked = insErr;
+      }
+    } else if (!insightsBlocked) insErr = "Not asked: the run ran out of time.";
+    const skipRaw = ins.reels_skip_rate;
+    return {
+      platform: "instagram", platform_post_id: m.id, permalink: m.permalink ?? null, posted_at: m.timestamp,
+      media_type: isReel ? "REEL" : m.media_type ?? null,
+      caption_head: (m.caption ?? "").slice(0, 300), fingerprint: fingerprint(m.caption),
+      reach: ins.reach ?? null, views: ins.views ?? null, likes: m.like_count ?? null, comments: m.comments_count ?? null,
+      shares: ins.shares ?? null, saves: ins.saved ?? null, clicks: null, insights_error: insErr,
+      avg_watch_ms: ins.ig_reels_avg_watch_time ?? null, total_watch_ms: ins.ig_reels_video_view_total_time ?? null,
+      // Meta reports the skip rate as a percentage (0-100); store a 0..1 share.
+      skip_rate: typeof skipRaw === "number" ? (skipRaw > 1 ? skipRaw / 100 : skipRaw) : null,
+      follows: ins.follows ?? null, profile_visits: ins.profile_visits ?? null,
+      raw: { insights: ins }, fetched_at: new Date().toISOString(),
+    } as Row;
+  });
+  rows.push(...built);
   return { rows, error: null as string | null, insightsOk, insightsErr };
 }
 
-async function collect(days: number, maxPosts: number) {
+/** Lagos calendar day (UTC+1, no DST) of a unix time, as YYYY-MM-DD. */
+export const lagosDay = (unix: number) => new Date((unix + 3600) * 1000).toISOString().slice(0, 10);
+/** Unix seconds of 00:00 Lagos on the given YYYY-MM-DD. */
+const lagosMidnight = (day: string) => Date.parse(`${day}T00:00:00Z`) / 1000 - 3600;
+
+type Daily = Record<string, unknown> & { platform: string; day: string; source: string; errors: Record<string, string>; raw: Record<string, unknown> };
+
+async function instagramDaily(igId: string, accountDays: number, deadline: number): Promise<Daily[]> {
+  const out: Daily[] = [];
+  const today = lagosDay(Math.floor(Date.now() / 1000));
+  const prof = await graph(`/${igId}`, META_TOKEN, { fields: "followers_count,follows_count,media_count" });
+  const todayRow: Daily = { platform: "instagram", day: today, source: "instagram_graph", errors: {}, raw: {} };
+  if (prof.ok) Object.assign(todayRow, { followers: prof.body.followers_count ?? null, following: prof.body.follows_count ?? null, media_count: prof.body.media_count ?? null });
+  else todayRow.errors.profile = errText(prof.body);
+  // Completed days only (yesterday back), plus today's follower snapshot.
+  for (let k = 1; k <= accountDays && Date.now() < deadline; k++) {
+    const day = lagosDay(Math.floor(Date.now() / 1000) - k * 86400);
+    const since = lagosMidnight(day), until = since + 86400;
+    const row: Daily = { platform: "instagram", day, source: "instagram_graph", errors: {}, raw: {} };
+    const split = await graph(`/${igId}/insights`, META_TOKEN, { metric: "reach", period: "day", metric_type: "total_value", breakdown: "follow_type", since: String(since), until: String(until) });
+    if (split.ok) {
+      const m = (split.body?.data ?? [])[0];
+      row.reach = m?.total_value?.value ?? null;
+      for (const b of m?.total_value?.breakdowns?.[0]?.results ?? []) {
+        const v = b?.value, t = b?.dimension_values?.[0];
+        if (t === "FOLLOWER") row.reach_followers = v; else if (t === "NON_FOLLOWER") row.reach_non_followers = v;
+      }
+    } else row.errors.reach = errText(split.body);
+    const tot = await graph(`/${igId}/insights`, META_TOKEN, { metric: "views,total_interactions,accounts_engaged,profile_links_taps", period: "day", metric_type: "total_value", since: String(since), until: String(until) });
+    if (tot.ok) {
+      const v = readInsights(tot.body);
+      Object.assign(row, { views: v.views ?? null, interactions: v.total_interactions ?? null, accounts_engaged: v.accounts_engaged ?? null, profile_link_taps: v.profile_links_taps ?? null });
+      row.raw.totals = v;
+    } else row.errors.totals = errText(tot.body);
+    out.push(row);
+  }
+  // New followers per day: Meta only reports it for accounts with 100+ followers.
+  const fc = await graph(`/${igId}/insights`, META_TOKEN, { metric: "follower_count", period: "day", since: String(Math.floor(Date.now() / 1000) - accountDays * 86400), until: String(Math.floor(Date.now() / 1000)) });
+  if (fc.ok) {
+    for (const v of (fc.body?.data ?? [])[0]?.values ?? []) {
+      const day = lagosDay(Date.parse(v.end_time) / 1000 - 1);
+      const row = out.find((r) => r.day === day);
+      if (row) row.new_followers = v.value ?? null;
+    }
+  } else for (const r of out) r.errors.new_followers = errText(fc.body);
+  out.push(todayRow);
+  return out;
+}
+
+async function facebookDaily(pageId: string): Promise<Daily[]> {
+  const today = lagosDay(Math.floor(Date.now() / 1000));
+  const row: Daily = { platform: "facebook", day: today, source: "facebook_graph", errors: {}, raw: {} };
+  const tok = await pageToken(pageId);
+  if (typeof tok !== "string") { row.errors.page = tok.error; return [row]; }
+  const p = await graph(`/${pageId}`, tok, { fields: "followers_count,fan_count" });
+  if (p.ok) { row.followers = p.body.followers_count ?? null; row.raw.fan_count = p.body.fan_count ?? null; }
+  else row.errors.page = errText(p.body);
+  return [row];
+}
+
+/** Upserts one row at a time so a column a row lacks (e.g. followers on a past day) keeps its stored value. */
+async function saveDaily(rows: Daily[]) {
+  let saved = 0; const errors: string[] = [];
+  for (const r of rows) {
+    const clean = Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined));
+    const { error } = await db.from("brand_social_account_daily").upsert({ ...clean, fetched_at: new Date().toISOString() }, { onConflict: "platform,day" });
+    if (error) errors.push(`${r.platform} ${r.day}: ${error.message}`); else saved++;
+  }
+  return { saved, errors };
+}
+
+async function collect(days: number, maxPosts: number, accountDays = 7) {
   const deadline = Date.now() + TIME_BUDGET_MS;
   const since = Math.floor(Date.now() / 1000) - days * 86400;
   const { pageId, igId } = await accountIds();
   const fb = pageId ? await collectFacebook(pageId, since, maxPosts, deadline) : { rows: [], error: "No Facebook Page id recorded.", insightsOk: 0, insightsErr: 0 };
   const ig = igId ? await collectInstagram(igId, since, maxPosts, deadline) : { rows: [], error: "No Instagram account id recorded.", insightsOk: 0, insightsErr: 0 };
   const all = [...fb.rows, ...ig.rows];
+  const daily: Daily[] = [];
+  if (igId && META_TOKEN) daily.push(...(await instagramDaily(igId, accountDays, deadline + 20_000)));
+  if (pageId) daily.push(...(await facebookDaily(pageId)));
+  const dailySaved = await saveDaily(daily);
   let saveError: string | null = null;
   for (let i = 0; i < all.length; i += 100) {
     const { error } = await db.from("brand_social_post_metrics").upsert(all.slice(i, i + 100), { onConflict: "platform,platform_post_id" });
@@ -189,6 +314,8 @@ async function collect(days: number, maxPosts: number) {
     facebook: { posts: fb.rows.length, insightsOk: fb.insightsOk, insightsFailed: fb.insightsErr, error: fb.error },
     instagram: { posts: ig.rows.length, insightsOk: ig.insightsOk, insightsFailed: ig.insightsErr, error: ig.error },
     newlyMatched: me ? null : matched,
+    accountDaily: { saved: dailySaved.saved, errors: dailySaved.errors, refusedMetrics: Object.fromEntries([...refused].map(([k, v]) => [k, [...v]])),
+      platformErrors: daily.filter((d) => Object.keys(d.errors).length).map((d) => ({ platform: d.platform, day: d.day, errors: d.errors })).slice(0, 4) },
     saveError: saveError ?? me?.message ?? null,
     timedOut: Date.now() > deadline,
   };
@@ -237,7 +364,8 @@ Deno.serve(async (req) => {
     if (body.action === "probe") return json({ ok: true, ...(await probe()) });
     const days = Math.min(90, Math.max(1, Number(body.days) || 30));
     const maxPosts = Math.min(400, Math.max(1, Number(body.maxPosts) || 150));
-    return json(await collect(days, maxPosts));
+    const accountDays = Math.min(30, Math.max(1, Number(body.accountDays) || 7));
+    return json(await collect(days, maxPosts, accountDays));
   } catch (e) {
     return json({ ok: false, error: String((e as Error)?.message ?? e) }, 500);
   }

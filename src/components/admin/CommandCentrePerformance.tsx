@@ -4,6 +4,7 @@ import { AlertTriangle, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
 import { formatLagos } from '../../lib/brandSocial';
+import GrowthOverview from './GrowthOverview';
 import { engagementRate, platformReportsNothing, summarise, topPosts, type PostMetric } from '../../lib/contentCommandCentre';
 
 /**
@@ -57,7 +58,7 @@ export default function CommandCentrePerformance() {
 
   async function collectNow() {
     setCollecting(true);
-    const { data, error } = await supabase.functions.invoke('brand-social-insights', { body: { action: 'collect', days: 30 } });
+    const { data, error } = await supabase.functions.invoke('brand-social-insights', { body: { action: 'collect', days: 30, maxPosts: 400 } });
     setCollecting(false);
     if (error) { toast.error(`Not collected: ${await fnError(error)}`); return; }
     const d = data as { facebook?: { posts: number }; instagram?: { posts: number }; newlyMatched?: number };
@@ -86,6 +87,8 @@ export default function CommandCentrePerformance() {
 
   return (
     <div className="space-y-4">
+      <GrowthOverview />
+      <hr className="border-gray-200 dark:border-gray-700" />
       <div className="flex flex-wrap items-center gap-2">
         {(['instagram', 'facebook'] as const).map((p) => (
           <button key={p} type="button" aria-pressed={platform === p} onClick={() => setPlatform(p)} className={platform === p ? btnPrimary : btnQuiet}>
