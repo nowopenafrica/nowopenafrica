@@ -4,7 +4,7 @@ import {
   LayoutDashboard, PenTool, Clapperboard, Video, Instagram, Rocket, FileText, MessageCircle,
   Boxes, Newspaper, Users, Bot, TrendingUp, Radar, Braces, LayoutTemplate, Component,
   BookOpen, Crown, ChevronDown, ArrowLeft, Sparkles, UsersRound, Kanban, ClipboardCheck,
-  Factory, Search, ClipboardList, FolderOpen, FileSignature, Inbox, Image, FileCheck2, Activity, type LucideIcon,
+  Factory, Search, ClipboardList, FolderOpen, FileSignature, Inbox, Image, FileCheck2, Activity, Globe2, type LucideIcon,
 } from 'lucide-react';
 import {
   ADMIN_SECTIONS, ADMIN_GROUPS, sectionById,
@@ -30,6 +30,7 @@ import TemplateManager from './TemplateManager';
 import AdSurfaceEditor from './AdSurfaceEditor';
 import PressRoom from './PressRoom';
 import PartnershipCrm from './PartnershipCrm';
+import AfricaTourCommand from './AfricaTourCommand';
 import LaunchControl from './LaunchControl';
 import KnowledgeBase from './KnowledgeBase';
 import SectionPlanned from './SectionPlanned';
@@ -84,6 +85,7 @@ const LIVE_MODULES: Record<string, (open: (id: string) => void) => JSX.Element> 
   'ad-surfaces': () => <AdSurfaceEditor />,
   'press-room': () => <PressRoom />,
   partners: () => <PartnershipCrm />,
+  'africa-tour': () => <AfricaTourCommand />,
   launch: () => <LaunchControl />,
   knowledge: () => <KnowledgeBase />,
   /*
@@ -136,6 +138,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   'brand-assets': Boxes,
   'press-room': Newspaper,
   partners: Users,
+  'africa-tour': Globe2,
   'brand-director': Bot,
   trends: Radar,
   launch: Rocket,
