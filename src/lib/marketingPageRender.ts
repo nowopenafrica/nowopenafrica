@@ -220,6 +220,22 @@ export const MARKETING_PAGES: MarketingPage[] = [
     ],
   },
   {
+    // The Africa Tour. Shared on WhatsApp and to partners, so the preview must say what it is.
+    path: '/africa-tour',
+    title: 'The Africa Tour — NowOpen Africa',
+    description:
+      'NowOpen Africa is going on the road to discover African businesses, places and stories, one city at a time. Lagos is the first stop. Nominate a business or invite us to your city.',
+    h1: '54 nations. Countless stories. One open continent.',
+    paragraphs: [
+      'The tour is in planning. Lagos is the first stop. Dates and confirmed stops will be announced on this page.',
+    ],
+    links: [
+      { href: '/nominate', label: 'Nominate a business' },
+      { href: '/send-business', label: 'Put your own business forward' },
+      { href: '/about', label: 'About NowOpen Africa' },
+    ],
+  },
+  {
     path: '/waitlist',
     title: 'Join the Waitlist — NowOpen Africa',
     description:

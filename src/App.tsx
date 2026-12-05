@@ -50,6 +50,7 @@ const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
 const SendBusiness = lazyRoute(() => import('./pages/SendBusiness'));
 const Nominate = lazyRoute(() => import('./pages/Nominate'));
+const AfricaTour = lazyRoute(() => import('./pages/AfricaTour'));
 /*
  * These three sat as bare `import` statements in the middle of the lazyRoute
  * list — no comment, no test, every neighbouring route lazy. Measured in the
@@ -259,6 +260,7 @@ function App() {
               <Route path="/send-your-business" element={<SendBusiness />} />
               <Route path="/yourbusiness" element={<SendBusiness />} />
               <Route path="/nominate" element={<Nominate />} />
+              <Route path="/africa-tour" element={<AfricaTour />} />
               {/*
                 * The shareable acquisition link. Static paths outrank the
                 * /:username catch-all in react-router's ranking, so these do not

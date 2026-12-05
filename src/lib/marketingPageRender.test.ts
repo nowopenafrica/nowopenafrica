@@ -19,6 +19,7 @@ const SOURCE: Record<string, string> = {
   '/join/business': 'src/pages/AddBusiness.tsx',
   '/send-business': 'src/pages/SendBusiness.tsx',
   '/nominate': 'src/pages/Nominate.tsx',
+  '/africa-tour': 'src/pages/AfricaTour.tsx',
   // The eight that used to serve the crawler the home page's title.
   '/businesses': 'src/pages/Businesses.tsx',
   '/media': 'src/pages/Media.tsx',

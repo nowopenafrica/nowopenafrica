@@ -98,6 +98,7 @@ const STATIC_ROUTES: UrlEntry[] = [
   { loc: '/add-business', changefreq: 'weekly', priority: '0.9' },
   { loc: '/send-business', changefreq: 'weekly', priority: '0.7' },
   { loc: '/nominate', changefreq: 'weekly', priority: '0.6' },
+  { loc: '/africa-tour', changefreq: 'weekly', priority: '0.6' },
   { loc: '/open-now', changefreq: 'daily', priority: '0.7' },
   { loc: '/adverts', changefreq: 'daily', priority: '0.8' },
   { loc: '/media', changefreq: 'daily', priority: '0.8' },

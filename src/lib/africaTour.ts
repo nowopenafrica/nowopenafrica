@@ -67,6 +67,19 @@ export const TOUR_PHASE_LABEL: Record<TourPhase, string> = {
   islands: '06 Island nations',
 };
 
+/**
+ * The route as the public page may describe it: the brief's proposed cities per phase. A plan,
+ * not a booking — the page says so next to it. Confirmed stops come from the command centre.
+ */
+export const PUBLIC_ROUTE: { phase: TourPhase; label: string; cities: string }[] = [
+  { phase: 'west', label: 'West Africa', cities: 'Lagos (pilot), Abuja, Accra, Lomé, Cotonou, Abidjan, Dakar, Freetown, Monrovia' },
+  { phase: 'central', label: 'Central Africa', cities: 'Douala, Yaoundé, Libreville, Brazzaville, Kinshasa' },
+  { phase: 'east', label: 'East Africa', cities: 'Nairobi, Kampala, Kigali, Dar es Salaam, Arusha, Addis Ababa' },
+  { phase: 'southern', label: 'Southern Africa', cities: 'Johannesburg, Cape Town, Gaborone, Windhoek, Lusaka, Harare, Maputo' },
+  { phase: 'north', label: 'North Africa', cities: 'Cairo, Tunis, Casablanca, Rabat, Marrakech' },
+  { phase: 'islands', label: 'Island nations', cities: 'Mauritius, Seychelles, Madagascar, Cabo Verde, Comoros, São Tomé and Príncipe' },
+];
+
 export const VISIT_STATUSES = [
   'prospect', 'researching', 'contacted', 'confirmed', 'visited', 'published', 'declined', 'cancelled',
 ] as const;

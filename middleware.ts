@@ -73,6 +73,9 @@ const RESERVED = new Set([
   // also kills the WhatsApp preview.
   'send-business', 'send-your-business', 'yourbusiness', 'nominate',
   'add-business', 'join',
+  // The Africa Tour public page: shared on WhatsApp and posters, so a 404
+  // profile here would also kill the link preview.
+  'africa-tour',
   // Industry page examples. Reserved so a crawler asking for /example is not
   // handed the business-profile renderer.
   'example',

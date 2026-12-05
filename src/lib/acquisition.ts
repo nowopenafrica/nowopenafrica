@@ -25,6 +25,8 @@ export const SOURCES = [
   'whatsapp', 'instagram', 'tiktok', 'facebook', 'x', 'linkedin', 'youtube',
   'qr', 'flyer', 'poster', 'event', 'founder', 'referral', 'ambassador',
   'creator', 'radio', 'nomination', 'homepage', 'direct',
+  // The Africa Tour page (/africa-tour) links here with ?src=africa-tour.
+  'africa-tour',
 ] as const;
 
 export type Source = typeof SOURCES[number];
