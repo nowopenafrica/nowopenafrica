@@ -192,15 +192,15 @@ describe('no tile may lead nowhere', () => {
     expect(reel.prominence).not.toBe('more');
   });
 
-  it('offers sharing and viewing a status, at the top of the hub', () => {
-    const share = ACTIONS_BY_TYPE.status;
-    const view = ACTIONS_BY_TYPE.status_view;
+  it('offers sharing and viewing an update, at the top of the hub', () => {
+    const share = ACTIONS_BY_TYPE.update;
+    const view = ACTIONS_BY_TYPE.update_view;
     expect(share.destination).toBe('/dashboard?tab=businesses&open=updates');
     expect(share.audience).toBe('business_owner');
-    // Watching statuses needs no account, so it must not ask for one.
+    // Watching updates needs no account, so it must not ask for one.
     expect(view.audience).toBe('anyone');
     expect(view.destination).toBe('/discover#happening');
-    expect(actionsByProminence('status').map((a) => a.type)).toEqual(['status', 'status_view']);
+    expect(actionsByProminence('update').map((a) => a.type)).toEqual(['update', 'update_view']);
   });
 
   it('keeps the hub from opening as a wall of equal tiles', () => {

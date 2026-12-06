@@ -27,7 +27,7 @@ interface Props {
   perBusiness?: number;
   /**
    * Element id for the section. When the page URL's hash names it (the New
-   * hub's "View Statuses" links to /discover#happening), the row scrolls
+   * hub's "View Updates" links to /discover#happening), the row scrolls
    * itself into view once loaded, and says so when nothing is live instead of
    * vanishing under the person who asked to see it.
    */
@@ -110,7 +110,7 @@ export default function HappeningRow({ title, blurb, businessIds, rankContext, p
       </div>
       {shown.length === 0 && (
         <p role="status" className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 px-4 py-6 text-sm text-gray-600 dark:text-gray-300">
-          No business has a status up right now. Statuses last 24 hours, so check back later.
+          No business has an update up right now. Updates last 24 hours, so check back later.
         </p>
       )}
       <ul className="flex gap-3 overflow-x-auto pb-2">

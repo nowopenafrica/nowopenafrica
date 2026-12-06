@@ -40,7 +40,7 @@
 export type CreateType =
   | 'business' | 'service' | 'product' | 'gallery' | 'reel' | 'live' | 'event'
   | 'offer' | 'post' | 'place' | 'ad' | 'ai'
-  | 'status' | 'status_view';
+  | 'update' | 'update_view';
 
 /** Where the intent came from, so analytics can tell the surfaces apart. */
 export type CreateSource = 'universal_create' | 'dashboard' | 'ai' | 'deep_link';
@@ -97,10 +97,10 @@ export interface CreateAction {
    */
   opensInPlace?: boolean;
   /**
-   * Primary actions lead; the rest sit under "More". `status` is the strip
-   * above everything: share a 24-hour status, or watch the ones that are live.
+   * Primary actions lead; the rest sit under "More". `update` is the strip
+   * above everything: share a 24-hour update, or watch the ones that are live.
    */
-  prominence: 'status' | 'primary' | 'secondary' | 'more';
+  prominence: 'update' | 'primary' | 'secondary' | 'more';
 }
 
 /*
@@ -138,33 +138,33 @@ export interface CreateAction {
  */
 export const CREATE_ACTIONS: CreateAction[] = [
   /*
-   * ── STATUS ─────────────────────────────────────────────────────────
+   * ── UPDATES ─────────────────────────────────────────────────────────
    *
-   * Business Updates are 24-hour statuses (business_updates). Posting one
+   * Business Updates last 24 hours (business_updates). Posting one
    * opens the owner's UpdatesManager through Dashboard's ?open=updates;
    * watching them goes to Discover's "Happening on NowOpen" row, which is the
-   * only place every live status is listed. Both existed; the hub only lacked
+   * only place every live update is listed. Both existed; the hub only lacked
    * the doors.
    */
   {
-    type: 'status',
-    label: 'Share a Status',
+    type: 'update',
+    label: 'Share an Update',
     description: 'A photo, video or note on your profile for 24 hours.',
     icon: 'CircleDot',
     audience: 'business_owner',
     destination: '/dashboard?tab=businesses&open=updates',
     buildable: true,
-    prominence: 'status',
+    prominence: 'update',
   },
   {
-    type: 'status_view',
-    label: 'View Statuses',
+    type: 'update_view',
+    label: 'View Updates',
     description: 'See what businesses are sharing right now.',
     icon: 'Eye',
     audience: 'anyone',
     destination: '/discover#happening',
     buildable: true,
-    prominence: 'status',
+    prominence: 'update',
   },
   {
     type: 'ai',

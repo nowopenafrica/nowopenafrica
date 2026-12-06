@@ -194,7 +194,7 @@ export default function CreateHub({ open, onClose, signedIn, hasBusiness }: Prop
     navigate(action.destination!);
   };
 
-  const status = actionsByProminence('status');
+  const updates = actionsByProminence('update');
   const primary = actionsByProminence('primary');
   const secondary = actionsByProminence('secondary');
   const more = actionsByProminence('more');
@@ -312,10 +312,10 @@ export default function CreateHub({ open, onClose, signedIn, hasBusiness }: Prop
         )}
 
         <div className="px-5 sm:px-8 pb-7 space-y-5">
-          {status.length > 0 && (
+          {updates.length > 0 && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500 pb-2">Status</p>
-              <Group actions={status} onChoose={choose} signedIn={signedIn} hasBusiness={hasBusiness} large />
+              <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500 pb-2">Updates</p>
+              <Group actions={updates} onChoose={choose} signedIn={signedIn} hasBusiness={hasBusiness} large />
             </div>
           )}
 
