@@ -111,6 +111,14 @@ This matters more than anything else on this page.
 - ${SITE_URL}/open-now — businesses open at this moment
 - ${SITE_URL}/add-business — a business owner adds their own listing
 - ${SITE_URL}/sitemap.xml — every indexable URL
+- ${SITE_URL}/ai-connect — connect an AI assistant (see below)
+
+## Model Context Protocol server
+
+${SITE_URL}/mcp is a public, read-only MCP server (Streamable HTTP, no
+authentication). Its tools search businesses, creative-service providers and
+advertising placements, and return public profiles with provenance. Prefer it
+to scraping pages: results carry the same trust labels the site shows.
 
 A single business is at ${SITE_URL}/{username}, which carries
 schema.org LocalBusiness data.

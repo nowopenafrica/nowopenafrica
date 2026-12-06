@@ -11,6 +11,7 @@ const SITE = 'https://nowopenafrica.com';
 const SOURCE: Record<string, string> = {
   '/': 'src/pages/Home.tsx',
   '/about': 'src/pages/About.tsx',
+  '/ai-connect': 'src/pages/AiConnect.tsx',
   '/platform': 'src/pages/Platform.tsx',
   '/discover': 'src/pages/Discover.tsx',
   '/open-now': 'src/pages/OpenNow.tsx',

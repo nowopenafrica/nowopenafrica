@@ -15,6 +15,7 @@ import {
   searchBusinesses, getBusinessProfile, toPlacement,
 } from '../lib/mcp/publicData';
 import { buildNowOpenServer } from '../lib/mcp/server';
+import { MCP_TOOLS } from '../lib/mcp/catalogue';
 import { BUSINESS_CATEGORIES } from '../data/categories';
 import { UNLISTED_LIFECYCLES } from '../lib/promote/listing';
 import { availabilityText, priceBasisText, type PlacementTrust } from '../lib/promote/trust';
@@ -242,6 +243,8 @@ describe('MCP protocol', () => {
       'get_advertising_placement', 'get_business_categories', 'get_business_profile',
       'search_advertising_placements', 'search_businesses', 'search_creative_services',
     ]);
+    // /ai-connect lists exactly the tools the server has.
+    expect(MCP_TOOLS.map((t) => t.name).sort()).toEqual(tools.map((t) => t.name).sort());
     for (const t of tools) {
       expect(t.annotations?.readOnlyHint, t.name).toBe(true);
       expect(t.annotations?.destructiveHint, t.name).toBe(false);

@@ -115,7 +115,7 @@ export async function GET(request: Request): Promise<Response> {
     description: 'Model Context Protocol endpoint for NowOpen Africa business, advertising and creative-service discovery. Public and read-only.',
     transport: 'streamable-http',
     endpoint: 'https://www.nowopenafrica.com/mcp',
-    website: 'https://www.nowopenafrica.com',
+    docs: 'https://www.nowopenafrica.com/ai-connect',
     tools: [
       'search_businesses', 'get_business_profile', 'get_business_categories',
       'search_creative_services', 'search_advertising_placements', 'get_advertising_placement',

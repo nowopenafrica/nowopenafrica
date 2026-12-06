@@ -64,6 +64,7 @@ const fr: Dictionary = {
   'footer.install': 'Obtenir l’application',
   'footer.about': 'À propos',
   'footer.founder': 'Qui est derrière NowOpen',
+  'footer.aiConnect': 'AI Connect',
   'footer.contact': 'Contact',
   'nav.listYourBusiness.desc': 'Parlez-nous-en — nous créons votre profil',
   'footer.listYourBusiness': 'Ajoutez votre entreprise',

@@ -108,6 +108,7 @@ const STATIC_ROUTES: UrlEntry[] = [
   { loc: '/pricing', changefreq: 'weekly', priority: '0.7' },
   { loc: '/waitlist', changefreq: 'weekly', priority: '0.6' },
   { loc: '/about', changefreq: 'monthly', priority: '0.5' },
+  { loc: '/ai-connect', changefreq: 'monthly', priority: '0.5' },
   { loc: '/contact', changefreq: 'monthly', priority: '0.5' },
   { loc: '/founder', changefreq: 'monthly', priority: '0.4' },
   { loc: '/terms', changefreq: 'yearly', priority: '0.2' },

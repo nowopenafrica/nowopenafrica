@@ -52,6 +52,7 @@ const en: Dictionary = {
   'footer.install': 'Get the app',
   'footer.about': 'About Us',
   'footer.founder': 'Meet the Founder',
+  'footer.aiConnect': 'AI Connect',
   'footer.contact': 'Contact',
   'nav.listYourBusiness.desc': 'Tell us about it — we set up your profile',
   'footer.listYourBusiness': 'Add Your Business',

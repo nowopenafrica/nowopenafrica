@@ -74,7 +74,7 @@ function run<A>(tool: string, observe: ToolObserver | undefined, body: (args: A)
 
 export function buildNowOpenServer(cfg: RestConfig, observe?: ToolObserver, now: () => Date = () => new Date()): McpServer {
   const server = new McpServer(
-    { name: SERVER_NAME, title: 'NowOpen Africa', version: SERVER_VERSION, websiteUrl: 'https://www.nowopenafrica.com' },
+    { name: SERVER_NAME, title: 'NowOpen Africa', version: SERVER_VERSION, websiteUrl: 'https://www.nowopenafrica.com/ai-connect' },
     { instructions: SERVER_INSTRUCTIONS },
   );
 

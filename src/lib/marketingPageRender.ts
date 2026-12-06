@@ -133,6 +133,30 @@ export const MARKETING_PAGES: MarketingPage[] = [
   },
   {
     /*
+     * NowOpen AI Connect. Worth rendering for crawlers in particular: the
+     * people most likely to look for an MCP server are reading through an AI
+     * assistant, which fetches HTML and does not run the SPA.
+     */
+    path: '/ai-connect',
+    title: 'NowOpen AI Connect — Use NowOpen Africa from your AI assistant',
+    description:
+      'Connect Claude or any MCP-compatible AI assistant to NowOpen Africa to search businesses, creative services and advertising placements across Africa. Public and read-only.',
+    h1: 'Use NowOpen Africa from your AI assistant',
+    paragraphs: [
+      'Connect Claude or any assistant that supports the Model Context Protocol, and ask it to find businesses, creative services and advertising placements listed on NowOpen Africa. Answers come with links back to the listing.',
+      'Six tools, across the three things NowOpen Africa does. Your assistant picks the right one from what you ask.',
+      'Only published listings are returned. Each one says whether its owner has claimed it, or whether it was compiled from a public source and which one.',
+      'The connection only reads. It cannot send messages, make bookings or take payments. To enquire, book or claim a listing, follow the link your assistant gives you to the page on NowOpen Africa.',
+    ],
+    links: [
+      { href: '/businesses', label: 'Browse businesses' },
+      { href: '/adverts', label: 'Ad placements' },
+      { href: '/contact', label: 'Contact us' },
+      { href: '/about', label: 'About NowOpen Africa' },
+    ],
+  },
+  {
+    /*
      * The shareable acquisition link, and the same reasoning as the entry
      * below: it exists to be pasted into WhatsApp, an Instagram bio and a QR
      * code, so the link PREVIEW is the first thing most people see of it.

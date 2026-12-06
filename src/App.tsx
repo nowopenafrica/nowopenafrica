@@ -91,6 +91,7 @@ const Privacy = lazyRoute(() => import('./pages/Privacy'));
 const About = lazyRoute(() => import('./pages/About'));
 const Install = lazyRoute(() => import('./pages/Install'));
 const Contact = lazyRoute(() => import('./pages/Contact'));
+const AiConnect = lazyRoute(() => import('./pages/AiConnect'));
 const NotFound = lazyRoute(() => import('./pages/NotFound'));
 
 function PageLoader() {
@@ -249,6 +250,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/install" element={<Install />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/ai-connect" element={<AiConnect />} />
               <Route path="/digital-forms" element={<DigitalForms />} />
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/waitlist" element={<Waitlist />} />
