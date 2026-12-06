@@ -70,7 +70,8 @@ describe('dictionaries', () => {
     // Some words are genuinely the same in both languages. Listing them means
     // a copy-paste that forgets to translate shows up as a failure, instead of
     // hiding behind a pattern loose enough to excuse anything.
-    const SAME_IN_BOTH = new Set(['footer.contact', 'a11y.page']);
+    // 'AI Connect' is a product name, like the page it links to.
+    const SAME_IN_BOTH = new Set(['footer.contact', 'a11y.page', 'footer.aiConnect']);
     const untranslated = Object.keys(fr).filter(
       (k) => fr[k] === en[k] && !SAME_IN_BOTH.has(k),
     );

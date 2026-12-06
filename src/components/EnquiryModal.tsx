@@ -11,17 +11,21 @@ interface EnquiryModalProps {
   businessEmail?: string;
   /** What the enquiry is about, e.g. a product name — prefills the message */
   context?: string;
+  /** A message drafted elsewhere (an AI assistant's draft link). Shown for the person to check and edit. */
+  initialMessage?: string;
   onClose: () => void;
 }
 
 export default function EnquiryModal({
-  businessId, businessName, businessEmail, context, onClose,
+  businessId, businessName, businessEmail, context, initialMessage, onClose,
 }: EnquiryModalProps) {
   const { user } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState(context ? `Hi, I'm interested in "${context}". ` : '');
+  const [message, setMessage] = useState(
+    initialMessage ?? (context ? `Hi, I'm interested in "${context}". ` : ''),
+  );
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -74,6 +78,7 @@ export default function EnquiryModal({
               Message {businessName}
             </h2>
             {context && <p className="text-xs text-gray-500 dark:text-gray-400 truncate">About: {context}</p>}
+            {initialMessage && <p className="text-xs text-gray-600 dark:text-gray-300">Drafted by your AI assistant. Check it before you send.</p>}
           </div>
           <button onClick={onClose} aria-label="Close" className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex-shrink-0 ml-3">
             <X size={20} />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { BadgeCheck, Loader2, X, Clock } from 'lucide-react';
 
@@ -30,8 +30,8 @@ import type { Business } from '../../types';
  */
 const PLATFORM_WHATSAPP: string = import.meta.env.VITE_NOWOPEN_WHATSAPP_NUMBER ?? '';
 
-export default function ClaimBusiness({ business }: { business: Business }) {
-  const { user } = useAuth();
+export default function ClaimBusiness({ business, autoOpen = false }: { business: Business; autoOpen?: boolean }) {
+  const { user, loading: authLoading } = useAuth();
   const [claim, setClaim] = useState<BusinessClaim | null>(null);
   const [open, setOpen] = useState(false);
   /*
@@ -100,6 +100,19 @@ export default function ClaimBusiness({ business }: { business: Business }) {
       setOpen(true);
     }
   }, [user, claimAfterAuth]);
+
+  /*
+   * Arrived from an AI assistant's "start a claim" link (#draft=claim). Same
+   * path as pressing the button: the form if signed in, sign-in first if not.
+   * Waits for the session to load so a signed-in owner is not shown sign-in.
+   */
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (!autoOpen || autoOpened.current || authLoading) return;
+    autoOpened.current = true;
+    if (user) setOpen(true);
+    else { setClaimAfterAuth(true); setSigningIn(true); }
+  }, [autoOpen, authLoading, user]);
 
   const state = claimState(business, claim);
   // Nothing to offer on a business that already has an owner.

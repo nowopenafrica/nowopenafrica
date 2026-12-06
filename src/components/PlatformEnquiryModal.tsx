@@ -11,6 +11,8 @@ interface PlatformEnquiryModalProps {
   itemTitle: string;
   /** e.g. "Placement enquiry" / "Service enquiry" — used in the mailto fallback subject */
   subjectPrefix: string;
+  /** A message drafted elsewhere (an AI assistant's draft link). Shown for the person to check and edit. */
+  initialMessage?: string;
   onClose: () => void;
 }
 
@@ -20,12 +22,12 @@ const KIND_LABEL: Record<PlatformEnquiryModalProps['kind'], string> = {
   platform: 'the NowOpen team',
 };
 
-export default function PlatformEnquiryModal({ kind, itemId, itemTitle, subjectPrefix, onClose }: PlatformEnquiryModalProps) {
+export default function PlatformEnquiryModal({ kind, itemId, itemTitle, subjectPrefix, initialMessage, onClose }: PlatformEnquiryModalProps) {
   const { user } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState(`Hi, I'm interested in "${itemTitle}". `);
+  const [message, setMessage] = useState(initialMessage ?? `Hi, I'm interested in "${itemTitle}". `);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -67,6 +69,7 @@ export default function PlatformEnquiryModal({ kind, itemId, itemTitle, subjectP
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white truncate">Contact {KIND_LABEL[kind]}</h2>
             <p className="text-xs text-gray-500 dark:text-gray-400 truncate">About: {itemTitle}</p>
+            {initialMessage && <p className="text-xs text-gray-600 dark:text-gray-300">Drafted by your AI assistant. Check it before you send.</p>}
           </div>
           <button onClick={onClose} aria-label="Close" className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex-shrink-0 ml-3">
             <X size={20} />

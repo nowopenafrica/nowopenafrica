@@ -22,6 +22,7 @@ import BusinessStatusBadge from '../components/BusinessStatusBadge';
 import OpenStateBadge from '../components/OpenStateBadge';
 import BusinessStory from '../components/business/BusinessStory';
 import ClaimBusiness from '../components/business/ClaimBusiness';
+import { clearDraftFromUrl, currentDraft } from '../lib/mcp/draftLink';
 import { trustClaims } from '../lib/trustClaims';
 import ListingStatusBadge from '../components/business/ListingStatusBadge';
 import ReportListing from '../components/business/ReportListing';
@@ -273,7 +274,16 @@ export default function BusinessDetail() {
     track('directions_opened', { placement }, business?.id);
   };
   const [content, setContent] = useState<BusinessContent>(EMPTY_CONTENT);
-  const [enquiry, setEnquiry] = useState<{ context?: string } | null>(null);
+  /*
+   * An AI assistant's draft link: #draft=enquiry opens the message form with
+   * the drafted text, #draft=claim opens the claim form. Nothing is sent until
+   * the person presses Send. See src/lib/mcp/draftLink.ts.
+   */
+  const [draft] = useState(currentDraft);
+  useEffect(() => { clearDraftFromUrl(); }, []);
+  const [enquiry, setEnquiry] = useState<{ context?: string; message?: string } | null>(
+    () => (draft?.kind === 'enquiry' ? { message: draft.message } : null),
+  );
   const [booking, setBooking] = useState<{ moduleKey: string; itemId?: string } | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -1708,7 +1718,7 @@ export default function BusinessDetail() {
                 {/* Only renders on a page nobody owns — which is most of the
                     catalogue, and the cheapest acquisition the platform has. */}
                 <div className="mb-6">
-                  <ClaimBusiness business={business} />
+                  <ClaimBusiness business={business} autoOpen={draft?.kind === 'claim'} />
                   {/* The correction path. NowOpen states whether a business is
                       open, so it needs a way to be told when it is wrong. */}
                   <div className="mt-2">
@@ -2769,6 +2779,7 @@ export default function BusinessDetail() {
           businessName={business.name}
           businessEmail={business.email}
           context={enquiry.context}
+          initialMessage={enquiry.message}
           onClose={() => setEnquiry(null)}
         />
       )}

@@ -8,9 +8,9 @@ import { MCP_ENDPOINT, MCP_LIVE_SINCE, MCP_TOOLS, type CatalogueTool } from '../
  * /ai-connect — NowOpen AI Connect, phase 2 of the MCP brief.
  *
  * Every claim on this page is something the server at /mcp does today. There
- * is no sign-in yet, so there is no "connected apps" list, no activity log and
- * no disconnect button: showing them empty would imply a feature that does not
- * exist. They arrive with OAuth (phase 3), and the page says so in one line.
+ * is no sign-in, so there is no "connected apps" list, no activity log and no
+ * disconnect button: showing them empty would imply a feature that does not
+ * exist. Phase 3 chose draft links over OAuth (see src/lib/mcp/draftLink.ts).
  *
  * Client instructions are limited to what the client documents for a remote
  * MCP server by URL. We do not claim one-click setup anywhere.
@@ -21,7 +21,7 @@ import { MCP_ENDPOINT, MCP_LIVE_SINCE, MCP_TOOLS, type CatalogueTool } from '../
 
 const SEO_TITLE = 'NowOpen AI Connect — Use NowOpen Africa from your AI assistant';
 const SEO_DESCRIPTION =
-  'Connect Claude or any MCP-compatible AI assistant to NowOpen Africa to search businesses, creative services and advertising placements across Africa. Public and read-only.';
+  'Connect Claude or any MCP-compatible AI assistant to NowOpen Africa to search businesses, creative services and advertising placements across Africa, and to prepare enquiries that you check and send yourself.';
 
 const AREA_ICON: Record<CatalogueTool['area'], typeof Search> = {
   Business: Search,
@@ -103,7 +103,7 @@ export default function AiConnect() {
             creative services and advertising placements listed on NowOpen Africa. Answers come with links back to the listing.
           </p>
           <p className="mt-3 text-sm text-blue-100/90">
-            Public and read-only. Live since {MCP_LIVE_SINCE}. No account needed.
+            Live since {MCP_LIVE_SINCE}. No account needed to connect. Nothing is sent without you.
           </p>
           <div className="mt-6 max-w-2xl">
             <CopyBlock text={MCP_ENDPOINT} label="server address" />
@@ -114,7 +114,7 @@ export default function AiConnect() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
         <Section id="what" title="What your assistant can do">
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-            Six tools, across the three things NowOpen Africa does. Your assistant picks the right one from what you ask.
+            Ten tools, across the three things NowOpen Africa does. Your assistant picks the right one from what you ask.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {MCP_TOOLS.map((t) => {
@@ -166,13 +166,13 @@ export default function AiConnect() {
             <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" aria-hidden /><span>Only published listings are returned. Each one says whether its owner has claimed it, or whether it was compiled from a public source and which one.</span></li>
             <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" aria-hidden /><span>Advertising prices are estimates from published rate cards unless a media owner has supplied them. Your assistant is told to call them estimates, not quotes, and to say when availability still needs confirming.</span></li>
             <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" aria-hidden /><span>Photos from image libraries are marked as stock, so nobody mistakes them for the real place.</span></li>
-            <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" aria-hidden /><span>The connection only reads. It cannot send messages, make bookings or take payments. To enquire, book or claim a listing, follow the link your assistant gives you to the page on NowOpen Africa.</span></li>
+            <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" aria-hidden /><span>The connection cannot send messages, make bookings, claim listings or take payments. When you want to act, your assistant gives you a link that opens the form on NowOpen Africa already filled in. You check it, add your own details and send it yourself.</span></li>
           </ul>
         </Section>
 
         <Section id="privacy" title="Privacy">
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-            The tools only return information that is already public on NowOpen Africa. For each request we record which tool was used, how long it took and how many results it returned. We do not record what you asked or who you are. Your connection’s IP address is used only to deliver the answer and to limit how fast one address can ask. See our <Link to="/privacy" className="text-blue-700 dark:text-blue-300 underline">privacy policy</Link>.
+            The tools only return information that is already public on NowOpen Africa. For each request we record which tool was used, how long it took and how many results it returned. We do not record what you asked, what a drafted message says, or who you are. A draft travels in the part of the link after the # sign, which browsers do not send to any server; it reaches NowOpen only when you press Send. Your connection’s IP address is used only to deliver the answer and to limit how fast one address can ask. See our <Link to="/privacy" className="text-blue-700 dark:text-blue-300 underline">privacy policy</Link>.
           </p>
         </Section>
 
@@ -180,7 +180,7 @@ export default function AiConnect() {
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-gray-700 dark:text-gray-300 mb-6">
             <div><dt className="font-semibold text-gray-900 dark:text-white">Endpoint</dt><dd className="break-all">{MCP_ENDPOINT}</dd></div>
             <div><dt className="font-semibold text-gray-900 dark:text-white">Transport</dt><dd>Streamable HTTP, stateless. Protocol 2026-07-28, with 2025 clients served too.</dd></div>
-            <div><dt className="font-semibold text-gray-900 dark:text-white">Authentication</dt><dd>None. Every tool is public and read-only.</dd></div>
+            <div><dt className="font-semibold text-gray-900 dark:text-white">Authentication</dt><dd>None. No tool changes anything. The four prepare and start tools return a NowOpen URL whose fragment (#draft=...) pre-fills a form; the person submits it in the browser.</dd></div>
             <div><dt className="font-semibold text-gray-900 dark:text-white">Limits</dt><dd>Up to 25 results a page and 100 deep; about 60 requests a minute per address.</dd></div>
           </dl>
           <p className="mb-3 text-gray-700 dark:text-gray-300">A tool call without an MCP client:</p>
@@ -192,7 +192,7 @@ export default function AiConnect() {
 
         <Section id="next" title="Coming next">
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-            Signing in with your NowOpen account, so your assistant can show your own businesses and enquiries and prepare enquiries for you to approve. When that arrives, this page will list the assistants you have connected and let you disconnect them.
+            Showing your own businesses and enquiries to your assistant needs a way to sign in that gives it only what it needs, and no more. We will add it when we can offer that. Until then the connection never holds your NowOpen account.
           </p>
         </Section>
       </div>

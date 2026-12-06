@@ -4,7 +4,7 @@
 // revision and, for 2025-era clients, a stateless fallback from the same
 // server factory, so both generations of client see the same tools.
 //
-// Phase 1 is public and read-only (see src/lib/mcp/server.ts). Reads use the
+// Public; no tool changes anything (see src/lib/mcp/server.ts). Reads use the
 // ANON key, like api/discovery.ts and the sitemap: RLS decides what is public.
 // The service-role key is never read in this file.
 //
@@ -112,7 +112,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   return json(200, {
     name: 'NowOpen Africa MCP server',
-    description: 'Model Context Protocol endpoint for NowOpen Africa business, advertising and creative-service discovery. Public and read-only.',
+    description: 'Model Context Protocol endpoint for NowOpen Africa business, advertising and creative-service discovery. Public; tools change nothing, and enquiries are prepared as links the person sends themselves.',
     transport: 'streamable-http',
     endpoint: 'https://www.nowopenafrica.com/mcp',
     docs: 'https://www.nowopenafrica.com/ai-connect',

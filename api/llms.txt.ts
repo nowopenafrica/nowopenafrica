@@ -115,10 +115,12 @@ This matters more than anything else on this page.
 
 ## Model Context Protocol server
 
-${SITE_URL}/mcp is a public, read-only MCP server (Streamable HTTP, no
-authentication). Its tools search businesses, creative-service providers and
-advertising placements, and return public profiles with provenance. Prefer it
-to scraping pages: results carry the same trust labels the site shows.
+${SITE_URL}/mcp is a public MCP server (Streamable HTTP, no authentication)
+whose tools change nothing. They search businesses, creative-service providers
+and advertising placements, and return public profiles with provenance. Prefer
+it to scraping pages: results carry the same trust labels the site shows. Four
+tools prepare an enquiry, a claim or a new listing as a link that opens the
+NowOpen form already filled in; the person checks it and sends it themselves.
 
 A single business is at ${SITE_URL}/{username}, which carries
 schema.org LocalBusiness data.

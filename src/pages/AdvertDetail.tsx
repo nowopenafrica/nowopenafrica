@@ -25,6 +25,7 @@ import { UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
 import { AvailabilityLine, TrustChip, priceBasisSuffix } from '../components/promote/PlacementLine';
 import ClaimPlacementButton from '../components/promote/ClaimPlacementButton';
 import PlanTray from '../components/promote/PlanTray';
+import { clearDraftFromUrl, currentDraft } from '../lib/mcp/draftLink';
 
 const DURATION_PRESETS = [7, 14, 30, 60, 90];
 
@@ -42,7 +43,17 @@ export default function AdvertDetail() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  /*
+   * An AI assistant's draft link (#draft=enquiry&message=...) opens the
+   * enquiry form with its message filled in. The person checks it and sends
+   * it themselves; see src/lib/mcp/draftLink.ts.
+   */
+  const [draftMessage] = useState(() => {
+    const d = currentDraft();
+    return d?.kind === 'enquiry' ? d.message : undefined;
+  });
+  const [enquiryOpen, setEnquiryOpen] = useState(Boolean(draftMessage));
+  useEffect(() => { clearDraftFromUrl(); }, []);
   const [ownerBusiness, setOwnerBusiness] = useState<{ id: string; name: string; username?: string; phone?: string; location?: string } | null>(null);
   const [similar, setSimilar] = useState<Advertisement[]>([]);
   const [days, setDays] = useState(30);
@@ -755,6 +766,7 @@ export default function AdvertDetail() {
           itemId={String(advert.id)}
           itemTitle={advert.title}
           subjectPrefix="Placement enquiry"
+          initialMessage={draftMessage}
           onClose={() => setEnquiryOpen(false)}
         />
       )}

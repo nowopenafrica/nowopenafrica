@@ -56,4 +56,28 @@ export const MCP_TOOLS: readonly CatalogueTool[] = [
     summary: 'One placement in full, with the page to enquire about it or book it.',
     example: 'Tell me more about this billboard on the Lagos-Ibadan Expressway.',
   },
+  {
+    name: 'prepare_business_enquiry',
+    area: 'Business',
+    summary: 'Drafts a message to a business and gives you a link to its message form, filled in. You check it and press Send.',
+    example: 'Ask this bakery if they can do 50 cupcakes for Saturday.',
+  },
+  {
+    name: 'start_claim',
+    area: 'Business',
+    summary: 'For owners: a link that opens the claim form on your listing. NowOpen reviews every claim.',
+    example: 'This is my salon. How do I take control of the listing?',
+  },
+  {
+    name: 'start_listing',
+    area: 'Business',
+    summary: 'For owners not listed yet: a link to the free Add your business form with the basics filled in, after checking for an existing listing.',
+    example: 'Add my restaurant, Mama Put Kitchen in Ibadan, to NowOpen.',
+  },
+  {
+    name: 'prepare_placement_enquiry',
+    area: 'Advertise',
+    summary: 'Drafts an enquiry about a placement and gives you a link to its enquiry form, filled in. Nothing is booked or paid.',
+    example: 'Ask the owner of this billboard if it is free for four weeks from March.',
+  },
 ];

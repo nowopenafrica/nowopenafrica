@@ -13,6 +13,7 @@ import { track } from '../lib/telemetry';
 import { readSource } from '../lib/acquisition';
 import { registerLinkTo, signInLinkTo } from '../lib/safeNext';
 import { BUSINESS_CATEGORY_GROUPS } from '../data/categories';
+import { clearDraftFromUrl, currentDraft } from '../lib/mcp/draftLink';
 import {
   SUBMISSION_TYPES, RELATIONSHIPS, BUSINESS_TYPES, stepsFor, stepError,
   consentError, CONSENT_LABEL, requiredConsents, toPayload, readCampaign,
@@ -125,6 +126,11 @@ export default function AddBusiness() {
   // localStorage first so an unauthenticated visitor loses nothing at the sign-in
   // hand-off; the server copy then survives a different device entirely.
   useEffect(() => {
+    // An AI assistant's draft link (#draft=listing&name=...). Read before the
+    // saved draft but applied after it loses: unfinished work typed by the
+    // person is never overwritten by a link. See src/lib/mcp/draftLink.ts.
+    const linked = currentDraft();
+    clearDraftFromUrl();
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
@@ -133,9 +139,26 @@ export default function AddBusiness() {
           setDraft({ ...emptyDraft, ...parsed.draft });
           setStepIndex(parsed.step ?? 0);
           setPhase('form');
+          if (linked?.kind === 'listing') toast('You have an unfinished listing here, so we kept it instead of the one your assistant prepared.');
+          return;
         }
       }
     } catch { /* a blocked or full localStorage is not a reason to fail the page */ }
+    if (linked?.kind === 'listing') {
+      // Only a category the form offers; anything else is left for the person to choose.
+      const category = BUSINESS_CATEGORY_GROUPS.flatMap((g) => g.items)
+        .find((c) => c.toLowerCase() === linked.category?.toLowerCase()) ?? '';
+      setDraft({
+        ...emptyDraft,
+        name: linked.name ?? '',
+        category,
+        ...(linked.city ? { city: linked.city } : {}),
+        ...(linked.country ? { country: linked.country } : {}),
+      });
+      setPhase('form');
+      track('add_business_started', { ...attribution, via: 'ai_draft_link' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -140,13 +140,13 @@ export const MARKETING_PAGES: MarketingPage[] = [
     path: '/ai-connect',
     title: 'NowOpen AI Connect — Use NowOpen Africa from your AI assistant',
     description:
-      'Connect Claude or any MCP-compatible AI assistant to NowOpen Africa to search businesses, creative services and advertising placements across Africa. Public and read-only.',
+      'Connect Claude or any MCP-compatible AI assistant to NowOpen Africa to search businesses, creative services and advertising placements across Africa, and to prepare enquiries that you check and send yourself.',
     h1: 'Use NowOpen Africa from your AI assistant',
     paragraphs: [
       'Connect Claude or any assistant that supports the Model Context Protocol, and ask it to find businesses, creative services and advertising placements listed on NowOpen Africa. Answers come with links back to the listing.',
-      'Six tools, across the three things NowOpen Africa does. Your assistant picks the right one from what you ask.',
+      'Ten tools, across the three things NowOpen Africa does. Your assistant picks the right one from what you ask.',
       'Only published listings are returned. Each one says whether its owner has claimed it, or whether it was compiled from a public source and which one.',
-      'The connection only reads. It cannot send messages, make bookings or take payments. To enquire, book or claim a listing, follow the link your assistant gives you to the page on NowOpen Africa.',
+      'The connection cannot send messages, make bookings, claim listings or take payments. When you want to act, your assistant gives you a link that opens the form on NowOpen Africa already filled in. You check it, add your own details and send it yourself.',
     ],
     links: [
       { href: '/businesses', label: 'Browse businesses' },

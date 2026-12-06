@@ -76,6 +76,8 @@ const RESERVED = new Set([
   // The Africa Tour public page: shared on WhatsApp and posters, so a 404
   // profile here would also kill the link preview.
   'africa-tour',
+  // NowOpen AI Connect: how to connect an AI assistant to /mcp.
+  'ai-connect',
   // Industry page examples. Reserved so a crawler asking for /example is not
   // handed the business-profile renderer.
   'example',
