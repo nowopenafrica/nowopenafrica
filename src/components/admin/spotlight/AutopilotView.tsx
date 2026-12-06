@@ -93,7 +93,7 @@ export default function AutopilotView({ onOpen }: { onOpen: (id: string) => void
               {!igAuthorised && (
                 <p className="mt-2 text-xs rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 p-2 text-amber-900 dark:text-amber-100 flex gap-1.5">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  Waiting for authorisation: the Instagram source (instagram_graph) is not switched on for automated use. Leads are still collected; nothing is looked up or filed until it is.
+                  Waiting for authorisation: the Instagram Autopilot source (instagram_autopilot) is switched off. Leads are still collected; nothing is looked up or filed until it is.
                 </p>
               )}
             </>

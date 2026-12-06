@@ -18,9 +18,9 @@
 //      and a duplicate flag when the name matches an existing listing. A
 //      person reviews every candidate; nothing is published here.
 //
-// Rights gate: runs only while the 'instagram_graph' source is active with
-// automated access permitted. That is the founder's decision, recorded in
-// radar_sources; until then each run reports it is waiting.
+// Rights gate: runs only while the 'instagram_autopilot' source is active with
+// automated access permitted (authorised by the founder 2026-12-06, recorded in
+// radar_sources). Setting it inactive stops the next run.
 //
 // Auth: x-automation-key must equal AUTOMATION_SECRET. Fails closed.
 
@@ -35,7 +35,9 @@ import { mentionedHandles } from "../_shared/instagramMentions.ts";
 const AUTOMATION_SECRET = Deno.env.get("AUTOMATION_SECRET") ?? "";
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 const GRAPH = "https://graph.facebook.com/v21.0";
-const SOURCE = "instagram_graph";
+// Candidates are filed under the Autopilot's own source, whose row records the founder's
+// authorisation (2026-12-06). instagram_graph stays as Meta's terms describe it.
+const SOURCE = "instagram_autopilot";
 const QUOTA_STOP = 70;
 const NOT_BUSINESS_DAYS = 30;
 
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
   const { data: source, error: srcErr } = await db.from("radar_sources").select("active,automated_access").eq("key", SOURCE).maybeSingle();
   if (srcErr) return finish(runId, false, { reason: `Source unreadable: ${srcErr.message}` });
   if (!source?.active || source.automated_access !== "permitted") {
-    return finish(runId, true, { skipped: "waiting for authorisation: the instagram_graph source is not active with automated access permitted", filed: 0 });
+    return finish(runId, true, { skipped: "waiting for authorisation: the instagram_autopilot source is not active with automated access permitted", filed: 0 });
   }
 
   const { count: pending, error: cErr } = await db.from("radar_candidates")

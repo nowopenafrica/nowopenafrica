@@ -29,7 +29,7 @@ export async function loadAutopilot(): Promise<{ settings: AutopilotSettings[]; 
   const [s, r, src, q] = await Promise.all([
     supabase.from('autopilot_settings').select('*').order('key'),
     supabase.from('autopilot_runs').select('*').order('id', { ascending: false }).range(0, 19),
-    supabase.from('radar_sources').select('active,automated_access').eq('key', 'instagram_graph').maybeSingle(),
+    supabase.from('radar_sources').select('active,automated_access').eq('key', 'instagram_autopilot').maybeSingle(),
     supabase.from('instagram_discovery_queue').select('status').range(0, 4999),
   ]);
   const error = s.error?.message ?? r.error?.message ?? src.error?.message ?? q.error?.message ?? null;
