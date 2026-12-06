@@ -199,6 +199,12 @@ export const canEditAdverts = (role: string | null | undefined): boolean => isAd
 
 /** Granting a role is granting the platform. Admin only, forever. */
 export const canManageRoles = (role: string | null | undefined): boolean => isAdmin(role);
+/**
+ * Helping a user with their account (reset password, change sign-in email or
+ * phone) is the power to take that account over. Admin only; the edge function
+ * enforces it again and refuses other admins' accounts.
+ */
+export const canSupportUsers = (role: string | null | undefined): boolean => isAdmin(role);
 /** Plans are revenue. Admin only. */
 export const canManagePlans = (role: string | null | undefined): boolean => isAdmin(role);
 

@@ -21,9 +21,10 @@ import SpotlightStudio from '../components/admin/spotlight/SpotlightStudio';
 import WhatsAppCommandCentre from '../components/admin/whatsapp/WhatsAppCommandCentre';
 import AdminBusinessEditor from '../components/admin/AdminBusinessEditor';
 import AdminAdvertEditor from '../components/admin/AdminAdvertEditor';
+import AdminUserSupport, { type SupportUser } from '../components/admin/AdminUserSupport';
 import BusinessIntelligencePanel from '../components/admin/BusinessIntelligencePanel';
 import {
-  canAccessTab, canAccessIntelligence, canCreateBusiness, canDelete, canEditBusinessProfile, canEditAdverts, canManageRoles, canManagePlans,
+  canAccessTab, canAccessIntelligence, canCreateBusiness, canDelete, canEditBusinessProfile, canEditAdverts, canManageRoles, canManagePlans, canSupportUsers,
   isStaff, isEditor, isCurator,
   ASSIGNABLE_ROLES, ROLE_LABELS, ROLE_DESCRIPTIONS, ROLE_CAPABILITIES, type AdminTabId,
 } from '../lib/permissions';
@@ -35,7 +36,7 @@ import { Business, Advertisement, MediaService, User as UserProfile } from '../t
 import {
   Shield, Users, ShoppingBag, Award, Film, Trash2, Search, SearchCode, ArrowLeft, RefreshCw, BadgeCheck,
   CalendarCheck, CreditCard, ListChecks, FileText, MessageSquare, Upload, Video, LayoutGrid, ShieldCheck,
-  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2,
+  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2, LifeBuoy,
 } from 'lucide-react';
 import { APPLICATION_STATUS_LABELS, hubRelationshipById } from '../lib/formsEngine';
 import { NOWOPEN_ORG_ID } from '../lib/workforce';
@@ -111,6 +112,8 @@ export default function AdminDashboard() {
   const [creatingBiz, setCreatingBiz] = useState(false);
   /** The placement an admin is editing, if any. */
   const [editAdvertId, setEditAdvertId] = useState<string | null>(null);
+  /** The registered user an admin is helping (password reset, details), if any. */
+  const [supportUser, setSupportUser] = useState<SupportUser | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ table: DeletableTable; id: string; label: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
@@ -1144,6 +1147,17 @@ export default function AdminDashboard() {
                           {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
                         </td>
                         <td className="px-4 py-3 text-sm">
+                          <div className="flex items-center gap-1">
+                          {canSupportUsers(role) && u.id !== authUser?.id && u.role !== 'admin' && (
+                            <button
+                              onClick={() => setSupportUser({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role })}
+                              title="Support: reset password or update details"
+                              aria-label={`Support ${u.email || u.phone || 'user'}`}
+                              className="inline-flex items-center justify-center w-[44px] h-[44px] text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition"
+                            >
+                              <LifeBuoy size={16} />
+                            </button>
+                          )}
                           {canDelete(role) && (
                             <button
                               onClick={() => deleteRow('users', u.id, `profile for ${u.email || u.phone || 'this user'}`)}
@@ -1153,6 +1167,7 @@ export default function AdminDashboard() {
                               <Trash2 size={16} />
                             </button>
                           )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -2438,6 +2453,17 @@ export default function AdminDashboard() {
           The login account itself must be removed from Supabase Dashboard → Authentication.
         </p>
       </div>
+
+      {supportUser && (
+        <AdminUserSupport
+          user={supportUser}
+          onClose={() => setSupportUser(null)}
+          onSaved={(patch) => {
+            setUsers(prev => prev.map(x => (x.id === supportUser.id ? { ...x, ...patch } as UserProfile : x)));
+            setSupportUser(s => (s ? { ...s, ...patch } : s));
+          }}
+        />
+      )}
 
       {(editBizId || creatingBiz) && (
 
