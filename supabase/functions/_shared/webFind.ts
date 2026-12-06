@@ -40,7 +40,9 @@ export function queryKey(q: string): string {
 }
 
 export function dailyCap(): number {
-  const n = Number(Deno.env.get("WEB_SEARCH_DAILY_CAP") ?? "");
+  // Unset must mean the default: Number("") is 0, which would switch the web search off.
+  const raw = (Deno.env.get("WEB_SEARCH_DAILY_CAP") ?? "").trim();
+  const n = raw ? Number(raw) : NaN;
   return Number.isFinite(n) && n >= 0 ? n : 40;
 }
 
