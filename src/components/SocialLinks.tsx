@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Facebook, Instagram, Youtube, Linkedin } from 'lucide-react';
+import { Facebook, Instagram, Youtube, AtSign } from 'lucide-react';
 
 // lucide-react ships the old Twitter bird but no X wordmark and no TikTok
 // note — small hand-rolled SVGs, sized/styled the same way as lucide icons
@@ -20,13 +20,17 @@ export function TikTokLogo({ size = 20, className = '' }: { size?: number | stri
   );
 }
 
+// Checked live 2026-12-06. facebook.com/nowopenafrica is not our Page (the
+// Page still lives at its old nowopen.com.ng address), tiktok.com/@nowopenafrica
+// is an empty account that isn't the one we post to, and there is no LinkedIn
+// company page yet. Instagram comes first: it is the network we are growing.
 export const SOCIAL_LINKS: { label: string; href: string; Icon: ComponentType<{ size?: number | string; className?: string }> }[] = [
-  { label: 'Facebook', href: 'https://facebook.com/nowopenafrica', Icon: Facebook },
-  { label: 'Instagram', href: 'https://instagram.com/nowopenafrica', Icon: Instagram },
+  { label: 'Instagram', href: 'https://www.instagram.com/nowopenafrica/', Icon: Instagram },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@nowopenafrica_', Icon: TikTokLogo },
+  { label: 'YouTube', href: 'https://www.youtube.com/@NowOpenAfrica', Icon: Youtube },
+  { label: 'Facebook', href: 'https://www.facebook.com/nowopen.com.ng', Icon: Facebook },
+  { label: 'Threads', href: 'https://www.threads.com/@nowopenafrica', Icon: AtSign },
   { label: 'X', href: 'https://x.com/nowopenafrica', Icon: XLogo },
-  { label: 'TikTok', href: 'https://tiktok.com/@nowopenafrica', Icon: TikTokLogo },
-  { label: 'YouTube', href: 'https://youtube.com/@nowopenafrica', Icon: Youtube },
-  { label: 'LinkedIn', href: 'https://linkedin.com/company/nowopenafrica', Icon: Linkedin },
 ];
 
 export default function SocialLinks({ className = '' }: { className?: string }) {

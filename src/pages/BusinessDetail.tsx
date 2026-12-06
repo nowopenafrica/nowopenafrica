@@ -25,6 +25,7 @@ import ClaimBusiness from '../components/business/ClaimBusiness';
 import { trustClaims } from '../lib/trustClaims';
 import ListingStatusBadge from '../components/business/ListingStatusBadge';
 import ReportListing from '../components/business/ReportListing';
+import FollowNowOpen from '../components/business/FollowNowOpen';
 import UpdatesStrip from '../components/updates/UpdatesStrip';
 import FoundingBadge, { useFoundingNumber } from '../components/business/FoundingBadge';
 import type { ProfileStory } from '../lib/businessProfile';
@@ -1713,6 +1714,10 @@ export default function BusinessDetail() {
                   <div className="mt-2">
                     <ReportListing businessId={String(business.id)} businessName={business.name} />
                   </div>
+                </div>
+
+                <div className="mb-6">
+                  <FollowNowOpen businessId={String(business.id)} businessName={business.name} isSample={isSample} />
                 </div>
 
                 <div className="mb-6">

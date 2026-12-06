@@ -129,6 +129,14 @@ export type EventName =
   | 'update_viewed'
   | 'update_cta_clicked'
   | 'update_shared'
+  // Instagram follower growth. A tap on "Follow @nowopenafrica" is a tap, not
+  // a follow: Instagram reports follows, this only says which page sent them.
+  | 'follow_cta_clicked'
+  // Spotlight share kits: a featured business opened its kit, saved the Story
+  // file, or shared it from the phone's share sheet.
+  | 'share_kit_viewed'
+  | 'share_kit_downloaded'
+  | 'share_kit_shared'
   | 'client_error';
 
 export type PropValue = string | number | boolean | null;

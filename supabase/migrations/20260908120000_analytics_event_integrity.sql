@@ -78,6 +78,10 @@ alter table public.analytics_events
     'update_viewed',
     'update_cta_clicked',
     'update_shared',
+    'follow_cta_clicked',
+    'share_kit_viewed',
+    'share_kit_downloaded',
+    'share_kit_shared',
     'client_error'
   )) not valid;
 

@@ -32,11 +32,11 @@ const raw: CommandRaw = {
 };
 
 describe('adminCreator — section map', () => {
-  it('covers all 36 roadmap sections across the seven groups', () => {
-    expect(ADMIN_SECTIONS).toHaveLength(37);
+  it('covers all 38 sections across the seven groups', () => {
+    expect(ADMIN_SECTIONS).toHaveLength(38);
     /* Unique ids: the shell resolves the active module by id, so a
        duplicate would silently render the wrong department. */
-    expect(new Set(ADMIN_SECTIONS.map((s) => s.id)).size).toBe(37);
+    expect(new Set(ADMIN_SECTIONS.map((s) => s.id)).size).toBe(38);
     ADMIN_GROUPS.forEach((g) => expect(ADMIN_SECTIONS.some((s) => s.group === g)).toBe(true));
   });
 

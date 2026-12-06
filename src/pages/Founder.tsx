@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import {
   ArrowRight, BookOpen, Mic2, FileDown, Sparkles, Compass, Cpu, Globe2, Rocket,
   Users, Lightbulb, HeartHandshake, Palette, Copy, Check, Quote,
-  Newspaper, Building2, Clapperboard, PenLine, Youtube, Linkedin, Mail, MapPin,
+  Newspaper, Building2, Clapperboard, PenLine, Youtube, Instagram, Mail, MapPin,
 } from 'lucide-react';
 import { applySeo, SITE_URL } from '../lib/seo';
 import { XLogo } from '../components/SocialLinks';
@@ -289,7 +289,6 @@ function FounderContent() {
       // NOTE: replace/extend with the founder's own verified profile URLs to
       // strengthen the entity graph (LinkedIn, X, YouTube, Medium, etc.).
       sameAs: [
-        'https://linkedin.com/company/nowopenafrica',
         'https://x.com/nowopenafrica',
         'https://youtube.com/@nowopenafrica',
         'https://instagram.com/nowopenafrica',
@@ -652,8 +651,8 @@ function FounderContent() {
                 </Editable>
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <a href="https://linkedin.com/company/nowopenafrica" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-white text-gray-900 font-semibold rounded-lg hover:bg-gray-100 transition">
-                  <Linkedin size={18} /> LinkedIn
+                <a href="https://www.instagram.com/nowopenafrica/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-white text-gray-900 font-semibold rounded-lg hover:bg-gray-100 transition">
+                  <Instagram size={18} /> Instagram
                 </a>
                 <a href="https://youtube.com/@nowopenafrica" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-white/10 border border-white/25 font-semibold rounded-lg hover:bg-white/20 transition">
                   <Youtube size={18} /> YouTube
