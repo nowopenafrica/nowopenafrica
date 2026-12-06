@@ -9,6 +9,10 @@
       "destination": "/api/sitemap.xml"
     },
     {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/llms.txt",
       "destination": "/api/llms.txt"
     },
