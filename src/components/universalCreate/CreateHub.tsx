@@ -5,7 +5,7 @@ import {
   X, Sparkles, Store, Wrench, Package, Images, Megaphone, Tag,
   MessageSquare, Radio, MapPin, Calendar, Video, ChevronDown, Lock, Clock, BadgeCheck,
   ReceiptText, FileText, CreditCard, Palette, FileSpreadsheet, BookOpen, Rocket,
-  Sparkle, CalendarRange, Users, BarChart3, Heart, Settings2, Check,
+  Sparkle, CalendarRange, Users, BarChart3, Heart, Settings2, Check, CircleDot, Eye,
 } from 'lucide-react';
 
 import {
@@ -47,7 +47,7 @@ import { track } from '../../lib/telemetry';
 const ICONS: Record<string, typeof Store> = {
   Sparkles, Store, Wrench, Package, Images, Megaphone, Tag, MessageSquare, Radio, MapPin, Calendar, Video,
   ReceiptText, FileText, CreditCard, Palette, FileSpreadsheet, BookOpen, Rocket,
-  Sparkle, CalendarRange, Users, BarChart3, Heart,
+  Sparkle, CalendarRange, Users, BarChart3, Heart, CircleDot, Eye,
 };
 
 interface Props {
@@ -194,6 +194,7 @@ export default function CreateHub({ open, onClose, signedIn, hasBusiness }: Prop
     navigate(action.destination!);
   };
 
+  const status = actionsByProminence('status');
   const primary = actionsByProminence('primary');
   const secondary = actionsByProminence('secondary');
   const more = actionsByProminence('more');
@@ -311,6 +312,13 @@ export default function CreateHub({ open, onClose, signedIn, hasBusiness }: Prop
         )}
 
         <div className="px-5 sm:px-8 pb-7 space-y-5">
+          {status.length > 0 && (
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500 pb-2">Status</p>
+              <Group actions={status} onChoose={choose} signedIn={signedIn} hasBusiness={hasBusiness} large />
+            </div>
+          )}
+
           <Group actions={primary} onChoose={choose} signedIn={signedIn} hasBusiness={hasBusiness} large />
 
           {secondary.length > 0 && (

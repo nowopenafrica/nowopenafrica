@@ -389,6 +389,7 @@ export default function Discover() {
           blurb="Live updates from businesses, newest first. Each one is up for 24 hours."
           rankContext={happeningContext}
           perBusiness={2}
+          anchorId="happening"
         />
       )}
 

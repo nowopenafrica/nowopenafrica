@@ -25,6 +25,13 @@ interface Props {
    * that posts twenty times cannot take over the row. Over-fetches to fill it.
    */
   perBusiness?: number;
+  /**
+   * Element id for the section. When the page URL's hash names it (the New
+   * hub's "View Statuses" links to /discover#happening), the row scrolls
+   * itself into view once loaded, and says so when nothing is live instead of
+   * vanishing under the person who asked to see it.
+   */
+  anchorId?: string;
 }
 
 /** How many cards the row shows at most. */
@@ -37,7 +44,7 @@ const summary = (i: HappeningItem) => {
   return (chars.length > 80 ? `${chars.slice(0, 80).join('')}…` : i.update.body) || typeLabel(i.update.type);
 };
 
-export default function HappeningRow({ title, blurb, businessIds, rankContext, perBusiness }: Props) {
+export default function HappeningRow({ title, blurb, businessIds, rankContext, perBusiness, anchorId }: Props) {
   const [items, setItems] = useState<HappeningItem[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const latest = useRef<HappeningItem[]>([]);
@@ -79,16 +86,33 @@ export default function HappeningRow({ title, blurb, businessIds, rankContext, p
     }).slice(0, ROW_SIZE);
   }, [items, now, rankContext, perBusiness]);
 
-  if (shown.length === 0) return null;
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrolled = useRef(false);
+  const asked = Boolean(anchorId) && typeof window !== 'undefined' && window.location.hash === `#${anchorId}`;
+
+  useEffect(() => {
+    if (!asked || scrolled.current || items === null) return;
+    scrolled.current = true;
+    sectionRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [asked, items]);
+
+  // Nothing live: hidden like every other rail, unless somebody came here to
+  // see exactly this — then say so rather than show a page without it.
+  if (shown.length === 0 && !(asked && items !== null)) return null;
 
   return (
-    <section aria-labelledby={headingId} className="mb-10">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={headingId} className="mb-10 scroll-mt-24">
       <div className="mb-3">
         <h2 id={headingId} className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <Megaphone size={17} className="text-rose-600 dark:text-rose-400" aria-hidden="true" /> {title}
         </h2>
         <p className="text-xs text-gray-500 dark:text-gray-400">{blurb}</p>
       </div>
+      {shown.length === 0 && (
+        <p role="status" className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 px-4 py-6 text-sm text-gray-600 dark:text-gray-300">
+          No business has a status up right now. Statuses last 24 hours, so check back later.
+        </p>
+      )}
       <ul className="flex gap-3 overflow-x-auto pb-2">
         {shown.map((i) => {
           const ago = postedAgoLabel(i.update.published_at, new Date(now));

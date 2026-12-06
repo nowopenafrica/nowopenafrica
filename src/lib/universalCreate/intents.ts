@@ -39,7 +39,8 @@
 /** The things a person can open, plus the AI front door. */
 export type CreateType =
   | 'business' | 'service' | 'product' | 'gallery' | 'reel' | 'live' | 'event'
-  | 'offer' | 'post' | 'place' | 'ad' | 'ai';
+  | 'offer' | 'post' | 'place' | 'ad' | 'ai'
+  | 'status' | 'status_view';
 
 /** Where the intent came from, so analytics can tell the surfaces apart. */
 export type CreateSource = 'universal_create' | 'dashboard' | 'ai' | 'deep_link';
@@ -95,8 +96,11 @@ export interface CreateAction {
    * route, so the deep link works and the no-dead-tile rule still holds.
    */
   opensInPlace?: boolean;
-  /** Primary actions lead; the rest sit under "More". */
-  prominence: 'primary' | 'secondary' | 'more';
+  /**
+   * Primary actions lead; the rest sit under "More". `status` is the strip
+   * above everything: share a 24-hour status, or watch the ones that are live.
+   */
+  prominence: 'status' | 'primary' | 'secondary' | 'more';
 }
 
 /*
@@ -133,6 +137,35 @@ export interface CreateAction {
  * existed for the onboarding brand-kit links.
  */
 export const CREATE_ACTIONS: CreateAction[] = [
+  /*
+   * ── STATUS ─────────────────────────────────────────────────────────
+   *
+   * Business Updates are 24-hour statuses (business_updates). Posting one
+   * opens the owner's UpdatesManager through Dashboard's ?open=updates;
+   * watching them goes to Discover's "Happening on NowOpen" row, which is the
+   * only place every live status is listed. Both existed; the hub only lacked
+   * the doors.
+   */
+  {
+    type: 'status',
+    label: 'Share a Status',
+    description: 'A photo, video or note on your profile for 24 hours.',
+    icon: 'CircleDot',
+    audience: 'business_owner',
+    destination: '/dashboard?tab=businesses&open=updates',
+    buildable: true,
+    prominence: 'status',
+  },
+  {
+    type: 'status_view',
+    label: 'View Statuses',
+    description: 'See what businesses are sharing right now.',
+    icon: 'Eye',
+    audience: 'anyone',
+    destination: '/discover#happening',
+    buildable: true,
+    prominence: 'status',
+  },
   {
     type: 'ai',
     label: 'Tell NowOpen AI',

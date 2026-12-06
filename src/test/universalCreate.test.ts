@@ -28,7 +28,7 @@ import {
 const DASHBOARD_TABS = new Set(['overview', 'businesses', 'adverts', 'media', 'inbox']);
 
 /** The `?open=` values Dashboard.tsx actually handles. */
-const DASHBOARD_PANELS = new Set(['content', 'offers', 'live', 'team', 'trust', 'form']);
+const DASHBOARD_PANELS = new Set(['content', 'offers', 'updates', 'live', 'team', 'trust', 'form']);
 
 /** ModuleKey from src/lib/studioHubs.ts — what /studio?module= accepts. */
 const STUDIO_MODULES = new Set([
@@ -39,7 +39,7 @@ const STUDIO_MODULES = new Set([
 ]);
 
 const REAL_ROUTES = new Set([
-  '/', '/add-business', '/adverts', '/dashboard', '/studio', '/media', '/offers',
+  '/', '/add-business', '/adverts', '/dashboard', '/studio', '/media', '/offers', '/discover',
   // /create/:type, which CreateRoute serves.
   '/create', '/create/reel',
 ]);
@@ -63,7 +63,7 @@ describe('no tile may lead nowhere', () => {
   it('points every destination at a route the app actually serves', () => {
     for (const a of CREATE_ACTIONS) {
       if (!a.destination) continue;
-      const path = a.destination.split('?')[0];
+      const path = a.destination.split(/[?#]/)[0];
       expect(REAL_ROUTES.has(path), `${a.type} -> ${path} is not a route in App.tsx`).toBe(true);
     }
   });
@@ -190,6 +190,17 @@ describe('no tile may lead nowhere', () => {
     // Hidden behind "More" it would be no more findable than it already was
     // inside the content manager, which is the reason for adding it.
     expect(reel.prominence).not.toBe('more');
+  });
+
+  it('offers sharing and viewing a status, at the top of the hub', () => {
+    const share = ACTIONS_BY_TYPE.status;
+    const view = ACTIONS_BY_TYPE.status_view;
+    expect(share.destination).toBe('/dashboard?tab=businesses&open=updates');
+    expect(share.audience).toBe('business_owner');
+    // Watching statuses needs no account, so it must not ask for one.
+    expect(view.audience).toBe('anyone');
+    expect(view.destination).toBe('/discover#happening');
+    expect(actionsByProminence('status').map((a) => a.type)).toEqual(['status', 'status_view']);
   });
 
   it('keeps the hub from opening as a wall of equal tiles', () => {
