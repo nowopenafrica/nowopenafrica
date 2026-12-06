@@ -85,7 +85,10 @@ async function subjectFor(address: string, salt: string): Promise<string> {
  * May this caller spend Instagram look-ups? Returns a refusal to send back, or null to go ahead.
  * Counts one hit per call (a name search counts once, however many usernames it checks).
  */
-async function admit(req: Request, db: ReturnType<typeof createClient>): Promise<Response | null> {
+/** Either a refusal to send back, or how many look-ups this caller had already made this hour. */
+type Admission = { refused: Response; callerHits?: never } | { refused: null; callerHits: number };
+
+async function admit(req: Request, db: ReturnType<typeof createClient>): Promise<Admission> {
   /*
    * ── 2. May this caller spend a lookup? ────────────────────────────────
    *
@@ -152,7 +155,7 @@ async function admit(req: Request, db: ReturnType<typeof createClient>): Promise
     now,
   );
   if (!decision.allow) {
-    return json({ ok: false, stage: "limit", outcome: decision.reason, reason: decision.message }, 200);
+    return { refused: json({ ok: false, stage: "limit", outcome: decision.reason, reason: decision.message }, 200) };
   }
 
   // Count the attempt before making it, so a crash cannot buy a free lookup.
@@ -163,10 +166,25 @@ async function admit(req: Request, db: ReturnType<typeof createClient>): Promise
     );
   }
 
-  return null;
+  return { refused: null, callerHits };
 }
 
+/*
+ * Any unexpected throw becomes a JSON reply WITH the CORS headers. Without this
+ * the runtime answers a bare 500, the browser drops it for lacking CORS, and the
+ * page can only say "Failed to send a request" — even when the business was
+ * filed. (2026-12-06: a ReferenceError after filing did exactly that.)
+ */
 Deno.serve(async (req) => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("instagram-intake crashed", e);
+    return json({ ok: false, stage: "error", outcome: "error", reason: "Something went wrong on our side. If you were adding a business, it may already be in our review queue." }, 500);
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, reason: "Use POST." }, 405);
 
@@ -185,10 +203,11 @@ Deno.serve(async (req) => {
     const candidates = handleCandidates(q);
     if (!candidates.length) return json({ ok: true, accounts: [], checked: [] });
     const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-    const refused = await admit(req, db);
-    if (refused) return refused;
+    const admission = await admit(req, db);
+    if (admission.refused) return admission.refused;
     const results = await Promise.all(candidates.map((h) => lookupInstagramBusiness(h, undefined, undefined, { mediaLimit: 1 })));
-    const found = results.flatMap((r) => r.ok && (r.profile.name ?? "").trim() ? [r.profile] : []);
+    // A name with no letter or digit ("&") is not a business name; skip it.
+    const found = results.flatMap((r) => r.ok && /[\p{L}\p{N}]/u.test(r.profile.name ?? "") ? [r.profile] : []);
     let leads: Awaited<ReturnType<typeof noteSearchFinds>> = { status: {}, listings: {} };
     let leadError: string | null = null;
     try {
@@ -250,8 +269,9 @@ Deno.serve(async (req) => {
     return json({ ok: true, outcome: "already_filed" });
   }
 
-  const refused = await admit(req, db);
-  if (refused) return refused;
+  const admission = await admit(req, db);
+  if (admission.refused) return admission.refused;
+  const callerHits = admission.callerHits;
 
   /*
    * ── 3. Ask Instagram ──────────────────────────────────────────────────
@@ -445,4 +465,4 @@ Deno.serve(async (req) => {
     quotaKnown: usage.callCount !== null || usage.totalTime !== null,
     perCallerRemaining: Math.max(0, PER_CALLER_MAX - (callerHits + 1)),
   });
-});
+}

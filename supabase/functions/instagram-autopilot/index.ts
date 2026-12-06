@@ -150,7 +150,8 @@ Deno.serve(async (req) => {
 
     const p = result.profile;
     const name = (p.name ?? "").trim();
-    if (!name) { await ledger(handle, "no_name", "no business name on the profile"); await mark(handle, "no_name"); continue; }
+    // A name with no letter or digit ("&") is not a business name.
+    if (!/[\p{L}\p{N}]/u.test(name)) { await ledger(handle, "no_name", "no business name on the profile"); await mark(handle, "no_name"); continue; }
 
     // Snowball: the accounts this business mentions are leads too.
     for (const m of p.media ?? []) {
