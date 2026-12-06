@@ -1,345 +1,289 @@
 /**
- * NOWOPEN | INSTAGRAM — the door a business on Instagram can walk through.
+ * NOWOPEN | INSTAGRAM — find your business by name, brand or @handle.
  *
- * ── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * One box, two answers:
  *
- * MEASURED 2026-10-10: 4,108 listable businesses, 2 claimed, ZERO claims ever
- * submitted. The claim funnel is sound — RLS permits the insert, a logged-out
- * visitor is sent to /login?next=<listing>, and the admin panel renders what
- * arrives. Nobody has ever reached it, because a business on Instagram has no
- * way to learn that NowOpen already holds its listing. It would have to know
- * the platform exists, search for itself, and pick its own row out of four
- * thousand.
+ *  1. On NowOpen — as you type, public.search_business_suggestions matches
+ *     name, @handle/username, phone, location or several words at once. Free:
+ *     it reads our own directory, never Meta.
+ *  2. On Instagram — on Search, instagram-intake `find` checks a few likely
+ *     usernames for what was typed (the Instagram API has no name search,
+ *     only exact usernames). Only real Business/Creator accounts come back.
+ *     Any that NowOpen does not list yet is queued for the Instagram
+ *     Autopilot, which files it into the Review queue within about 15 minutes.
+ *     "Add it now" files it straight away.
  *
- * One field fixes that: type the handle you already know, find your listing.
+ * Nothing here publishes a listing. A person reviews every new business; the
+ * claim lives on the listing, behind sign-in and an admin review.
  *
- * ── IT SPENDS NO INSTAGRAM QUOTA ─────────────────────────────────────────
- *
- * This page never calls Meta. `extract-instagram` is staff-gated precisely
- * because it spends the app's hourly budget, MEASURED at 86% of the hour from
- * a single admin run — a public field anyone can type into would empty it in
- * minutes and take the admin tooling down with it.
- *
- * It does not need to. NowOpen already holds the handles, so this searches our
- * own directory: free, instant, and the answer to the only question the
- * visitor is asking, which is "am I already on here?"
- *
- * ── WHAT IT PROMISES ─────────────────────────────────────────────────────
- *
- * Nothing it cannot do. It does not claim a connection to Instagram, does not
- * show follower counts, and does not say a listing is verified. It finds a
- * listing or honestly reports that there is none, and hands over to the two
- * flows that already exist: claiming, and /add-business.
+ * Quota: the Instagram check is the only call that spends Meta's hourly
+ * budget, so it runs on Search (not per keystroke) and the endpoint carries a
+ * per-caller limit and a public ceiling (see instagram-intake).
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Instagram, Search, Loader2, ArrowRight, Store, MapPin, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Instagram, Search, Loader2, ArrowRight, Store, MapPin, ShieldCheck, Clock, CheckCircle2 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
 import { applySeo } from '../lib/seo';
-import { readHandle } from '../lib/instagramBatch';
-import {
-  rankMatches, isOwned, listingPath, type ListingRow, type LookupOutcome,
-} from '../lib/instagramLookup';
+import { suggestBusinesses, matchLabel, looksLikeNumber, type Suggestion } from '../lib/spotlight/suggest';
 
-/**
- * Columns the match needs, named rather than `*`.
- *
- * A listing row is wide and this page renders five fields of it; sending the
- * rest to every visitor who types a handle is bandwidth nobody reads.
- */
-const LOOKUP_COLUMNS = 'id,name,username,location,category,image_url,claim_status,social_links';
+type LeadStatus = 'listed' | 'filed' | 'queued' | null;
+
+export interface IgAccount {
+  handle: string;
+  name: string | null;
+  biography: string;
+  followersCount?: number | null;
+  website?: string | null;
+  status: LeadStatus;
+  listing: { id: string; name: string | null; username: string | null } | null;
+}
+
+interface IgResult { accounts: IgAccount[]; checked: string[]; busy: boolean; error: string | null }
+
+const listingHref = (l: { id: string; username: string | null }) => `/business/${l.username ?? l.id}`;
+const followers = (n?: number | null) =>
+  typeof n === 'number' ? `${n >= 10000 ? `${Math.round(n / 1000)}k` : n.toLocaleString()} followers` : null;
 
 export default function InstagramOnboarding() {
-  const navigate = useNavigate();
   const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<LookupOutcome | null>(null);
-  /*
-   * The "add it from Instagram" step, which is the only thing on this page
-   * that spends a Meta lookup. Kept separate from `busy` so the directory
-   * search stays instant and this one can say what it is doing.
-   */
-  const [filing, setFiling] = useState(false);
-  const [filed, setFiled] = useState<{ ok: boolean; message: string; name?: string } | null>(null);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [searched, setSearched] = useState('');
+  const [igBusy, setIgBusy] = useState(false);
+  const [ig, setIg] = useState<IgResult | null>(null);
+  const [filing, setFiling] = useState<string | null>(null);
+  const [filed, setFiled] = useState<Record<string, { ok: boolean; message: string }>>({});
+  const seq = useRef(0);
 
   useEffect(() => {
     applySeo({
-      title: 'Find your business from your Instagram handle — NowOpen Africa',
+      title: 'Find your business by name or Instagram handle — NowOpen Africa',
       description:
-        'Already on Instagram? Enter your handle to see whether NowOpen Africa already lists your '
-        + 'business, and claim it. Free, and no Instagram login required to look.',
+        'Type your business name, brand or Instagram handle to see whether NowOpen Africa already lists you. '
+        + 'If not, we add it from your public Instagram profile for review. Free, no Instagram login.',
       path: '/instagram',
     });
   }, []);
 
-  const look = useCallback(async () => {
-    const handle = readHandle(input);
-    if (!handle) {
-      setOutcome({ kind: 'invalid' });
-      return;
-    }
+  // Live NowOpen matches as you type (free: our own directory).
+  useEffect(() => {
+    const q = input.trim();
+    if (q.length < 2) { setSuggestions([]); setSuggestError(null); setTyping(false); return; }
+    const my = ++seq.current;
+    setTyping(true);
+    const t = setTimeout(async () => {
+      const { rows, error } = await suggestBusinesses(q, 8);
+      if (my !== seq.current) return;
+      setSuggestions(rows);
+      setSuggestError(error);
+      setTyping(false);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [input]);
 
-    setBusy(true);
+  const search = useCallback(async () => {
+    const q = input.trim();
+    if (q.length < 2) return;
+    setSearched(q);
+    setFiled({});
+    if (looksLikeNumber(q)) { setIg(null); return; } // a phone or RC number has no Instagram username to guess
+    setIgBusy(true);
+    setIg(null);
     try {
-      /*
-       * Two cheap reads, both against our own directory.
-       *
-       * The handle search uses the jsonb TEXT accessor: `.ilike` on the whole
-       * `social_links` column asks Postgres for `jsonb ~~* unknown`, which
-       * does not exist, and the error arrives attached to the wrong thing.
-       */
-      const [byHandle, byName] = await Promise.all([
-        supabase.from('businesses').select(LOOKUP_COLUMNS)
-          .eq('is_listable', true)
-          /*
-           * profile_state too, ALWAYS beside is_listable. The generated column
-           * does not include it, so filtering one without the other shows
-           * every unreviewed /add-business submission to the public.
-           */
-          .eq('profile_state', 'published')
-          .ilike('social_links->>instagram', `%${handle}%`)
-          .limit(20),
-        supabase.from('businesses').select(LOOKUP_COLUMNS)
-          .eq('is_listable', true)
-          .eq('profile_state', 'published')
-          .ilike('name', `%${handle.replace(/[._]/g, ' ')}%`)
-          .limit(20),
-      ]);
-
-      if (byHandle.error || byName.error) {
-        /*
-         * supabase-js RESOLVES with { data: null, error } — a `.catch` never
-         * fires — so a failed read would otherwise render as "no listing
-         * found", which is a different and much worse answer.
-         */
-        throw new Error(byHandle.error?.message ?? byName.error?.message ?? 'lookup failed');
+      const { data, error } = await supabase.functions.invoke('instagram-intake', { body: { action: 'find', q } });
+      if (error) throw new Error(error.message);
+      if (data?.ok === false) {
+        setIg({ accounts: [], checked: [], busy: false, error: String(data.reason ?? 'Instagram could not be checked just now.') });
+      } else {
+        setIg({ accounts: (data?.accounts ?? []) as IgAccount[], checked: data?.checked ?? [], busy: !!data?.busy, error: null });
       }
-
-      const rows = [...(byHandle.data ?? []), ...(byName.data ?? [])] as unknown as ListingRow[];
-      const matches = rankMatches(handle, rows);
-      setOutcome(matches.length ? { kind: 'found', matches } : { kind: 'none', handle });
     } catch (e) {
-      /*
-       * Never silently report "no listing": a business told it is not on
-       * NowOpen will go and create a second copy of its own page.
-       */
-      setOutcome(null);
-      // eslint-disable-next-line no-console
-      console.warn('[instagram-onboarding] lookup failed', e);
-      alert(`We could not search just now (${(e as Error).message}). Please try again in a moment.`);
+      setIg({ accounts: [], checked: [], busy: false, error: `We could not check Instagram just now (${(e as Error).message}).` });
     } finally {
-      setBusy(false);
+      setIgBusy(false);
     }
   }, [input]);
 
-  /**
-   * Ask Instagram for the account and file it for review.
-   *
-   * Anonymous on purpose — a business owner should not need a NowOpen account
-   * to tell us they exist. The endpoint carries the guards (duplicate check
-   * before any lookup, per-caller limit, and a ceiling on the share of Meta's
-   * hour public traffic may spend) because this is the one path on the site
-   * where a stranger can spend the app's quota.
-   */
-  const fileFromInstagram = useCallback(async (handle: string) => {
-    setFiling(true);
-    setFiled(null);
+  /** File one account into the Review queue now, rather than waiting for the Autopilot. */
+  const addNow = useCallback(async (handle: string) => {
+    setFiling(handle);
     try {
       const { data, error } = await supabase.functions.invoke('instagram-intake', { body: { handle } });
       if (error) throw new Error(error.message);
-      setFiled({
-        ok: !!data?.ok,
-        message: String(data?.reason ?? (data?.ok ? 'Sent for review.' : 'That did not work.')),
-        name: data?.name,
-      });
+      const message = data?.outcome === 'already_filed'
+        ? 'Already in our review queue.'
+        : data?.outcome === 'already_listed'
+          ? 'Already on NowOpen.'
+          : String(data?.reason ?? (data?.ok ? 'Sent for review.' : 'That did not work.'));
+      setFiled((f) => ({ ...f, [handle]: { ok: !!data?.ok, message } }));
     } catch (e) {
-      setFiled({ ok: false, message: `We could not do that just now (${(e as Error).message}).` });
+      setFiled((f) => ({ ...f, [handle]: { ok: false, message: `We could not do that just now (${(e as Error).message}).` } }));
     } finally {
-      setFiling(false);
+      setFiling(null);
     }
   }, []);
+
+  const q = input.trim();
+  const showSuggestions = q.length >= 2;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
       <div className="flex items-center gap-2.5 mb-2">
         <Instagram size={22} className="text-pink-600" />
-        <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">
-          Find your business from your Instagram handle
-        </h1>
+        <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Find your business</h1>
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
-        NowOpen Africa lists businesses across the continent. Type the handle you already use and
-        we will check whether yours is one of them.
+        Type your business name, brand or Instagram handle. We check NowOpen Africa and Instagram, and
+        add your business for review if we do not list it yet.
       </p>
 
-      <div className="flex gap-2 flex-wrap">
+      <form className="flex gap-2 flex-wrap" onSubmit={(e) => { e.preventDefault(); void search(); }}>
         <div className="flex-1 min-w-[220px] flex items-center rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3">
-          <span className="text-gray-400 text-sm">@</span>
+          <Search size={15} className="text-gray-400" />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') void look(); }}
-            placeholder="yourbusiness"
-            aria-label="Your Instagram handle"
+            placeholder="Business name, brand or @handle"
+            aria-label="Business name, brand or Instagram handle"
             className="flex-1 bg-transparent px-2 py-3 text-sm outline-none"
           />
+          {typing && <Loader2 size={14} className="animate-spin text-gray-400" />}
         </div>
         <button
-          onClick={() => void look()}
-          disabled={busy || !input.trim()}
-          className="inline-flex items-center gap-2 rounded-xl bg-nowopen-500 px-5 py-3 text-sm font-bold text-white hover:bg-nowopen-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
+          type="submit"
+          disabled={igBusy || q.length < 2}
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
         >
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-          {busy ? 'Looking…' : 'Find my business'}
+          {igBusy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+          {igBusy ? 'Checking Instagram…' : 'Search'}
         </button>
-      </div>
-
-      {/*
-        * Said before they type, because it is the question a business asks
-        * about anything that mentions Instagram.
-        */}
+      </form>
       <p className="mt-2 text-[11px] text-gray-500">
-        No Instagram login needed, and nothing is posted to your account. We only search the
-        businesses already listed on NowOpen.
+        No Instagram login needed, and nothing is posted to your account.
       </p>
 
-      {outcome?.kind === 'invalid' && (
-        <p className="mt-6 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-200">
-          That does not look like an Instagram handle. Try the name after the @ — or paste your
-          profile link.
-        </p>
-      )}
-
-      {outcome?.kind === 'found' && (
-        <div className="mt-6 space-y-3">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-            {outcome.matches.length === 1 ? 'This looks like you' : 'These look like you'}
-          </p>
-          {outcome.matches.map(({ listing, via }) => (
-            <div
-              key={listing.id}
-              className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 flex items-start gap-3 flex-wrap"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Store size={15} className="text-gray-400 shrink-0" />
-                  <span className="font-bold text-gray-900 dark:text-white">{listing.name}</span>
-                  {/*
-                    * The two kinds of match are shown differently on purpose.
-                    * A handle match is a fact; a name match is a guess, and the
-                    * next screen hands over a real company's page.
-                    */}
-                  {via === 'handle' ? (
-                    <span className="rounded bg-emerald-50 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-                      your handle is on this listing
-                    </span>
-                  ) : (
-                    <span className="rounded bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-gray-300">
-                      similar name — check it is yours
-                    </span>
-                  )}
+      {/* On NowOpen */}
+      {showSuggestions && (
+        <section className="mt-6" aria-live="polite">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">On NowOpen</h2>
+          {suggestError ? (
+            <p className="text-sm text-amber-700 dark:text-amber-300">We could not search NowOpen just now. Please try again.</p>
+          ) : suggestions.length === 0 ? (
+            !typing && <p className="text-sm text-gray-600 dark:text-gray-300">No NowOpen listing matches “{q}” yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {suggestions.map((s) => (
+                <div key={s.id} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 flex items-start gap-3 flex-wrap">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Store size={15} className="text-gray-400 shrink-0" />
+                      <span className="font-bold text-gray-900 dark:text-white">{s.name}</span>
+                      {matchLabel(s) && (
+                        <span className="rounded bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-gray-300">{matchLabel(s)}</span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[12px] text-gray-500 flex items-center gap-1.5 flex-wrap">
+                      {s.location && <span className="inline-flex items-center gap-1"><MapPin size={11} /> {s.location}</span>}
+                    </p>
+                    {(s.claim_status ?? '').toLowerCase() === 'claimed' && (
+                      <p className="mt-1 text-[11px] text-gray-500 inline-flex items-center gap-1"><ShieldCheck size={12} /> Someone has already claimed this listing.</p>
+                    )}
+                  </div>
+                  <Link to={listingHref(s)} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2.5 text-[12px] font-semibold min-h-[44px]">
+                    Open the listing <ArrowRight size={14} />
+                  </Link>
                 </div>
-                <p className="mt-1 text-[12px] text-gray-500 flex items-center gap-1.5 flex-wrap">
-                  {listing.category && <span>{listing.category}</span>}
-                  {listing.location && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={11} /> {listing.location}
-                    </span>
-                  )}
-                </p>
-                {isOwned(listing) && (
-                  <p className="mt-1 text-[11px] text-gray-500 inline-flex items-center gap-1">
-                    <ShieldCheck size={12} /> Someone has already claimed this listing.
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={() => navigate(listingPath(listing))}
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2.5 text-[12px] font-semibold min-h-[44px]"
-              >
-                {/*
-                  * Always "open", never "claim". The claim lives on the
-                  * listing, behind sign-in and an admin review — promising it
-                  * from here would skip both.
-                  */}
-                Open the listing <ArrowRight size={14} />
-              </button>
+              ))}
             </div>
-          ))}
-          <p className="text-[11px] text-gray-500">
-            Not yours? Open it and use “Something wrong with this listing?”, or{' '}
-            <Link to="/add-business" className="underline">add your business</Link> instead.
-          </p>
-        </div>
+          )}
+          {!searched && !typing && !suggestError && (
+            <p className="mt-2 text-[12px] text-gray-500">Press Search to check Instagram too.</p>
+          )}
+        </section>
       )}
 
-      {outcome?.kind === 'none' && (
-        <div className="mt-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-            NowOpen does not list @{outcome.handle} yet.
-          </p>
-          <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-300">
-            {/*
-              * No Meta call is made here, so this is honestly "we have no
-              * listing", not "your account does not exist". Saying the latter
-              * would be a claim about Instagram that was never checked.
-              */}
-            That means we have no listing for it — not that anything is wrong with your account.
-            Adding it takes a minute and it is free.
-          </p>
-          {!filed && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={() => void fileFromInstagram(outcome.handle)}
-                disabled={filing}
-                className="inline-flex items-center gap-2 rounded-xl bg-nowopen-500 px-5 py-3 text-sm font-bold text-white hover:bg-nowopen-600 disabled:opacity-40 min-h-[44px]"
-              >
-                {filing ? <Loader2 size={15} className="animate-spin" /> : <Instagram size={15} />}
-                {filing ? 'Reading your Instagram…' : 'Add it from my Instagram'}
-              </button>
-              <Link
-                to="/add-business"
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 px-5 py-3 text-sm font-semibold min-h-[44px]"
-              >
-                Fill it in myself <ArrowRight size={15} />
-              </Link>
+      {/* On Instagram */}
+      {(igBusy || ig) && (
+        <section className="mt-6" aria-live="polite">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">On Instagram</h2>
+          {igBusy && <p className="text-sm text-gray-600 dark:text-gray-300">Checking Instagram for “{searched}”…</p>}
+          {ig?.error && <p className="text-sm text-amber-700 dark:text-amber-300">{ig.error}</p>}
+          {ig && !ig.error && ig.accounts.length === 0 && (
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-sm">
+              <p className="text-gray-900 dark:text-white font-semibold">
+                {ig.busy ? 'Instagram is busy just now.' : `We did not find a public Instagram business account for “${searched}”.`}
+              </p>
+              <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-300">
+                {ig.busy
+                  ? 'Please try again in a few minutes.'
+                  : 'Try your exact @handle. Only public Business or Creator accounts can be read.'}
+              </p>
+              <Link to="/add-business" className="mt-2 inline-flex items-center gap-1.5 underline text-[12px]">Add your business yourself <ArrowRight size={13} /></Link>
             </div>
           )}
-
-          {!filed && (
-            <p className="mt-2 text-[11px] text-gray-500">
-              {/*
-                * Both halves said before the click. "Created immediately"
-                * would be untrue — the record is created immediately, the
-                * listing is not, and a person checks it first.
-                */}
-              We read your public Instagram business profile and send it for review. No account
-              needed, and nothing is published until a person has checked it.
-            </p>
-          )}
-
-          {filed && (
-            <div
-              className={`mt-3 rounded-xl border p-4 text-sm ${
-                filed.ok
-                  ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200'
-                  : 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
-              }`}
-            >
-              {filed.ok && filed.name && (
-                <p className="font-semibold">{filed.name} — sent for review</p>
-              )}
-              <p className={filed.ok && filed.name ? 'mt-1 text-[12px]' : ''}>{filed.message}</p>
-              {!filed.ok && (
-                <Link to="/add-business" className="mt-2 inline-flex items-center gap-1.5 underline text-[12px]">
-                  Add my business directly <ArrowRight size={13} />
-                </Link>
-              )}
+          {ig && ig.accounts.length > 0 && (
+            <div className="space-y-2">
+              {ig.accounts.map((a) => {
+                const done = filed[a.handle];
+                const fl = followers(a.followersCount);
+                return (
+                  <div key={a.handle} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+                    <div className="flex items-start gap-3 flex-wrap">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Instagram size={15} className="text-pink-600 shrink-0" />
+                          <span className="font-bold text-gray-900 dark:text-white">{a.name}</span>
+                          <a href={`https://www.instagram.com/${a.handle}/`} target="_blank" rel="noopener noreferrer" className="text-[12px] text-gray-500 underline">@{a.handle}</a>
+                        </div>
+                        {(a.biography || fl) && (
+                          <p className="mt-1 text-[12px] text-gray-500 line-clamp-2">
+                            {fl}{a.biography && fl ? ' · ' : ''}{a.biography}
+                          </p>
+                        )}
+                      </div>
+                      {a.status === 'listed' && a.listing && (
+                        <Link to={listingHref(a.listing)} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2.5 text-[12px] font-semibold min-h-[44px]">
+                          On NowOpen: open it <ArrowRight size={14} />
+                        </Link>
+                      )}
+                      {a.status !== 'listed' && a.status !== 'filed' && !done && (
+                        <button
+                          onClick={() => void addNow(a.handle)}
+                          disabled={filing !== null}
+                          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-bold text-white hover:bg-blue-700 disabled:opacity-40 min-h-[44px]"
+                        >
+                          {filing === a.handle ? <Loader2 size={14} className="animate-spin" /> : <Instagram size={14} />}
+                          {filing === a.handle ? 'Reading Instagram…' : 'This is mine: add it now'}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-2 text-[11px] text-gray-500 inline-flex items-center gap-1.5">
+                      {done ? (
+                        <span className={done.ok ? 'text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1' : 'text-amber-700 dark:text-amber-300'}>
+                          {done.ok && <CheckCircle2 size={12} />} {done.message}
+                        </span>
+                      ) : a.status === 'filed' ? (
+                        <><Clock size={12} /> Already in our review queue. A person checks it before it goes live.</>
+                      ) : a.status === 'queued' ? (
+                        <><Clock size={12} /> Not on NowOpen yet. We will add it to our review queue within about 15 minutes; a person checks it before it goes live.</>
+                      ) : a.status === 'listed' ? (
+                        <><CheckCircle2 size={12} /> This account is on a NowOpen listing.</>
+                      ) : null}
+                    </p>
+                  </div>
+                );
+              })}
+              <p className="text-[11px] text-gray-500">
+                Instagram can’t be searched by name, so we checked {ig.checked.length} likely usernames. Not listed here?
+                Search your exact @handle, or <Link to="/add-business" className="underline">add your business yourself</Link>.
+              </p>
             </div>
           )}
-        </div>
+        </section>
       )}
     </div>
   );

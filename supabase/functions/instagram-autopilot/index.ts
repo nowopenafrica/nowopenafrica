@@ -5,7 +5,8 @@
 // for a handle a visitor types:
 //
 //   1. Leads. Instagram has no search, so leads come from where businesses
-//      point at each other: @handles mentioned in businesses' own posts
+//      point at each other, and from people's searches on /instagram and
+//      /spotlight (accounts found there that NowOpen does not list yet): @handles mentioned in businesses' own posts
 //      (noted by the Spotlight Autopilot and by this job), and posts that tag
 //      @nowopenafrica (read from our own account's tags).
 //   2. Check. Each lead is looked up through the official API. Only a public
@@ -175,7 +176,9 @@ Deno.serve(async (req) => {
     if (typeof p.mediaCount === "number") staged.instagram_media_count = p.mediaCount;
     if (p.profilePictureUrl) staged.instagram_profile_picture_url = p.profilePictureUrl;
     const readCategory = categoryFromSelfDescription(p.biography ?? null, name);
-    const via = lead.found_via === "tagged_us" ? "tagged @nowopenafrica" : "was mentioned in a business's own post";
+    const via = lead.found_via === "tagged_us" ? "tagged @nowopenafrica"
+      : lead.found_via === "search" ? "came up when someone searched NowOpen"
+      : "was mentioned in a business's own post";
 
     const { error: insErr } = await db.from("radar_candidates").insert({
       duplicate_of: duplicateOf,

@@ -25,6 +25,7 @@ import { fileFromSearch } from "../_shared/spotlightFiling.ts";
 import { hasContact, ownWordsFacts, type IgResult, type ListingRow, type PageResult } from "../_shared/spotlight/facts.ts";
 import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
+import { noteSearchFinds } from "../_shared/instagramLeads.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "../_shared/spotlightWriter.ts";
 
 const corsHeaders = {
@@ -180,7 +181,11 @@ Deno.serve(async (req) => {
       followersCount: r.profile.followersCount, profilePictureUrl: r.profile.profilePictureUrl, website: r.profile.website,
     }] : []);
     const busy = !accounts.length && results.some((r) => !r.ok && (r.reason === "rate_limited" || r.reason === "error"));
-    return json({ ok: true, accounts, checked: candidates, busy, left: allowance.left });
+    // Accounts not on NowOpen become Autopilot leads; the Instagram Autopilot files them into the Review queue.
+    const leads = await noteSearchFinds(service, accounts.filter((a) => (a.name ?? "").trim()).map((a) => a.handle), q, "spotlight")
+      .catch(() => ({ status: {} as Record<string, string> }));
+    const withStatus = accounts.map((a) => ({ ...a, status: leads.status[a.handle] ?? null }));
+    return json({ ok: true, accounts: withStatus, checked: candidates, busy, left: allowance.left });
   }
 
   if (action === "research") {

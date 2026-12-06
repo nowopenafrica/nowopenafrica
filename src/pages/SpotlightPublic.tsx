@@ -30,7 +30,7 @@ import ExportPanel from '../components/admin/spotlight/ExportPanel';
 import type { WorkspaceContext } from '../components/admin/spotlight/SpotlightWorkspace';
 
 type Hit = Suggestion;
-interface IgAccount { handle: string; name: string | null; biography: string; followersCount: number | null; profilePictureUrl: string | null; website: string | null }
+interface IgAccount { handle: string; name: string | null; biography: string; followersCount: number | null; profilePictureUrl: string | null; website: string | null; status?: 'listed' | 'filed' | 'queued' | null }
 
 const compact = (n: number | null) => n == null ? '' : n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K` : String(n);
 
@@ -276,6 +276,8 @@ export default function SpotlightPublic() {
                         {acc.name && <span className="text-gray-600 dark:text-gray-300 text-sm"> · {acc.name}</span>}
                         {acc.followersCount != null && <span className="text-gray-500 text-xs"> · {compact(acc.followersCount)} followers</span>}
                         {acc.biography && <span className="block text-xs text-gray-500 mt-0.5 line-clamp-2">{acc.biography}</span>}
+                        {acc.status === 'queued' && <span className="block text-[11px] text-blue-700 dark:text-blue-300 mt-0.5">Not on NowOpen yet: added to our review queue automatically</span>}
+                        {acc.status === 'filed' && <span className="block text-[11px] text-gray-500 mt-0.5">Waiting in our review queue</span>}
                       </span>
                     </button>
                   </li>

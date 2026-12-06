@@ -41,6 +41,8 @@ import { usageFromHeaders } from "../_shared/quota.ts";
 import { decideIntake, windowStart, PER_CALLER_MAX } from "../_shared/intakeGuard.ts";
 import { probableDuplicate, tokens } from "../_shared/nameMatch.ts";
 import { categoryFromSelfDescription } from "../_shared/selfCategory.ts";
+import { handleCandidates } from "../_shared/spotlightHandles.ts";
+import { noteSearchFinds } from "../_shared/instagramLeads.ts";
 
 /*
  * `Access-Control-Allow-Methods` is NOT optional here, and leaving it out is
@@ -79,53 +81,11 @@ async function subjectFor(address: string, salt: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ ok: false, reason: "Use POST." }, 405);
-
-  const body = await req.json().catch(() => null) as { handle?: string } | null;
-  const handle = normalizeHandle(body?.handle ?? null);
-  if (!handle) {
-    return json({
-      ok: false, stage: "handle",
-      reason: "That does not look like an Instagram handle.",
-    }, 200);
-  }
-
-  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-
-  /*
-   * ── 1. Already here? ──────────────────────────────────────────────────
-   *
-   * Before anything is spent. A handle somebody types is far more likely to
-   * be a business we already hold than a new one, and answering that costs a
-   * database read instead of a Meta call.
-   */
-  const profileUrl = `https://www.instagram.com/${handle}/`;
-  const [listed, filed] = await Promise.all([
-    db.from("businesses")
-      .select("id,name,username,claim_status")
-      .eq("is_listable", true)
-      .eq("profile_state", "published")
-      .ilike("social_links->>instagram", `%${handle}%`)
-      .limit(1),
-    db.from("radar_candidates")
-      .select("id,status")
-      .eq("source_record_id", profileUrl)
-      .limit(1),
-  ]);
-
-  const existing = (listed.data ?? [])[0];
-  if (existing) {
-    return json({
-      ok: true, outcome: "already_listed",
-      business: { id: existing.id, name: existing.name, username: existing.username, claim_status: existing.claim_status },
-    });
-  }
-  if ((filed.data ?? []).length > 0) {
-    return json({ ok: true, outcome: "already_filed" });
-  }
-
+/**
+ * May this caller spend Instagram look-ups? Returns a refusal to send back, or null to go ahead.
+ * Counts one hit per call (a name search counts once, however many usernames it checks).
+ */
+async function admit(req: Request, db: ReturnType<typeof createClient>): Promise<Response | null> {
   /*
    * ── 2. May this caller spend a lookup? ────────────────────────────────
    *
@@ -202,6 +162,96 @@ Deno.serve(async (req) => {
       { onConflict: "scope,subject,window_start" },
     );
   }
+
+  return null;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ ok: false, reason: "Use POST." }, 405);
+
+  const body = await req.json().catch(() => null) as { handle?: string; action?: string; q?: string } | null;
+
+  /*
+   * ── FIND: a business name, brand or @handle → real Instagram accounts ──
+   *
+   * Instagram cannot be searched by name, so a few likely usernames are
+   * checked live (the same guesses /spotlight uses). Only accounts that exist
+   * come back. Each one not on NowOpen is noted as an Autopilot lead, and the
+   * Autopilot files it into the Review queue on its next run (every 15 min).
+   */
+  if (body?.action === "find") {
+    const q = String(body.q ?? "").slice(0, 80);
+    const candidates = handleCandidates(q);
+    if (!candidates.length) return json({ ok: true, accounts: [], checked: [] });
+    const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const refused = await admit(req, db);
+    if (refused) return refused;
+    const results = await Promise.all(candidates.map((h) => lookupInstagramBusiness(h, undefined, undefined, { mediaLimit: 1 })));
+    const found = results.flatMap((r) => r.ok && (r.profile.name ?? "").trim() ? [r.profile] : []);
+    let leads: Awaited<ReturnType<typeof noteSearchFinds>> = { status: {}, listings: {} };
+    let leadError: string | null = null;
+    try {
+      leads = await noteSearchFinds(db, found.map((p) => p.username), q, "instagram");
+    } catch (e) {
+      leadError = (e as Error).message;
+    }
+    const accounts = found.map((p) => {
+      const h = p.username.toLowerCase();
+      return {
+        handle: h, name: p.name, biography: (p.biography ?? "").slice(0, 160),
+        followersCount: p.followersCount, website: p.website,
+        status: leads.status[h] ?? null, listing: leads.listings[h] ?? null,
+      };
+    });
+    const busy = !accounts.length && results.some((r) => !r.ok && (r.reason === "rate_limited" || r.reason === "error"));
+    return json({ ok: true, accounts, checked: candidates, busy, leadError });
+  }
+
+  const handle = normalizeHandle(body?.handle ?? null);
+  if (!handle) {
+    return json({
+      ok: false, stage: "handle",
+      reason: "That does not look like an Instagram handle.",
+    }, 200);
+  }
+
+  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+  /*
+   * ── 1. Already here? ──────────────────────────────────────────────────
+   *
+   * Before anything is spent. A handle somebody types is far more likely to
+   * be a business we already hold than a new one, and answering that costs a
+   * database read instead of a Meta call.
+   */
+  const profileUrl = `https://www.instagram.com/${handle}/`;
+  const [listed, filed] = await Promise.all([
+    db.from("businesses")
+      .select("id,name,username,claim_status")
+      .eq("is_listable", true)
+      .eq("profile_state", "published")
+      .ilike("social_links->>instagram", `%${handle}%`)
+      .limit(1),
+    db.from("radar_candidates")
+      .select("id,status")
+      .eq("source_record_id", profileUrl)
+      .limit(1),
+  ]);
+
+  const existing = (listed.data ?? [])[0];
+  if (existing) {
+    return json({
+      ok: true, outcome: "already_listed",
+      business: { id: existing.id, name: existing.name, username: existing.username, claim_status: existing.claim_status },
+    });
+  }
+  if ((filed.data ?? []).length > 0) {
+    return json({ ok: true, outcome: "already_filed" });
+  }
+
+  const refused = await admit(req, db);
+  if (refused) return refused;
 
   /*
    * ── 3. Ask Instagram ──────────────────────────────────────────────────
