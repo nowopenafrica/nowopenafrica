@@ -25,7 +25,7 @@ import {
   WIKIDATA_SPARQL, WIKIDATA_USER_AGENT,
   buildDiscoveryQuery, readSparqlJson, foldBindings,
   type WikidataCandidate,
-} from '../../src/lib/acquire/wikidata.js';
+} from '../../../src/lib/acquire/wikidata.js';
 
 interface VercelRequest {
   method?: string;

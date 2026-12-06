@@ -27,7 +27,7 @@ import {
   GOOGLE_TEXT_SEARCH,
   placeToCandidate,
   type GoogleCandidate,
-} from '../../src/lib/acquire/google.js';
+} from '../../../src/lib/acquire/google.js';
 
 interface VercelRequest {
   method?: string;

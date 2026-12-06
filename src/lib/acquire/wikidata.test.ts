@@ -279,7 +279,7 @@ describe('how it talks to the source', () => {
   });
 
   it('is fetched server-side, where a User-Agent can actually be set', () => {
-    const fn = readFileSync('api/acquire/wikidata.ts', 'utf8');
+    const fn = readFileSync('api/_lib/acquire/wikidata.ts', 'utf8');
     expect(fn).toContain('WIKIDATA_USER_AGENT');
     // And it must not write: discovery proposes, a person disposes.
     expect(fn).not.toMatch(/\.insert\(|\.update\(|service_role/i);

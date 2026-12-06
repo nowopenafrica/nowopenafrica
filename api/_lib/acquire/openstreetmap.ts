@@ -23,7 +23,7 @@ import {
   OVERPASS_ENDPOINT,
   OSM_ATTRIBUTION,
   AFRICA_BBOX,
-} from '../../src/lib/acquire/openstreetmap.js';
+} from '../../../src/lib/acquire/openstreetmap.js';
 
 interface VercelRequest {
   method?: string;

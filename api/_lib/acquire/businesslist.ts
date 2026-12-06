@@ -26,8 +26,8 @@ import {
   parseBusinessListHtml,
   BUSINESSLIST_SOURCE_KEY,
   BUSINESSLIST_CATEGORIES,
-} from '../../src/lib/acquire/businesslist.js';
-import { sourcePermits } from '../../src/lib/acquire/adapter.js';
+} from '../../../src/lib/acquire/businesslist.js';
+import { sourcePermits } from '../../../src/lib/acquire/adapter.js';
 
 interface VercelRequest {
   method?: string;

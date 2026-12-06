@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import handler from '../../../api/acquire/google';
+import handler from '../../../api/_lib/acquire/google';
 import { GOOGLE_TEXT_SEARCH } from './google';
 
 interface FakeRes {

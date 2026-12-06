@@ -19,6 +19,10 @@ import { BUSINESS_CATEGORIES } from '../data/categories';
 import { UNLISTED_LIFECYCLES } from '../lib/promote/listing';
 import { availabilityText, priceBasisText, type PlacementTrust } from '../lib/promote/trust';
 
+// trust.ts imports the browser Supabase client, which throws without env vars
+// (CI has none). Only its pure wording functions are used here.
+vi.mock('../lib/supabase', () => ({ supabase: {} }));
+
 const CFG = { supabaseUrl: 'https://example.supabase.co', anonKey: 'anon' };
 const ID = '9713529b-b4a4-4301-b8b8-ac45e189f53f';
 
