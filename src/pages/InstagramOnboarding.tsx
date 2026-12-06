@@ -12,6 +12,11 @@
  *     Any that NowOpen does not list yet is queued for the Instagram
  *     Autopilot, which files it into the Review queue within about 15 minutes.
  *     "Add it now" files it straight away.
+ *  3. On the web — on Search, instagram-intake `web` searches the open web for
+ *     the name, brand, website or handle. Only what the search results show is
+ *     kept (own website, handle, published phone/address). New businesses go
+ *     to the Review queue: a handle as an Autopilot lead, a website-only
+ *     business filed from the site's own details. Cached per query for 7 days.
  *
  * Nothing here publishes a listing. A person reviews every new business; the
  * claim lives on the listing, behind sign-in and an admin review.
@@ -28,6 +33,7 @@ import { Instagram, Search, Loader2, ArrowRight, Store, MapPin, ShieldCheck, Clo
 import { supabase } from '../lib/supabase';
 import { applySeo } from '../lib/seo';
 import { suggestBusinesses, matchLabel, looksLikeNumber, type Suggestion } from '../lib/spotlight/suggest';
+import WebResults, { type WebResult } from '../components/search/WebResults';
 
 type LeadStatus = 'listed' | 'filed' | 'queued' | null;
 
@@ -57,7 +63,10 @@ export default function InstagramOnboarding() {
   const [ig, setIg] = useState<IgResult | null>(null);
   const [filing, setFiling] = useState<string | null>(null);
   const [filed, setFiled] = useState<Record<string, { ok: boolean; message: string }>>({});
+  const [webBusy, setWebBusy] = useState(false);
+  const [web, setWeb] = useState<{ results: WebResult[]; problem: string | null } | null>(null);
   const seq = useRef(0);
+  const webSeq = useRef(0);
 
   useEffect(() => {
     applySeo({
@@ -90,7 +99,8 @@ export default function InstagramOnboarding() {
     if (q.length < 2) return;
     setSearched(q);
     setFiled({});
-    if (looksLikeNumber(q)) { setIg(null); return; } // a phone or RC number has no Instagram username to guess
+    if (looksLikeNumber(q)) { setIg(null); setWeb(null); return; } // a phone or RC number has no Instagram username to guess
+    void searchWeb(q);
     setIgBusy(true);
     setIg(null);
     try {
@@ -106,7 +116,25 @@ export default function InstagramOnboarding() {
     } finally {
       setIgBusy(false);
     }
-  }, [input]);
+  }, [input]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** The same query across the open web. Slow (up to a minute), so it runs beside the Instagram check. */
+  const searchWeb = useCallback(async (q: string) => {
+    const my = ++webSeq.current;
+    setWebBusy(true);
+    setWeb(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('instagram-intake', { body: { action: 'web', q } });
+      if (my !== webSeq.current) return;
+      if (error) throw new Error(error.message);
+      setWeb({ results: (data?.results ?? []) as WebResult[], problem: data?.ok === false ? String(data?.reason ?? 'The web could not be searched just now.') : (data?.problem ?? null) });
+    } catch (e) {
+      if (my !== webSeq.current) return;
+      setWeb({ results: [], problem: `We could not search the web just now (${(e as Error).message}).` });
+    } finally {
+      if (my === webSeq.current) setWebBusy(false);
+    }
+  }, []);
 
   /** File one account into the Review queue now, rather than waiting for the Autopilot. */
   const addNow = useCallback(async (handle: string) => {
@@ -137,8 +165,8 @@ export default function InstagramOnboarding() {
         <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Find your business</h1>
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
-        Type your business name, brand or Instagram handle. We check NowOpen Africa and Instagram, and
-        add your business for review if we do not list it yet.
+        Type your business name, brand, website or Instagram handle. We check NowOpen Africa, Instagram and
+        the wider web, and add your business for review if we do not list it yet.
       </p>
 
       <form className="flex gap-2 flex-wrap" onSubmit={(e) => { e.preventDefault(); void search(); }}>
@@ -147,7 +175,7 @@ export default function InstagramOnboarding() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Business name, brand or @handle"
+            placeholder="Business name, brand, website or @handle"
             aria-label="Business name, brand or Instagram handle"
             className="flex-1 bg-transparent px-2 py-3 text-sm outline-none"
           />
@@ -201,7 +229,7 @@ export default function InstagramOnboarding() {
             </div>
           )}
           {!searched && !typing && !suggestError && (
-            <p className="mt-2 text-[12px] text-gray-500">Press Search to check Instagram too.</p>
+            <p className="mt-2 text-[12px] text-gray-500">Press Search to check Instagram and the web too.</p>
           )}
         </section>
       )}
@@ -285,6 +313,30 @@ export default function InstagramOnboarding() {
           )}
         </section>
       )}
+
+      {/* On the web */}
+      <WebResults
+        busy={webBusy}
+        query={searched}
+        results={web?.results ?? null}
+        problem={web?.problem ?? null}
+        action={(r) => {
+          if (r.status || !r.instagram) return null;
+          const h = r.instagram;
+          const done = filed[h];
+          if (done) return <span className={`text-[12px] ${done.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}>{done.message}</span>;
+          return (
+            <button
+              onClick={() => void addNow(h)}
+              disabled={filing !== null}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-bold text-white hover:bg-blue-700 disabled:opacity-40 min-h-[44px]"
+            >
+              {filing === h ? <Loader2 size={14} className="animate-spin" /> : <Instagram size={14} />}
+              {filing === h ? 'Reading Instagram…' : 'This is mine: add it now'}
+            </button>
+          );
+        }}
+      />
     </div>
   );
 }

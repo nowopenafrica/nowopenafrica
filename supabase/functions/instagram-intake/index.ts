@@ -43,6 +43,7 @@ import { probableDuplicate, tokens } from "../_shared/nameMatch.ts";
 import { categoryFromSelfDescription } from "../_shared/selfCategory.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
 import { noteSearchFinds } from "../_shared/instagramLeads.ts";
+import { webFind } from "../_shared/webFind.ts";
 
 /*
  * `Access-Control-Allow-Methods` is NOT optional here, and leaving it out is
@@ -225,6 +226,25 @@ async function handle(req: Request): Promise<Response> {
     });
     const busy = !accounts.length && results.some((r) => !r.ok && (r.reason === "rate_limited" || r.reason === "error"));
     return json({ ok: true, accounts, checked: candidates, busy, leadError });
+  }
+
+  /*
+   * ── WEB: the same box, searched across the open web ──────────────────
+   *
+   * Name, brand, website or handle → real businesses the web search results
+   * show, each checked against NowOpen. New ones go to the Review queue
+   * (pending): an Instagram handle as an Autopilot lead, a website-only
+   * business filed from the site's own details. Same per-caller limit as find;
+   * a platform-wide daily cap and a 7-day cache sit inside webFind.
+   */
+  if (body?.action === "web") {
+    const q = String(body.q ?? "").slice(0, 120).trim();
+    if (q.length < 2) return json({ ok: true, results: [] });
+    const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const admission = await admit(req, db);
+    if (admission.refused) return admission.refused;
+    const r = await webFind(db, q, { id: null, staff: false }, "instagram");
+    return json({ ok: r.ok, results: r.results, problem: r.problem, reason: r.problem, cached: r.cached });
   }
 
   const handle = normalizeHandle(body?.handle ?? null);

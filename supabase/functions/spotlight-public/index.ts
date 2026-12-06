@@ -26,6 +26,7 @@ import { hasContact, ownWordsFacts, type IgResult, type ListingRow, type PageRes
 import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
 import { handleCandidates } from "../_shared/spotlightHandles.ts";
 import { noteSearchFinds } from "../_shared/instagramLeads.ts";
+import { webFind } from "../_shared/webFind.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "../_shared/spotlightWriter.ts";
 
 const corsHeaders = {
@@ -38,7 +39,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const service = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
 /** Per account per UTC day. */
-const LIMITS = { find: 25, research: 5, write: 10, request: 3, video: 15, image: 80 } as const;
+const LIMITS = { find: 25, web: 10, research: 5, write: 10, request: 3, video: 15, image: 80 } as const;
 type Action = keyof typeof LIMITS;
 
 const IG_MEDIA_HOST = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/i;
@@ -72,7 +73,7 @@ async function spend(userId: string, action: Action, staff: boolean): Promise<{ 
   if (error) return { ok: false, message: "The daily allowance could not be checked. Try again shortly." };
   const hits = Number((data as { hits?: number } | null)?.hits ?? 0);
   if (hits >= LIMITS[action]) {
-    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "find" ? "Instagram searches" : action === "video" ? "video downloads" : action === "image" ? "image fetches" : action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
+    return { ok: false, message: `You have used today’s ${LIMITS[action]} ${action === "find" ? "Instagram searches" : action === "web" ? "web searches" : action === "video" ? "video downloads" : action === "image" ? "image fetches" : action === "research" ? "spotlight lookups" : action === "write" ? "AI writes" : "feature requests"}. It resets at midnight UTC.` };
   }
   const { error: upErr } = await service.from("rate_limit_buckets").upsert(
     { scope, subject: userId, window_start, hits: hits + 1 }, { onConflict: "scope,subject,window_start" },
@@ -186,6 +187,16 @@ Deno.serve(async (req) => {
       .catch(() => ({ status: {} as Record<string, string> }));
     const withStatus = accounts.map((a) => ({ ...a, status: leads.status[a.handle] ?? null }));
     return json({ ok: true, accounts: withStatus, checked: candidates, busy, left: allowance.left });
+  }
+
+  if (action === "web") {
+    // The same search across the open web; new businesses go to the Review queue (see _shared/webFind.ts).
+    const q = typeof body.q === "string" ? body.q.slice(0, 120).trim() : "";
+    if (q.length < 2) return json({ ok: true, results: [] });
+    const allowance = await spend(who.id, "web", who.staff);
+    if (!allowance.ok) return json({ ok: false, reason: allowance.message, limit: true });
+    const r = await webFind(service, q, { id: who.id, staff: who.staff }, "spotlight");
+    return json({ ok: r.ok, results: r.results, problem: r.problem, reason: r.problem, cached: r.cached, left: allowance.left });
   }
 
   if (action === "research") {

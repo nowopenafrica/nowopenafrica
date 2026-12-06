@@ -48,13 +48,17 @@ async function similarListing(db: SupabaseClient, name: string): Promise<{ id: s
 export async function fileFromSearch(
   db: SupabaseClient,
   found: { listing: unknown; instagram: unknown; website: unknown },
-  who: { id: string; staff: boolean },
+  who: { id: string | null; staff: boolean },
+  opts: { where?: string; sources?: string[] } = {},
 ): Promise<FilingResult> {
   if (found.listing) return { status: "listed", message: "Already on NowOpen." };
   const ig = (found.instagram ?? null) as IgFound | null;
   const site = (found.website ?? null) as SiteFound | null;
   const day = new Date().toISOString().slice(0, 10);
-  const by = who.staff ? "a NowOpen staff member" : "a signed-in visitor";
+  const by = who.staff ? "a NowOpen staff member" : who.id ? "a signed-in visitor" : "a visitor";
+  const where = opts.where ?? "Spotlight search";
+  const seenAt = (opts.sources ?? []).filter(Boolean).slice(0, 4);
+  const sourcesNote = seenAt.length ? ` Search results it was found in: ${seenAt.join(", ")}.` : "";
 
   // ── Instagram account ──
   const handle = ig?.ok ? normalizeHandle(ig.handle ?? null) : null;
@@ -88,7 +92,7 @@ export async function fileFromSearch(
       profile: staged,
       submitted_by: who.id,
       decision_reason:
-        `Found through Spotlight search by ${by} on ${day}. Fields are as Instagram returned them for a public Business/Creator account; nothing was inferred.`
+        `Found through ${where} by ${by} on ${day}. Fields are as Instagram returned them for a public Business/Creator account; nothing was inferred.`
         + (dup ? ` Name matches an existing listing, "${dup.name}" — check before publishing.` : ""),
     });
     if (error) return { status: "error", message: `Could not add it to the review queue: ${error.message}` };
@@ -130,7 +134,7 @@ export async function fileFromSearch(
       status: "pending",
       submitted_by: who.id,
       decision_reason:
-        `Found through Spotlight search by ${by} on ${day}, from the business's own website (structured details only).`
+        `Found through ${where} by ${by} on ${day}, from the business's own website (structured details only; anything the site did not say came from the search results and needs checking).${sourcesNote}`
         + (dup ? ` Name matches an existing listing, "${dup.name}" — check before publishing.` : ""),
     });
     if (error) return { status: "error", message: `Could not add it to the review queue: ${error.message}` };

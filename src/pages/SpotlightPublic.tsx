@@ -27,6 +27,7 @@ import { urlForMedia } from '../lib/spotlight/store';
 import { withFindings, type ContactFindingRow } from '../lib/spotlight/contactFindings';
 import SpotlightCanvas, { SpotlightPreview } from '../components/admin/spotlight/SpotlightCanvas';
 import ExportPanel from '../components/admin/spotlight/ExportPanel';
+import WebResults, { type WebResult } from '../components/search/WebResults';
 import type { WorkspaceContext } from '../components/admin/spotlight/SpotlightWorkspace';
 
 type Hit = Suggestion;
@@ -67,6 +68,8 @@ export default function SpotlightPublic() {
   const [igSearching, setIgSearching] = useState(false);
   const [madeFor, setMadeFor] = useState<string | null>(null);
   const igCache = useRef(new Map<string, { accounts: IgAccount[]; note: string | null }>());
+  const [web, setWeb] = useState<{ q: string; results: WebResult[]; problem: string | null } | null>(null);
+  const [webBusy, setWebBusy] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const nodes = useRef<Record<string, HTMLElement | null>>({});
   const parsed = readQuery(query);
@@ -181,6 +184,20 @@ export default function SpotlightPublic() {
   }, [query]);
 
   const igAccounts = ig && ig.q === parsed.value.trim().toLowerCase() ? ig.accounts : [];
+
+  // The open web, on request: slow (up to a minute) and on a small daily allowance, so never per keystroke.
+  const searchWeb = async () => {
+    const q = parsed.value.trim();
+    if (q.length < 2) return;
+    setWebBusy(true);
+    setWeb(null);
+    const { data, error } = await supabase.functions.invoke('spotlight-public', { body: { action: 'web', q } });
+    setWebBusy(false);
+    if (typeof data?.left === 'number') setLeft(data.left);
+    if (error || !data) { setWeb({ q: q.toLowerCase(), results: [], problem: 'The web could not be searched just now.' }); return; }
+    setWeb({ q: q.toLowerCase(), results: (data.results ?? []) as WebResult[], problem: data.ok === false ? String(data.reason ?? 'The web could not be searched just now.') : (data.problem ?? null) });
+  };
+  const webShown = web && web.q === parsed.value.trim().toLowerCase() ? web : null;
   const go = () => {
     if (!user) return;
     if (parsed.kind === 'handle' && parsed.value) void generate({ handle: parsed.value });
@@ -287,6 +304,28 @@ export default function SpotlightPublic() {
               <p className="text-xs text-gray-500">{ig.note ?? 'No Instagram business account found under the usual usernames for this name. Type the exact @handle to look it up.'}</p>
             ) : null}
           </div>
+        )}
+        {showResults && user && !looksLikeNumber(query) && parsed.value.trim().length >= 2 && (
+          <>
+            {!webBusy && !webShown && (
+              <button type="button" onClick={() => void searchWeb()}
+                className="mt-3 inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2.5 text-sm font-semibold min-h-[44px] hover:bg-gray-50 dark:hover:bg-gray-800">
+                <Search className="w-4 h-4" /> Search the web for “{parsed.value.trim()}”
+              </button>
+            )}
+            <WebResults
+              busy={webBusy}
+              query={parsed.value.trim()}
+              results={webShown?.results ?? null}
+              problem={webShown?.problem ?? null}
+              action={(r) => (r.website || r.instagram) ? (
+                <button type="button" disabled={!!busy} onClick={() => void generate(r.instagram ? { handle: r.instagram } : { website: r.website! })}
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-bold text-white hover:bg-blue-700 disabled:opacity-40 min-h-[44px]">
+                  <Sparkles className="w-3.5 h-3.5" /> Make its spotlight
+                </button>
+              ) : null}
+            />
+          </>
         )}
         {busy && <p className="text-sm text-gray-600 dark:text-gray-300 mt-3 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {busy}</p>}
         {problems.length > 0 && <ul className="mt-3 text-xs text-amber-800 dark:text-amber-200 list-disc pl-5">{problems.map((m) => <li key={m}>{m}</li>)}</ul>}

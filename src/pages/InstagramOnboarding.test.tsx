@@ -44,15 +44,36 @@ describe('/instagram search', () => {
 
   it('files an account straight away with "add it now"', async () => {
     rpc.mockResolvedValue({ data: [], error: null });
-    invoke
-      .mockResolvedValueOnce({ data: { ok: true, checked: ['tastyhub'], accounts: [{ handle: 'tastyhub', name: 'Tasty Hub', biography: '', status: 'queued', listing: null }] }, error: null })
-      .mockResolvedValueOnce({ data: { ok: true, reason: 'Sent for review.' }, error: null });
+    invoke.mockImplementation(async (_fn: string, { body }: { body: Record<string, unknown> }) =>
+      body.action === 'find'
+        ? { data: { ok: true, checked: ['tastyhub'], accounts: [{ handle: 'tastyhub', name: 'Tasty Hub', biography: '', status: 'queued', listing: null }] }, error: null }
+        : body.action === 'web'
+          ? { data: { ok: true, results: [] }, error: null }
+          : { data: { ok: true, reason: 'Sent for review.' }, error: null });
     renderPage();
     type('@tastyhub');
     fireEvent.click(screen.getByRole('button', { name: /^search$/i }));
     fireEvent.click(await screen.findByRole('button', { name: /add it now/i }));
     expect(await screen.findByText('Sent for review.')).toBeInTheDocument();
     expect(invoke).toHaveBeenLastCalledWith('instagram-intake', { body: { handle: 'tastyhub' } });
+  });
+
+  it('searches the web on Search and shows what happened to each business', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    invoke.mockImplementation(async (_fn: string, { body }: { body: Record<string, unknown> }) =>
+      body.action === 'web'
+        ? { data: { ok: true, results: [
+          { name: 'Mega Chicken', website: 'https://megachicken.com.ng/', instagram: null, phone: '0913 444 4900', address: null, city: 'Lekki', country: 'Nigeria', summary: null, sources: [], status: 'filed', listing: null, note: 'Not on NowOpen yet, so it was added to the review queue.' },
+          { name: 'Mega Chicken Abuja', website: null, instagram: 'megachickenabuja', phone: null, address: null, city: null, country: null, summary: null, sources: [], status: null, listing: null, note: null },
+        ] }, error: null }
+        : { data: { ok: true, checked: [], accounts: [] }, error: null });
+    renderPage();
+    type('Mega Chicken');
+    fireEvent.click(screen.getByRole('button', { name: /^search$/i }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith('instagram-intake', { body: { action: 'web', q: 'Mega Chicken' } }));
+    expect(await screen.findByText('megachicken.com.ng')).toBeInTheDocument();
+    expect(screen.getByText(/in our review queue\. a person checks it/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /add it now/i })).toHaveLength(1);
   });
 
   it('does not guess Instagram usernames from a phone number', async () => {
