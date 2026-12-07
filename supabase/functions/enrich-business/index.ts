@@ -404,7 +404,12 @@ Deno.serve(async (req: Request) => {
             FIELD_EXTRACT_TURNS,
             [],
             undefined,
-            { maxTokens: 1200, model: job.payload.model as string | undefined },
+            /*
+             * 3,500, not 1,200. The default Groq model reasons before it
+             * answers: on the first v2 run (2026-12-07) a 1,200 budget came
+             * back fully spent with no JSON at all.
+             */
+            { maxTokens: 3500, model: job.payload.model as string | undefined },
           );
           aiCallsToday += outcome.usage?.calls ?? 1;
           if (outcome.usage) {
@@ -418,14 +423,21 @@ Deno.serve(async (req: Request) => {
           }
           if (outcome.ok) {
             try {
-              // The model may wrap the array in markers; the validator also
-              // tolerates { fields: [...] }.
-              const cleaner = outcome.text.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/, "");
-              report.observations = JSON.parse(cleaner);
+              // The model may wrap the JSON in fences or a sentence; take the
+              // outermost object or array.
+              const raw = outcome.text.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/, "").trim();
+              const start = raw.search(/[[{]/);
+              const end = Math.max(raw.lastIndexOf("}"), raw.lastIndexOf("]"));
+              report.observations = JSON.parse(start >= 0 && end > start ? raw.slice(start, end + 1) : raw);
             } catch {
               report.observations = null;
+              pageNotes.push("ai: answer was not valid JSON; nothing recorded.");
             }
+          } else {
+            pageNotes.push(`ai: no answer (${outcome.reason}${outcome.status ? ` ${outcome.status}` : ""}).`);
           }
+        } else {
+          pageNotes.push(`website: only ${text.length} characters of readable text (likely built with JavaScript); nothing to extract.`);
         }
       }
 
