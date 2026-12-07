@@ -50,10 +50,10 @@ describe('the brand font is served in a web format', () => {
    * use it, because the @font-face prefers the woff2.
    */
   it('never preloads the OTF', () => {
-    // Bold, not Regular, since 2026-12-07: Coolvetica now sets the (bold)
-    // headings only, and Outfit 400 is the body face that paints first.
-    expect(HTML).toMatch(/rel="preload"[^>]*Coolvetica-Bold\.woff2[^>]*type="font\/woff2"/);
-    expect(HTML).toMatch(/rel="preload"[^>]*outfit-400\.woff2[^>]*type="font\/woff2"/);
+    // Coolvetica is the whole site's face again (restored 2026-12-07), so its
+    // Regular weight, the body text, is the one that paints first.
+    expect(HTML).toMatch(/rel="preload"[^>]*Coolvetica-Regular\.woff2[^>]*type="font\/woff2"/);
+    expect(HTML).not.toMatch(/rel="preload"[^>]*outfit/);
     expect(HTML).not.toMatch(/rel="preload"[^>]*\.otf/);
   });
 
