@@ -21,6 +21,9 @@ interface AdvertFormProps {
   onCancel: () => void;
 }
 
+const OWNER_REVIEW_NOTE =
+  'NowOpen reviews new and changed campaigns before they go live.';
+
 export default function AdvertForm({ editingId, asAdmin, onSuccess, onCancel }: AdvertFormProps) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -116,10 +119,13 @@ export default function AdvertForm({ editingId, asAdmin, onSuccess, onCancel }: 
       }
 
       if (error) throw error;
+      // Owners never publish directly: the database stores an owner's new or
+      // changed campaign as pending until an admin approves it
+      // (migration 20261207090000_advert_status_requires_review).
       toast.success(
-        editingId
-          ? (asAdmin ? 'Placement updated' : 'Campaign updated')
-          : 'Campaign created',
+        asAdmin
+          ? 'Placement updated'
+          : `${editingId ? 'Campaign updated' : 'Campaign created'}. ${OWNER_REVIEW_NOTE}`,
       );
       onSuccess();
     } catch (error: any) {
@@ -235,10 +241,17 @@ export default function AdvertForm({ editingId, asAdmin, onSuccess, onCancel }: 
             onChange={(e) => setFormData({ ...formData, status: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
           >
-            <option value="pending">Pending</option>
-            <option value="active">Active</option>
+            <option value="pending">{asAdmin ? 'Pending' : 'Pending review'}</option>
+            {/* Only an admin can approve. An owner sees "Active" only when the
+                campaign is already approved, so saving does not hide it. */}
+            {(asAdmin || formData.status === 'active') && (
+              <option value="active">{asAdmin ? 'Active' : 'Active (approved)'}</option>
+            )}
             <option value="completed">Completed</option>
           </select>
+          {!asAdmin && (
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{OWNER_REVIEW_NOTE}</p>
+          )}
         </div>
       </div>
 
