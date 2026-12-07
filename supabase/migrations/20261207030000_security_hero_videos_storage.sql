@@ -22,15 +22,18 @@ DROP POLICY IF EXISTS "Give anon users access to JPG images in folder 2zqbnv_1" 
 DROP POLICY IF EXISTS "Give anon users access to JPG images in folder 2zqbnv_2" ON storage.objects;
 DROP POLICY IF EXISTS "Give anon users access to JPG images in folder 2zqbnv_3" ON storage.objects;
 
+DROP POLICY IF EXISTS "Staff upload hero videos" ON storage.objects;
 CREATE POLICY "Staff upload hero videos" ON storage.objects
   FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'hero-videos' AND (public.is_admin() OR public.is_editor()));
 
+DROP POLICY IF EXISTS "Staff update hero videos" ON storage.objects;
 CREATE POLICY "Staff update hero videos" ON storage.objects
   FOR UPDATE TO authenticated
   USING (bucket_id = 'hero-videos' AND (public.is_admin() OR public.is_editor()))
   WITH CHECK (bucket_id = 'hero-videos' AND (public.is_admin() OR public.is_editor()));
 
+DROP POLICY IF EXISTS "Staff delete hero videos" ON storage.objects;
 CREATE POLICY "Staff delete hero videos" ON storage.objects
   FOR DELETE TO authenticated
   USING (bucket_id = 'hero-videos' AND (public.is_admin() OR public.is_editor()));
