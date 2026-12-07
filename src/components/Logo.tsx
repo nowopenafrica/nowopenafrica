@@ -20,7 +20,7 @@ export default function Logo() {
         {/* Hub matches the navbar surface so the wheel reads as a ring */}
         <div className="absolute inset-1 rounded-full bg-white dark:bg-gray-800" />
       </div>
-      <div className="text-lg font-bold">
+      <div className="text-lg font-bold font-display">
         <span className="text-blue-600 dark:text-blue-400">NOWOPEN</span>
         <span className="text-gray-600 dark:text-gray-400"> AFRICA</span>
       </div>

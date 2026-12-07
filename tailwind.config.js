@@ -27,6 +27,23 @@ export default {
         component reaches for resolves.
       */
       colors: {
+        // Semantic roles. `brand` IS the nowopen ramp (one source of truth);
+        // success/warning/danger pick one family each where the code mixed
+        // green with emerald and amber with yellow.
+        brand: {
+          50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa',
+          500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554',
+        },
+        ink: '#111827',
+        success: {
+          50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46',
+        },
+        warning: {
+          50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b', 600: '#d97706', 700: '#b45309', 800: '#92400e',
+        },
+        danger: {
+          50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b',
+        },
         nowopen: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -40,6 +57,29 @@ export default {
           900: '#1e3a8a',
           950: '#172554',
         },
+      },
+      /*
+        DESIGN TOKENS (Premium refinement, Stage 2, 2026-12-07).
+
+        Measured before: 19 colour families, five radii and five shadows used
+        with no rule (rounded-lg 1.8k, -xl 796, -2xl 469; shadow-2xl 52x).
+        These names say what a value is FOR, so a new component picks by role
+        instead of by taste. Existing classes keep working; pages move over as
+        they are touched, never in a bulk rewrite. Reference:
+        docs/engineering/design-system.md.
+      */
+      borderRadius: {
+        control: '0.5rem', // buttons, inputs, chips (= rounded-lg)
+        card: '0.75rem',   // cards, tiles (= rounded-xl)
+        panel: '1rem',     // sheets, modals, large panels (= rounded-2xl)
+      },
+      boxShadow: {
+        // Resting card: a hairline lift that reads on white and gray-50.
+        card: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
+        // Hover / focus on an interactive card.
+        raised: '0 4px 12px -2px rgb(15 23 42 / 0.10), 0 2px 4px -2px rgb(15 23 42 / 0.06)',
+        // Menus, popovers, dialogs: the only place a heavy shadow belongs.
+        overlay: '0 16px 40px -8px rgb(15 23 42 / 0.20), 0 4px 12px -4px rgb(15 23 42 / 0.10)',
       },
       screens: {
         '3xl': '1800px',
@@ -62,13 +102,17 @@ export default {
         // comment there) so it renders identically for every visitor —
         // system-ui/sans-serif only kick in for the instant before the
         // webfont finishes loading, not as a permanent substitute.
-        'sans': ['Coolvetica', 'system-ui', 'sans-serif'],
+        // Body and interface text. See the "Two faces, two jobs" note in
+        // index.css for why this stopped being Coolvetica (2026-12-07).
+        'sans': ['Outfit', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        // Headings (h1-h3 get it by default) and brand moments.
+        'display': ['Coolvetica', 'system-ui', 'sans-serif'],
         'coolvetica': ['Coolvetica', 'system-ui', 'sans-serif'],
       },
       typography: {
         DEFAULT: {
           css: {
-            fontFamily: '"Coolvetica", system-ui, sans-serif',
+            fontFamily: '"Outfit", system-ui, sans-serif',
           },
         },
       },

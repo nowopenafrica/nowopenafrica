@@ -16,6 +16,7 @@ import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } fro
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
+import { buttonClasses, cardClasses } from '../components/ui';
 
 /** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
 const formatCount = (n: number) => n.toLocaleString('en-US');
@@ -553,14 +554,14 @@ function HomeContent() {
               slot="home.directory.cta.primary"
               to="/waitlist"
               after={<ArrowRight size={18} />}
-              className="inline-flex items-center gap-2 px-6 min-h-[44px] border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className={buttonClasses({ variant: 'secondary', className: 'px-6' })}
             >
               Join the waitlist
             </Editable>
             <Editable
               slot="home.directory.cta.secondary"
               to="/platform"
-              className="inline-flex items-center gap-2 px-6 min-h-[44px] border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className={buttonClasses({ variant: 'secondary', className: 'px-6' })}
             >
               Explore the platform
             </Editable>
@@ -615,8 +616,8 @@ function HomeContent() {
             </p>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
-            {features.map((feature, index) => (
-              <div key={index} className="text-center p-4 lg:p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-md transition">
+            {features.map((feature) => (
+              <div key={feature.key} className={cardClasses({ className: 'text-center' })}>
                 <div className={`w-12 h-12 mx-auto mb-4 ${feature.iconBg} rounded-full flex items-center justify-center`}>
                   <feature.icon size={24} className={feature.iconText} />
                 </div>

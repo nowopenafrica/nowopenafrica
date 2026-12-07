@@ -41,7 +41,7 @@ RAW = f'https://raw.githubusercontent.com/google/fonts/{COMMIT}/ofl'
 
 # slug, upstream folder, upstream file, {weight: extra axis pins}
 FAMILIES = [
-    ('outfit', 'outfit', 'Outfit[wght].ttf', {400: {}, 600: {}, 800: {}}),
+    ('outfit', 'outfit', 'Outfit[wght].ttf', {400: {}, 500: {}, 600: {}, 700: {}, 800: {}}),
     ('playfair-display', 'playfairdisplay', 'PlayfairDisplay[wght].ttf', {700: {}, 900: {}}),
     ('space-mono', 'spacemono', 'SpaceMono-Bold.ttf', {700: None}),
     ('bebas-neue', 'bebasneue', 'BebasNeue-Regular.ttf', {400: None}),

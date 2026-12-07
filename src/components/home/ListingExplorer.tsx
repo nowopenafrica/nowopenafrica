@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, ButtonLink } from '../ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, SlidersHorizontal, ChevronRight, ChevronLeft, MapPin, X } from 'lucide-react';
 import { InfiniteSlider } from '../InfiniteSlider';
@@ -570,18 +571,8 @@ export default function ListingExplorer({
               )}
 
               <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Link
-                  to={EMPTY_HELP[type].to}
-                  className="inline-flex items-center min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition"
-                >
-                  {EMPTY_HELP[type].cta}
-                </Link>
-                <Link
-                  to="/waitlist"
-                  className="inline-flex items-center min-h-[44px] px-4 rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-semibold text-gray-800 dark:text-gray-200"
-                >
-                  {EMPTY_HELP[type].second}
-                </Link>
+                <ButtonLink to={EMPTY_HELP[type].to}>{EMPTY_HELP[type].cta}</ButtonLink>
+                <ButtonLink to="/waitlist" variant="secondary">{EMPTY_HELP[type].second}</ButtonLink>
               </div>
             </div>
           ) : (
@@ -593,13 +584,13 @@ export default function ListingExplorer({
                 {category !== 'all' && <> in {category}</>}
                 {location.trim() && <> near {location.trim()}</>}.
               </p>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                className="mt-2"
                 onClick={() => { setQuery(''); setCategory('all'); setLocation(''); }}
-                className="mt-2 inline-flex items-center min-h-[44px] px-4 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold"
               >
-                Reset
-              </button>
+                Reset filters
+              </Button>
             </div>
           )}
 

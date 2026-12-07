@@ -95,7 +95,10 @@
     <!-- The brand face, preloaded because it renders the first heading a
          visitor sees. woff2: 40.6 kB against the OTF's 108.1 kB, for the
          same 701 glyphs and identical metrics. -->
-    <link rel="preload" href="/fonts/coolvetica/Coolvetica-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- 2026-12-07: body text is Outfit and headings are bold Coolvetica, so
+         the two files that paint first are these (16 kB + 41 kB). -->
+    <link rel="preload" href="/fonts/studio/outfit-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/coolvetica/Coolvetica-Bold.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Structured data: Organization + WebSite (with a search action so Google
          can show a sitelinks search box). Powers richer, more visible results. -->
