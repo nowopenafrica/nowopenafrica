@@ -8,10 +8,10 @@ Introduced 2026-12-07 (Premium Experience Refinement, Stage 2). Audit and plan: 
 
 | Role | Face | How |
 |---|---|---|
-| Body, labels, buttons, meta | **Outfit** 400/500/600/700/800 | `font-sans` (the default on `html`) |
-| h1–h3, logo, brand moments | **Coolvetica** 300/400/700 | automatic on `h1`–`h3`; elsewhere `font-display` |
+| Everything: body, labels, buttons, headings, logo | **Coolvetica** 300/400/700 | `font-sans` (the default on `html`); `font-display` is an alias |
 
-- h4–h6 are interface labels and use Outfit.
+- Coolvetica is the official site face. Outfit was the body face briefly on 2026-12-07; the founder restored Coolvetica the same day.
+- Outfit remains a design-canvas face only (below).
 - Design canvases (Studio, Create, Spotlight) set their own `font-family` on the artwork and are not affected by the site faces.
 - Outfit is built by `scripts/build-studio-fonts.py` from a pinned google/fonts commit. It includes ₦, ₵ and the Yoruba/Igbo/Hausa letters. To add a weight, add it to `FAMILIES`, then run `--fetch --only outfit` followed by `--only outfit`. Restore any rebuilt existing weights afterwards: Studio exports depend on those exact files.
 - Preloads in `index.html`: `outfit-400` (body) and `Coolvetica-Bold` (headings).

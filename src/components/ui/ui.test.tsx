@@ -83,8 +83,8 @@ describe('tokens', () => {
     expect(Object.keys(extend.boxShadow)).toEqual(['card', 'raised', 'overlay']);
   });
 
-  it('sets body text in Outfit and keeps Coolvetica for display', () => {
-    expect(extend.fontFamily.sans[0]).toBe('Outfit');
+  it('sets the whole site in Coolvetica, the official face', () => {
+    expect(extend.fontFamily.sans[0]).toBe('Coolvetica');
     expect(extend.fontFamily.display[0]).toBe('Coolvetica');
   });
 });

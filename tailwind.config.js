@@ -102,17 +102,18 @@ export default {
         // comment there) so it renders identically for every visitor —
         // system-ui/sans-serif only kick in for the instant before the
         // webfont finishes loading, not as a permanent substitute.
-        // Body and interface text. See the "Two faces, two jobs" note in
-        // index.css for why this stopped being Coolvetica (2026-12-07).
-        'sans': ['Outfit', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        // Headings (h1-h3 get it by default) and brand moments.
+        // Coolvetica is the site's official face for everything, body and
+        // headings alike. Restored 2026-12-07 on the founder's instruction,
+        // after a short spell with Outfit as the body face.
+        'sans': ['Coolvetica', 'system-ui', 'sans-serif'],
+        // Kept as an alias so `font-display` classes keep working.
         'display': ['Coolvetica', 'system-ui', 'sans-serif'],
         'coolvetica': ['Coolvetica', 'system-ui', 'sans-serif'],
       },
       typography: {
         DEFAULT: {
           css: {
-            fontFamily: '"Outfit", system-ui, sans-serif',
+            fontFamily: '"Coolvetica", system-ui, sans-serif',
           },
         },
       },

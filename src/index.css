@@ -65,9 +65,9 @@
   font-style: normal;
   font-display: swap;
 }
-/* 500 and 700 added 2026-12-07 when Outfit became the interface face:
-   font-medium and font-bold are the commonest UI weights, and without these
-   files a browser draws 500 as 400 and 700 as 800. */
+/* 500 and 700 added 2026-12-07. Outfit is no longer the site face, but the
+   weights stay available to design canvases; a browser only downloads a face
+   that something on the page actually uses. */
 @font-face {
   font-family: 'Outfit';
   src: url('/fonts/studio/outfit-500.woff2') format('woff2');
@@ -532,23 +532,11 @@
   }
 
   /*
-   * Two faces, two jobs (Premium refinement, 2026-12-07).
-   *
-   * Coolvetica is the brand's display face. It was also the body face, so
-   * listing descriptions, form labels and 10px meta text were all set in a
-   * display font, which is the main reason the interface read as less
-   * refined than it is. Outfit (self-hosted, OFL, with naira, cedi and the
-   * Yoruba/Igbo/Hausa letters) now sets body and interface text via
-   * Tailwind's `font-sans`; the top three heading levels and anything marked
-   * `font-display` keep Coolvetica. h4-h6 are interface labels and follow
-   * the body.
-   *
-   * Design canvases are unaffected: Studio, Create and Spotlight set their
-   * own font-family on the artwork rather than inheriting this.
+   * Coolvetica is the official site face for body and headings (restored
+   * 2026-12-07 on the founder's instruction). It comes from `font-sans`.
+   * Outfit stays defined above only because Studio, Create and Spotlight
+   * artwork use it.
    */
-  h1, h2, h3 {
-    font-family: theme('fontFamily.display');
-  }
 
   body {
     @apply bg-gray-50 dark:bg-gray-900 transition-colors duration-200;
