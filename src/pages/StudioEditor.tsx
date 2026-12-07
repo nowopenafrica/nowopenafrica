@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   Loader2, Undo2, Redo2, Save, ArrowLeft, Trash2, Copy, Download, ImagePlus,
   Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
   Plus, Files, FileX, FileText, Group, Ungroup, ZoomIn, ZoomOut, Maximize2, Ruler, Check, Wand2,
-  AlertTriangle, X,
+  AlertTriangle, X, Images,
   Type, Square, FileUp,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical,
   AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal,
@@ -29,6 +29,8 @@ import {
 import type { ShapeObject } from '../lib/studio/designDocument';
 import { applyPatch, type PatchOp } from '../lib/studio/designPatch';
 import PromptComposer from '../components/studio/PromptComposer';
+// Stock search is its own chunk: nothing loads until the rail button is pressed.
+const StockAssetBrowser = lazy(() => import('../components/studio/StockAssetBrowser'));
 import type { PromptVariant } from '../lib/studio/promptOps';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { isEnabled } from '../lib/featureFlags';
@@ -469,6 +471,7 @@ export default function StudioEditor() {
    * panel read one list.
    */
   const [shapeMenu, setShapeMenu] = useState(false);
+  const [stockOpen, setStockOpen] = useState(false);
   const addShape = (kind: ShapeKind) => {
     if (!page) return;
     const shape = newShape(kind, page, doc?.accent ?? '#4f46e5');
@@ -1575,6 +1578,16 @@ export default function StudioEditor() {
             )}
           </div>
           <RailButton onClick={() => chooseImage(null)} disabled={uploading} busy={uploading} icon={ImagePlus} label="Add picture" />
+          <div className="relative">
+            <RailButton onClick={() => setStockOpen((v) => !v)} icon={Images} label="Stock assets (Freepik)" />
+            {stockOpen && (
+              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(640px,calc(100vh-160px))] lg:w-[340px]">
+                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+                  <StockAssetBrowser onClose={() => setStockOpen(false)} />
+                </Suspense>
+              </div>
+            )}
+          </div>
           <RailButton
             onClick={() => referenceInput.current?.click()}
             disabled={recreating}
