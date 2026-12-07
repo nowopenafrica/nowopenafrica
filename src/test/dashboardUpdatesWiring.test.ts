@@ -27,7 +27,9 @@ describe('Business Updates dashboard wiring', () => {
 
   it('puts a 44px button on each business card', () => {
     expect(list).toContain('onManageUpdates?: (business: Business) => void');
-    expect(list).toMatch(/aria-label=\{`Post an update for \$\{business\.name\}`\}[\s\S]{0,200}w-\[44px\] h-\[44px\]/);
+    // 10.10: a labelled button now, 44px tall via the shared ACTION_BTN style.
+    expect(list).toMatch(/aria-label=\{`Post an update for \$\{business\.name\}`\}[\s\S]{0,200}className=\{ACTION_BTN\}/);
+    expect(list).toMatch(/const ACTION_BTN =[\s\S]{0,80}min-h-\[44px\]/);
   });
 
   it('lets publishing team members reach Updates from "Shared with you"', () => {

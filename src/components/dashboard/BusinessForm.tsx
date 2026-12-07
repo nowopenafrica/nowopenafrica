@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Loader2, Upload, ImageIcon, CheckCircle, XCircle, X, Plus, Check, LocateFixed } from 'lucide-react';
+import { Loader2, Upload, ImageIcon, CheckCircle, XCircle, X, Plus, Check, LocateFixed, ChevronDown } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { detectLocation } from '../../lib/geolocation';
@@ -99,6 +99,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
   const [moduleCap, setModuleCap] = useState(999);
   const [planName, setPlanName] = useState('your');
   const [showAddModules, setShowAddModules] = useState(false);
+  // 10.11: the ~240-chip secondary-category wall starts folded away.
+  const [showSecondary, setShowSecondary] = useState(false);
   const [detectingLoc, setDetectingLoc] = useState(false);
   // False when this database has no opening_hours column, so the editor can
   // say why hours never stick instead of silently discarding them.
@@ -506,6 +508,10 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         {editingId ? 'Edit Business' : 'Add New Business'}
       </h3>
 
+      {/* Premium refinement 10.11, 2026-12-07: one heading for 2,120px of
+          form. Four plain sections now; no field moved or renamed. */}
+      <h4 className="text-sm font-semibold text-gray-900 dark:text-white">About the business</h4>
+
       <div>
         <label htmlFor="bf-name" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Business Name</label>
         <input id="bf-name"
@@ -563,6 +569,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
           required
         />
       </div>
+
+      <h4 className="pt-5 mt-2 border-t border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-900 dark:text-white">Category, location and booking tools</h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -625,9 +633,9 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <label className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1">
+              <p className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1">
                 Secondary categories
-              </label>
+              </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 Up to 3 extra categories you also serve — e.g. a tailor who also sells fabric.
               </p>
@@ -636,7 +644,36 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
               {formData.secondary_categories.length} / 3
             </span>
           </div>
-          <div className="mt-3 space-y-2 max-h-64 overflow-y-auto pr-1">
+          {formData.secondary_categories.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Chosen secondary categories">
+              {formData.secondary_categories.map((c) => (
+                <li key={c}>
+                  <button
+                    type="button"
+                    onClick={() => toggleSecondaryCategory(c)}
+                    aria-label={`Remove ${c}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border bg-blue-600 border-blue-600 text-white hover:bg-blue-700"
+                  >
+                    {c} <X size={11} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowSecondary((v) => !v)}
+            aria-expanded={showSecondary}
+            aria-controls="bf-secondary-list"
+            className="mt-2 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            {showSecondary
+              ? 'Hide the category list'
+              : formData.secondary_categories.length > 0 ? 'Change secondary categories' : 'Choose secondary categories'}
+            <ChevronDown size={15} aria-hidden="true" className={showSecondary ? 'rotate-180' : ''} />
+          </button>
+          {showSecondary && (
+          <div id="bf-secondary-list" className="mt-1 space-y-2 max-h-64 overflow-y-auto pr-1">
             {BUSINESS_CATEGORY_GROUPS.map((group) => {
               const options = group.items.filter((item) => item !== formData.category);
               if (options.length === 0) return null;
@@ -667,6 +704,7 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
               );
             })}
           </div>
+          )}
         </div>
       )}
 
@@ -791,6 +829,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         </div>
       )}
 
+      <h4 className="pt-5 mt-2 border-t border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-900 dark:text-white">Contact, status and hours</h4>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="bf-phone" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
@@ -844,6 +884,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         storageReady={hoursStorageReady}
         onChange={(opening_hours) => setFormData((prev) => ({ ...prev, opening_hours }))}
       />
+
+      <h4 className="pt-5 mt-2 border-t border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-900 dark:text-white">Photos</h4>
 
       {/* Profile photo (logo) */}
       <div>
@@ -1055,11 +1097,15 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         )}
       </div>
 
-      <div className="flex gap-4 pt-4">
+      {/* Save stays in reach (10.11): it sat at y=2,483 on a 2,120px form.
+          The bar floats 84px up because both bottom corners already hold
+          fixed controls (the New pill left, chat right); buttons sit left,
+          clear of the opt-in voice button on the right. */}
+      <div className="sticky z-20 bottom-[calc(84px+env(safe-area-inset-bottom))] flex flex-wrap gap-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-800/95 backdrop-blur px-3 py-3 shadow-lg">
         <button
           type="submit"
           disabled={loading || uploadingField !== null}
-          className="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition text-sm"
+          className="px-6 min-h-[44px] bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition text-sm"
         >
           {loading ? (
             <div className="flex items-center gap-2">
@@ -1073,7 +1119,7 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         <button
           type="button"
           onClick={onCancel}
-          className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm"
+          className="px-6 min-h-[44px] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm"
         >
           Cancel
         </button>

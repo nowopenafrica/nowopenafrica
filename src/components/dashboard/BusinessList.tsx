@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useId, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import { SERVER_ROW_CAP } from '../../lib/fetchAllBusinesses';
 import { useAuth } from '../../contexts/AuthContext';
 import { Business } from '../../types';
-import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users , Ticket, Megaphone } from 'lucide-react';
+import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users, Ticket, Megaphone, MoreHorizontal } from 'lucide-react';
 import TrustBadge from '../TrustBadge';
 import ConfirmDialog from '../ConfirmDialog';
 import { roleLabel } from '../../data/roles';
@@ -24,6 +24,90 @@ interface BusinessListProps {
   onManageOffers?: (business: Business) => void;
   /** Open the Business Updates manager (24-hour updates) for a business */
   onManageUpdates?: (business: Business) => void;
+}
+
+const ACTION_BTN =
+  'inline-flex items-center gap-1.5 px-3 min-h-[44px] text-xs font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition whitespace-nowrap';
+
+/** A small disclosure menu: Escape and outside clicks close it, focus returns to the button. */
+function MoreActions({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    // Move focus to the first item so keyboard users land inside the menu.
+    wrapRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const onMenuKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = Array.from(wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[next]?.focus();
+  };
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className={ACTION_BTN}
+      >
+        <MoreHorizontal size={14} aria-hidden="true" /> More
+      </button>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label={label}
+          onKeyDown={onMenuKey}
+          className="absolute right-0 top-full mt-1 z-30 min-w-[220px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1"
+        >
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuItem({ onSelect, label, tone, children }: { onSelect: () => void; label: string; tone?: 'danger'; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      aria-label={label}
+      onClick={onSelect}
+      className={`flex w-full items-center gap-2 px-3 min-h-[44px] text-left text-sm whitespace-nowrap focus:outline-none ${
+        tone === 'danger'
+          ? 'text-red-700 dark:text-red-400 hover:bg-red-50 focus:bg-red-50 dark:hover:bg-red-900/30 dark:focus:bg-red-900/30'
+          : 'text-gray-800 dark:text-gray-100 hover:bg-gray-50 focus:bg-gray-100 dark:hover:bg-gray-700 dark:focus:bg-gray-700'
+      }`}
+    >
+      {children}
+    </button>
+  );
 }
 
 export default function BusinessList({ onEdit, onManageContent, onGoLive, onManageTrust, onManageTeam, onManageOffers, onManageUpdates }: BusinessListProps) {
@@ -195,88 +279,77 @@ export default function BusinessList({ onEdit, onManageContent, onGoLive, onMana
               </td>
               <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{business.location}</td>
               <td className="px-4 py-3 text-sm">
-                <div className="flex gap-2">
+                {/* Premium refinement 10.10, 2026-12-07: eight icon-only
+                    buttons in eight colours, delete at the same weight as
+                    edit. Now the three everyday jobs are labelled, the rest
+                    sit in "More", and deletion is last, behind a divider. */}
+                <div className="flex flex-wrap items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => onEdit(business.id)}
                     aria-label={`Edit ${business.name}`}
-                    className="inline-flex items-center justify-center w-[44px] h-[44px] text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition"
+                    className={ACTION_BTN}
                   >
-                    <Edit2 size={16} />
+                    <Edit2 size={14} aria-hidden="true" /> Edit
                   </button>
                   {onManageContent && (
                     <button
+                      type="button"
                       onClick={() => onManageContent(business)}
                       aria-label={`Manage content for ${business.name}`}
                       title="Services, products, gallery & reviews"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded transition"
+                      className={ACTION_BTN}
                     >
-                      <LayoutGrid size={16} />
-                    </button>
-                  )}
-                  {onManageTrust && (
-                    <button
-                      onClick={() => onManageTrust(business)}
-                      aria-label={`Trust & verification for ${business.name}`}
-                      title="Trust & verification"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded transition"
-                    >
-                      <ShieldCheck size={16} />
+                      <LayoutGrid size={14} aria-hidden="true" /> Content
                     </button>
                   )}
                   {onManageUpdates && (
                     <button
+                      type="button"
                       onClick={() => onManageUpdates(business)}
                       aria-label={`Post an update for ${business.name}`}
                       title="Updates — public for 24 hours"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded transition"
+                      className={ACTION_BTN}
                     >
-                      <Megaphone size={16} />
+                      <Megaphone size={14} aria-hidden="true" /> Post update
                     </button>
                   )}
-                  {onManageOffers && (
-                    <button
-                      onClick={() => onManageOffers(business)}
-                      aria-label={`Manage offers for ${business.name}`}
-                      title="Offers"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded transition"
-                    >
-                      <Ticket size={16} />
-                    </button>
-                  )}
-                  {onManageTeam && (
-                    <button
-                      onClick={() => onManageTeam(business)}
-                      aria-label={`Manage team for ${business.name}`}
-                      title="Team & roles"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded transition"
-                    >
-                      <Users size={16} />
-                    </button>
-                  )}
-                  {onGoLive && business.verified && (
-                    <button
-                      onClick={() => onGoLive(business)}
-                      aria-label={`Go live for ${business.name}`}
-                      title="NowOpen Live — go live or schedule a stream"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition"
-                    >
-                      <Radio size={16} />
-                    </button>
-                  )}
-                  {requestedIds.has(String(business.id)) ? (
-                    <span className="inline-flex items-center px-2 py-1 rounded text-[11px] font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" title="Deletion awaiting admin approval">
-                      Deletion requested
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => setRequestTarget(business)}
-                      aria-label={`Request deletion of ${business.name}`}
-                      title="Request deletion (an admin will review)"
-                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  )}
+                  <MoreActions label={`More actions for ${business.name}`}>
+                    {(close) => (
+                      <>
+                        {onManageTrust && (
+                          <MenuItem onSelect={() => { close(); onManageTrust(business); }} label={`Trust & verification for ${business.name}`}>
+                            <ShieldCheck size={15} aria-hidden="true" /> Trust &amp; verification
+                          </MenuItem>
+                        )}
+                        {onManageOffers && (
+                          <MenuItem onSelect={() => { close(); onManageOffers(business); }} label={`Manage offers for ${business.name}`}>
+                            <Ticket size={15} aria-hidden="true" /> Offers
+                          </MenuItem>
+                        )}
+                        {onManageTeam && (
+                          <MenuItem onSelect={() => { close(); onManageTeam(business); }} label={`Manage team for ${business.name}`}>
+                            <Users size={15} aria-hidden="true" /> Team &amp; roles
+                          </MenuItem>
+                        )}
+                        {onGoLive && business.verified && (
+                          <MenuItem onSelect={() => { close(); onGoLive(business); }} label={`Go live for ${business.name}`}>
+                            <Radio size={15} aria-hidden="true" /> Go live
+                          </MenuItem>
+                        )}
+                        <div role="separator" className="my-1 border-t border-gray-200 dark:border-gray-700" />
+                        {requestedIds.has(String(business.id)) ? (
+                          <p role="none" className="px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                            Deletion requested, awaiting admin approval
+                          </p>
+                        ) : (
+                          <MenuItem tone="danger" onSelect={() => { close(); setRequestTarget(business); }} label={`Request deletion of ${business.name}`}>
+                            <Trash2 size={15} aria-hidden="true" /> Request deletion
+                          </MenuItem>
+                        )}
+                      </>
+                    )}
+                  </MoreActions>
                 </div>
               </td>
             </tr>

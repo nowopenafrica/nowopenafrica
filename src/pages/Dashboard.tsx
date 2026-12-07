@@ -6,7 +6,7 @@ import { SERVER_ROW_CAP } from '../lib/fetchAllBusinesses';
 import { useAuth } from '../contexts/AuthContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { Business, Advert, MediaService } from '../types';
-import { User, ShoppingBag, Award, Film, LogOut, Plus, Shield, LayoutGrid, CalendarCheck, MessageSquare, Inbox, Crown, Check, ArrowUpRight, Sparkles, Activity, Megaphone } from 'lucide-react';
+import { User, ShoppingBag, Award, Film, Plus, Shield, LayoutGrid, CalendarCheck, MessageSquare, Inbox, Crown, Check, ArrowUpRight, Sparkles, Activity, Megaphone } from 'lucide-react';
 import { getBusinessTier, getCreativeTier, nextBusinessTier } from '../data/pricingPlans';
 import ProfileCompleteness from '../components/dashboard/ProfileCompleteness';
 import BusinessInsights from '../components/dashboard/BusinessInsights';
@@ -71,7 +71,7 @@ const DEFAULT_PLAN_STATE: PlanState = {
 };
 
 export default function Dashboard() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { format } = useCurrency();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   /*
@@ -224,6 +224,9 @@ export default function Dashboard() {
   const primaryBusiness =
     businesses.find((b) => String(b.id) === clockBusinessId) ?? businesses[0];
   const primaryCompleteness = useProfileCompleteness(primaryBusiness);
+  const metaName = String((user?.user_metadata as Record<string, unknown> | undefined)?.full_name
+    ?? (user?.user_metadata as Record<string, unknown> | undefined)?.name ?? '').trim();
+  const firstName = metaName && !metaName.includes('@') ? metaName.split(/\s+/)[0] : '';
   const primaryHealth = useMemo(
     () => (primaryBusiness
       ? getBusinessHealth(primaryBusiness, loadClockConfig(primaryBusiness), primaryCompleteness?.percent)
@@ -330,10 +333,6 @@ export default function Dashboard() {
     setPlanState(DEFAULT_PLAN_STATE);
   };
 
-  const handleSignOut = async () => {
-    await signOut();
-  };
-
   const openTab = (tab: TabId) => {
     setActiveTab(tab);
     setShowForm(false);
@@ -421,11 +420,20 @@ export default function Dashboard() {
             <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
               <User size={20} className="text-blue-600 dark:text-blue-400" />
             </div>
+            {/* Premium refinement 10.9, 2026-12-07: the greeting was the
+                email address ("Welcome back, name@gmail.com"). A person's own
+                name when sign-in gave us one, the business underneath, and
+                the email as a quiet "signed in as" line. */}
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back,</h1>
-              <p className="text-gray-600 dark:text-gray-400">{user.email}</p>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
+              </h1>
+              {primaryBusiness?.name && (
+                <p className="text-gray-700 dark:text-gray-300 font-medium">{primaryBusiness.name}</p>
+              )}
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Role: {userRole === 'admin' ? 'Administrator' : userRole === 'media_service' ? 'Media Service' : 'Business'}
+                Signed in as {user.email}
+                {userRole === 'admin' ? ' · Administrator' : userRole === 'media_service' ? ' · Media service' : ''}
               </p>
             </div>
           </div>
@@ -452,26 +460,22 @@ export default function Dashboard() {
             >
               <Shield size={14} /> Security
             </Link>
-            <button
-              onClick={handleSignOut}
-              className="flex items-center gap-2 px-4 min-h-[44px] bg-red-500 text-white hover:bg-red-600 rounded-lg transition text-sm font-medium"
-            >
-              <LogOut size={16} />
-              Sign Out
-            </button>
+            {/* No Sign Out here (10.9): the site header already has one, on
+                every page. A second, full-width red button was the loudest
+                thing on a phone's first screen. */}
           </div>
         </div>
 
         {/* Admin banner */}
         {userRole === 'admin' && (
-          <div className="rounded-xl p-6 mb-8 text-white" style={{ background: NOWOPEN_GRADIENT }}>
+          <div className="rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 text-white" style={{ background: NOWOPEN_GRADIENT }}>
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
                 <h2 className="text-xl font-bold mb-1 flex items-center gap-2">
                   <Shield size={20} />
                   Admin Dashboard
                 </h2>
-                <p className="text-sm opacity-90">
+                <p className="hidden sm:block text-sm opacity-90">
                   Manage all users, businesses, adverts, and media services across the platform.
                 </p>
               </div>
@@ -495,6 +499,10 @@ export default function Dashboard() {
 
         {/* Tabs */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg mb-8">
+          <div className="relative">
+          {/* A fade on the right edge on phones: six tabs are 738px in a
+              348px strip, and nothing said there were more (10.9). */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 rounded-tr-xl bg-gradient-to-l from-white dark:from-gray-800 sm:hidden" />
           <div className="border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
             {/* A real tablist. These were plain buttons inside a <nav>, so a
                 screen reader announced five unrelated links with no group, no
@@ -528,6 +536,7 @@ export default function Dashboard() {
                 </button>
               ))}
             </div>
+          </div>
           </div>
 
           <div id="dash-tabpanel" role="tabpanel" aria-labelledby={`dash-tab-${activeTab}`} className="p-6">
