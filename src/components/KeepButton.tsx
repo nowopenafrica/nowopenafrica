@@ -166,7 +166,7 @@ export default function KeepButton({ businessId, businessName, compact, size = '
         title={keeping ? 'Change what you hear about' : 'Keep this business on your radar'}
         className={`inline-flex items-center justify-center rounded-lg font-medium transition disabled:opacity-60 ${
           size === 'sm'
-            ? 'gap-1 px-2.5 min-h-[36px] text-[11px]'
+            ? 'gap-1 px-2.5 min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] text-[11px]'
             : 'gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] text-xs sm:text-sm'
         } ${
           keeping

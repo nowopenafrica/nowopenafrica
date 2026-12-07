@@ -138,7 +138,7 @@ export default function HeroSearch({
               to={to}
               title={hint}
               onClick={() => track('search_performed', { term: label.toLowerCase(), hasLocation: false, from: 'home-quick-action' })}
-              className="inline-flex shrink-0 items-center gap-1.5 min-h-[40px] px-3.5 rounded-full border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-blue-400 transition"
+              className="inline-flex shrink-0 items-center gap-1.5 min-h-[44px] px-3.5 rounded-full border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-blue-400 transition"
             >
               <Icon size={15} className="text-blue-600 dark:text-blue-400" />
               {label}

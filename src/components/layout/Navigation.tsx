@@ -289,7 +289,7 @@ import AudienceSwitch from './AudienceSwitch';
                         to={item.to}
                         onClick={closeMenu}
                         aria-current={active ? 'page' : undefined}
-                        className={`flex items-center gap-2.5 px-4 py-2 rounded text-sm ${
+                        className={`flex items-center gap-2.5 px-4 py-2 min-h-[44px] rounded text-sm ${
                           active
                             ? `${accent.active} bg-gray-100 dark:bg-gray-700`
                             : `${accent.idle} hover:bg-gray-100 dark:hover:bg-gray-700`
@@ -313,7 +313,7 @@ import AudienceSwitch from './AudienceSwitch';
                         key={item.to}
                         to={item.to}
                         onClick={closeMenu}
-                        className="flex items-center gap-2.5 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm"
+                        className="flex items-center gap-2.5 px-4 py-2 min-h-[44px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm"
                       >
                         <Icon size={16} /> {item.label}
                       </Link>
@@ -324,7 +324,7 @@ import AudienceSwitch from './AudienceSwitch';
                     <button
                       type="button"
                       onClick={() => { setAudience(isBusinessView ? 'people' : 'business'); closeMenu(); }}
-                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 mt-1 text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-sm"
+                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 min-h-[44px] mt-1 text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-sm"
                     >
                       <Store size={16} /> {isBusinessView ? 'Browse as a customer' : 'Manage my business'}
                     </button>
@@ -348,7 +348,7 @@ import AudienceSwitch from './AudienceSwitch';
                             <Link
                               to={item.to}
                               onClick={closeMenu}
-                              className="flex items-center gap-2.5 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm"
+                              className="flex items-center gap-2.5 px-4 py-2 min-h-[44px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm"
                             >
                               <Icon size={16} className={AFRICA_TONE_CLASS[item.tone]} />
                               {t(item.mobileLabelKey ?? item.labelKey)}
@@ -363,23 +363,29 @@ import AudienceSwitch from './AudienceSwitch';
                         the page — present, and not findable. This is where
                         somebody goes when they are looking for something.
                       */}
-                      <Link to="/install" onClick={closeMenu} className="flex items-center gap-2.5 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm">
+                      <Link to="/install" onClick={closeMenu} className="flex items-center gap-2.5 px-4 py-2 min-h-[44px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm">
                         <Download size={16} /> {t('footer.install')}
                       </Link>
                   </>
+                  {/* Your account: managing things, kept apart from the public
+                      links above (premium audit B6). */}
+                  <div className="mt-2 border-t border-gray-100 dark:border-gray-700" />
+                  <p className="px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                    Your account
+                  </p>
                   {user ? (
                     <>
-                      <Link to="/dashboard" onClick={closeMenu} className="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm">
+                      <Link to="/dashboard" onClick={closeMenu} className="flex items-center px-4 py-2 min-h-[44px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm">
                         {t('nav.dashboard')}
                       </Link>
                       {isAdmin && (
-                        <Link to="/admin-creator" onClick={closeMenu} className="block px-4 py-2 text-purple-600 dark:text-purple-400 font-medium hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded text-sm">
+                        <Link to="/admin-creator" onClick={closeMenu} className="flex items-center px-4 py-2 min-h-[44px] text-purple-600 dark:text-purple-400 font-medium hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded text-sm">
                           {t('nav.adminCreator')}
                         </Link>
                       )}
                       <button
                         onClick={handleSignOut}
-                        className="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-sm"
+                        className="w-full text-left flex items-center px-4 py-2 min-h-[44px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-sm"
                         disabled={isLoading}
                       >
                         {isLoading ? (
@@ -392,7 +398,7 @@ import AudienceSwitch from './AudienceSwitch';
                   ) : (
                     <button
                       onClick={() => { setShowAuthModal(true); closeMenu(); }}
-                      className="w-full text-left px-4 py-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-sm">
+                      className="w-full text-left flex items-center px-4 py-2 min-h-[44px] text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-sm">
                       {t('nav.signIn')}
                     </button>
                   )}

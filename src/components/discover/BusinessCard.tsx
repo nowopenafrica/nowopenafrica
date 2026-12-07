@@ -13,6 +13,15 @@ import { focalToCss } from '../../lib/coverPosition';
 import { coverAltText } from '../../lib/stockImage';
 import { businessWebsiteLink } from '../../lib/webLink';
 import { SITE_URL } from '../../lib/seo';
+import { cleanBio, displayHost } from '../../lib/displayText';
+import { showsVerifiedBadge } from '../../lib/trustClaims';
+import { cardClasses } from '../ui';
+
+/** "Star Chris Pictures" -> "SC". For the no-image tile only. */
+function initials(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  return (words.slice(0, 2).map((w) => w[0]).join('') || '·').toUpperCase();
+}
 
 /**
  * A business as a person sees it.
@@ -27,8 +36,10 @@ import { SITE_URL } from '../../lib/seo';
  * they cost the card one line rather than a block of its height. They are the
  * actions, but they are not what the card is FOR: someone is reading to decide
  * whether this place is worth their evening, and buttons that dominate the card
- * crowd out the details that answer that question. 36px, not smaller — below
- * that they stop being comfortably tappable on a phone.
+ * crowd out the details that answer that question. 36px with a mouse; on a
+ * touch screen (pointer: coarse) they grow to the 44px minimum, because
+ * 36px was a third of all small targets on the phone homepage (premium
+ * audit B5, 2026-12-07).
  *
  * There is no distance in kilometres. `businesses` has no coordinates, so an
  * invented "1.2km" would be worse than an honest place name.
@@ -47,10 +58,22 @@ export default function BusinessCard({
   const imageFallback = business.image_url && business.logo_url ? business.logo_url : null;
   const directions = directionsHref(business);
   const alsoIn = secondaryCategories(business);
-  const site = businessWebsiteLink(business, SITE_URL)?.label ?? null;
+  /*
+   * Premium refinement, 2026-12-07:
+   * - the website line shows the domain only ("hrewards.com", not the whole
+   *   path), and is dropped when the only "website" is our own profile URL,
+   *   which on a NowOpen card is the card itself;
+   * - the description is tidied for display (emoji, shouting, phone numbers
+   *   the card already shows) without touching what is stored;
+   * - the verified mark needs a claimed listing (lib/trustClaims).
+   */
+  const link = businessWebsiteLink(business, SITE_URL);
+  const site = link && !link.isDefault ? displayHost(link.label) : null;
+  const bio = cleanBio(business.description);
+  const verified = showsVerifiedBadge(business as Parameters<typeof showsVerifiedBadge>[0]);
 
   return (
-    <div className="group rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-500/50 transition flex flex-col">
+    <div className={cardClasses({ interactive: true, padding: 'none', className: 'group overflow-hidden flex flex-col' })}>
       {/*
         * Hidden from assistive tech, and out of the tab order with it.
         *
@@ -82,7 +105,7 @@ export default function BusinessCard({
              * shows it. See lib/stockImage.ts.
              */
             alt={coverAltText(business.name, image)}
-            className="w-full h-full object-cover group-hover:scale-110 transition duration-300"
+            className="w-full h-full object-cover motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105"
             /*
              * The card crops the same picture to a different shape again, so
              * it has to honour the owner's focal point too — otherwise a
@@ -94,7 +117,13 @@ export default function BusinessCard({
             ) }}
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600" />
+          /* No photo or logo: the business's initials on a quiet brand tint,
+             rather than a flat blue block that reads as a broken image. */
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-50 to-gray-100 dark:from-gray-700 dark:to-gray-800">
+            <span className="font-display text-3xl font-bold tracking-wide text-brand-600/70 dark:text-brand-300/70">
+              {initials(business.name)}
+            </span>
+          </div>
         )}
       </Link>
 
@@ -110,13 +139,13 @@ export default function BusinessCard({
           )}
           <h3 className="font-bold text-gray-900 dark:text-white text-[13px] uppercase truncate mt-0.5">
             {business.name}
-            {business.verified && (
+            {verified && (
               <VerifiedBadge compact size={13} className="inline-block align-text-bottom ml-1" />
             )}
           </h3>
-          {business.description && (
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 line-clamp-2 mt-1">
-              {business.description}
+          {bio && (
+            <p className="text-[11px] text-gray-600 dark:text-gray-400 line-clamp-2 mt-1" title={business.description ?? undefined}>
+              {bio}
             </p>
           )}
         </Link>
@@ -148,7 +177,7 @@ export default function BusinessCard({
 
         {/* Rating and the two actions share one row, so the buttons cost the
             card a single line rather than a block of its height. */}
-        <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-700/60 flex items-center gap-2">
+        <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-700/60 flex flex-wrap items-center gap-x-2 gap-y-1.5">
           {/* A business with no reviews has no rating — it does not have a
               rating of nought. Printing "0.0" next to a filled star tells a
               visitor this place was rated and rated badly, which is a worse
@@ -184,7 +213,7 @@ export default function BusinessCard({
                 rel="noopener noreferrer"
                 aria-label={`Directions to ${business.name}`}
                 title="Directions"
-                className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 <Navigation size={13} />
               </a>

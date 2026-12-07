@@ -264,7 +264,7 @@ export default function LocationAutocomplete({
         onFocus={() => setOpen(true)}
         onBlur={() => { blurTimer.current = window.setTimeout(() => setOpen(false), 120); }}
         onKeyDown={onKeyDown}
-        className={`w-full pl-10 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 ${ring} focus:border-transparent text-sm ${className}`}
+        className={`w-full pl-10 pr-[48px] border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 ${ring} focus:border-transparent text-sm ${className}`}
       />
       <button
         type="button"
@@ -273,7 +273,7 @@ export default function LocationAutocomplete({
         title="Use my current location"
         aria-label="Use my current location"
         onMouseDown={(e) => e.preventDefault()}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+        className="absolute right-0 inset-y-0 w-[44px] flex items-center justify-center rounded-r-lg text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
       >
         {detecting ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
       </button>

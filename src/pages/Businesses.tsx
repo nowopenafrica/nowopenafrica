@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { showsVerifiedBadge } from '../lib/trustClaims';
 import { relatedFacets, hasFacets } from '../lib/relatedFacets';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fetchAllBusinesses } from '../lib/fetchAllBusinesses';
@@ -793,7 +794,7 @@ export default function Businesses() {
                   )}
                   <h3 className="font-bold text-gray-900 dark:text-white mb-1 truncate text-[13px]">
                     {business.name}
-                    {business.verified && <VerifiedBadge compact size={14} className="inline-block align-text-bottom ml-1" />}
+                    {showsVerifiedBadge(business as Parameters<typeof showsVerifiedBadge>[0]) && <VerifiedBadge compact size={14} className="inline-block align-text-bottom ml-1" />}
                   </h3>
                   <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-3">{business.description}</p>
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { showsVerifiedBadge } from '../../lib/trustClaims';
 import { Button, ButtonLink } from '../ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, SlidersHorizontal, ChevronRight, ChevronLeft, MapPin, X } from 'lucide-react';
@@ -197,7 +198,8 @@ export default function ListingExplorer({
     return businesses.map(b => ({
       id: b.id,
       href: b.username ? `/${b.username}` : `/businesses/${b.id}`,
-      verified: b.verified,
+      // Claimed-only, the same rule every card follows (lib/trustClaims).
+      verified: showsVerifiedBadge(b as Parameters<typeof showsVerifiedBadge>[0]),
       claimed: isClaimed(b as unknown as DiscoverBusiness),
       hasImage: hasListingImage(b),
       title: b.name,

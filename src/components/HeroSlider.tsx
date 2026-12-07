@@ -222,14 +222,17 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
           than the decorative arrows a hero usually gets — these are the control
           somebody reaches for when a banner moved on before they finished
           reading it. Sized in px, not w-11: this app's root font is 15px, so
-          the rem-based utility renders 41px and quietly misses the target. */}
+          the rem-based utility renders 41px and quietly misses the target.
+          Below sm they sit low in the corners, clear of the search card that
+          overlaps the hero's last 40px on Home: centred,
+          they covered the subheadline on a phone (premium audit B4). */}
       {videos.length > 1 && (
         <>
           <button
             type="button"
             onClick={() => goBy(-1)}
             aria-label="Previous banner"
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute left-3 sm:left-5 bottom-[52px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft size={22} />
           </button>
@@ -237,7 +240,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
             type="button"
             onClick={() => goBy(1)}
             aria-label="Next banner"
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-3 sm:right-5 bottom-[52px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronRight size={22} />
           </button>

@@ -132,3 +132,22 @@ export function unverifiedNotice(b: ClaimInput | null | undefined): string | nul
     ? 'This business has not completed NowOpen verification.'
     : 'This listing has not been claimed by its owner or verified by NowOpen.';
 }
+
+/**
+ * Whether a public card may show the blue verified mark.
+ *
+ * Two routes, both requiring that someone has claimed the listing:
+ * the derived tier (signals a person completed), or the admin "Verify"
+ * toggle (`verified`) on a CLAIMED listing. The same flag on an unowned
+ * record is the legacy seed value described above and proves nothing, so
+ * it no longer earns a badge. Before 2026-12-07 cards read `verified`
+ * alone.
+ */
+export function showsVerifiedBadge(
+  b: (ClaimInput & { claim_status?: string | null }) | null | undefined,
+): boolean {
+  if (!b) return false;
+  const claimed = isClaimed(b) || b.claim_status === 'claimed';
+  if (!claimed) return false;
+  return Boolean(b.verified) || isTrustVerified(b);
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { showsVerifiedBadge } from '../lib/trustClaims';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Star, BadgeCheck, ArrowRight, SearchX } from 'lucide-react';
 
@@ -178,7 +179,7 @@ export default function DiscoveryPage() {
                   <h2 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
                     {b.name}
                   </h2>
-                  {b.verified ? (
+                  {showsVerifiedBadge(b as Parameters<typeof showsVerifiedBadge>[0]) ? (
                     <BadgeCheck size={16} className="mt-0.5 shrink-0 text-blue-500" aria-label="Verified" />
                   ) : null}
                 </div>

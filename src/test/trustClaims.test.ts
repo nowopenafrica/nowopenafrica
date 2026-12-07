@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { trustClaims, isTrustVerified, isClaimed, unverifiedNotice } from '../lib/trustClaims';
+import { trustClaims, isTrustVerified, isClaimed, unverifiedNotice, showsVerifiedBadge } from '../lib/trustClaims';
 
 /**
  * A record shaped exactly like the 24 seeded businesses on live: the legacy
@@ -85,5 +85,22 @@ describe('what to say instead', () => {
 
   it('says nothing once the business is verified', () => {
     expect(unverifiedNotice(real)).toBeNull();
+  });
+});
+
+describe('showsVerifiedBadge (premium refinement, 2026-12-07)', () => {
+  it('never shows on an unclaimed listing, whatever the legacy flag says', () => {
+    expect(showsVerifiedBadge({ verified: true })).toBe(false);
+    expect(showsVerifiedBadge({ verified: true, user_id: null, claim_status: 'unclaimed' })).toBe(false);
+  });
+
+  it('shows on a claimed listing that an admin marked verified', () => {
+    expect(showsVerifiedBadge({ verified: true, user_id: 'owner-1' })).toBe(true);
+    expect(showsVerifiedBadge({ verified: true, claim_status: 'claimed' })).toBe(true);
+  });
+
+  it('does not show on a claimed listing with no verification at all', () => {
+    expect(showsVerifiedBadge({ verified: false, user_id: 'owner-1' })).toBe(false);
+    expect(showsVerifiedBadge(null)).toBe(false);
   });
 });
