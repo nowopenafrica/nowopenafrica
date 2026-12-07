@@ -35,6 +35,23 @@ function MoreActions({ label, children }: { label: string; children: (close: () 
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  // Fixed to the viewport, not absolute in the cell: the table sits in an
+  // overflow-x-auto box, which clipped an absolute menu at 375px so
+  // "Request deletion" was out of sight (seen on the preview, 2026-12-07).
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number }>({ right: 8 });
+
+  const toggle = () => {
+    if (!open && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      const right = Math.max(8, window.innerWidth - r.right);
+      const below = window.innerHeight - r.bottom;
+      // ~5 rows of 44px plus a divider; open upwards when that won't fit below.
+      setPos(below < 260 && r.top > below
+        ? { bottom: window.innerHeight - r.top + 4, right }
+        : { top: r.bottom + 4, right });
+    }
+    setOpen((o) => !o);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -44,13 +61,22 @@ function MoreActions({ label, children }: { label: string; children: (close: () 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); }
     };
+    // A fixed menu would drift away from its button on scroll, so close it.
+    const onMove = (e: Event) => {
+      if (wrapRef.current && e.target instanceof Node && wrapRef.current.contains(e.target)) return;
+      setOpen(false);
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onMove, true);
+    window.addEventListener('resize', onMove);
     // Move focus to the first item so keyboard users land inside the menu.
-    wrapRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    wrapRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onMove, true);
+      window.removeEventListener('resize', onMove);
     };
   }, [open]);
 
@@ -72,7 +98,7 @@ function MoreActions({ label, children }: { label: string; children: (close: () 
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className={ACTION_BTN}
       >
         <MoreHorizontal size={14} aria-hidden="true" /> More
@@ -83,7 +109,8 @@ function MoreActions({ label, children }: { label: string; children: (close: () 
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKey}
-          className="absolute right-0 top-full mt-1 z-30 min-w-[220px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1"
+          style={pos}
+          className="fixed z-50 min-w-[220px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1"
         >
           {children(() => setOpen(false))}
         </div>
