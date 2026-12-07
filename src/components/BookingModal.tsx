@@ -75,10 +75,9 @@ export default function BookingModal({
       setDone(true);
     } catch (err: any) {
       console.error('Booking request failed:', err);
-      toast.error(
-        `Could not send: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      // Customers see a plain message; the detail stays in the console above
+      // (premium refinement 10.3: this used to print a SQL migration path).
+      toast.error("We couldn't send that. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }

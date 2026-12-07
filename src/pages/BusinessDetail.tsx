@@ -1027,10 +1027,7 @@ export default function BusinessDetail() {
       if (fresh) setBusiness((prev: any) => ({ ...prev, rating: fresh.rating }));
     } catch (err: any) {
       console.error('Review failed:', err);
-      toast.error(
-        `Could not post review: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      toast.error("We couldn't post your review. Please try again.");
     } finally {
       setSubmittingReview(false);
     }

@@ -83,7 +83,8 @@ export default function GoLiveModal({ business, onClose }: GoLiveModalProps) {
     }]).select().single();
     setCreating(false);
     if (error || !data) {
-      toast.error(`Could not start stream: ${error?.message || 'unknown error'}. If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.`);
+      console.error('Start stream failed:', error);
+      toast.error("We couldn't start your stream. Please try again.");
       return;
     }
     setStreamId(data.id);

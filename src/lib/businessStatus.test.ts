@@ -9,7 +9,7 @@ import {
   buildBusinessPulse, isOrderingCategory, businessTimezone, resolvePublicStatus,
   getOpenStreak, getOpeningReliability, getBusinessHealth, healthLabel,
   getSmartReminder, getCoachReminder, getStaffState,
-  getAIOpeningAssistant, getOpeningCampaign, getNotificationCopy,
+  getAIOpeningAssistant, getOpeningCampaign, getNotificationCopy, closedSubLabel,
   queueCopyFor, pendingScheduledOpen, applyReminderOption,
 } from './businessStatus';
 
@@ -330,7 +330,7 @@ describe('businessStatus — scores', () => {
 
     // The headline may only average what is actually known.
     const known = health.parts.filter((p) => p.score !== null);
-    if (known.length >= 2) {
+    if (known.length >= 3) {
       const expected = Math.round(known.reduce((sum, p) => sum + (p.score as number), 0) / known.length);
       expect(health.score).toBe(expected);
       expect(['Excellent', 'Good', 'Needs attention', 'Critical']).toContain(healthLabel(health.score as number));
@@ -405,9 +405,26 @@ describe('businessStatus — staff, opening assistant and notifications', () => 
     const b = getAIOpeningAssistant(biz, nineAM);
     expect(a).toEqual(b);
     expect(a.greeting).toContain('Meat Club');
-    expect(a.offer.length).toBeGreaterThan(0);
+    // No offer was passed, so none may be invented (premium refinement 10.1).
+    expect(a.offer).toBeNull();
+    expect(a.sms).not.toMatch(/Reply OPEN/);
     expect(a.hashtags).toContain('#NowOpenAfrica');
-    expect(a.sms).toContain('OPEN');
+    expect(a.sms).toContain('open today');
+  });
+
+  it('only ever mentions an offer the business actually set (10.1)', () => {
+    const invented = /Buy 1 Get 1|20% off everything|Free delivery on orders|2-for-1|Flash sale/i;
+    const none = getAIOpeningAssistant(biz, nineAM);
+    for (const v of Object.values(none)) {
+      if (typeof v === 'string') expect(v).not.toMatch(invented);
+    }
+    expect(getOpeningCampaign(biz).posterHeadline).not.toMatch(invented);
+    expect(getNotificationCopy('open', biz)).toBe(`🟢 ${biz.name} is now OPEN`);
+
+    const real = getAIOpeningAssistant(biz, nineAM, 'Suya platter ₦3,000');
+    expect(real.offer).toBe('Suya platter ₦3,000');
+    expect(real.instagramCaption).toContain('On now: Suya platter ₦3,000.');
+    expect(getOpeningCampaign(biz, 'Suya platter ₦3,000').posterHeadline).toBe('OPEN NOW — Suya platter ₦3,000');
   });
 
   it('one-click campaign includes an open headline and hashtags', () => {
@@ -441,5 +458,20 @@ describe('businessStatus — persistence', () => {
     const loaded = loadClockConfig(biz);
     expect(loaded.manualOverride).toBeNull();
     expect(loaded.autoHours.length).toBe(7);
+  });
+});
+
+describe('closedSubLabel (10.5)', () => {
+  const slot = { open: '08:00', close: '18:00', closed: false };
+  const at = (h: number, m = 0) => new Date(2026, 11, 7, h, m);
+  it('says when it opens, before opening time', () => {
+    expect(closedSubLabel(slot, at(3, 40))).toBe('Opens at 8:00 AM');
+  });
+  it('says closed for the day only after closing time', () => {
+    expect(closedSubLabel(slot, at(18, 5))).toBe('Closed for the day');
+  });
+  it('says closed for now when shut during hours, and closed today on a day off', () => {
+    expect(closedSubLabel(slot, at(12))).toBe('Closed for now');
+    expect(closedSubLabel({ ...slot, closed: true }, at(12))).toBe('Closed today');
   });
 });

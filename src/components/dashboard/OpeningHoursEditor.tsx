@@ -106,10 +106,8 @@ export default function OpeningHoursEditor({ value, onChange, storageReady = tru
             Hours can&apos;t be saved on this database yet.
           </p>
           <p className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
-            The <code>businesses.opening_hours</code> column is missing, so anything set here is
-            discarded on save and profiles keep showing “hours not confirmed”. Run{' '}
-            <code>scripts/sql/apply_all_migrations.sql</code> in the Supabase SQL editor once, then
-            set your hours again.
+            Anything set here won&apos;t be kept, and your page will keep showing
+            “hours not confirmed”. Please try again later.
           </p>
         </div>
       )}

@@ -28,7 +28,8 @@ import MediaList from '../components/dashboard/MediaList';
 import MediaOwnerTab, { type MemberBusiness } from '../components/dashboard/MediaOwnerTab';
 import BusinessClockCard from '../components/dashboard/BusinessClockCard';
 import BusinessTimeline from '../components/BusinessTimeline';
-import { loadClockConfig, getBusinessHealth, profileGaps } from '../lib/businessStatus';
+import { loadClockConfig, getBusinessHealth } from '../lib/businessStatus';
+import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
 import { applySeo } from '../lib/seo';
 import { NOWOPEN_GRADIENT } from '../lib/brand';
 
@@ -222,9 +223,12 @@ export default function Dashboard() {
 
   const primaryBusiness =
     businesses.find((b) => String(b.id) === clockBusinessId) ?? businesses[0];
+  const primaryCompleteness = useProfileCompleteness(primaryBusiness);
   const primaryHealth = useMemo(
-    () => (primaryBusiness ? getBusinessHealth(primaryBusiness, loadClockConfig(primaryBusiness)) : null),
-    [primaryBusiness]
+    () => (primaryBusiness
+      ? getBusinessHealth(primaryBusiness, loadClockConfig(primaryBusiness), primaryCompleteness?.percent)
+      : null),
+    [primaryBusiness, primaryCompleteness]
   );
 
   useEffect(() => {
@@ -603,6 +607,7 @@ export default function Dashboard() {
                     business={primaryBusiness}
                     businesses={businesses}
                     onSelectBusiness={setClockBusinessId}
+                    profilePercent={primaryCompleteness?.percent}
                   />
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 p-5">
@@ -643,7 +648,7 @@ export default function Dashboard() {
                             implies. "78%" tells an owner they have something to
                             do without telling them what. */}
                         {(() => {
-                          const gaps = profileGaps(primaryBusiness);
+                          const gaps = (primaryCompleteness?.missing ?? []).map((f) => f.hint || f.label);
                           if (gaps.length === 0) return null;
                           return (
                             <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 p-3">

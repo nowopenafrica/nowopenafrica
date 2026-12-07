@@ -6,10 +6,12 @@ interface BusinessStatusBadgeProps {
   category?: string;
   compact?: boolean;
   showSub?: boolean;
+  /** Replaces the generic sub-label, e.g. "Opens at 8:00 AM" (lib/businessStatus closedSubLabel). */
+  sub?: string;
   className?: string;
 }
 
-export default function BusinessStatusBadge({ status, category, compact, showSub, className = '' }: BusinessStatusBadgeProps) {
+export default function BusinessStatusBadge({ status, category, compact, showSub, sub, className = '' }: BusinessStatusBadgeProps) {
   if (status === null) {
     return (
       <div className={`inline-flex items-center gap-1.5 ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'} rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 ${className}`}>
@@ -38,7 +40,7 @@ export default function BusinessStatusBadge({ status, category, compact, showSub
         {meta.emoji} {meta.label}
       </span>
       {showSub && !compact && (
-        <span className="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:inline">— {meta.sub}</span>
+        <span className="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:inline">— {sub ?? meta.sub}</span>
       )}
     </div>
   );

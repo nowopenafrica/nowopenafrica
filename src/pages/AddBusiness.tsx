@@ -91,6 +91,14 @@ export default function AddBusiness() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [matchesFor, setMatchesFor] = useState<string>('');
   const [dismissedMatches, setDismissedMatches] = useState(false);
+  /*
+   * A draft restored from this device. Premium refinement 10.6, 2026-12-07:
+   * the form used to reopen at the saved step with the saved values and say
+   * nothing, so on a shared phone or a cafe computer the next person found
+   * somebody else's business half entered. Now it says so, and offers a clean
+   * start.
+   */
+  const [resumed, setResumed] = useState<{ name: string; savedAt: number | null } | null>(null);
 
   /*
    * One key per attempt, generated once. `submit_business` returns the existing
@@ -134,11 +142,12 @@ export default function AddBusiness() {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as { draft?: SubmissionDraft; step?: number };
+        const parsed = JSON.parse(saved) as { draft?: SubmissionDraft; step?: number; savedAt?: number };
         if (parsed.draft?.name || parsed.draft?.category) {
           setDraft({ ...emptyDraft, ...parsed.draft });
           setStepIndex(parsed.step ?? 0);
           setPhase('form');
+          setResumed({ name: (parsed.draft.name ?? '').trim(), savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : null });
           if (linked?.kind === 'listing') toast('You have an unfinished listing here, so we kept it instead of the one your assistant prepared.');
           return;
         }
@@ -164,7 +173,7 @@ export default function AddBusiness() {
   useEffect(() => {
     if (phase !== 'form') return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, step: stepIndex }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, step: stepIndex, savedAt: Date.now() }));
     } catch { /* ignore */ }
   }, [draft, stepIndex, phase]);
 
@@ -241,7 +250,7 @@ export default function AddBusiness() {
      * to this exact page with the draft intact.
      */
     if (!user) {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, step: stepIndex })); } catch { /* ignore */ }
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, step: stepIndex, savedAt: Date.now() })); } catch { /* ignore */ }
       toast('Create an account to save, manage and verify your business profile.', { icon: '🔐' });
       navigate(registerLinkTo(PATH + location.search));
       return;
@@ -289,6 +298,28 @@ export default function AddBusiness() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8">
       <div className="mx-auto max-w-2xl">
+        {resumed && (
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-card border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-700 dark:text-gray-300">
+            <span>
+              Continuing an unfinished listing{resumed.name ? <> for <strong>{resumed.name}</strong></> : null}
+              {resumed.savedAt ? `, saved ${new Date(resumed.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''} on this device.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+                setDraft(emptyDraft);
+                setStepIndex(0);
+                setConsents(EMPTY_CONSENTS);
+                setResumed(null);
+                window.scrollTo({ top: 0 });
+              }}
+              className="min-h-[44px] px-3 rounded-control font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-gray-700"
+            >
+              Not yours? Start over
+            </button>
+          </div>
+        )}
         <div className="mb-6">
           <div className="flex items-center justify-between text-[12px] font-semibold text-gray-500 dark:text-gray-400">
             <span>Step {stepIndex + 1} of {steps.length}</span>

@@ -46,7 +46,7 @@ export function StatCard({ label, value, sub, tone = 'gray' }: {
   return (
     <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
       <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${TONE[tone].split(' ')[1] ?? 'text-gray-900 dark:text-white'}`}>{value}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${TONE[tone].split(' ')[1] ?? 'text-gray-900 dark:text-white'}`}>{typeof value === 'number' ? value.toLocaleString('en-US') : value}</p>
       {sub && <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{sub}</p>}
     </div>
   );

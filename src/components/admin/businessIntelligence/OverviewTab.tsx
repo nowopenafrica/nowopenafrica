@@ -40,23 +40,34 @@ export default function OverviewTab() {
     let live = true;
     const load = async () => {
       setLoading(true);
-      const [s, b, c, r] = await Promise.all([
+      /*
+       * Premium refinement 10.4, 2026-12-07: this used to download
+       * claim_status for every business and count in the browser. The API
+       * returns at most 1,000 rows to an unbounded select, in no set order, so
+       * the panel read "Unclaimed shells 1000 · Claimed 0" off an arbitrary
+       * sample of ~15,400. Exact head counts ask the database instead and
+       * download no rows.
+       */
+      const headCount = () => supabase.from('businesses').select('id', { count: 'exact', head: true });
+      const [s, total, claimed, pendingClaim, verified, c, r] = await Promise.all([
         supabase.rpc('radar_stats'),
-        supabase.from('businesses').select('claim_status,verification_status'),
+        headCount(),
+        headCount().eq('claim_status', 'claimed'),
+        headCount().eq('claim_status', 'claim_pending'),
+        headCount().eq('verification_status', 'verified'),
         supabase.from('business_discovery_campaigns').select('status'),
         supabase.from('radar_candidates').select('id,name,category,confidence,status,source_key,created_at').order('created_at', { ascending: false }).limit(6),
       ]);
       if (!live) return;
       setError(isUnprovisionedError(s.error?.message) ? 'Some tables are not provisioned yet. Migration shipped but not applied to this database.' : s.error?.message ?? null);
       if (s.data) setStats(s.data as unknown as Stats);
-      if (!b.error && b.data) {
-        const bc: BusinessCounts = { claimed: 0, claim_pending: 0, unclaimed: 0, verified: 0 };
-        for (const row of b.data) {
-          if (row.claim_status === 'claimed') bc.claimed += 1;
-          else if (row.claim_status === 'claim_pending') bc.claim_pending += 1;
-          else bc.unclaimed += 1;
-          if (row.verification_status === 'verified') bc.verified += 1;
-        }
+      if (![total, claimed, pendingClaim, verified].some((q) => q.error || q.count === null)) {
+        const bc: BusinessCounts = {
+          claimed: claimed.count ?? 0,
+          claim_pending: pendingClaim.count ?? 0,
+          unclaimed: Math.max(0, (total.count ?? 0) - (claimed.count ?? 0) - (pendingClaim.count ?? 0)),
+          verified: verified.count ?? 0,
+        };
         setCounts(bc);
       }
       if (!c.error && c.data) setCampaigns(c.data);
@@ -99,7 +110,7 @@ export default function OverviewTab() {
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-gray-500 dark:text-gray-400">
                 <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500" />discovery ({inDiscovery})</span>
-                <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />published ({stats?.published ?? 0})</span>
+                <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />published ({(stats?.published ?? 0).toLocaleString('en-US')})</span>
                 <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-purple-500" />claimed ({counts?.claimed ?? 0})</span>
                 <span className="ml-auto">autonomy: {stats?.mode ?? 'off'}</span>
               </div>
@@ -158,7 +169,7 @@ function Row({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex items-center justify-between">
       <span className="text-gray-500 dark:text-gray-400">{label}</span>
-      <span className="font-semibold tabular-nums text-gray-800 dark:text-gray-200">{value}</span>
+      <span className="font-semibold tabular-nums text-gray-800 dark:text-gray-200">{typeof value === 'number' ? value.toLocaleString('en-US') : value}</span>
     </div>
   );
 }

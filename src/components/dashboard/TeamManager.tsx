@@ -45,7 +45,8 @@ export default function TeamManager({ businessId, businessName, onClose }: TeamM
       else if (result === 'forbidden') toast.error('Only the business owner can manage the team.');
       else toast.error('Could not add teammate.');
     } catch (err: any) {
-      toast.error(`Could not add teammate: ${err.message || 'unknown error'}. If this mentions a missing function, run scripts/sql/apply_all_migrations.sql.`);
+      console.error('Add teammate failed:', err);
+      toast.error("We couldn't add that teammate. Please try again.");
     } finally {
       setInviting(false);
     }

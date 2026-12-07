@@ -53,10 +53,7 @@ export default function PlatformEnquiryModal({ kind, itemId, itemTitle, subjectP
       setDone(true);
     } catch (err: any) {
       console.error('Enquiry failed:', err);
-      toast.error(
-        `Could not send: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      toast.error("We couldn't send that. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }

@@ -61,7 +61,8 @@ export default function TrustPanel({ businessId, businessName, admin = false, on
       toast.success('Document submitted for review');
       fetchAll();
     } catch (err: any) {
-      toast.error(`Upload failed: ${err.message || 'unknown error'}. If it mentions a missing bucket/table, run scripts/sql/apply_all_migrations.sql.`);
+      console.error('Trust document upload failed:', err);
+      toast.error("We couldn't upload that document. Please try again.");
     } finally {
       setUploading(false);
     }

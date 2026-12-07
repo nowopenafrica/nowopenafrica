@@ -310,10 +310,7 @@ export default function BusinessContentManager({
       setBookings(bkg.data ?? []);
     } catch (err: any) {
       console.error('Could not load business content:', err);
-      toast.error(
-        `Could not load content: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      toast.error("We couldn't load your content. Please refresh the page.");
     } finally {
       setLoading(false);
     }
@@ -613,7 +610,8 @@ export default function BusinessContentManager({
         return;
       }
       if (!data || data.length === 0) {
-        toast.error('Nothing was deleted — please refresh and try again. If it persists, the database policies need updating (scripts/sql/apply_all_migrations.sql).');
+        console.warn('Delete matched no rows: likely an RLS policy gap.');
+        toast.error('Nothing was deleted. Please refresh the page and try again.');
         return;
       }
       toast.success('Deleted');
@@ -678,7 +676,8 @@ export default function BusinessContentManager({
       void scheduled_for;
       ({ error } = await supabase.from('business_gallery').insert([rest]));
       if (!error) {
-        toast('Added, but scheduling needs the latest migration (scripts/sql/apply_all_migrations.sql) — it is live now.');
+        console.warn('Gallery scheduling columns missing; saved without schedule.');
+        toast('Added. Scheduling is not available yet, so it is live now.');
       }
     }
     return error ? { message: error.message } : null;

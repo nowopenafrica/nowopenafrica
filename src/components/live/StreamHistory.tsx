@@ -44,7 +44,8 @@ export default function StreamHistory({ businessId, refreshKey, onStartScheduled
       return;
     }
     if (!data || data.length === 0) {
-      toast.error('Nothing was deleted — please refresh and try again. If it persists, the database policies need updating (scripts/sql/apply_all_migrations.sql).');
+      console.warn('Delete matched no rows: likely an RLS policy gap.');
+      toast.error('Nothing was deleted. Please refresh the page and try again.');
       return;
     }
     setStreams(prev => prev.filter(s => s.id !== stream.id));

@@ -246,11 +246,11 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
     if (!file || !user) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Please choose an image file (JPG, PNG, WebP…)');
+      toast.error('Please choose an image file (JPG, PNG or WebP).');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      alert('Image is too large — maximum size is 5 MB');
+      toast.error('That image is too large. The maximum is 5 MB.');
       return;
     }
 
@@ -270,11 +270,10 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       setFormData(prev => ({ ...prev, [field]: data.publicUrl }));
     } catch (err: any) {
       console.error('Image upload failed:', err);
-      alert(
-        `Image upload failed: ${err.message || 'unknown error'}\n\n` +
-        'If this says the bucket does not exist, run the latest migration ' +
-        '(scripts/sql/apply_all_migrations.sql) in the Supabase SQL editor.'
-      );
+      // Owners see a plain message; the technical detail stays in the console
+      // for us (premium refinement 10.3: this used to tell owners to run a SQL
+      // migration in the Supabase editor).
+      toast.error("We couldn't upload that image. Check your connection and try again.");
     } finally {
       setUploadingField(null);
       // allow re-selecting the same file
@@ -303,11 +302,11 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       return;
     }
     if (!file.type.startsWith('video/')) {
-      alert('Please choose an image or video file');
+      toast.error('Please choose an image or a video file.');
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
-      alert('Video is too large — maximum size is 50 MB');
+      toast.error('That video is too large. The maximum is 50 MB.');
       return;
     }
 
@@ -326,11 +325,7 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       setFormData(prev => ({ ...prev, cover_video_url: data.publicUrl }));
     } catch (err: any) {
       console.error('Cover video upload failed:', err);
-      alert(
-        `Video upload failed: ${err.message || 'unknown error'}\n\n` +
-        'If this says the bucket does not exist, run the latest migration ' +
-        '(scripts/sql/apply_all_migrations.sql) in the Supabase SQL editor.'
-      );
+      toast.error("We couldn't upload that video. Check your connection and try again.");
     } finally {
       setUploadingField(null);
       // allow re-selecting the same file
@@ -456,7 +451,16 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         void cover_focal_y;
         ({ error } = await save(rest));
         if (!error) {
-          alert(`Saved — but ${missing.join(' and ')} needs the latest migration (scripts/sql/apply_all_migrations.sql) to take effect.`);
+          // The save worked; a few newer settings did not. Say which, in the
+          // owner's words, and keep the column names for the console.
+          console.warn('Saved without columns missing from this database:', missing);
+          const plain: Record<string, string> = {
+            enabled_modules: 'page sections', secondary_categories: 'extra categories',
+            opening_hours: 'opening hours', cover_video_url: 'cover video',
+            cover_focal_x: 'cover position', cover_focal_y: 'cover position',
+          };
+          const labels = [...new Set(missing.map((c) => plain[c] ?? c))];
+          toast(`Saved, except your ${labels.join(' and ')}. Please set ${labels.length === 1 ? 'it' : 'them'} again a little later.`, { duration: 8000 });
         }
       }
 
@@ -485,7 +489,10 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       onSuccess();
     } catch (error: any) {
       console.error('Error saving business:', error);
-      alert(`Could not save business: ${error.message || 'unknown error'}`);
+      const taken = error?.code === '23505' && /username/i.test(`${error?.message ?? ''} ${error?.details ?? ''}`);
+      toast.error(taken
+        ? 'That profile URL is already taken. Please choose another.'
+        : "We couldn't save your changes. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -500,8 +507,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       </h3>
 
       <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Business Name</label>
-        <input
+        <label htmlFor="bf-name" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Business Name</label>
+        <input id="bf-name"
           type="text"
           value={formData.name}
           onChange={(e) => handleNameChange(e.target.value)}
@@ -512,12 +519,12 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
 
       {/* Username / profile URL */}
       <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Profile URL</label>
+        <label htmlFor="bf-username" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Profile URL</label>
         <div className="flex items-stretch">
           <span className="inline-flex items-center px-3 border border-r-0 border-gray-300 dark:border-gray-600 rounded-l-lg bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">
             nowopenafrica.com/
           </span>
-          <input
+          <input id="bf-username"
             type="text"
             value={formData.username}
             onChange={(e) => handleUsernameChange(e.target.value)}
@@ -547,8 +554,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
-        <textarea
+        <label htmlFor="bf-description" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+        <textarea id="bf-description"
           value={formData.description}
           onChange={(e) => setFormData({ ...formData, description: e.target.value })}
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
@@ -559,8 +566,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
-          <select
+          <label htmlFor="bf-category" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+          <select id="bf-category"
             value={formData.category}
             onChange={(e) => {
               const cat = e.target.value;
@@ -591,7 +598,7 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">Location / Address</label>
+            <label htmlFor="bf-location" className="block text-xs font-medium text-gray-700 dark:text-gray-300">Location / Address</label>
             <button
               type="button"
               onClick={useMyLocation}
@@ -601,7 +608,7 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
               {detectingLoc ? <Loader2 size={12} className="animate-spin" /> : <LocateFixed size={12} />} Use my location
             </button>
           </div>
-          <input
+          <input id="bf-location"
             type="text"
             value={formData.location}
             onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -786,8 +793,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
-          <input
+          <label htmlFor="bf-phone" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+          <input id="bf-phone"
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -796,8 +803,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Website</label>
-          <input
+          <label htmlFor="bf-website" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Website</label>
+          <input id="bf-website"
             type="url"
             value={formData.website}
             onChange={(e) => setFormData({ ...formData, website: e.target.value })}
@@ -808,8 +815,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
-          <input
+          <label htmlFor="bf-email" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+          <input id="bf-email"
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -818,8 +825,8 @@ export default function BusinessForm({ editingId, onSuccess, onCancel, asUnclaim
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-          <select
+          <label htmlFor="bf-status" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+          <select id="bf-status"
             value={formData.status}
             onChange={(e) => setFormData({ ...formData, status: e.target.value as 'open' | 'closed' })}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"

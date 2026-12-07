@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
 import { Check, ArrowRight, Gauge } from 'lucide-react';
 
-import { supabase } from '../../lib/supabase';
-import { profileCompleteness } from '../../lib/businessProfile';
+import { useProfileCompleteness } from '../../hooks/useProfileCompleteness';
 import type { Business } from '../../types';
 
 /**
@@ -19,29 +17,7 @@ import type { Business } from '../../types';
  * teach an owner that this panel is noise.
  */
 export default function ProfileCompleteness({ business, onEdit }: { business: Business; onEdit: () => void }) {
-  const [counts, setCounts] = useState({ products: 0, services: 0, gallery: 0 });
-
-  useEffect(() => {
-    let cancelled = false;
-    const id = String(business.id);
-    (async () => {
-      const [p, s, g] = await Promise.all([
-        supabase.from('business_products').select('id', { count: 'exact', head: true }).eq('business_id', id),
-        supabase.from('business_services').select('id', { count: 'exact', head: true }).eq('business_id', id),
-        supabase.from('business_gallery').select('id', { count: 'exact', head: true }).eq('business_id', id),
-      ]);
-      if (cancelled) return;
-      setCounts({ products: p.count ?? 0, services: s.count ?? 0, gallery: g.count ?? 0 });
-    })().catch(() => { /* a count we cannot read just reads as zero */ });
-    return () => { cancelled = true; };
-  }, [business.id]);
-
-  const result = useMemo(() => profileCompleteness({
-    ...(business as unknown as Record<string, unknown>),
-    productCount: counts.products,
-    serviceCount: counts.services,
-    galleryCount: counts.gallery,
-  }, new Date()), [business, counts]);
+  const result = useProfileCompleteness(business) as NonNullable<ReturnType<typeof useProfileCompleteness>>;
 
   const done = result.percent >= 100;
   const bar = done ? 'bg-emerald-500' : result.percent >= 60 ? 'bg-blue-600' : 'bg-amber-500';

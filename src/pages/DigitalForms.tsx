@@ -217,10 +217,7 @@ function DigitalFormsContent() {
       toast.success('Registration submitted!');
     } catch (err: any) {
       console.error('Registration submit failed:', err);
-      toast.error(
-        `Could not submit: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing column, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      toast.error("We couldn't submit your registration. Please try again.");
     } finally {
       setSubmitting(false);
     }

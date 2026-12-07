@@ -16,7 +16,8 @@
 // `nowopen_<entity>_<businessId>` localStorage key convention.
 
 import { Business } from '../types';
-import { hashString, mulberry32, pick } from './videoCreator';
+import { hashString, mulberry32 } from './videoCreator';
+import { profileCompleteness as canonicalCompleteness } from './businessProfile';
 import { DEFAULT_BUSINESS_TIMEZONE, publicOpenState } from './openingHours';
 
 // --- Status model -------------------------------------------------------------
@@ -113,6 +114,26 @@ export function parseMinutes(time: string): number | null {
   const mins = parseInt(m[2], 10);
   if (hours > 24 || mins > 59 || (hours === 24 && mins !== 0)) return null;
   return hours * 60 + mins;
+}
+
+/**
+ * The second half of a "Closed" badge, from today's hours and the time.
+ *
+ * Premium refinement 10.5, 2026-12-07: the badge always said "Closed for the
+ * day", so at 3:40 AM a business opening at 8:00 told its owner it was done
+ * for the day before it had started.
+ */
+export function closedSubLabel(
+  today: { open: string; close: string; closed?: boolean } | null | undefined,
+  now: Date,
+): string {
+  if (!today || today.closed) return 'Closed today';
+  const open = parseMinutes(today.open);
+  const close = parseMinutes(today.close);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (open !== null && mins < open) return `Opens at ${formatMinutes(open)}`;
+  if (close !== null && mins >= close) return 'Closed for the day';
+  return 'Closed for now';
 }
 
 export function formatMinutes(mins: number): string {
@@ -570,36 +591,6 @@ export interface BusinessHealth {
   parts: HealthPart[];
 }
 
-/**
- * The profile fields the score is built from, each with the label an owner
- * would recognise.
- *
- * Named rather than counted so the dashboard can say WHICH fields are missing.
- * "Profile completeness 78%" tells an owner they have work to do without
- * telling them what it is; "add a website and a longer description" is the
- * same fact they can actually act on.
- */
-const PROFILE_CHECKS: { label: string; has: (b: Business) => boolean }[] = [
-  { label: 'Business name', has: (b) => Boolean(b.name) },
-  { label: 'A description over 20 characters', has: (b) => Boolean(b.description && b.description.length > 20) },
-  { label: 'A logo or cover image', has: (b) => Boolean(b.image_url || b.logo_url) },
-  { label: 'Phone number', has: (b) => Boolean(b.phone) },
-  { label: 'Location', has: (b) => Boolean(b.location) },
-  { label: 'Website', has: (b) => Boolean(b.website) },
-  { label: 'Category', has: (b) => Boolean(b.category) },
-  { label: 'At least one review', has: (b) => Boolean(b.rating) },
-  { label: 'Opening status', has: (b) => Boolean(b.status) },
-];
-
-/** Which profile fields are still empty, in the order an owner should fill them. */
-export function profileGaps(business: Business): string[] {
-  return PROFILE_CHECKS.filter((c) => !c.has(business)).map((c) => c.label);
-}
-
-function profileCompleteness(business: Business): number {
-  const done = PROFILE_CHECKS.filter((c) => c.has(business)).length;
-  return Math.round((done / PROFILE_CHECKS.length) * 100);
-}
 
 /**
  * The owner-facing health breakdown.
@@ -618,12 +609,22 @@ function profileCompleteness(business: Business): number {
  * This is the rule the public Trust Panel already follows; the dashboard an
  * owner makes decisions from should not be held to a lower standard.
  */
-export function getBusinessHealth(business: Business, config: BusinessClockConfig): BusinessHealth {
+export function getBusinessHealth(
+  business: Business,
+  config: BusinessClockConfig,
+  /**
+   * The page's completeness by the dashboard's one rule, with product,
+   * service and gallery counts (hooks/useProfileCompleteness). Without it the
+   * same rule runs on the row alone, so the number can only be lower, never a
+   * second, more generous answer (premium refinement 10.2).
+   */
+  profilePercent?: number,
+): BusinessHealth {
   const reviews = typeof business.rating === 'number' && business.rating > 0
     ? Math.round((business.rating / 5) * 100)
     : null;
   const parts: HealthPart[] = [
-    { label: 'Profile completeness', score: profileCompleteness(business) },
+    { label: 'Profile completeness', score: profilePercent ?? canonicalCompleteness(business as unknown as Parameters<typeof canonicalCompleteness>[0]).percent },
     { label: 'Opening consistency', score: getOpeningReliability(business, config) },
     { label: 'Reviews', score: reviews },
     // No data source yet. Listed rather than dropped so the owner can see what
@@ -635,7 +636,9 @@ export function getBusinessHealth(business: Business, config: BusinessClockConfi
     { label: 'Orders & bookings', score: null },
   ];
   const known = parts.filter((p): p is HealthPart & { score: number } => p.score !== null);
-  const score = known.length >= 2
+  // 10.2: three measured rows, not two. "100% · Excellent" from a profile
+  // and a star rating alone, with six rows "Not tracked yet", overstated it.
+  const score = known.length >= 3
     ? Math.round(known.reduce((sum, p) => sum + p.score, 0) / known.length)
     : null;
   return { score, parts };
@@ -750,11 +753,23 @@ export function getStaffState(_business: Business, config: BusinessClockConfig):
 
 // --- AI Opening Assistant & notifications ---------------------------------------
 
-const OFFER_POOL = ['Buy 1 Get 1 Free', '20% off everything today', 'Free delivery on orders over ₦10,000', 'Complimentary item with any purchase', 'Flash sale — 30% off until 12 PM', '2-for-1 on selected items', 'Free consultation today'];
+/*
+ * Premium refinement 10.1, 2026-12-07.
+ *
+ * These generators used to pick "today's offer" at random from a fixed list
+ * (Buy 1 Get 1 Free, 20% off everything, free delivery over N10,000...) and
+ * write it into posts the owner copies and publishes. The business never set
+ * that offer: an owner who posted it had promised customers a discount they
+ * never chose. The offer is now the owner's own running offer (the caller
+ * passes it from business_offers) or nothing at all. The copy also no longer
+ * promises things the platform does not do ("Reply OPEN", "order now").
+ */
+const offerClause = (offer: string | null | undefined): string => (offer ? ` — ${offer}` : '');
 
 export interface AIOpeningPack {
   greeting: string;
-  offer: string;
+  /** The owner's own running offer, or null: never invented. */
+  offer: string | null;
   instagramCaption: string;
   whatsappStatus: string;
   facebookPost: string;
@@ -766,9 +781,9 @@ export interface AIOpeningPack {
   hashtags: string[];
 }
 
-export function getAIOpeningAssistant(business: Business, now: Date): AIOpeningPack {
+export function getAIOpeningAssistant(business: Business, now: Date, liveOffer?: string | null): AIOpeningPack {
   const rng = mulberry32(hashString(`${business.id}:${dateKey(now)}:opening`));
-  const offer = pick(rng, OFFER_POOL);
+  const offer = liveOffer?.trim() || null;
   const name = business.name;
   const tagline = business.description ? business.description.split('.')[0].slice(0, 60) : 'quality you can trust';
   const greeting = `Good morning from ${name} ☀️ We're OPEN and ready for you today.`;
@@ -779,14 +794,14 @@ export function getAIOpeningAssistant(business: Business, now: Date): AIOpeningP
   return {
     greeting: stories[Math.floor(rng() * stories.length)],
     offer,
-    instagramCaption: `${stories[Math.floor(rng() * stories.length)]}\n\nToday's offer: ${offer}.\n\n${hashtags.join(' ')}`,
-    whatsappStatus: `🟢 ${name} is OPEN — ${offer}.`,
-    facebookPost: `We're open! ${name} is serving customers today. ${offer}. Visit us or order now.`,
-    xPost: `🟢 ${name} is OPEN now — ${offer}. ${hashtags.slice(0, 2).join(' ')}`,
-    story: `${offer} — today only at ${name}! Tap to order.`,
-    reel: `60s reel: morning rush at ${name}, ${offer} on screen, CTA "Order Now".`,
-    email: `Subject: ${name} is open today\n\nHi friend,\n\n${stories[Math.floor(rng() * stories.length)]}\n\nToday's offer: ${offer}.\n\nSee you soon,\nThe ${name} team`,
-    sms: `${name}: We're open today! ${offer}. Reply OPEN for today's menu.`,
+    instagramCaption: `${stories[Math.floor(rng() * stories.length)]}${offer ? `\n\nOn now: ${offer}.` : ''}\n\n${hashtags.join(' ')}`,
+    whatsappStatus: `🟢 ${name} is OPEN${offerClause(offer)}.`,
+    facebookPost: `We're open! ${name} is serving customers today.${offer ? ` On now: ${offer}.` : ''} Come and see us.`,
+    xPost: `🟢 ${name} is OPEN now${offerClause(offer)}. ${hashtags.slice(0, 2).join(' ')}`,
+    story: offer ? `${offer} at ${name}. Tap to see more.` : `Doors are open at ${name}. Tap to see what's on today.`,
+    reel: `60s reel: the morning at ${name}, doors opening, the first customer in${offer ? `, "${offer}" on screen` : ''}. CTA "Visit us today".`,
+    email: `Subject: ${name} is open today\n\nHi friend,\n\n${stories[Math.floor(rng() * stories.length)]}${offer ? `\n\nOn now: ${offer}.` : ''}\n\nSee you soon,\nThe ${name} team`,
+    sms: `${name}: we're open today.${offer ? ` On now: ${offer}.` : ''} See you soon.`,
     hashtags,
   };
 }
@@ -801,29 +816,28 @@ export interface OpeningCampaign {
   hashtags: string[];
 }
 
-export function getOpeningCampaign(business: Business): OpeningCampaign {
-  const rng = mulberry32(hashString(`${business.id}:campaign`));
-  const offer = pick(rng, OFFER_POOL);
+export function getOpeningCampaign(business: Business, liveOffer?: string | null): OpeningCampaign {
+  const offer = liveOffer?.trim() || null;
   const name = business.name;
   return {
     title: `Today's Opening Campaign — ${name}`,
     flyerHeadline: `${name} is OPEN 🟢`,
-    posterHeadline: `OPEN NOW — ${offer}`,
+    posterHeadline: offer ? `OPEN NOW — ${offer}` : `OPEN NOW at ${name}`,
     storyIdea: `Behind-the-scenes morning prep → doors open → first happy customer`,
     reelIdea: `POV: the first customer of the day walks in at ${name}`,
-    caption: `We're live at ${name}! ${offer} today only. Tag a friend to join you.`,
+    caption: `We're open at ${name}!${offer ? ` On now: ${offer}.` : ''} Tag a friend to join you.`,
     hashtags: ['#NowOpenAfrica', '#OpenNow', '#SupportLocal', `#${name.replace(/[^a-zA-Z0-9]/g, '')}`],
   };
 }
 
 export type NotificationKind = 'open' | 'live' | 'delivery' | 'product' | 'menu' | 'flash';
 
-export function getNotificationCopy(kind: NotificationKind, business: Business): string {
+export function getNotificationCopy(kind: NotificationKind, business: Business, liveOffer?: string | null): string {
   const name = business.name;
-  const rng = mulberry32(hashString(`${business.id}:notif`));
+  const offer = liveOffer?.trim() || null;
   switch (kind) {
     case 'open':
-      return `🟢 ${name} is now OPEN — ${pick(rng, OFFER_POOL)}`;
+      return `🟢 ${name} is now OPEN${offerClause(offer)}`;
     case 'live':
       return `🔴 ${name} went LIVE — join the stream now`;
     case 'delivery':
@@ -833,7 +847,7 @@ export function getNotificationCopy(kind: NotificationKind, business: Business):
     case 'menu':
       return `🍽️ ${name} updated their menu`;
     case 'flash':
-      return `⚡ ${name} posted a FLASH deal — ${pick(rng, OFFER_POOL)}`;
+      return `⚡ ${name} posted a FLASH deal${offerClause(offer)}`;
     default:
       return `${name} has an update for you`;
   }

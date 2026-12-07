@@ -7,11 +7,13 @@ import {
   BusinessClockConfig, WeekdayHours,
   loadClockConfig, saveClockConfig, resolveBusinessStatus,
   toggleBusinessStatus, getSmartReminder, applyReminderOption, pendingScheduledOpen,
-  getCoachReminder, getOpenStreak, getOpeningReliability, getBusinessHealth, healthLabel,
+  getCoachReminder, closedSubLabel, getOpenStreak, getOpeningReliability, getBusinessHealth, healthLabel,
   getStaffState, getAIOpeningAssistant, getOpeningCampaign, getNotificationCopy,
   formatMinutes, parseMinutes, currentMinutes, WEEKDAY_LABELS,
 } from '../../lib/businessStatus';
 import { syncOpenStatus } from '../../lib/openStatusSync';
+import { supabase } from '../../lib/supabase';
+import { runningOffers, byUrgency, offerHeadline, type Offer } from '../../lib/offers';
 
 interface BusinessClockCardProps {
   business: Business;
@@ -23,13 +25,32 @@ interface BusinessClockCardProps {
   businesses?: Business[];
   /** Called with the chosen business id. Required for the switcher to appear. */
   onSelectBusiness?: (id: string) => void;
+  /** Completeness by the dashboard's one rule (hooks/useProfileCompleteness). */
+  profilePercent?: number;
 }
 
-export default function BusinessClockCard({ business, businesses, onSelectBusiness }: BusinessClockCardProps) {
+export default function BusinessClockCard({ business, businesses, onSelectBusiness, profilePercent }: BusinessClockCardProps) {
   const [config, setConfigState] = useState<BusinessClockConfig>(() => loadClockConfig(business));
   const [now, setNow] = useState(() => new Date());
   const [showHours, setShowHours] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
+  // The owner's own running offer, if any. The opening posts only ever mention
+  // an offer the business actually set (premium refinement 10.1).
+  const [liveOffer, setLiveOffer] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase
+        .from('business_offers')
+        .select('*')
+        .eq('business_id', business.id)
+        .eq('active', true);
+      if (cancelled || error || !data) return;
+      const [first] = byUrgency(runningOffers(data as Offer[]));
+      setLiveOffer(first ? offerHeadline(first) : null);
+    })();
+    return () => { cancelled = true; };
+  }, [business.id]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000);
@@ -67,10 +88,10 @@ export default function BusinessClockCard({ business, businesses, onSelectBusine
   const pending = pendingScheduledOpen(config, now);
   const streak = getOpenStreak(business, config);
   const reliability = getOpeningReliability(business, config);
-  const health = getBusinessHealth(business, config);
+  const health = getBusinessHealth(business, config, profilePercent);
   const staff = getStaffState(business, config);
-  const pack = useMemo(() => getAIOpeningAssistant(business, now), [business, now]);
-  const campaign = useMemo(() => getOpeningCampaign(business), [business]);
+  const pack = useMemo(() => getAIOpeningAssistant(business, now, liveOffer), [business, now, liveOffer]);
+  const campaign = useMemo(() => getOpeningCampaign(business, liveOffer), [business, liveOffer]);
 
   const todaySlot = config.autoHours[now.getDay()] || { open: '', close: '', closed: true };
   const todayLabel = todaySlot.closed
@@ -88,7 +109,7 @@ export default function BusinessClockCard({ business, businesses, onSelectBusine
     // Push the owner's choice to the row so the public badge reflects it.
     syncOpenStatus(business.id, next.manualOverride ?? null);
     if (next.manualOverride === 'open') {
-      toast.success(getNotificationCopy('open', business));
+      toast.success(getNotificationCopy('open', business, liveOffer));
     } else {
       toast.success(`${business.name} is now CLOSED`);
     }
@@ -99,7 +120,7 @@ export default function BusinessClockCard({ business, businesses, onSelectBusine
     setConfigState(next);
     // "Later" keeps the scheduled opening — no DB override until it fires.
     syncOpenStatus(business.id, value === 'open' ? 'open' : value === 'closed' ? 'closed' : null);
-    if (value === 'open') toast.success(getNotificationCopy('open', business));
+    if (value === 'open') toast.success(getNotificationCopy('open', business, liveOffer));
     else if (value === 'later') toast.success('Opening scheduled in 30 minutes');
     else toast.success('Marked as closed today');
   };
@@ -142,7 +163,7 @@ export default function BusinessClockCard({ business, businesses, onSelectBusine
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="font-bold text-gray-900 dark:text-white">Business Clock</h2>
-              <BusinessStatusBadge status={status} category={business.category} showSub />
+              <BusinessStatusBadge status={status} category={business.category} showSub sub={status === 'closed' ? closedSubLabel(todaySlot, now) : undefined} />
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {business.name} · {formatMinutes(currentMinutes(now))} · {todayLabel}
@@ -411,19 +432,25 @@ export default function BusinessClockCard({ business, businesses, onSelectBusine
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-purple-600 dark:text-purple-400" />
-            <h3 className="font-bold text-sm text-gray-900 dark:text-white">AI Opening Assistant</h3>
+            <h3 className="font-bold text-sm text-gray-900 dark:text-white">Opening post ideas</h3>
           </div>
           <button
             onClick={() => setShowAssistant((v) => !v)}
             className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-xs font-semibold bg-gradient-to-r from-purple-700 to-fuchsia-700 text-white hover:from-purple-800 hover:to-fuchsia-800 transition"
           >
-            <Megaphone size={13} /> Generate today&apos;s opening campaign
+            <Megaphone size={13} /> Write today&apos;s opening posts
           </button>
         </div>
         {showAssistant && (
           <div className="mt-3 space-y-3">
             <p className="text-sm text-gray-700 dark:text-gray-300">{pack.greeting}</p>
-            <p className="text-sm font-semibold text-purple-700 dark:text-purple-300">Today&apos;s offer: {pack.offer}</p>
+            {pack.offer ? (
+              <p className="text-sm font-semibold text-purple-700 dark:text-purple-300">Includes your live offer: {pack.offer}</p>
+            ) : (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                You have no live offer, so these posts don&apos;t mention one. Add one under Offers and it will appear here.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <button onClick={() => copy(pack.instagramCaption, 'Instagram caption')} className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-lg text-xs font-medium bg-pink-50 dark:bg-pink-900/20 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 hover:bg-pink-100 dark:hover:bg-pink-900/40">
                 <Instagram size={13} /> Instagram caption

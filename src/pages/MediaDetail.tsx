@@ -233,10 +233,7 @@ export default function MediaDetail() {
       if (fresh) setService(prev => prev ? { ...prev, rating: fresh.rating, review_count: fresh.review_count } : prev);
     } catch (err: any) {
       console.error('Review failed:', err);
-      toast.error(
-        `Could not post review: ${err.message || 'unknown error'}. ` +
-        'If this mentions a missing table, run scripts/sql/apply_all_migrations.sql in Supabase.'
-      );
+      toast.error("We couldn't post your review. Please try again.");
     } finally {
       setSubmittingReview(false);
     }
