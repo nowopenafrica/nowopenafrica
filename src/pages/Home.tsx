@@ -17,6 +17,7 @@ import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listin
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
 import { buttonClasses, cardClasses } from '../components/ui';
+import { NOWOPEN_GRADIENT, NOWOPEN_VIDEO_TINT } from '../lib/brand';
 
 /** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
 const formatCount = (n: number) => n.toLocaleString('en-US');
@@ -370,12 +371,15 @@ function HomeContent() {
             requested — a real saving on the mobile data this audience uses. */}
         {hero.videoEnabled && (
           <HeroSlider
-            overlayStyle={{ background: 'linear-gradient(135deg, rgba(30,58,95,0.15) 0%, rgba(76,29,149,0.15) 20%, rgba(131,24,67,0.15) 40%, rgba(154,52,18,0.15) 60%, rgba(146,64,14,0.15) 80%, rgba(22,101,52,0.15) 100%)' }}
+            overlayStyle={{ background: NOWOPEN_VIDEO_TINT }}
             onTextVisibilityChange={sliderDrivesText ? setTextVisible : undefined}
           />
         )}
         <div
-          className="relative z-10 site-container h-full flex flex-col items-center justify-center gap-6"
+          /* pb-[56px] below sm: the content centres above the banner dots and
+             the search card that overlaps the hero's last 40px; without it the
+             hero buttons covered the dots, the only phone control. */
+          className="relative z-10 site-container h-full flex flex-col items-center justify-center gap-6 pb-[56px] sm:pb-0"
           style={{
             opacity: textVisible ? 1 : 0,
             // The CTAs fade with the copy, and unlike the copy they are
@@ -638,7 +642,7 @@ function HomeContent() {
 
 
       {/* CTA Section */}
-      <section className="py-16 text-white" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)' }}>
+      <section className="py-16 text-white" style={{ background: NOWOPEN_GRADIENT }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-xl sm:text-3xl md:text-4xl font-bold mb-4">
             <Editable slot="home.cta.heading" as="span">Ready to Grow Your Business?</Editable>

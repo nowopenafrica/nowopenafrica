@@ -6,6 +6,7 @@ import {
   Editable, PageContentProvider, useEditableSeo,
 } from '../components/editor/PageContent';
 import { CheckCircle, Mail, Rocket, BadgeCheck, Gift, Users, ArrowRight, Sparkles } from 'lucide-react';
+import { NOWOPEN_GRADIENT } from '../lib/brand';
 
 const BUSINESS_TYPES = [
   'Business owner — I want to be discovered',
@@ -116,7 +117,7 @@ function WaitlistContent() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)' }}>
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: NOWOPEN_GRADIENT }}>
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full p-10 text-center space-y-5">
           <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
             <CheckCircle size={32} className="text-green-600 dark:text-green-400" />
@@ -148,7 +149,7 @@ function WaitlistContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <section className="text-white" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)' }}>
+      <section className="text-white" style={{ background: NOWOPEN_GRADIENT }}>
         <div className="site-container py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Pitch — centered on mobile/tablet where it stacks above the form
               as its own block; reverts to the original left-aligned look

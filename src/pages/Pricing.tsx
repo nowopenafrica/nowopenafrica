@@ -17,6 +17,7 @@ import { Editable, PageContentProvider, useEditableSeo } from '../components/edi
 import { track } from '../lib/telemetry';
 import { fetchCreditActions, isActionLive, isCreditProgrammeLive, type CreditAction } from '../lib/credits/catalogue';
 import { formatMinor } from '../lib/create/money';
+import { NOWOPEN_GRADIENT } from '../lib/brand';
 
 const BUSINESS_ICONS: Record<string, typeof Building2> = {
   starter: Building2,
@@ -763,7 +764,7 @@ function PricingContent() {
       </section>
 
       {/* CTA */}
-      <section className="text-white py-14" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)' }}>
+      <section className="text-white py-14" style={{ background: NOWOPEN_GRADIENT }}>
         <div className="max-w-3xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">
           <Editable slot="pricing.cta.heading" as="span">Not ready to choose yet?</Editable>

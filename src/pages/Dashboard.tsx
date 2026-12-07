@@ -30,6 +30,7 @@ import BusinessClockCard from '../components/dashboard/BusinessClockCard';
 import BusinessTimeline from '../components/BusinessTimeline';
 import { loadClockConfig, getBusinessHealth, profileGaps } from '../lib/businessStatus';
 import { applySeo } from '../lib/seo';
+import { NOWOPEN_GRADIENT } from '../lib/brand';
 
 type TabId = 'overview' | 'businesses' | 'adverts' | 'media' | 'inbox' | 'media-owner';
 
@@ -459,7 +460,7 @@ export default function Dashboard() {
 
         {/* Admin banner */}
         {userRole === 'admin' && (
-          <div className="rounded-xl p-6 mb-8 text-white" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)' }}>
+          <div className="rounded-xl p-6 mb-8 text-white" style={{ background: NOWOPEN_GRADIENT }}>
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
                 <h2 className="text-xl font-bold mb-1 flex items-center gap-2">

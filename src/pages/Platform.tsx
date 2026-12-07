@@ -11,9 +11,9 @@ import { OS_SHOWCASE } from '../data/osShowcase';
 import { INDUSTRY_EXAMPLES, demoUsernameFor, examplePath } from '../lib/industryExamples';
 import PlatformEnquiryModal from '../components/PlatformEnquiryModal';
 import SmartImg from '../components/SmartImg';
+import { NOWOPEN_GRADIENT } from '../lib/brand';
 
-const AFRICA_GRADIENT =
-  'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)';
+const AFRICA_GRADIENT = NOWOPEN_GRADIENT;
 
 function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   return (

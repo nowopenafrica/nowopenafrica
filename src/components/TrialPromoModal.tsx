@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Gift, X, Check } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { TRIAL_MONTHS } from '../data/pricingPlans';
+import { NOWOPEN_GRADIENT } from '../lib/brand';
 
 // Launch announcement shown once per account, the first time a signed-in user
 // lands on the app after logging in. Announces the 3-month all-access trial
@@ -72,7 +73,7 @@ export default function TrialPromoModal() {
         {/* Header */}
         <div
           className="px-6 pt-8 pb-6 text-center text-white"
-          style={{ background: 'linear-gradient(135deg, #4c1d95 0%, #831843 45%, #9a3412 100%)' }}
+          style={{ background: NOWOPEN_GRADIENT }}
         >
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
             <Gift size={30} className="text-yellow-300" />

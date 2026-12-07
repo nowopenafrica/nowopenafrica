@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { parseHeroSlides, type HeroSlide } from './heroSlides';
+import { NOWOPEN_GRADIENT } from './brand';
 
 // Hero banner settings — the admin switches the video slider on or off, and
 // picks a background colour for when it is off.
@@ -18,9 +19,8 @@ import { parseHeroSlides, type HeroSlide } from './heroSlides';
 export const SETTINGS_TABLE = 'site_settings';
 export const HERO_KEY = 'hero_banner';
 
-/** The live NowOpen brand gradient. Single source of truth for the hero. */
-export const NOWOPEN_GRADIENT =
-  'linear-gradient(135deg, #1e3a5f 0%, #4c1d95 20%, #831843 40%, #9a3412 60%, #92400e 80%, #166534 100%)';
+/** The NowOpen brand gradient lives in lib/brand.ts; re-exported for existing callers. */
+export { NOWOPEN_GRADIENT };
 
 export interface HeroSettings {
   /** When false the video slider is not mounted at all — no download, no decode. */

@@ -223,16 +223,20 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
           somebody reaches for when a banner moved on before they finished
           reading it. Sized in px, not w-11: this app's root font is 15px, so
           the rem-based utility renders 41px and quietly misses the target.
-          Below sm they sit low in the corners, clear of the search card that
-          overlaps the hero's last 40px on Home: centred,
-          they covered the subheadline on a phone (premium audit B4). */}
+          Hidden below sm (premium audit B4): on a 330px phone hero, centred
+          arrows covered the subheadline and low ones covered the two hero
+          buttons; there is no free spot. Phones use the dots, which are 44px
+          buttons labelled "Banner N of M".
+          z-20, not z-10: Home's full-height text layer is z-10 and comes later
+          in the DOM, so at z-10 it swallowed every click on the arrows and dots
+          whenever the headline was showing (found 2026-12-07). */}
       {videos.length > 1 && (
         <>
           <button
             type="button"
             onClick={() => goBy(-1)}
             aria-label="Previous banner"
-            className="absolute left-3 sm:left-5 bottom-[52px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 hidden sm:flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft size={22} />
           </button>
@@ -240,7 +244,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
             type="button"
             onClick={() => goBy(1)}
             aria-label="Next banner"
-            className="absolute right-3 sm:right-5 bottom-[52px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-10 flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 hidden sm:flex items-center justify-center w-[44px] h-[44px] rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronRight size={22} />
           </button>
@@ -262,18 +266,20 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
         * not move with the type scale again — the same reason 869 other
         * controls in this app pin theirs.
         *
-        * -m-[17px] pulls the enlarged boxes back together so the row still
-        * reads as evenly spaced dots rather than a gappy strip.
+        * The boxes sit side by side with no overlap. They used to be pulled
+        * together with -mx-[17px], which made each dot's centre fall inside
+        * the NEXT dot's box: tapping dot 2 opened banner 3 (found 2026-12-07,
+        * premium audit). Dots 44px apart is the honest price of 44px targets.
       */}
       {videos.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center">
           {videos.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setCurrent(idx)}
               aria-label={`Banner ${idx + 1} of ${videos.length}`}
               aria-current={idx === current ? 'true' : undefined}
-              className="min-w-[44px] min-h-[44px] -mx-[17px] flex items-center justify-center
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center
                          rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <span
