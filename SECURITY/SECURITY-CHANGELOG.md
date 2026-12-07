@@ -2,6 +2,25 @@
 
 Newest first. Record each security-relevant change with its evidence.
 
+## 2026-12-07: release deployed (founder: "Yes, deploy it")
+
+- Production is `security-release` (`f32c75b`, bundle `index-BFYRPyol.js`). It is
+  `enrichment-engine` 3a966fe (the previous live build, `index-Djapd61u`) merged with
+  `security-programme`.
+- Verified live:
+  - the advert review note is in the JS
+  - `/snapshot/directory.json` returns 200; it was 404 on the previous build, so the
+    outage fallback was missing until this release
+  - `/mcp` lists 10 tools
+  - `/health` returns 200
+  - the homepage has no console errors
+- Ledger fix: `20261207040000` was taken by `enrichment_engine_v2`, so the views
+  migration was renamed `20261207040500_security_views_invoker` and recorded.
+- The hero-videos migration now drops each policy before creating it, so a re-run
+  doesn't fail (the build's migration guard requires this).
+- **Later deploys must include branch `security-release`** (or merge `security-programme`),
+  or they drop the advert form change.
+
 ## 2026-12-07: adverts require review (founder: "Yes, require review")
 
 - `20261207090000_advert_status_requires_review` applied, verified and recorded in the
