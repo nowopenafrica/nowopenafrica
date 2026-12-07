@@ -80,3 +80,16 @@ proposal stays pending. The migration would lift 555 queued jobs to the front.
 2. Deploy `enrich-business` (it writes `evidence_excerpt`, which needs step 1).
 3. Deploy the site (`npx vercel --prod --yes`) from this branch (built on
    cdd9cee, so /mcp is kept).
+
+## Deployed 2026-12-07
+
+- Migration applied to production and recorded in the ledger; objects verified
+  (settings row, evidence_excerpt, enrichment_overview, v2 auto-apply and queue).
+  551 queued website jobs lifted to priority 30.
+- `enrich-business` deployed (f84ab8f, then 887f973: the first live run showed
+  the reasoning model spent its whole 1,200-token budget and returned no JSON,
+  so the budget is now 3,500 and every empty outcome leaves a note).
+- Site deployed from this branch; live bundle `index-Djapd61u.js`; the policy
+  card renders in /admin-creator?section=enrichment-ops with real counts; /mcp
+  still answers.
+- Auto-publish remains OFF.
