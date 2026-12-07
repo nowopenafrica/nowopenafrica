@@ -112,6 +112,13 @@ export default function Dashboard() {
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [userRole, setUserRole] = useState<string>('user');
   const [planState, setPlanState] = useState<PlanState>(DEFAULT_PLAN_STATE);
+  /*
+   * QA-1, 2026-12-07: role and plan start as 'user' and the free plan, and
+   * the business list as []. Rendered before their reads answered, that told
+   * a Business Pro admin "Free Launch plan" and "0 Businesses" for about a
+   * second. Until both reads have answered once, the panel shows a skeleton.
+   */
+  const [roleLoaded, setRoleLoaded] = useState(false);
   /**
    * Tab state lives in the URL.
    *
@@ -306,6 +313,19 @@ export default function Dashboard() {
 
   const checkUserRole = async () => {
     if (!user) return;
+    try {
+      await readRoleAndPlan();
+    } catch (err) {
+      console.error('Error reading role/plan:', err);
+    } finally {
+      // Also on failure: the panel then shows the free-plan fallback, as it
+      // always has, rather than a skeleton that never ends.
+      setRoleLoaded(true);
+    }
+  };
+
+  const readRoleAndPlan = async () => {
+    if (!user) return;
     // Try to read role + plan together. If the subscriptions migration hasn't
     // been applied yet (plan columns missing), fall back to role-only so the
     // dashboard still loads — the account just shows the free plan.
@@ -376,6 +396,9 @@ export default function Dashboard() {
     { tab: 'adverts' as TabId, label: 'Adverts', count: adverts.length, icon: Award, iconBg: 'bg-purple-100 dark:bg-purple-900/30', iconText: 'text-purple-600 dark:text-purple-400', btn: 'bg-purple-600 hover:bg-purple-700', cta: 'Create Advert' },
     { tab: 'media' as TabId, label: 'Media Services', count: mediaServices.length, icon: Film, iconBg: 'bg-pink-100 dark:bg-pink-900/30', iconText: 'text-pink-600 dark:text-pink-400', btn: 'bg-pink-600 hover:bg-pink-700', cta: 'Add Service' },
   ];
+
+  // First load only: a refetch after a save keeps the panel on screen.
+  const ready = businessesLoaded && roleLoaded;
 
   const pendingBookings = bookings.filter((b) => (b.status || 'pending') === 'pending').length;
   const businessNameById: Record<string, string> = Object.fromEntries(businesses.map((b) => [String(b.id), b.name]));
@@ -539,7 +562,21 @@ export default function Dashboard() {
           </div>
           </div>
 
-          <div id="dash-tabpanel" role="tabpanel" aria-labelledby={`dash-tab-${activeTab}`} className="p-6">
+          <div id="dash-tabpanel" role="tabpanel" aria-labelledby={`dash-tab-${activeTab}`} aria-busy={!ready} className="p-6">
+            {!ready && (
+              <div role="status" className="space-y-4">
+                <span className="sr-only">Loading your dashboard…</span>
+                <div aria-hidden="true" className="h-6 w-48 rounded bg-gray-200 dark:bg-gray-700 motion-safe:animate-pulse" />
+                <div aria-hidden="true" className="h-24 rounded-xl bg-gray-100 dark:bg-gray-700/60 motion-safe:animate-pulse" />
+                <div aria-hidden="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="h-20 rounded-xl bg-gray-100 dark:bg-gray-700/60 motion-safe:animate-pulse" />
+                  <div className="h-20 rounded-xl bg-gray-100 dark:bg-gray-700/60 motion-safe:animate-pulse" />
+                  <div className="h-20 rounded-xl bg-gray-100 dark:bg-gray-700/60 motion-safe:animate-pulse" />
+                </div>
+              </div>
+            )}
+            {/* Mounted while hidden so the panels' own reads start at once. */}
+            <div hidden={!ready}>
             {/* Overview */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
@@ -959,6 +996,7 @@ export default function Dashboard() {
                 <MediaList key={`med-${refreshKey}`} onEdit={handleEdit} />
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>
