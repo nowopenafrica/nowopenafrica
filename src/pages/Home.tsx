@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Shield, Zap, Target, BarChart3 , Layers} from 'lucide-react';
+import { ArrowRight, Shield, MessageSquare, Search, Palette, Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { INDUSTRIES } from '../data/industrySystems';
 import { generateAdverts, generateBusinesses, generateMediaServices } from '../data/populateData';
@@ -15,6 +15,10 @@ import SendYourBusiness from '../components/home/SendYourBusiness';
 import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } from '../lib/heroSettings';
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
+import { isClaimed } from '../lib/discover';
+
+/** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
+const formatCount = (n: number) => n.toLocaleString('en-US');
 
 function HomeContent() {
   const { cacheKey } = useCacheBuster();
@@ -26,6 +30,9 @@ function HomeContent() {
    */
   const [heroFilter, setHeroFilter] = useState({ term: '', place: '' });
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  // False until the first homepage read answers (success, failure or the
+  // saved copy), so the grid shows a skeleton rather than an empty state.
+  const [listingsLoaded, setListingsLoaded] = useState(false);
   const [mediaServices, setMediaServices] = useState<MediaService[]>([]);
   /*
    * Which of the three reads failed. Not a single boolean: the reads are
@@ -85,7 +92,7 @@ function HomeContent() {
       // verification tier — and this is the description Google shows, which
       // is the most expensive place to put an unearned claim. It must also
       // match what api/marketing serves crawlers; a test enforces that.
-      'Find businesses across Africa — what is open now, what is near you, and what they offer. Every listing is claimed by the person who runs it.',
+      'Find businesses across Africa — what is open now, what is near you, and what they offer. Owners claim their listings, and claimed profiles are marked.',
     path: '/',
     image: '/og-image.png',
   });
@@ -269,6 +276,7 @@ function HomeContent() {
         setBusinesses(merged.length > 0 ? merged : generateBusinesses(30));
       }
       setMediaServices(mediaRes.data && mediaRes.data.length > 0 ? mediaRes.data : generateMediaServices(30));
+      setListingsLoaded(true);
     };
 
     fetchSliderData().catch(err => {
@@ -277,6 +285,7 @@ function HomeContent() {
       setAdverts(generateAdverts(30));
       setBusinesses(generateBusinesses(30));
       setMediaServices(generateMediaServices(30));
+      setListingsLoaded(true);
     });
   }, [cacheKey, reloadNonce]);
 
@@ -284,46 +293,55 @@ function HomeContent() {
 
 
   // Full class strings (not template-built) so Tailwind's compiler sees them
+  /*
+   * Every card states something the product does today.
+   *
+   * 2026-12-07: the four cards were "Claimed by the owner — a listing only goes
+   * live once the person who runs the business has claimed it", "Instant
+   * Booking", "Targeted Reach … precision targeting" and "Performance Tracking
+   * … real-time comprehensive analytics dashboards". The first was contradicted
+   * by the grid above it (most listings come from public sources and are
+   * unclaimed); the other three described features that are enquiry-based or
+   * not built. New slot keys, so no Visual Editor override of the old wording
+   * can resurrect it (page_content had no home rows when this was written).
+   */
   const features = [
     {
-      key: 'claimed',
+      key: 'claim',
       icon: Shield,
-      title: 'Claimed by the owner',
-      // Was "Verified Listings / All businesses and advertising placements are
-      // verified for authenticity and quality." Neither half was true — nothing
-      // on the platform currently holds a verification tier — and it sat two
-      // sections below a paragraph promising no invented profiles. Verification
-      // is a tier a business earns (lib/trustClaims.ts); claiming is the thing
-      // that is actually true of every listing here.
-      description: 'A listing only goes live once the person who runs the business has claimed it.',
+      title: 'Claimed listings are marked',
+      description: 'Owners claim their listing to manage it, and a claimed profile says so. You can see who stands behind each one.',
       iconBg: 'bg-blue-100 dark:bg-blue-900/30',
       iconText: 'text-blue-600 dark:text-blue-400',
     },
     {
-      key: 'booking',
-      icon: Zap,
-      title: 'Instant Booking',
-      description: 'Book advertising placements and media services instantly with our streamlined process.',
+      key: 'found',
+      icon: Search,
+      title: 'Found where people look',
+      description: 'Your profile shows up in search, Open now and Near me when customers look for what you do.',
       iconBg: 'bg-purple-100 dark:bg-purple-900/30',
       iconText: 'text-purple-600 dark:text-purple-400',
     },
     {
-      key: 'targeted',
-      icon: Target,
-      title: 'Targeted Reach',
-      description: 'Reach your ideal audience with precision targeting and analytics-driven insights.',
+      key: 'enquire',
+      icon: MessageSquare,
+      title: 'Enquire in one step',
+      description: 'Ask about an ad placement or a creative service straight from its page. The team replies to you directly.',
       iconBg: 'bg-green-100 dark:bg-green-900/30',
       iconText: 'text-green-600 dark:text-green-400',
     },
     {
-      key: 'tracking',
-      icon: BarChart3,
-      title: 'Performance Tracking',
-      description: 'Monitor campaign performance in real-time with comprehensive analytics dashboards.',
+      key: 'create',
+      icon: Palette,
+      title: 'Design it yourself',
+      description: 'Make flyers, social posts and adverts for your business in Create, using your own brand.',
       iconBg: 'bg-orange-100 dark:bg-orange-900/30',
       iconText: 'text-orange-600 dark:text-orange-400',
     },
   ];
+
+  // Sample rows (generateBusinesses) carry no owner, so they never qualify.
+  const claimedBrands = businesses.filter((b) => isClaimed(b as unknown as Parameters<typeof isClaimed>[0]));
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -447,6 +465,7 @@ function HomeContent() {
         adverts={adverts}
         mediaServices={mediaServices}
         loadFailed={loadFailed}
+        loading={!listingsLoaded}
         onRetry={() => setReloadNonce((n) => n + 1)}
         externalQuery={heroFilter.term}
         externalLocation={heroFilter.place}
@@ -471,12 +490,16 @@ function HomeContent() {
               {/* Three states, not two. `null` means the count has not loaded —
                   rendering "no businesses are listed" during that moment would
                   be a false statement shown on every cold start. */}
-              {counts.businesses === null
-                ? 'Every business listed here was claimed by the person who runs it.'
-                : counts.businesses > 0
-                  ? `${counts.businesses} ${counts.businesses === 1 ? 'business is' : 'businesses are'} listed so far, and every one of them was claimed by the person who runs it.`
-                  : 'No businesses are listed yet. Every one that appears here will have been claimed by the person who runs it.'}
-              {' '}No invented profiles and no bought lists — if a name is on NowOpen, you can reach it.
+              {/* 2026-12-07: this said every listed business "was claimed by
+                  the person who runs it" and "if a name is on NowOpen, you can
+                  reach it". Neither is true: most listings are compiled from
+                  public sources, and many carry no phone number. It now says
+                  how the directory is actually built. */}
+              {counts.businesses
+                ? `${formatCount(counts.businesses)} ${counts.businesses === 1 ? 'business is' : 'businesses are'} listed so far. `
+                : ''}
+              Listings start from public information, and owners claim theirs to manage it. Claimed profiles are marked,
+              and we never invent businesses, ratings or reviews.
             </p>
             <p className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
               <Editable slot="home.directory.body" as="span">
@@ -565,9 +588,9 @@ function HomeContent() {
               // rather than a metric, so it needs no count to be true.
               ...([
                 { value: String(INDUSTRIES.length), label: 'Industry systems' },
-                { value: counts.businesses ? String(counts.businesses) : null, label: 'Businesses listed' },
-                { value: counts.media ? String(counts.media) : null, label: 'Creative services' },
-                { value: counts.adverts ? String(counts.adverts) : null, label: 'Ad placements' },
+                { value: counts.businesses ? formatCount(counts.businesses) : null, label: 'Businesses listed' },
+                { value: counts.media ? formatCount(counts.media) : null, label: 'Creative services' },
+                { value: counts.adverts ? formatCount(counts.adverts) : null, label: 'Ad placements' },
               ].filter((t): t is { value: string; label: string } => Boolean(t.value)).slice(0, 3)),
               { value: 'AI', label: 'Built in' },
             ].map((s) => (
@@ -624,10 +647,14 @@ function HomeContent() {
               untrue — and an invented number on the most-visited page
               contradicts the standard the rest of the product holds itself to.
               Replaced with what is actually on offer, which needs no count. */}
+          {/* 2026-12-07: promised founding members "a verified badge". The
+              badge is earned through verification (lib/addBusiness.ts says
+              so), so it cannot be a perk; priority review is what we can
+              actually give. New slot key for the same reason as the features. */}
           <p className="text-lg mb-8 text-blue-100">
-            <Editable slot="home.cta.body" as="span">
+            <Editable slot="home.cta.body.v2" as="span">
               Invite-only early access. Founding members keep launch pricing for
-              twelve months and a verified badge.
+              twelve months and get their verification reviewed first.
             </Editable>
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -659,16 +686,23 @@ function HomeContent() {
 
 
 
-      {/* Brands using NowOpen */}
-      <section aria-label="Brands using NowOpen" className="py-14 bg-gray-50 dark:bg-gray-900">
+      {/* Businesses on NowOpen — claimed profiles only.
+          2026-12-07: this strip was titled "Some of the amazing businesses and
+          brands using NowOpen Africa" and scrolled every listing on the page,
+          so CNN, UBA, Martell and Cold Stone Creamery appeared as if they had
+          joined. They are unclaimed listings compiled from public sources.
+          Only a business whose owner has claimed it is shown now, and the
+          section disappears when there are none. */}
+      {claimedBrands.length > 0 && (
+      <section aria-label="Businesses that run their own NowOpen profile" className="py-14 bg-gray-50 dark:bg-gray-900">
         <div className="site-container">
           <p className="text-center text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-8">
-            <Editable slot="home.brands.label" as="span">
-              Some of the amazing businesses and brands using NowOpen Africa
+            <Editable slot="home.brands.label.v2" as="span">
+              Businesses running their own NowOpen profile
             </Editable>
           </p>
           <BrandMarquee
-            brands={businesses.map(b => ({
+            brands={claimedBrands.map(b => ({
               name: b.name,
               logo: (b as any).logo_url,
               href: (b as any).username ? `/${(b as any).username}` : `/businesses/${b.id}`,
@@ -676,6 +710,7 @@ function HomeContent() {
           />
         </div>
       </section>
+      )}
     </div>
   );
 }

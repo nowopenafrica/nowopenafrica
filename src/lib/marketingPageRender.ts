@@ -66,11 +66,11 @@ export const MARKETING_PAGES: MarketingPage[] = [
     path: '/',
     title: 'NowOpen Africa — The Operating System for Business Growth in Africa',
     description:
-      'Find businesses across Africa — what is open now, what is near you, and what they offer. Every listing is claimed by the person who runs it.',
+      'Find businesses across Africa — what is open now, what is near you, and what they offer. Owners claim their listings, and claimed profiles are marked.',
     h1: 'What are you looking for? Africa is NowOpen.',
     paragraphs: [
       'Discover customers. Find businesses. Advertise everywhere. Create anything. Grow with AI.',
-      'The directory is being built. Real businesses, added one at a time, and every one of them claimed by the person who runs it. No invented profiles and no bought lists — if a name is on NowOpen, you can reach it.',
+      'The directory is being built. Listings start from public information, and owners claim theirs to manage it. Claimed profiles are marked, and we never invent businesses, ratings or reviews.',
       'Each industry gets a purpose-built profile — property portals, restaurant menus, repair queues, booking engines — rather than one generic template.',
     ],
     links: EXPLORE,
@@ -263,7 +263,7 @@ export const MARKETING_PAGES: MarketingPage[] = [
     path: '/waitlist',
     title: 'Join the Waitlist — NowOpen Africa',
     description:
-      'Get early access to NowOpen Africa in your market. Founding members lock in launch pricing, a free verified badge and early invites.',
+      'Get early access to NowOpen Africa in your market. Founding members lock in launch pricing, priority verification and early invites.',
     h1: 'Be first when Africa’s business growth ecosystem goes live',
     paragraphs: [
       'NowOpen Africa connects businesses, advertising placements and creative services in one place.',

@@ -33,8 +33,10 @@ const perks = [
   {
     key: 'badge',
     icon: BadgeCheck,
-    title: 'Free verified badge',
-    text: 'Skip the queue — founding businesses get verified free.',
+    // Was "Free verified badge". The badge is earned by verifying, so the
+    // perk is the place in the queue and the waived fee, not the badge.
+    title: 'Priority verification',
+    text: 'Founding businesses go to the front of the verification queue, free of charge.',
   },
   {
     key: 'early',
@@ -64,7 +66,7 @@ function WaitlistContent() {
     descriptionSlot: 'waitlist.seo.description',
     title: 'Join the Waitlist — NowOpen Africa',
     description:
-      'Get early access to NowOpen Africa in your market. Founding members lock in launch pricing, a free verified badge and early invites.',
+      'Get early access to NowOpen Africa in your market. Founding members lock in launch pricing, priority verification and early invites.',
     path: '/waitlist',
     image: '/og-image.png',
   });
@@ -188,7 +190,7 @@ function WaitlistContent() {
           {/* Form */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 text-gray-900 dark:text-white">
             <h2 className="text-xl font-bold mb-1 text-center sm:text-left">
-              <Editable slot="waitlist.form.title" as="span">African is NowOpen</Editable>
+              <Editable slot="waitlist.form.title" as="span">Africa is NowOpen</Editable>
             </h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 text-center sm:text-left">
               <Editable slot="waitlist.form.sub" as="span">Takes 30 seconds. No payment needed.</Editable>

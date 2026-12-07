@@ -125,15 +125,15 @@ const HOME: SlotDef[] = [
   { id: 'home.directory.cta.secondary', page: 'home', label: 'Directory second button', kind: 'link', maxLength: 24, hideable: true },
   { id: 'home.features.heading', page: 'home', label: 'Features heading', kind: 'text', maxLength: 60 },
   { id: 'home.features.sub', page: 'home', label: 'Features subheading', kind: 'text', maxLength: 160, alignable: true },
-  ...(['claimed', 'booking', 'targeted', 'tracking'] as const).flatMap((k): SlotDef[] => [
+  ...(['claim', 'found', 'enquire', 'create'] as const).flatMap((k): SlotDef[] => [
     { id: `home.feature.${k}.title`, page: 'home', label: `Feature ${k} — title`, kind: 'text', maxLength: 40 },
     { id: `home.feature.${k}.body`, page: 'home', label: `Feature ${k} — text`, kind: 'text', maxLength: 200 },
   ]),
   { id: 'home.cta.heading', page: 'home', label: 'Bottom CTA heading', kind: 'text', maxLength: 60, alignable: true },
-  { id: 'home.cta.body', page: 'home', label: 'Bottom CTA paragraph', kind: 'text', maxLength: 240, alignable: true },
+  { id: 'home.cta.body.v2', page: 'home', label: 'Bottom CTA paragraph', kind: 'text', maxLength: 240, alignable: true },
   { id: 'home.cta.primary', page: 'home', label: 'Bottom CTA primary button', kind: 'link', maxLength: 24 },
   { id: 'home.cta.secondary', page: 'home', label: 'Bottom CTA second button', kind: 'link', maxLength: 24 },
-  { id: 'home.brands.label', page: 'home', label: 'Brands row label', kind: 'text', maxLength: 100, alignable: true },
+  { id: 'home.brands.label.v2', page: 'home', label: 'Claimed businesses row label', kind: 'text', maxLength: 100, alignable: true },
 ];
 
 /** Contact — the pitch copy. The channels themselves (email/phone/location) are facts, not copy. */

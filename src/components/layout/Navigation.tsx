@@ -57,8 +57,8 @@ import AudienceSwitch from './AudienceSwitch';
               none of that. */}
           <nav className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
             <div className="site-container">
-              <div className="flex items-center h-16 gap-4 xl:gap-6">
-                <div className="flex items-center gap-6 xl:gap-8 shrink-0">
+              <div className="flex items-center h-16 gap-4 2xl:gap-6">
+                <div className="flex items-center gap-6 2xl:gap-8 shrink-0">
                   <Link to="/" className="flex items-center gap-2 font-bold text-xl shrink-0">
                     <Logo />
                   </Link>
@@ -66,7 +66,11 @@ import AudienceSwitch from './AudienceSwitch';
                   {/* The primary lineup, shown to everyone. The people and
                       business surfaces live in the menu further along, so the
                       two never interleave here. */}
-                  <div className="hidden lg:flex items-center gap-4 xl:gap-8">
+                  {/* xl, not lg (2026-12-07). Between 1024 and 1279 the full bar
+                      measured wider than the screen even signed out (1038px
+                      in a 1009px viewport at 1024), so that range now gets the
+                      menu button, which already holds every one of these. */}
+                  <div className="hidden xl:flex items-center gap-4 2xl:gap-8">
                     {PRIMARY_NAV.map((item) => {
                       const active = isNavItemActive(item, location.pathname, location.search);
                       const accent = NAV_ACCENT_CLASS[item.accent ?? 'blue'];
@@ -86,8 +90,8 @@ import AudienceSwitch from './AudienceSwitch';
                   </div>
                 </div>
 
-                <div className="ml-auto flex items-center gap-2 xl:gap-4 shrink-0">
-                  <div className="hidden lg:flex items-center gap-2 xl:gap-4">
+                <div className="ml-auto flex items-center gap-2 2xl:gap-4 shrink-0">
+                  <div className="hidden xl:flex items-center gap-2 2xl:gap-4">
                     {/* The people surfaces, or the business ones — one menu,
                         never a blend of both. Which it is follows the
                         Browse/Manage switch. */}
@@ -148,7 +152,7 @@ import AudienceSwitch from './AudienceSwitch';
                     <div className="relative group shrink-0">
                       <Link
                         to="/waitlist"
-                        className="flex items-center gap-1.5 whitespace-nowrap px-3 xl:px-4 py-2 bg-black text-white hover:bg-gray-800 rounded-lg transition text-sm font-medium"
+                        className="flex items-center gap-1.5 whitespace-nowrap px-3 2xl:px-4 py-2 bg-black text-white hover:bg-gray-800 rounded-lg transition text-sm font-medium"
                       >
                         {t('nav.africaNowOpen')}
                         <ChevronDown size={14} className="transition group-hover:rotate-180" />
@@ -190,27 +194,35 @@ import AudienceSwitch from './AudienceSwitch';
                       <>
                         <Link
                           to={isBusinessView ? '/dashboard' : '/profile'}
-                          className="flex items-center gap-2 whitespace-nowrap px-3 xl:px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition text-sm font-medium"
+                          className="flex items-center gap-2 whitespace-nowrap px-3 2xl:px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition text-sm font-medium"
                           aria-label={isBusinessView ? t('nav.dashboard') : 'My NowOpen'}
                           title={isBusinessView ? t('nav.dashboard') : 'My NowOpen'}
                         >
                           <User size={18} />
-                          <span className="hidden xl:inline">{isBusinessView ? t('nav.dashboard') : 'My NowOpen'}</span>
+                          <span className="hidden 2xl:inline">{isBusinessView ? t('nav.dashboard') : 'My NowOpen'}</span>
                         </Link>
                         {isAdmin && (
                           <Link
                             to="/admin-creator"
-                            className="flex items-center gap-2 whitespace-nowrap px-3 xl:px-4 py-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition text-sm font-medium"
+                            className="flex items-center gap-2 whitespace-nowrap px-3 2xl:px-4 py-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition text-sm font-medium"
                             aria-label={t('nav.adminCreator')}
                             title={t('nav.adminCreator')}
                           >
                             <Sparkles size={18} />
-                            <span className="hidden xl:inline">{t('nav.adminCreator')}</span>
+                            <span className="hidden 2xl:inline">{t('nav.adminCreator')}</span>
                           </Link>
                         )}
+                        {/* Quiet on purpose. It was a red filled button, which
+                            made leaving the loudest control in the bar. And at
+                            1280px the signed-in bar measured 1561px wide (2026-12-07):
+                            the Dashboard, Admin Creator and Sign Out labels all
+                            switched on at xl, pushing language, currency,
+                            credits and the theme toggle off-screen. Labels now
+                            appear at 2xl; below that each control is an icon
+                            with an aria-label and a title. */}
                         <button
                           onClick={handleSignOut}
-                          className="flex items-center gap-2 whitespace-nowrap px-3 xl:px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded-lg transition text-sm font-medium"
+                          className="flex items-center gap-2 whitespace-nowrap px-3 py-2 min-h-[40px] text-gray-600 dark:text-gray-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                           disabled={isLoading}
                           aria-label={t('nav.signOut')}
                           title={t('nav.signOut')}
@@ -220,7 +232,7 @@ import AudienceSwitch from './AudienceSwitch';
                           ) : (
                             <LogOut size={18} />
                           )}
-                          <span className="hidden xl:inline">{t('nav.signOut')}</span>
+                          <span className="hidden 2xl:inline">{t('nav.signOut')}</span>
                         </button>
                       </>
                     ) : (
@@ -234,11 +246,11 @@ import AudienceSwitch from './AudienceSwitch';
                     )}
                   </div>
 
-                  <div className="hidden lg:block h-6 w-px bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+                  <div className="hidden xl:block h-6 w-px bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
 
                   <div className="flex items-center gap-1">
-                    <LanguageSelector className="hidden sm:inline-flex" />
-                    <CurrencySelector className="hidden sm:inline-flex" />
+                    <LanguageSelector compact className="hidden sm:inline-flex" />
+                    <CurrencySelector compact className="hidden sm:inline-flex" />
                     {/* Signed-in only: NOC balance, low-balance flag, top-up. */}
                     <CreditBalanceChip className="ml-1" />
                     <ThemeToggle />
@@ -249,7 +261,7 @@ import AudienceSwitch from './AudienceSwitch';
                          Apple and Android guideline and uncomfortable for a
                          thumb. -mr-1.5 keeps the icon optically where it was
                          so the header spacing does not shift. */
-                      className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-1.5 rounded-lg"
+                      className="xl:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-1.5 rounded-lg"
                       aria-label={isOpen ? t('nav.closeMenu') : t('nav.openMenu')}
                       aria-expanded={isOpen}
                       aria-controls="mobile-menu"
@@ -261,7 +273,7 @@ import AudienceSwitch from './AudienceSwitch';
               </div>
 
               {isOpen && (
-                <div id="mobile-menu" className="lg:hidden pb-4 space-y-2">
+                <div id="mobile-menu" className="xl:hidden pb-4 space-y-2">
                   <div className="px-4 py-2 sm:hidden flex items-center gap-4">
                     <LanguageSelector />
                     <CurrencySelector />

@@ -49,7 +49,7 @@ const TYPES: { key: ListingType; label: string; viewAll: string }[] = [
  */
 const EMPTY_HELP: Record<ListingType, { help: string; cta: string; to: string; second: string }> = {
   businesses: {
-    help: 'Every listing here is claimed by the person who runs it, which is why there are not many yet.',
+    help: 'Nothing matches here yet. The directory grows every week, and owners can add their business in a minute.',
     cta: 'Browse what NowOpen is for', to: '/platform', second: 'Add your business',
   },
   adverts: {
@@ -113,6 +113,7 @@ export default function ListingExplorer({
   mediaServices,
   loadFailed,
   onRetry,
+  loading = false,
   externalQuery,
   externalLocation,
 }: {
@@ -128,6 +129,14 @@ export default function ListingExplorer({
    */
   loadFailed?: Record<ListingType, boolean>;
   onRetry?: () => void;
+  /*
+   * True until the first read has answered. Without it the grid could not tell
+   * "nothing yet" from "nothing at all", and on a cold first visit it said
+   * "No businesses listed yet — the directory is being built" with "Showing 0
+   * of 0" for as long as the network took (seen on www 2026-12-07). A
+   * skeleton says the truth: the cards are on their way.
+   */
+  loading?: boolean;
   /**
    * What the hero search box currently holds.
    *
@@ -487,6 +496,29 @@ export default function ListingExplorer({
             ) : (
               <InfiniteSlider cards={visible} linkBase={type} layout="grid" />
             )
+          ) : loading ? (
+            <div
+              className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7"
+              role="status"
+              aria-live="polite"
+            >
+              <span className="sr-only">Loading {active.label.toLowerCase()}…</span>
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div
+                  key={i}
+                  aria-hidden="true"
+                  className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden motion-safe:animate-pulse"
+                >
+                  <div className="aspect-[4/3] bg-gray-100 dark:bg-gray-700/60" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-2.5 w-1/3 rounded bg-gray-100 dark:bg-gray-700/60" />
+                    <div className="h-3.5 w-3/4 rounded bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-2.5 w-full rounded bg-gray-100 dark:bg-gray-700/60" />
+                    <div className="h-2.5 w-2/3 rounded bg-gray-100 dark:bg-gray-700/60" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : loadFailed?.[type] ? (
             /* A failed read, not an empty directory. Replaces the empty state
                rather than sitting beside it, so what is on screen matches what
@@ -593,7 +625,7 @@ export default function ListingExplorer({
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <p className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-            Showing {visible.length} of {rows.length}
+            {loading && rows.length === 0 ? ' ' : <>Showing {visible.length} of {rows.length}</>}
           </p>
           <a
             href={active.viewAll}

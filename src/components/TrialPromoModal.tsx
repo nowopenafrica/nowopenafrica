@@ -15,7 +15,7 @@ const PERKS = [
   'NowOpen Live streaming',
   'AI business assistant & content tools',
   'Premium analytics & CRM',
-  'Verified badge & priority ranking',
+  'Priority verification review & ranking',
   'Every industry module — unlocked',
 ];
 
