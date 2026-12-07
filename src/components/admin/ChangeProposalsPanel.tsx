@@ -48,6 +48,8 @@ export default function ChangeProposalsPanel() {
   const [tab, setTab] = useState<Tab>('pending');
   const [working, setWorking] = useState<string | null>(null);
   const [reasonFor, setReasonFor] = useState<Record<string, string>>({});
+  /** evidence id -> the verbatim passage behind it (engine v2). */
+  const [excerpts, setExcerpts] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -67,7 +69,29 @@ export default function ChangeProposalsPanel() {
       return;
     }
     setUnprovisioned(false);
-    setRows((data as ReviewRow[] | null) ?? []);
+    const list = (data as ReviewRow[] | null) ?? [];
+    setRows(list);
+
+    /*
+     * The quote behind each fact, read separately and on purpose: an embedded
+     * select naming evidence_excerpt would fail the WHOLE proposals query on a
+     * database without that column (PostgREST rejects the select), and the
+     * review queue matters more than the quotes.
+     */
+    const ids = [...new Set(list.map((r) => r.evidence_id).filter((x): x is string => Boolean(x)))].slice(0, 300);
+    if (ids.length) {
+      const { data: ev, error: evErr } = await supabase
+        .from('business_evidence')
+        .select('id, evidence_excerpt')
+        .in('id', ids);
+      if (!evErr && ev) {
+        const map: Record<string, string> = {};
+        for (const e of ev as { id: string; evidence_excerpt: string | null }[]) {
+          if (e.evidence_excerpt) map[e.id] = e.evidence_excerpt;
+        }
+        setExcerpts(map);
+      }
+    }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
@@ -226,6 +250,13 @@ export default function ChangeProposalsPanel() {
                   </div>
 
                   {row.reason && <p className="text-xs text-gray-600 dark:text-gray-300">{row.reason}</p>}
+
+                  {row.evidence_id && excerpts[row.evidence_id] && (
+                    <blockquote className="border-l-2 border-emerald-400 pl-2 text-xs italic text-gray-600 dark:text-gray-300">
+                      <span className="not-italic font-medium text-gray-500 dark:text-gray-400">The source says: </span>
+                      “{excerpts[row.evidence_id]}”
+                    </blockquote>
+                  )}
 
                   <div className="flex flex-wrap gap-1.5 text-[10px]">
                     <span className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">

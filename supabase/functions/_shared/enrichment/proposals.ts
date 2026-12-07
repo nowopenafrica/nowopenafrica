@@ -47,6 +47,9 @@ export interface EvidenceDraft {
   generated_by_ai: boolean;
   ai_model?: string | null;
   status: BusinessEvidence['status'];
+  /** The verbatim passage that supports the value, when there is one. Shown to
+   *  the reviewer beside the proposal; never shown publicly. */
+  evidence_excerpt?: string | null;
 }
 
 export interface ProposalDraft {
@@ -202,9 +205,14 @@ export function buildDeliverables(input: {
       generated_by_ai: true,
       ai_model: obs.method === 'ai_inferred' ? 'ai_inferred' : undefined,
       status: obs.method === 'ai_inferred' ? 'ai_inferred' : 'single_source',
+      evidence_excerpt: obs.quote ? obs.quote.slice(0, 600) : null,
     });
     if (obs.confidence > 0 && WRITABLE.has(obs.field)) {
-      propose(obs.field, obs.value, business.fields[obs.field] ?? null, obs.confidence, 'ai_extracted', `AI read this on ${source.url} (${source.key}).`);
+      const why = (obs as { grounding?: string }).grounding;
+      propose(
+        obs.field, obs.value, business.fields[obs.field] ?? null, obs.confidence, 'ai_extracted',
+        `AI read this on ${source.url} (${source.key})${why ? `: ${why}` : ''}.`,
+      );
     } else {
       notes.push(`${obs.field}: evidence only (${obs.method}).`);
     }

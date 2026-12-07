@@ -22,6 +22,7 @@ import {
   type HoursResolution,
 } from './hours.ts';
 import { validateObservations, type ExtractObservation } from './schema.ts';
+import { groundObservations } from './grounding.ts';
 import { normalizeSocialLinks } from './text.ts';
 import { decideImageRights, decideAssetAction, classifyAsset } from './image.ts';
 import {
@@ -40,6 +41,9 @@ export interface SourceReport {
   hours?: SourceHoursEntry[] | null;
   /** Raw structured JSON from a model, to be validated — never trusted as-is. */
   observations?: unknown;
+  /** The page text the model read, as the executor fetched it. When present,
+   *  every observation is re-scored against it (grounding.ts). */
+  pageText?: string | null;
   social?: Record<string, unknown> | Array<{ platform?: string; url?: string }> | null;
   images?: ImageCandidate[] | null;
 }
@@ -156,9 +160,19 @@ export function runEnrichment(opts: RunEnrichmentOptions): EnrichmentSummary {
     : null;
 
   // Text fields ------------------------------------------------------------
-  const observations: ExtractObservation[] = report.observations
+  const validated: ExtractObservation[] = report.observations
     ? validateObservations(report.observations, source.url)
     : [];
+  // Confidence comes from checking the page, not from the model (spec §10).
+  // `pageText === undefined` means the caller had no page (tests, other
+  // sources); grounding then leaves the validator's weak score alone.
+  const observations: ExtractObservation[] = report.pageText !== undefined
+    ? groundObservations(validated, {
+      pageText: report.pageText ?? '',
+      businessName: business.name,
+      officialSite: source.key === 'official_website',
+    })
+    : validated;
 
   // Social links -----------------------------------------------------------
   const social: Record<string, string> = report.social

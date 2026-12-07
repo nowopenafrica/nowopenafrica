@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Activity, Loader2, RefreshCw, RotateCcw, Zap } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
+import EnrichmentPolicyCard from './EnrichmentPolicyCard';
 import {
   JOB_STATUS_LABEL, JOB_STATUS_TONE, cronStatusMeta, fmtIso,
   isRetryable, isUnprovisionedError, jobKindLabel, type CronStatus, type EnrichmentJobRow,
@@ -101,6 +102,7 @@ export default function EnrichmentOpsPanel() {
 
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+      <EnrichmentPolicyCard />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Enrichment Engine Ops</h2>

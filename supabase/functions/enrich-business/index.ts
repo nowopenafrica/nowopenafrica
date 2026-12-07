@@ -33,6 +33,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { runEnrichment, type ImageCandidate, type SourceReport } from "../_shared/enrichment/index.ts";
 import { parseOsmHours, type SourceHoursEntry } from "../_shared/enrichment/osmHours.ts";
 import { EXTRACTION_PROMPT } from "../_shared/enrichment/text.ts";
+import { fetchBusinessPage, type PageFetch } from "../_shared/enrichment/safeFetch.ts";
 import { runAgent, type AgentTurn } from "../_shared/llm.ts";
 
 const corsHeaders = {
@@ -97,6 +98,20 @@ function absoluteUrl(url: string | null): string | null {
   }
 }
 
+/**
+ * Hash of one observed value. business_evidence_unique_observation is unique on
+ * (business, field, source, coalesce(evidence_hash,'')), so with no hash a
+ * source could hold only ONE value per field for ever: a website that changed
+ * its description collided with the old row and the job failed. Hashing the
+ * value lets a new value be a new row while the same value stays one row.
+ */
+async function valueHash(field: string, value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`${field}
+${value}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function hostOf(url: string | null): string | null {
   const abs = absoluteUrl(url);
   if (!abs) return null;
@@ -118,12 +133,18 @@ interface BusinessRow {
   opening_hours: string | null;
   hours: string | null;
   social_links: Record<string, string> | null;
+  description: string | null;
+  about: string | null;
+  tagline: string | null;
+  business_type: string | null;
+  service_area: string | null;
+  employees: string | null;
 }
 
 async function loadBusiness(db: any, id: string): Promise<BusinessRow | null> {
   const { data, error } = await db
     .from("businesses")
-    .select(`id, name, website, phone, category, logo_url, image_url, claim_status, data_confidence, availability_mode, opening_hours, hours, social_links`)
+    .select(`id, name, website, phone, category, logo_url, image_url, claim_status, data_confidence, availability_mode, opening_hours, hours, social_links, description, about, tagline, business_type, service_area, employees`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -162,30 +183,15 @@ async function fetchOsmHours(business: { name: string }, key: string): Promise<S
 }
 
 /** Fetch the business's website as text (approx) for the AI text resolver. */
-async function fetchPageText(url: string): Promise<string> {
-  /*
-   * Belt and braces over absoluteUrl(). A site that is unreachable, times out
-   * or serves a malformed redirect must cost ITS job the page text, not the
-   * whole run — one unreachable website should never stop the other nine
-   * businesses in the batch being extracted.
-   */
+/**
+ * The business's home page, fetched once per job and shared by the text
+ * extractor and the og:image fallback. See _shared/enrichment/safeFetch.ts
+ * for why this no longer throws, waits forever or fetches private addresses.
+ */
+async function fetchPage(url: string | null): Promise<PageFetch> {
   const target = absoluteUrl(url);
-  if (!target) return "";
-  let res: Response;
-  try {
-    res = await fetch(target, { headers: { "User-Agent": "NowOpenAfricaBusinessIntelligence/0.1" } });
-  } catch (err) {
-    console.warn("fetchPageText: could not reach", target, String(err));
-    return "";
-  }
-  if (!res.ok) return "";
-  const html = await res.text();
-  return (html as string)
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .slice(0, 12000);
+  if (!target) return { ok: false, reason: "no website" };
+  return await fetchBusinessPage(target);
 }
 
 const FIELD_EXTRACT_TURNS: AgentTurn[] = [
@@ -229,16 +235,17 @@ async function fetchPexelsCover(business: { name: string; category?: string | nu
  * registry-only (conservative_default) — it reaches the media table for review
  * but never the business card.
  */
-async function fetchOgImage(url: string | null): Promise<ImageCandidate | null> {
-  if (!url) return null;
-  const res = await fetch(url, { headers: { "User-Agent": "NowOpenAfricaBusinessIntelligence/0.1" } });
-  if (!res.ok) return null;
-  const html = await res.text();
+function ogImageFrom(page: PageFetch): ImageCandidate | null {
+  if (!page.ok) return null;
+  const html = page.html;
   const found =
     /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i.exec(html)
     ?? /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i.exec(html);
   if (!found) return null;
-  return { url: found[1], hint: "cover", signals: ["url_reference"], licence: null };
+  let abs: string;
+  try { abs = new URL(found[1], page.finalUrl).toString(); } catch { return null; }
+  if (!/^https?:/i.test(abs)) return null;
+  return { url: abs, hint: "cover", signals: ["url_reference"], licence: null };
 }
 
 Deno.serve(async (req: Request) => {
@@ -254,6 +261,35 @@ Deno.serve(async (req: Request) => {
 
   const params = new URL(req.url).searchParams;
   const dryRun = params.get("dry") === "1";
+
+  /*
+   * The platform's enrichment policy (business_enrichment_settings, one row,
+   * admin-edited in Admin → Enrichment). Read once per run. A missing table or
+   * row means the defaults below, so this executor still runs before the
+   * migration that adds it is applied.
+   */
+  const { data: settingsRow } = await db
+    .from("business_enrichment_settings")
+    .select("paused, ai_daily_call_cap")
+    .eq("id", true)
+    .maybeSingle();
+  if (settingsRow?.paused === true && !dryRun) {
+    return json({ ok: true, ran: 0, refilled: 0, paused: true, message: "Enrichment is paused in Admin → Enrichment." });
+  }
+  const aiDailyCap = Number(settingsRow?.ai_daily_call_cap ?? 400);
+  // Model calls already made today (UTC day; the cap is a spend guard, not a
+  // business-facing "today", so src/lib/dates.ts's local-day rule does not apply).
+  const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0);
+  const { data: usedRows } = await db
+    .from("business_enrichment_jobs")
+    .select("llm_calls")
+    .gte("finished_at", dayStart.toISOString())
+    .not("llm_calls", "is", null)
+    // PostgREST returns at most 1000 rows. Every row here is >= 1 call, so a
+    // full page already means >= 1000 calls today: past the default cap, and
+    // the sum below is then a floor, which can only stop extraction early.
+    .limit(1000);
+  let aiCallsToday = (usedRows ?? []).reduce((n: number, r: { llm_calls: number | null }) => n + (r.llm_calls ?? 0), 0);
   const limit = Math.min(Number(params.get("limit") ?? 1), 10);
   const refill = !dryRun && params.get("refill") !== "0";
 
@@ -343,9 +379,25 @@ Deno.serve(async (req: Request) => {
       let jobProvider: string | null = null;
       let jobModel: string | null = null;
 
+      // The home page, fetched once (safely) and shared below. Only fetched
+      // when something will read it.
+      const wantsImage = business.claim_status === "unclaimed"
+        && !business.image_url
+        && !business.logo_url;
+      const needsPage = Boolean(business.website) && ((aiResolver && !report.observations) || wantsImage);
+      const page: PageFetch = needsPage ? await fetchPage(business.website) : { ok: false, reason: "not needed" };
+      const pageNotes: string[] = [];
+      if (needsPage && !page.ok) pageNotes.push(`website: ${page.reason}.`);
+
       // Hydrate AI text extraction when configured AND the business has a site.
-      if (aiResolver && !report.observations && business.website) {
-        const text = await fetchPageText(business.website);
+      const overCap = aiCallsToday >= aiDailyCap;
+      if (aiResolver && !report.observations && page.ok && overCap) {
+        pageNotes.push(`ai: daily cap of ${aiDailyCap} model calls reached; extraction skipped.`);
+      }
+      if (aiResolver && !report.observations && page.ok && !overCap) {
+        const text = page.text;
+        // Every observation will be checked against exactly this text.
+        report.pageText = text;
         if (text.length > 400) {
           const outcome = await runAgent(
             `${EXTRACTION_PROMPT}\n\nPAGE TEXT:\n${text}`,
@@ -354,6 +406,7 @@ Deno.serve(async (req: Request) => {
             undefined,
             { maxTokens: 1200, model: job.payload.model as string | undefined },
           );
+          aiCallsToday += outcome.usage?.calls ?? 1;
           if (outcome.usage) {
             jobUsage = {
               inputTokens: (jobUsage?.inputTokens ?? 0) + outcome.usage.inputTokens,
@@ -381,12 +434,9 @@ Deno.serve(async (req: Request) => {
       // to the image field via engine policy; an og:image's licence cannot be
       // verified so it is recorded registry-only. Claimed businesses are never
       // touched — images arrive for them only through their own uploads.
-      const wantsImage = business.claim_status === "unclaimed"
-        && !business.image_url
-        && !business.logo_url;
       if (wantsImage) {
         const pexels = await fetchPexelsCover(business);
-        const og = pexels ? null : await fetchOgImage(business.website);
+        const og = pexels ? null : ogImageFrom(page);
         const images = [pexels, og].filter((i): i is ImageCandidate => Boolean(i));
         if (images.length) report.images = images;
       }
@@ -412,6 +462,14 @@ Deno.serve(async (req: Request) => {
             phone: business.phone,
             logo_url: business.logo_url,
             image_url: business.image_url,
+            // The current text values, so a proposal records what it would
+            // replace and an identical value is not proposed again.
+            description: business.description,
+            about: business.about,
+            tagline: business.tagline,
+            business_type: business.business_type,
+            service_area: business.service_area,
+            employees: business.employees,
           },
           social_links: business.social_links ?? undefined,
         },
@@ -439,8 +497,16 @@ Deno.serve(async (req: Request) => {
         },
         report,
         pendingFields: new Set((pendingRows ?? []).map((r: { field_name: string }) => r.field_name)),
+        /*
+         * NOT approval_threshold. That column is the bar for AUTO-APPLYING
+         * (business_sync_preferences, default 80) and is enforced inside
+         * auto_apply_due_proposals. Passing it here made it the bar for even
+         * PROPOSING: every website fact (confidence 30) was "recorded but below
+         * proposal floor", and 377 extracted descriptions never reached a
+         * reviewer. A proposal is a question for a person, so the engine's own
+         * floor applies.
+         */
         prefs: {
-          approvalThreshold: Number(prefsRow?.approval_threshold ?? 30),
           confirm24Hours: Boolean(prefsRow?.confirm_24_hours),
         },
       });
@@ -459,7 +525,10 @@ Deno.serve(async (req: Request) => {
             .eq("business_id", job.business_id)
             .eq("field_name", draft.field_name)
             .eq("field_value", draft.field_value)
-            .eq("superseded_at", null)
+            // `.is`, not `.eq`: `superseded_at = null` is never true in SQL, so
+            // the duplicate check never matched and every re-run crashed on the
+            // unique index (673 failed jobs).
+            .is("superseded_at", null)
             .limit(1);
           if (dup && dup.length) { evidenceIdByField.set(draft.field_name, dup[0].id as string); continue; }
           const { data: ins, error: evErr } = await db
@@ -477,9 +546,25 @@ Deno.serve(async (req: Request) => {
               generated_by_ai: draft.generated_by_ai,
               ai_model: draft.ai_model ?? null,
               status: draft.status,
+              evidence_excerpt: draft.evidence_excerpt ?? null,
+              evidence_hash: await valueHash(draft.field_name, draft.field_value),
             })
             .select("id")
             .single();
+          if (evErr && /duplicate key|unique/i.test(evErr.message)) {
+            // The same observation is already on file (possibly superseded by
+            // an applied value). It is the same fact: link to it, don't fail.
+            const { data: existing } = await db
+              .from("business_evidence")
+              .select("id")
+              .eq("business_id", job.business_id)
+              .eq("field_name", draft.field_name)
+              .eq("field_value", draft.field_value)
+              .order("observed_at", { ascending: false })
+              .limit(1);
+            if (existing && existing.length) evidenceIdByField.set(draft.field_name, existing[0].id as string);
+            continue;
+          }
           if (evErr) throw new Error(`evidence insert failed: ${evErr.message}`);
           evidenceIdByField.set(draft.field_name, (ins as { id: string }).id);
         }
@@ -568,7 +653,7 @@ Deno.serve(async (req: Request) => {
         proposals_blocked: proposalsBlocked,
         media: summary.deliverables.media.length,
         auto_applied: autoApplied,
-        notes: summary.notes,
+        notes: [...pageNotes, ...summary.notes],
         dry_run: dryRun,
       };
 
