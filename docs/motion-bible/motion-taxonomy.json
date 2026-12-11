@@ -30,8 +30,8 @@
   "deliverablesWithAnySynonyms": 412,
   "deliverablesWithDescription": 0,
   "deliverablesWithAiExample": 32,
-  "templatesMapped": 15,
-  "deliverablesWithTemplate": 49,
+  "templatesMapped": 21,
+  "deliverablesWithTemplate": 76,
   "templatesPublished": 0
  },
  "families": [
@@ -34757,7 +34757,7 @@
    "name": "MP4 (H.264)",
    "kind": "video",
    "supportedNow": true,
-   "notes": "Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); silent, real-time export."
+   "notes": "Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); real-time export. Video templates keep the sound of the customer’s clip (H.264 with AAC or Opus, depending on the browser); other templates are silent."
   },
   {
    "id": "mov",

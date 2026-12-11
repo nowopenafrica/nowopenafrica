@@ -9,7 +9,30 @@
 // This file has no DOM access at import time, so Node scripts can import the
 // template metadata (scripts/motion/build.mjs seeds it into the database).
 
-export type FieldType = 'text' | 'longtext' | 'color' | 'image' | 'select';
+export type FieldType = 'text' | 'longtext' | 'color' | 'image' | 'video' | 'select';
+
+/** The four screen shapes a template can be laid out for. */
+export type Shape = 'vertical' | 'portrait' | 'square' | 'landscape';
+
+/** One size a template is designed for. Each size gets its own layout. */
+export interface SizeVariant {
+  key: Shape;
+  label: string;
+  /** Spec preset this size matches (motion_spec_presets.id). */
+  specId: string;
+  width: number;
+  height: number;
+}
+
+export const SIZE = {
+  vertical: (specId = 'ig-reel'): SizeVariant => ({ key: 'vertical', label: 'Vertical 9:16', specId, width: 1080, height: 1920 }),
+  portrait: (specId = 'social-feed-4x5'): SizeVariant => ({ key: 'portrait', label: 'Portrait 4:5', specId, width: 1080, height: 1350 }),
+  square: (specId = 'social-feed-1x1'): SizeVariant => ({ key: 'square', label: 'Square 1:1', specId, width: 1080, height: 1080 }),
+  landscape: (specId = 'social-landscape-16x9'): SizeVariant => ({ key: 'landscape', label: 'Landscape 16:9', specId, width: 1920, height: 1080 }),
+};
+
+export const shapeOf = (w: number, h: number): Shape =>
+  w > h * 1.2 ? 'landscape' : h > w * 1.5 ? 'vertical' : h > w * 1.1 ? 'portrait' : 'square';
 
 export interface TemplateField {
   key: string;
@@ -29,6 +52,8 @@ export interface Frame {
   t: number;
   /** Total length in seconds. */
   d: number;
+  /** Which layout to use, from the frame's proportions. */
+  shape: Shape;
   v: Record<string, string>;
   img: Record<string, CanvasImageSource | null>;
 }
@@ -41,12 +66,17 @@ export interface MotionTemplate {
   deliverableId: string;
   /** Other catalogue deliverables it also serves without changes. */
   alsoFits: string[];
-  /** Spec preset it is sized for (motion_spec_presets.id). */
+  /** Spec preset it is sized for (motion_spec_presets.id). With `sizes`, the first size's. */
   specId: string;
   width: number;
   height: number;
+  /** Optional: other sizes, each with its own layout. The first is the default. */
+  sizes?: SizeVariant[];
   fps: number;
+  /** Default length in seconds. */
   duration: number;
+  /** Optional: lengths the customer can choose from (stored in values.__duration). */
+  durations?: number[];
   loop: boolean;
   /** Moment used for the thumbnail and the still-image export. */
   posterTime: number;
@@ -166,9 +196,18 @@ export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w
 }
 
 /** Draw an image to cover the box (like CSS object-fit: cover), scaled by `zoom`. */
+/** Pixel size of an image, video or canvas. */
+export function sizeOf(img: CanvasImageSource): [number, number] {
+  const v = img as HTMLVideoElement;
+  if (v.videoWidth) return [v.videoWidth, v.videoHeight];
+  const i = img as HTMLImageElement;
+  if (i.naturalWidth) return [i.naturalWidth, i.naturalHeight];
+  const c = img as HTMLCanvasElement;
+  return [c.width || 0, c.height || 0];
+}
+
 export function cover(ctx: CanvasRenderingContext2D, img: CanvasImageSource, x: number, y: number, w: number, h: number, zoom = 1) {
-  const iw = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width;
-  const ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height;
+  const [iw, ih] = sizeOf(img);
   if (!iw || !ih) return;
   const s = Math.max(w / iw, h / ih) * zoom;
   const dw = iw * s;
@@ -178,8 +217,7 @@ export function cover(ctx: CanvasRenderingContext2D, img: CanvasImageSource, x: 
 
 /** Draw an image to fit inside the box (object-fit: contain). */
 export function contain(ctx: CanvasRenderingContext2D, img: CanvasImageSource, x: number, y: number, w: number, h: number) {
-  const iw = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width;
-  const ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height;
+  const [iw, ih] = sizeOf(img);
   if (!iw || !ih) return;
   const s = Math.min(w / iw, h / ih);
   ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
@@ -210,6 +248,62 @@ export function mix(a: string, b: string, p: number) {
 export function onColor(bg: string) {
   const [r, g, b] = hexToRgb(bg);
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#111111' : '#FFFFFF';
+}
+
+/** The template at one of its sizes (or as is, if it has only one). */
+export function sized(tpl: MotionTemplate, key?: string | null): MotionTemplate {
+  const s = tpl.sizes?.find((x) => x.key === key) ?? tpl.sizes?.[0];
+  return s ? { ...tpl, width: s.width, height: s.height, specId: s.specId } : tpl;
+}
+
+/** Length chosen by the customer, if the template offers a choice. */
+export function durationOf(tpl: MotionTemplate, values: Record<string, string>) {
+  const d = Number(values.__duration);
+  return tpl.durations?.includes(d) ? d : tpl.duration;
+}
+
+/** All sizes of a template, including a single-size template's own. */
+export function sizesOf(tpl: MotionTemplate): SizeVariant[] {
+  return tpl.sizes ?? [{ key: shapeOf(tpl.width, tpl.height), label: '', specId: tpl.specId, width: tpl.width, height: tpl.height }];
+}
+
+/**
+ * Draw the customer's video clip to cover a box. Without a clip (or before it
+ * has a frame), draw moving out-of-focus light so the layout still reads. No
+ * icon or label: every part of the frame is used by some layout's text.
+ */
+export function footage(ctx: CanvasRenderingContext2D, clip: CanvasImageSource | null | undefined, x: number, y: number, w: number, h: number, t: number, tint: string, zoom = 1) {
+  const v = clip as HTMLVideoElement | null | undefined;
+  if (clip && (!(v && 'readyState' in v) || v.readyState >= 2)) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    cover(ctx, clip, x, y, w, h, zoom);
+    ctx.restore();
+    return;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, mix(tint, '#0b0b10', 0.55));
+  g.addColorStop(1, mix(tint, '#0b0b10', 0.85));
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  // Drifting soft light, like out-of-focus footage.
+  for (let i = 0; i < 5; i++) {
+    const cx = x + w * (0.2 + 0.6 * ((Math.sin(t * 0.35 + i * 1.7) + 1) / 2));
+    const cy = y + h * (0.2 + 0.6 * ((Math.cos(t * 0.28 + i * 2.3) + 1) / 2));
+    const rad = Math.min(w, h) * (0.25 + 0.08 * i);
+    const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    rg.addColorStop(0, rgba(i % 2 ? '#ffffff' : tint, 0.16));
+    rg.addColorStop(1, rgba(tint, 0));
+    ctx.fillStyle = rg;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
 }
 
 /** Read the field values, falling back to each field's default. */

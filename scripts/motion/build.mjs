@@ -22,6 +22,7 @@ import {
 import { CLASSIFICATION_EXAMPLES } from '../../src/data/motion/examples.ts';
 import { classifyMotionRequest } from '../../src/lib/motionClassifier.ts';
 import { TEMPLATES } from '../../src/motion/templates/index.ts';
+import { shapeOf, sizesOf } from '../../src/motion/engine.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CHECK_ONLY = process.argv.includes('--check');
@@ -103,20 +104,34 @@ for (const t of TEMPLATES) {
     if (!d) errors.push(`Template ${t.id}: unknown deliverable ${id}`);
     else if (!d.customerFacing) errors.push(`Template ${t.id}: ${id} is not customer-facing`);
   }
-  const spec = SPEC_PRESETS.find((s) => s.id === t.specId);
-  if (!spec) errors.push(`Template ${t.id}: unknown spec ${t.specId}`);
-  else {
-    if (spec.width && (spec.width !== t.width || spec.height !== t.height)) errors.push(`Template ${t.id}: ${t.width}x${t.height} does not match ${spec.id} ${spec.width}x${spec.height}`);
-    if (spec.durationSec && (t.duration < spec.durationSec[0] || t.duration > spec.durationSec[1])) errors.push(`Template ${t.id}: ${t.duration}s outside ${spec.id} range`);
-    if (!spec.fps.includes(t.fps)) warnings.push(`Template ${t.id}: ${t.fps} fps is not listed for ${spec.id}`);
-    if (spec.loop === 'required' && !t.loop) errors.push(`Template ${t.id}: ${spec.id} requires a loop`);
-    const primary = delivById.get(t.deliverableId);
-    if (primary && !primary.specs.includes(t.specId)) warnings.push(`Template ${t.id}: spec ${t.specId} is not one of ${t.deliverableId}'s usual specs`);
+  // Every size a template offers is checked against its own spec, at every
+  // length the customer can choose.
+  const lengths = t.durations ?? [t.duration];
+  if (t.durations && !t.durations.includes(t.duration)) errors.push(`Template ${t.id}: default length ${t.duration}s is not one of its choices`);
+  const sizes = sizesOf(t);
+  dupes(sizes, (z) => z.key, `size in template ${t.id}`);
+  if (t.sizes && (t.sizes[0].width !== t.width || t.sizes[0].height !== t.height || t.sizes[0].specId !== t.specId)) errors.push(`Template ${t.id}: width/height/specId must match its first size`);
+  for (const z of sizes) {
+    const spec = SPEC_PRESETS.find((s) => s.id === z.specId);
+    const at = sizes.length > 1 ? ` (${z.key})` : '';
+    if (!spec) {
+      errors.push(`Template ${t.id}${at}: unknown spec ${z.specId}`);
+      continue;
+    }
+    if (shapeOf(z.width, z.height) !== z.key) errors.push(`Template ${t.id}${at}: ${z.width}x${z.height} is not ${z.key}`);
+    if (spec.width && (spec.width !== z.width || spec.height !== z.height)) errors.push(`Template ${t.id}${at}: ${z.width}x${z.height} does not match ${spec.id} ${spec.width}x${spec.height}`);
+    for (const len of lengths)
+      if (spec.durationSec && (len < spec.durationSec[0] || len > spec.durationSec[1])) errors.push(`Template ${t.id}${at}: ${len}s outside ${spec.id} range ${spec.durationSec.join('–')}s`);
+    if (!spec.fps.includes(t.fps)) warnings.push(`Template ${t.id}${at}: ${t.fps} fps is not listed for ${spec.id}`);
+    if (spec.loop === 'required' && !t.loop) errors.push(`Template ${t.id}${at}: ${spec.id} requires a loop`);
+    if (spec.audio === 'not_allowed' && t.fields.some((f) => f.type === 'video')) errors.push(`Template ${t.id}${at}: ${spec.id} does not allow audio but the template can carry clip sound`);
   }
-  if (t.posterTime > t.duration) errors.push(`Template ${t.id}: poster time after the end`);
+  const primary = delivById.get(t.deliverableId);
+  if (primary && !sizes.some((z) => primary.specs.includes(z.specId))) warnings.push(`Template ${t.id}: none of its sizes is one of ${t.deliverableId}'s usual specs`);
+  if (t.posterTime > Math.min(...lengths)) errors.push(`Template ${t.id}: poster time after the end`);
   if (!existsSync(join(ROOT, `public/motion/thumbs/${t.id}.jpg`))) warnings.push(`Template ${t.id}: no thumbnail; run node scripts/motion/render-thumbs.mjs`);
   dupes(t.fields, (f) => f.key, `field in template ${t.id}`);
-  for (const f of t.fields) if (!['image'].includes(f.type) && f.default === undefined) errors.push(`Template ${t.id}: field ${f.key} has no default`);
+  for (const f of t.fields) if (!['image', 'video'].includes(f.type) && f.default === undefined) errors.push(`Template ${t.id}: field ${f.key} has no default`);
 }
 for (const f of failedExamples) errors.push(`Classifier: "${f.request}" → ${f.gotStatus} ${f.got} (expected ${f.status ?? 'classified'} ${f.expect})`);
 
@@ -195,8 +210,11 @@ const sql = [
   upsert('motion_templates',
     ['slug', 'deliverable_id', 'title', 'description', 'kind', 'spec_id', 'width', 'height', 'fps', 'duration_sec', 'editable_elements', 'source_document', 'licence', 'preview_url', 'thumbnail_url', 'status'],
     TEMPLATES.map((t) => [q(t.id), q(t.deliverableId), q(t.name), q(t.description), q('native'), q(t.specId), q(t.width), q(t.height), q(t.fps), q(t.duration), q(t.fields.length),
-      q({ engine: 'nowopen-canvas', template: t.id, version: 1, loop: t.loop, alsoFits: t.alsoFits, fields: t.fields.map((f) => ({ key: f.key, type: f.type })) }),
-      q({ fonts: 'system fonts only (Inter/Helvetica/Arial, Georgia)', music: 'none (silent)', footage: 'none', images: 'supplied by the customer' }),
+      q({ engine: 'nowopen-canvas', template: t.id, version: 2, loop: t.loop, alsoFits: t.alsoFits, fields: t.fields.map((f) => ({ key: f.key, type: f.type })),
+        sizes: sizesOf(t).map((z) => ({ key: z.key, specId: z.specId, width: z.width, height: z.height })), durations: t.durations ?? [t.duration] }),
+      q(t.fields.some((f) => f.type === 'video')
+        ? { fonts: 'system fonts only (Inter/Helvetica/Arial, Georgia)', music: 'none added; the customer’s clip sound only', footage: 'supplied by the customer', images: 'supplied by the customer' }
+        : { fonts: 'system fonts only (Inter/Helvetica/Arial, Georgia)', music: 'none (silent)', footage: 'none', images: 'supplied by the customer' }),
       // The preview is the live player in Template Studio; the thumbnail is
       // rendered by scripts/motion/render-thumbs.mjs.
       q(`/motion/templates/${t.id}`), q(existsSync(join(ROOT, `public/motion/thumbs/${t.id}.jpg`)) ? `/motion/thumbs/${t.id}.jpg` : null),
@@ -212,8 +230,8 @@ const SEED = '20240706000100_seed_motion_taxonomy.sql';
 // can point people at the right one without importing app code.
 writeFileSync(join(ROOT, 'supabase/functions/chatbot/motionTemplates.ts'),
   `// GENERATED by scripts/motion/build.mjs from src/motion/templates. Do not edit by hand.\n` +
-  `export const MOTION_TEMPLATES: { id: string; name: string; duration: number; size: string; deliverables: string[] }[] = ${JSON.stringify(
-    TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration, size: `${t.width}x${t.height}`, deliverables: [t.deliverableId, ...t.alsoFits] })), null, 2)};\n`);
+  `export const MOTION_TEMPLATES: { id: string; name: string; duration: number; durations: number[]; size: string; sizes: string[]; usesVideo: boolean; deliverables: string[] }[] = ${JSON.stringify(
+    TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration, durations: t.durations ?? [t.duration], size: `${t.width}x${t.height}`, sizes: sizesOf(t).map((z) => `${z.width}x${z.height}`), usesVideo: t.fields.some((f) => f.type === 'video'), deliverables: [t.deliverableId, ...t.alsoFits] })), null, 2)};\n`);
 const SCHEMA = '20240706000000_motion_taxonomy.sql';
 writeFileSync(join(ROOT, 'supabase/migrations', SEED), sql);
 

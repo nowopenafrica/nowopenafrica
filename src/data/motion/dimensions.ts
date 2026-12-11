@@ -75,7 +75,7 @@ export interface RequestForm {
 // ---------------------------------------------------------------------------
 
 export const OUTPUT_FORMATS: OutputFormat[] = [
-  { id: 'mp4', name: 'MP4 (H.264)', kind: 'video', supportedNow: true, notes: 'Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); silent, real-time export.' },
+  { id: 'mp4', name: 'MP4 (H.264)', kind: 'video', supportedNow: true, notes: 'Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); real-time export. Video templates keep the sound of the customer’s clip (H.264 with AAC or Opus, depending on the browser); other templates are silent.' },
   { id: 'mov', name: 'MOV (ProRes)', kind: 'video', supportedNow: false, notes: 'Mezzanine master for broadcast and post-production.' },
   { id: 'mov-alpha', name: 'MOV with alpha (ProRes 4444)', kind: 'video', supportedNow: false, notes: 'Lower thirds, overlays and graphics keyed over other footage.' },
   { id: 'webm', name: 'WebM (VP9)', kind: 'video', supportedNow: true, notes: 'Lightweight web backgrounds and hero loops. Template Studio falls back to WebM where the browser cannot record MP4 (e.g. Firefox). Transparent (alpha) export is not supported yet.' },

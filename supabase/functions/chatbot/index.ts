@@ -139,8 +139,9 @@ async function runMotionTool(input: { query?: string }) {
       templates: MOTION_TEMPLATES.filter((t) => t.deliverables.includes(d.id)).map((t) => ({
         name: t.name,
         link: `/motion/templates/${t.id}`,
-        seconds: t.duration,
-        size: t.size,
+        seconds: t.durations.length > 1 ? t.durations : t.duration,
+        sizes: t.sizes,
+        uses_customer_video: t.usesVideo,
       })),
     })),
     brief_link: "/motion",

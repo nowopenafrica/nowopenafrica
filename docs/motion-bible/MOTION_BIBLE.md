@@ -1363,7 +1363,7 @@ Only **industry standard** presets are fixed. Platform guidelines change, and sc
 
 No format can be rendered by NowOpen Create today: there is no render or export pipeline in this codebase yet. The list says what each deliverable needs once that pipeline exists.
 
-- **MP4 (H.264)**: Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); silent, real-time export.
+- **MP4 (H.264)**: Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); real-time export. Video templates keep the sound of the customer’s clip (H.264 with AAC or Opus, depending on the browser); other templates are silent.
 - **MOV (ProRes)**: Mezzanine master for broadcast and post-production.
 - **MOV with alpha (ProRes 4444)**: Lower thirds, overlays and graphics keyed over other footage.
 - **WebM (VP9)**: Lightweight web backgrounds and hero loops. Template Studio falls back to WebM where the browser cannot record MP4 (e.g. Firefox). Transparent (alpha) export is not supported yet.

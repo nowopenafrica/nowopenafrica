@@ -36,14 +36,19 @@ try {
   const thumbs = await page.evaluate(async (width) => {
     const { TEMPLATES } = await import('/src/motion/templates/index.ts');
     const { drawFrame } = await import('/src/motion/player.ts');
+    const { sized } = await import('/src/motion/engine.ts');
     await document.fonts.ready;
-    return TEMPLATES.map((t) => {
+    const shot = (t, id) => {
       const c = document.createElement('canvas');
       c.width = width;
       c.height = Math.round((t.height * width) / t.width);
       drawFrame(c, t, {}, {}, t.posterTime);
-      return { id: t.id, data: c.toDataURL('image/jpeg', 0.86) };
-    });
+      return { id, data: c.toDataURL('image/jpeg', 0.86) };
+    };
+    // <id>.jpg is the first (default) size; templates with several sizes also
+    // get <id>--<size>.jpg for each. Video templates show their placeholder
+    // footage, since no customer clip exists yet.
+    return TEMPLATES.flatMap((t) => [shot(t, t.id), ...(t.sizes ?? []).map((z) => shot(sized(t, z.key), `${t.id}--${z.key}`))]);
   }, WIDTH);
   mkdirSync(OUT, { recursive: true });
   for (const { id, data } of thumbs) {

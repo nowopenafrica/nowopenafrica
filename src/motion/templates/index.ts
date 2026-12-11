@@ -17,6 +17,12 @@ import { followOutro } from './followOutro.ts';
 import { weddingInvitation } from './weddingInvitation.ts';
 import { propertyListing } from './propertyListing.ts';
 import { productSpotlight } from './productSpotlight.ts';
+import { videoPromoAd } from './videoPromoAd.ts';
+import { captionedVideo } from './captionedVideo.ts';
+import { videoTestimonial } from './videoTestimonial.ts';
+import { eventHighlights } from './eventHighlights.ts';
+import { deviceDemo } from './deviceDemo.ts';
+import { newsUpdate } from './newsUpdate.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -34,6 +40,13 @@ export const TEMPLATES: MotionTemplate[] = [
   menuBoard,
   logoSting,
   lowerThird,
+  // Video templates: built around the customer's own clip, four sizes each.
+  videoPromoAd,
+  captionedVideo,
+  videoTestimonial,
+  eventHighlights,
+  deviceDemo,
+  newsUpdate,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

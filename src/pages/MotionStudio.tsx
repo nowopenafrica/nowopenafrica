@@ -1,17 +1,21 @@
 // Template Studio: browse the motion template bank, customise a template in
 // the browser and export it as a video or a still image. Nothing is uploaded:
-// images stay on the customer's device and export happens in their browser.
+// photos and video clips stay on the customer's device and export happens in
+// their browser. Video templates come in several sizes, each with its own
+// layout, and offer a choice of lengths.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Clapperboard, Download, Image as ImageIcon, Pause, Play, RotateCcw, Send, X } from 'lucide-react';
 import { TEMPLATES, templateById } from '../motion/templates/index.ts';
-import type { MotionTemplate } from '../motion/engine.ts';
-import { drawFrame, loadImage, recordVideo, saveBlob, stillImage, videoFormat, type Images } from '../motion/player.ts';
+import { type MotionTemplate, type Shape, durationOf, shapeOf, sized, sizesOf } from '../motion/engine.ts';
+import { drawFrame, loadImage, loadVideo, pauseClips, recordVideo, saveBlob, stillImage, syncClips, videoFormat, type Images } from '../motion/player.ts';
 import { catalogue } from '../data/motion/catalogue.ts';
 import { SPEC_PRESETS } from '../data/motion/dimensions.ts';
 
-const ORIENT = (t: MotionTemplate) => (t.height > t.width ? (t.height / t.width > 1.5 ? 'Vertical 9:16' : 'Portrait 4:5') : t.height === t.width ? 'Square 1:1' : 'Landscape 16:9');
+const SHAPE_LABEL: Record<Shape, string> = { vertical: 'Vertical 9:16', portrait: 'Portrait 4:5', square: 'Square 1:1', landscape: 'Landscape 16:9' };
+const SHAPE_ORDER: Shape[] = ['vertical', 'portrait', 'square', 'landscape'];
+const isVideoTemplate = (t: MotionTemplate) => t.fields.some((f) => f.type === 'video');
 
 export default function MotionStudio() {
   const { id } = useParams();
@@ -33,9 +37,15 @@ export default function MotionStudio() {
 function Gallery() {
   const [params] = useSearchParams();
   const forId = params.get('for');
-  const [shape, setShape] = useState('All');
-  const shapes = ['All', ...new Set(TEMPLATES.map(ORIENT))];
-  const list = TEMPLATES.filter((t) => (shape === 'All' || ORIENT(t) === shape) && (!forId || t.deliverableId === forId || t.alsoFits.includes(forId)));
+  const [shape, setShape] = useState<Shape | 'All'>('All');
+  const [kind, setKind] = useState<'All' | 'Animated' | 'Your video'>('All');
+  const shapes = SHAPE_ORDER.filter((s) => TEMPLATES.some((t) => sizesOf(t).some((z) => z.key === s)));
+  const list = TEMPLATES.filter(
+    (t) =>
+      (shape === 'All' || sizesOf(t).some((z) => z.key === shape)) &&
+      (kind === 'All' || (kind === 'Your video') === isVideoTemplate(t)) &&
+      (!forId || t.deliverableId === forId || t.alsoFits.includes(forId)),
+  );
   const forName = forId ? catalogue().deliverables.find((d) => d.id === forId)?.name : null;
 
   return (
@@ -47,23 +57,30 @@ function Gallery() {
           <h1 className="text-3xl font-bold text-gray-900">Motion templates</h1>
         </div>
         <p className="text-gray-600 mb-6 max-w-2xl">
-          Pick a template, type your words, add your photo or logo and download the video. Everything happens in your browser.
+          Pick a template, type your words, add your photo, logo or video clip and download the result. Video templates come in vertical, portrait, square and landscape, each laid out for that size. Everything happens in your browser.
         </p>
         {forName && (
           <p className="mb-4 text-sm text-gray-700">
             Showing templates for <span className="font-medium">{forName}</span>. <Link to="/motion/templates" className="text-purple-700 underline">Show all</Link>
           </p>
         )}
+        <div className="flex flex-wrap gap-2 mb-3">
+          {(['All', 'Your video', 'Animated'] as const).map((k) => (
+            <button key={k} onClick={() => setKind(k)} className={`px-3 py-1.5 rounded-full text-sm ${kind === k ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
+              {k === 'All' ? 'All templates' : k === 'Your video' ? 'Uses your video' : 'Animated only'}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-2 mb-6">
-          {shapes.map((s) => (
-            <button key={s} onClick={() => setShape(s)} className={`px-3 py-1.5 rounded-full text-sm ${shape === s ? 'bg-purple-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>{s}</button>
+          {(['All', ...shapes] as const).map((s) => (
+            <button key={s} onClick={() => setShape(s)} className={`px-3 py-1.5 rounded-full text-sm ${shape === s ? 'bg-purple-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>{s === 'All' ? 'Any size' : SHAPE_LABEL[s]}</button>
           ))}
         </div>
         {list.length === 0 ? (
           <p className="text-gray-600">No template for this format yet. <Link to="/motion" className="text-purple-700 underline">Send us a brief instead.</Link></p>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {list.map((t) => <Card key={t.id} tpl={t} />)}
+            {list.map((t) => <Card key={t.id} tpl={t} size={shape === 'All' ? null : shape} />)}
           </div>
         )}
       </div>
@@ -71,9 +88,12 @@ function Gallery() {
   );
 }
 
-function Card({ tpl }: { tpl: MotionTemplate }) {
+function Card({ tpl: base, size }: { tpl: MotionTemplate; size: Shape | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [hover, setHover] = useState(false);
+  const tpl = useMemo(() => sized(base, size), [base, size]);
+  const d = durationOf(tpl, {});
+  const sizes = sizesOf(base);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -84,16 +104,16 @@ function Card({ tpl }: { tpl: MotionTemplate }) {
     let raf = 0;
     const start = performance.now();
     const loop = (now: number) => {
-      drawFrame(c, tpl, {}, {}, ((now - start) / 1000) % tpl.duration);
+      drawFrame(c, tpl, {}, {}, ((now - start) / 1000) % d);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [hover, tpl]);
+  }, [hover, tpl, d]);
   const scale = 360 / Math.max(tpl.width, tpl.height);
   return (
     <Link
-      to={`/motion/templates/${tpl.id}`}
+      to={`/motion/templates/${tpl.id}${size ? `?size=${size}` : ''}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
@@ -105,7 +125,11 @@ function Card({ tpl }: { tpl: MotionTemplate }) {
       </div>
       <div className="p-3">
         <p className="font-medium text-gray-900 text-sm">{tpl.name}</p>
-        <p className="text-xs text-gray-500">{ORIENT(tpl)} · {tpl.duration}s{tpl.loop ? ' · loops' : ''}</p>
+        <p className="text-xs text-gray-500">
+          {sizes.length > 1 ? `${sizes.length} sizes` : SHAPE_LABEL[shapeOf(tpl.width, tpl.height)]} · {tpl.durations ? `${tpl.durations[0]}–${tpl.durations[tpl.durations.length - 1]}s` : `${d}s`}
+          {tpl.loop ? ' · loops' : ''}
+          {isVideoTemplate(tpl) ? ' · your video' : ''}
+        </p>
       </div>
     </Link>
   );
@@ -119,6 +143,16 @@ const storeKey = (id: string) => `nowopen.motion.${id}`;
 
 function Editor({ tpl }: { tpl: MotionTemplate }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [params, setParams] = useSearchParams();
+  const sizes = sizesOf(tpl);
+  const sizeKey = sizes.find((z) => z.key === params.get('size'))?.key ?? sizes[0].key;
+  const view = useMemo(() => sized(tpl, sizeKey), [tpl, sizeKey]);
+  const chooseSize = (k: Shape) =>
+    setParams((p) => {
+      const n = new URLSearchParams(p);
+      n.set('size', k);
+      return n;
+    }, { replace: true });
   const [values, setValues] = useState<Record<string, string>>(() => {
     try {
       return JSON.parse(localStorage.getItem(storeKey(tpl.id)) || '{}');
@@ -133,10 +167,14 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
   const [exporting, setExporting] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const clock = useRef({ start: performance.now(), offset: 0 });
-  const format = useMemo(() => videoFormat(), []);
+  const d = durationOf(tpl, values);
+  const hasClip = Object.values(images).some((m) => m instanceof HTMLVideoElement);
+  const withSound = hasClip && (values.sound ?? tpl.fields.find((f) => f.key === 'sound')?.default) !== 'Silent';
+  const format = useMemo(() => videoFormat(withSound), [withSound]);
+  const soundInExport = withSound && !!format?.audio;
 
   const cat = useMemo(() => catalogue(), []);
-  const spec = SPEC_PRESETS.find((s) => s.id === tpl.specId);
+  const spec = SPEC_PRESETS.find((s) => s.id === view.specId);
   const fits = [tpl.deliverableId, ...tpl.alsoFits].map((id) => cat.deliverables.find((d) => d.id === id)).filter(Boolean);
 
   // Remember typed values (not images) per template on this device.
@@ -144,23 +182,48 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
     localStorage.setItem(storeKey(tpl.id), JSON.stringify(values));
   }, [tpl.id, values]);
 
-  // Load chosen images.
+  // Load chosen images and video clips (each file is read once).
+  const loaded = useRef<Record<string, { url: string; media: Promise<CanvasImageSource | null> }>>({});
   useEffect(() => {
     let live = true;
-    Promise.all(Object.entries(imageUrls).map(async ([k, url]) => [k, url ? await loadImage(url).catch(() => null) : null] as const)).then((pairs) => {
+    Promise.all(
+      Object.entries(imageUrls).map(async ([k, url]) => {
+        if (!url) return [k, null] as const;
+        if (loaded.current[k]?.url !== url) {
+          const isVideo = tpl.fields.find((f) => f.key === k)?.type === 'video';
+          const media = (isVideo ? loadVideo(url) : loadImage(url)).catch((e: Error) => {
+            toast.error(e.message);
+            return null;
+          });
+          loaded.current[k] = { url, media };
+        }
+        return [k, await loaded.current[k].media] as const;
+      }),
+    ).then((pairs) => {
       if (live) setImages(Object.fromEntries(pairs));
     });
     return () => {
       live = false;
     };
-  }, [imageUrls]);
+  }, [imageUrls, tpl.fields]);
+  // Stop clips when leaving the page.
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+  useEffect(() => () => pauseClips(imagesRef.current), []);
   useEffect(() => () => Object.values(imageUrls).forEach((u) => u && URL.revokeObjectURL(u)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Paused: redraw whenever the scrubber or the content changes.
+  // Paused: redraw whenever the scrubber or the content changes. Clips are
+  // seeked to the moment and redrawn once the seek lands.
   useEffect(() => {
     const c = canvasRef.current;
-    if (c && !playing) drawFrame(c, tpl, values, images, time);
-  }, [playing, time, tpl, values, images]);
+    if (!c || playing) return;
+    const draw = () => drawFrame(c, view, values, images, time);
+    syncClips(view, values, images, time, false);
+    draw();
+    const clips = Object.values(images).filter((m): m is HTMLVideoElement => m instanceof HTMLVideoElement);
+    clips.forEach((v) => v.addEventListener('seeked', draw));
+    return () => clips.forEach((v) => v.removeEventListener('seeked', draw));
+  }, [playing, time, view, values, images]);
 
   // Playing: animation loop.
   useEffect(() => {
@@ -170,22 +233,30 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
     let raf = 0;
     const loop = (now: number) => {
       let t = clock.current.offset + (now - clock.current.start) / 1000;
-      if (t > tpl.duration + (tpl.loop ? 0 : 1.2)) {
+      if (t > d + (tpl.loop ? 0 : 1.2)) {
         clock.current = { start: now, offset: 0 };
         t = 0;
       }
-      drawFrame(c, tpl, values, images, Math.min(t, tpl.duration));
-      setTime(Math.min(t, tpl.duration));
+      syncClips(view, values, images, Math.min(t, d), true);
+      drawFrame(c, view, values, images, Math.min(t, d));
+      setTime(Math.min(t, d));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      pauseClips(images);
+    };
     // `time` is only read when (re)starting playback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, tpl, values, images]);
+  }, [playing, view, values, images, d]);
 
   const set = (k: string, v: string) => setValues((s) => ({ ...s, [k]: v }));
   const setImage = (k: string, file: File | null) => {
+    if (file && file.size > 500e6) {
+      toast.error('That file is over 500 MB. Trim or compress the clip first.');
+      return;
+    }
     setImageUrls((s) => {
       if (s[k]) URL.revokeObjectURL(s[k]);
       return { ...s, [k]: file ? URL.createObjectURL(file) : '' };
@@ -195,14 +266,14 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
     setValues({});
     Object.keys(imageUrls).forEach((k) => setImage(k, null));
   };
-  const fileBase = `${tpl.id}-${new Date().toISOString().slice(0, 10)}`;
+  const fileBase = `${tpl.id}${sizes.length > 1 ? `-${sizeKey}` : ''}-${new Date().toISOString().slice(0, 10)}`;
 
   const exportVideo = async () => {
     setExporting(0);
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
-      const { blob, format: f } = await recordVideo(tpl, values, images, setExporting, ctrl.signal);
+      const { blob, format: f } = await recordVideo(view, values, images, setExporting, ctrl.signal);
       saveBlob(blob, `${fileBase}.${f.ext}`);
       toast.success(`Video saved (${f.label}, ${(blob.size / 1e6).toFixed(1)} MB)`);
     } catch (e) {
@@ -215,20 +286,37 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
 
   const exportStill = async () => {
     try {
-      saveBlob(await stillImage(tpl, values, images, playing ? tpl.posterTime : time), `${fileBase}.png`);
+      saveBlob(await stillImage(view, values, images, playing ? Math.min(tpl.posterTime, d) : time), `${fileBase}.png`);
     } catch (e) {
       toast.error((e as Error).message);
     }
   };
 
-  const vertical = tpl.height >= tpl.width;
+  const vertical = view.height >= view.width;
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/motion/templates" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-4"><ArrowLeft size={14} /> All templates</Link>
         <h1 className="text-2xl font-bold text-gray-900">{tpl.name}</h1>
-        <p className="text-gray-600 mb-6 max-w-3xl">{tpl.description}</p>
+        <p className="text-gray-600 mb-4 max-w-3xl">{tpl.description}</p>
+        {sizes.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Size">
+            <span className="text-sm text-gray-700 mr-1">Size:</span>
+            {sizes.map((z) => (
+              <button
+                key={z.key}
+                onClick={() => chooseSize(z.key)}
+                aria-pressed={z.key === sizeKey}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm border ${z.key === sizeKey ? 'bg-purple-600 border-purple-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+              >
+                <span className={`inline-block border-2 rounded-sm ${z.key === sizeKey ? 'border-white' : 'border-gray-500'}`} style={{ width: (z.width / Math.max(z.width, z.height)) * 16, height: (z.height / Math.max(z.width, z.height)) * 16 }} />
+                {SHAPE_LABEL[z.key]}
+              </button>
+            ))}
+          </div>
+        )}
+        {sizes.length === 1 && <div className="mb-2" />}
 
         <div className={`grid gap-6 ${vertical ? 'lg:grid-cols-[minmax(0,420px)_1fr]' : 'lg:grid-cols-[minmax(0,1.4fr)_1fr]'}`}>
           {/* Preview (stays in view on desktop while the form scrolls) */}
@@ -236,8 +324,8 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
             <div className="bg-gray-900 rounded-xl p-3 flex items-center justify-center">
               <canvas
                 ref={canvasRef}
-                width={Math.round(tpl.width / 2)}
-                height={Math.round(tpl.height / 2)}
+                width={Math.round(view.width / 2)}
+                height={Math.round(view.height / 2)}
                 className="max-w-full h-auto rounded"
                 style={{ maxHeight: '70vh' }}
                 aria-label={`${tpl.name} preview`}
@@ -250,7 +338,7 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
               <input
                 type="range"
                 min={0}
-                max={tpl.duration}
+                max={d}
                 step={0.01}
                 value={time}
                 onChange={(e) => {
@@ -260,7 +348,7 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
                 className="flex-1 accent-purple-600"
                 aria-label="Timeline"
               />
-              <span className="text-xs text-gray-600 tabular-nums w-20 text-right">{time.toFixed(1)} / {tpl.duration}s</span>
+              <span className="text-xs text-gray-600 tabular-nums w-20 text-right">{time.toFixed(1)} / {d}s</span>
             </div>
 
             <div className="bg-white rounded-xl shadow p-4 mt-4 space-y-3">
@@ -285,9 +373,10 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
                 </div>
               )}
               <p className="text-xs text-gray-500">
-                {tpl.width}×{tpl.height} px · {tpl.fps} fps · {tpl.duration} s{tpl.loop ? ' · loops' : ''} · silent.{' '}
+                {view.width}×{view.height} px · {tpl.fps} fps · {d} s{tpl.loop ? ' · loops' : ''} · {soundInExport ? 'with the clip’s sound' : 'silent'}.{' '}
+                {withSound && format && !format.audio && 'This browser cannot record sound, so the video will be silent. '}
                 {format
-                  ? `This browser records ${format.label}. Export takes about ${tpl.duration} seconds.`
+                  ? `This browser records ${format.label}. Export takes about ${d} seconds.`
                   : 'This browser cannot record video; you can still save a still image.'}
                 {format?.ext === 'webm' && ' Instagram, TikTok and WhatsApp may not accept WebM uploads — use Chrome, Edge or Safari for MP4.'}
               </p>
@@ -305,6 +394,14 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
               <h2 className="font-semibold text-gray-900">Your content</h2>
               <button onClick={reset} className="text-xs text-gray-600 inline-flex items-center gap-1 hover:text-gray-900"><RotateCcw size={12} /> Reset</button>
             </div>
+            {tpl.durations && (
+              <div>
+                <label htmlFor="f-__duration" className="block text-sm font-medium text-gray-700 mb-1">Length</label>
+                <select id="f-__duration" value={d} onChange={(e) => { set('__duration', e.target.value); setTime(0); }} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                  {tpl.durations.map((x) => <option key={x} value={x}>{x} seconds</option>)}
+                </select>
+              </div>
+            )}
             {tpl.fields.map((f) => {
               const val = values[f.key] ?? f.default ?? '';
               const id = `f-${f.key}`;
@@ -334,11 +431,17 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
                       {imageUrls[f.key] && <button onClick={() => setImage(f.key, null)} className="text-xs text-gray-600 underline">Remove</button>}
                     </div>
                   )}
+                  {f.type === 'video' && (
+                    <div className="flex items-center gap-2">
+                      <input id={id} type="file" accept="video/mp4,video/webm,video/quicktime,video/*" onChange={(e) => setImage(f.key, e.target.files?.[0] ?? null)} className="text-sm text-gray-700 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-gray-100 file:text-gray-700" />
+                      {imageUrls[f.key] && <button onClick={() => setImage(f.key, null)} className="text-xs text-gray-600 underline">Remove</button>}
+                    </div>
+                  )}
                   {f.help && <p className="text-xs text-gray-500 mt-1">{f.help}</p>}
                 </div>
               );
             })}
-            <p className="text-xs text-gray-500">Your photos stay on this device. Text you type is remembered in this browser.</p>
+            <p className="text-xs text-gray-500">Your photos and clips stay on this device. Text you type is remembered in this browser. The preview is muted; the clip’s sound goes into the download unless you choose Silent.</p>
 
             <div className="border-t pt-4">
               <p className="text-sm font-medium text-gray-900 mb-1">Works for</p>
