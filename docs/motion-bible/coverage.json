@@ -8,8 +8,8 @@
   "productionAssets": 52,
   "addedBeyondBrief": 29,
   "specPresets": 48,
-  "outputFormats": 12,
-  "outputFormatsSupportedNow": 0,
+  "outputFormats": 13,
+  "outputFormatsSupportedNow": 3,
   "requestForms": 30,
   "formFields": 55,
   "styles": 30,
@@ -29,7 +29,8 @@
   "deliverablesWithAnySynonyms": 412,
   "deliverablesWithDescription": 0,
   "deliverablesWithAiExample": 32,
-  "templatesMapped": 0,
+  "templatesMapped": 10,
+  "deliverablesWithTemplate": 34,
   "templatesPublished": 0
  },
  "byMode": {

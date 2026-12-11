@@ -9,8 +9,8 @@
   "productionAssets": 52,
   "addedBeyondBrief": 29,
   "specPresets": 48,
-  "outputFormats": 12,
-  "outputFormatsSupportedNow": 0,
+  "outputFormats": 13,
+  "outputFormatsSupportedNow": 3,
   "requestForms": 30,
   "formFields": 55,
   "styles": 30,
@@ -30,7 +30,8 @@
   "deliverablesWithAnySynonyms": 412,
   "deliverablesWithDescription": 0,
   "deliverablesWithAiExample": 32,
-  "templatesMapped": 0,
+  "templatesMapped": 10,
+  "deliverablesWithTemplate": 34,
   "templatesPublished": 0
  },
  "families": [
@@ -34755,8 +34756,8 @@
    "id": "mp4",
    "name": "MP4 (H.264)",
    "kind": "video",
-   "supportedNow": false,
-   "notes": "Universal delivery for social, web and most digital screens."
+   "supportedNow": true,
+   "notes": "Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); silent, real-time export."
   },
   {
    "id": "mov",
@@ -34776,8 +34777,15 @@
    "id": "webm",
    "name": "WebM (VP9)",
    "kind": "video",
-   "supportedNow": false,
-   "notes": "Lightweight web backgrounds and hero loops; supports alpha."
+   "supportedNow": true,
+   "notes": "Lightweight web backgrounds and hero loops. Template Studio falls back to WebM where the browser cannot record MP4 (e.g. Firefox). Transparent (alpha) export is not supported yet."
+  },
+  {
+   "id": "png-still",
+   "name": "PNG still",
+   "kind": "image",
+   "supportedNow": true,
+   "notes": "A single frame from a template, exported in the browser from Template Studio."
   },
   {
    "id": "gif",

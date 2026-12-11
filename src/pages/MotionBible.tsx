@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Clapperboard, Search, Sparkles, ChevronDown, ChevronRight, Info, Send } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -7,9 +7,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { catalogue, type DeliverableRec } from '../data/motion/catalogue.ts';
 import { FORM_FIELDS, REQUEST_FORMS, SPEC_PRESETS, type FormField } from '../data/motion/dimensions.ts';
 import { classifyMotionRequest, normalise, type Classification } from '../lib/motionClassifier.ts';
+import { TEMPLATES, templatesFor } from '../motion/templates/index.ts';
 
 const MODE_LABEL: Record<DeliverableRec['mode'], string> = {
-  // No templates are published yet, so this names the intended route, not a product.
+  // Shown when no template in the bank fits yet; see modeLabel().
   template: 'Template-ready format (made to your brief for now)',
   commissioned: 'Professional production',
   pre_rendered: 'Pre-rendered (3D / specialist)',
@@ -29,7 +30,8 @@ export default function MotionBible() {
   const { user } = useAuth();
   const [request, setRequest] = useState('');
   const [result, setResult] = useState<Classification | null>(null);
-  const [chosen, setChosen] = useState<DeliverableRec | null>(null);
+  const [params] = useSearchParams();
+  const [chosen, setChosen] = useState<DeliverableRec | null>(() => cat.deliverables.find((d) => d.id === params.get('d')) ?? null);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [showOptional, setShowOptional] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -51,6 +53,7 @@ export default function MotionBible() {
   };
 
   const form = chosen ? REQUEST_FORMS.find((f) => f.id === chosen.form) : null;
+  const chosenTemplates = chosen ? templatesFor(chosen.id) : [];
   const packageParts = chosen
     ? cat.packageLinks.filter((l) => l.packageId === chosen.id).map((l) => cat.deliverables.find((d) => d.id === l.componentId)!.name)
     : [];
@@ -97,9 +100,12 @@ export default function MotionBible() {
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Motion &amp; animation</h1>
         </div>
-        <p className="text-gray-600 mb-8 max-w-2xl">
+        <p className="text-gray-600 mb-3 max-w-2xl">
           Tell us what you need in your own words. We'll work out the right format, where it will run and what we need from you.
         </p>
+        <Link to="/motion/templates" className="inline-flex items-center gap-2 mb-8 text-sm font-medium text-purple-700 hover:underline">
+          <Sparkles size={14} /> Or start from one of {TEMPLATES.length} ready-to-edit templates →
+        </Link>
 
         {/* Ask */}
         <div className="bg-white rounded-xl shadow p-6 mb-8">
@@ -177,7 +183,7 @@ export default function MotionBible() {
             <p className="text-sm text-gray-500">{chosen.path.slice(0, -1).join(' → ')}</p>
             <h2 className="text-2xl font-bold text-gray-900 mb-1">{chosen.name}</h2>
             <p className="text-sm text-gray-600 mb-4">
-              {MODE_LABEL[chosen.mode]}{chosen.durationSec ? ` · exactly ${chosen.durationSec} seconds` : ''}{chosen.note ? ` · ${chosen.note}` : ''}
+              {chosenTemplates.length ? 'Editable template available' : MODE_LABEL[chosen.mode]}{chosen.durationSec ? ` · exactly ${chosen.durationSec} seconds` : ''}{chosen.note ? ` · ${chosen.note}` : ''}
             </p>
             {chosen.specs.length > 0 && (
               <div className="mb-6 rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
@@ -191,6 +197,19 @@ export default function MotionBible() {
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+            {chosenTemplates.length > 0 && (
+              <div className="mb-6 rounded-lg border border-purple-200 bg-purple-50 p-4">
+                <p className="text-sm font-medium text-gray-900 mb-2">Make it yourself now</p>
+                <div className="flex flex-wrap gap-2">
+                  {chosenTemplates.map((t) => (
+                    <Link key={t.id} to={`/motion/templates/${t.id}`} className="px-3 py-1.5 bg-white border border-purple-300 rounded-lg text-sm text-purple-800 hover:bg-purple-100">
+                      {t.name} · {t.duration}s
+                    </Link>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-600 mt-2">Edit the words, colours and photo in your browser and download the video. Or fill in the brief below and our team will make it.</p>
               </div>
             )}
             {packageParts.length > 0 && <p className="text-sm text-gray-700 mb-6">Includes: {packageParts.join(', ')}.</p>}

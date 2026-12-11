@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { MOTION_TEMPLATES } from "./motionTemplates.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,7 +42,7 @@ Use the search_platform tool whenever someone asks about specific businesses, pl
 
 - **Motion** (/motion) — the Motion Graphics Bible: a classified catalogue of animated deliverables (social stories and reels, video ads, animated billboards and DOOH screens, broadcast graphics, event visuals, explainers, celebrations and more). People describe what they need there and get a brief form.
 
-Use the find_motion_deliverable tool when someone asks for animated or video content (a flyer video, a reel, an animated billboard, a logo sting, a church event promo…). Only name deliverables the tool returns — never invent categories, templates or prices. NowOpen has no published motion templates or video export yet, so describe matches as things that can be briefed and commissioned through [Motion](/motion), not as ready-made templates. If the request could be a static print or design (a billboard, poster or flyer with no word about animation or video), ask one short question: animated or static? Static design goes to [Create](/media). Screen and outdoor specs depend on the media owner, so say they are confirmed per job.
+Use the find_motion_deliverable tool when someone asks for animated or video content (a flyer video, a reel, an animated billboard, a logo sting, a church event promo…). Only name deliverables and templates the tool returns — never invent categories, templates or prices. When a match has a template, link it (e.g. [Grand Opening Story](/motion/templates/opening-day-story)): people edit the words, colours and photo in their browser and download a silent video (MP4 in Chrome/Edge/Safari, WebM in Firefox). Otherwise, they can brief it and have it made through [Motion](/motion). All templates are listed at [Motion templates](/motion/templates). If the request could be a static print or design (a billboard, poster or flyer with no word about animation or video), ask one short question: animated or static? Static design goes to [Create](/media). Screen and outdoor specs depend on the media owner, so say they are confirmed per job.
 
 Reply in short, friendly markdown: **bold** sparingly, a bullet list when there are multiple results, and markdown links like [Business Name](/username) or [View placement](/adverts/id) so people can click straight through. Keep answers brief — this is a chat widget, not an essay. If someone asks something unrelated to NowOpen Africa, answer briefly and steer back to how the platform can help.`;
 
@@ -119,10 +120,6 @@ async function runMotionTool(input: { query?: string }) {
     .limit(80);
   if (error) return { error: "The motion catalogue is not available right now." };
 
-  // Real count of published templates (RLS shows the public only published ones).
-  const { count: published } = await supabase
-    .from("motion_templates")
-    .select("id", { count: "exact", head: true });
 
   const scored = (data || [])
     .map((d: any) => {
@@ -139,12 +136,16 @@ async function runMotionTool(input: { query?: string }) {
       delivery_mode: d.delivery_mode,
       duration_seconds: d.duration_sec,
       static_alternatives: d.related_static,
+      templates: MOTION_TEMPLATES.filter((t) => t.deliverables.includes(d.id)).map((t) => ({
+        name: t.name,
+        link: `/motion/templates/${t.id}`,
+        seconds: t.duration,
+        size: t.size,
+      })),
     })),
     brief_link: "/motion",
-    published_templates: published ?? 0,
-    note: published
-      ? "Matches are catalogue entries; brief them at /motion."
-      : "Matches are catalogue entries to brief at /motion; no templates are published yet.",
+    all_templates_link: "/motion/templates",
+    note: "Entries with templates can be made now in the browser; the rest are briefed at /motion.",
   };
 }
 

@@ -46,7 +46,7 @@ export interface SpecPreset {
 export interface OutputFormat {
   id: string;
   name: string;
-  kind: 'video' | 'animation' | 'web' | 'image-sequence' | 'audio' | 'project';
+  kind: 'video' | 'animation' | 'web' | 'image-sequence' | 'image' | 'audio' | 'project';
   /** True only when NowOpen Create can actually render/export it today. */
   supportedNow: boolean;
   notes: string;
@@ -75,10 +75,11 @@ export interface RequestForm {
 // ---------------------------------------------------------------------------
 
 export const OUTPUT_FORMATS: OutputFormat[] = [
-  { id: 'mp4', name: 'MP4 (H.264)', kind: 'video', supportedNow: false, notes: 'Universal delivery for social, web and most digital screens.' },
+  { id: 'mp4', name: 'MP4 (H.264)', kind: 'video', supportedNow: true, notes: 'Universal delivery for social, web and most digital screens. Template Studio (/motion/templates) records MP4 in the browser where the browser can (recent Chrome, Edge, Safari); silent, real-time export.' },
   { id: 'mov', name: 'MOV (ProRes)', kind: 'video', supportedNow: false, notes: 'Mezzanine master for broadcast and post-production.' },
   { id: 'mov-alpha', name: 'MOV with alpha (ProRes 4444)', kind: 'video', supportedNow: false, notes: 'Lower thirds, overlays and graphics keyed over other footage.' },
-  { id: 'webm', name: 'WebM (VP9)', kind: 'video', supportedNow: false, notes: 'Lightweight web backgrounds and hero loops; supports alpha.' },
+  { id: 'webm', name: 'WebM (VP9)', kind: 'video', supportedNow: true, notes: 'Lightweight web backgrounds and hero loops. Template Studio falls back to WebM where the browser cannot record MP4 (e.g. Firefox). Transparent (alpha) export is not supported yet.' },
+  { id: 'png-still', name: 'PNG still', kind: 'image', supportedNow: true, notes: 'A single frame from a template, exported in the browser from Template Studio.' },
   { id: 'gif', name: 'GIF', kind: 'animation', supportedNow: false, notes: 'Email, signatures and legacy ad servers. Limited colours.' },
   { id: 'webp', name: 'Animated WebP', kind: 'animation', supportedNow: false, notes: 'Smaller than GIF; stickers and web.' },
   { id: 'lottie', name: 'Lottie JSON', kind: 'web', supportedNow: false, notes: 'Vector UI animation for apps and websites.' },

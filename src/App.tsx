@@ -23,6 +23,7 @@ import ChatBot from './components/ChatBot';
 
 // Loaded on demand: it carries the whole Motion Graphics Bible.
 const MotionBible = lazy(() => import('./pages/MotionBible'));
+const MotionStudio = lazy(() => import('./pages/MotionStudio'));
 import './index.css';
 
 function App() {
@@ -46,6 +47,16 @@ function App() {
           <Route path="/motion" element={
             <Suspense fallback={<p className="p-8 text-center text-gray-600">Loading…</p>}>
               <MotionBible />
+            </Suspense>
+          } />
+          <Route path="/motion/templates" element={
+            <Suspense fallback={<p className="p-8 text-center text-gray-600">Loading…</p>}>
+              <MotionStudio />
+            </Suspense>
+          } />
+          <Route path="/motion/templates/:id" element={
+            <Suspense fallback={<p className="p-8 text-center text-gray-600">Loading…</p>}>
+              <MotionStudio />
             </Suspense>
           } />
           <Route path="/login" element={<Login />} />
