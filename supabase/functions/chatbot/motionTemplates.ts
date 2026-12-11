@@ -25,6 +25,40 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; siz
     ]
   },
   {
+    "id": "product-spotlight",
+    "name": "Product Spotlight",
+    "duration": 10,
+    "size": "1080x1350",
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-feature-animation",
+      "product.product-advertising.product-launch-video",
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "social.facebook.animated-facebook-product-promotion"
+    ]
+  },
+  {
+    "id": "vertical-channel-intro",
+    "name": "Short-Video Intro",
+    "duration": 5,
+    "size": "1080x1920",
+    "deliverables": [
+      "social.tiktok.tiktok-intro",
+      "social.youtube.youtube-shorts-intro",
+      "social.instagram.reels.reels-intro"
+    ]
+  },
+  {
+    "id": "vertical-follow-outro",
+    "name": "Follow Outro",
+    "duration": 6,
+    "size": "1080x1920",
+    "deliverables": [
+      "social.tiktok.tiktok-outro",
+      "social.youtube.youtube-shorts-outro"
+    ]
+  },
+  {
     "id": "event-countdown-story",
     "name": "Event Countdown Story",
     "duration": 9,
@@ -55,6 +89,27 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; siz
     "deliverables": [
       "social.animated-flyers-and-posters.animated-birthday-flyer",
       "events.entertainment-and-celebrations.birthday-animation"
+    ]
+  },
+  {
+    "id": "wedding-invitation",
+    "name": "Wedding Invitation",
+    "duration": 12,
+    "size": "1080x1920",
+    "deliverables": [
+      "events.entertainment-and-celebrations.wedding-invitation-animation",
+      "events.entertainment-and-celebrations.traditional-wedding-invitation-animation"
+    ]
+  },
+  {
+    "id": "property-listing-reel",
+    "name": "Property Listing Reel",
+    "duration": 15,
+    "size": "1080x1920",
+    "deliverables": [
+      "property.property-marketing.property-listing-video",
+      "property.property-marketing.property-promotional-video",
+      "property.property-marketing.real-estate-advertisement"
     ]
   },
   {

@@ -12,13 +12,23 @@ import { logoSting } from './logoSting.ts';
 import { birthday } from './birthday.ts';
 import { menuBoard } from './menuBoard.ts';
 import { quotePost } from './quotePost.ts';
+import { channelIntro } from './channelIntro.ts';
+import { followOutro } from './followOutro.ts';
+import { weddingInvitation } from './weddingInvitation.ts';
+import { propertyListing } from './propertyListing.ts';
+import { productSpotlight } from './productSpotlight.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
   flashSale,
+  productSpotlight,
+  channelIntro,
+  followOutro,
   eventCountdown,
   churchService,
   birthday,
+  weddingInvitation,
+  propertyListing,
   quotePost,
   digitalBillboard,
   menuBoard,

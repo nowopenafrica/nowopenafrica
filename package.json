@@ -8,7 +8,11 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "motion:build": "node scripts/motion/build.mjs",
+    "motion:check": "node scripts/motion/build.mjs --check",
+    "motion:test": "node scripts/motion/test-classifier.mjs",
+    "motion:thumbs": "node scripts/motion/render-thumbs.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

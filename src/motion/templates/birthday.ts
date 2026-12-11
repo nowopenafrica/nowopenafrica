@@ -74,7 +74,7 @@ export const birthday: MotionTemplate = {
     else {
       ctx.fillStyle = bg;
       ctx.fillRect(-pr, -pr, pr * 2, pr * 2);
-      text(ctx, v.age || '🎉', 0, 10, { size: fitSize(ctx, v.age || '00', 380, 260, 900), weight: 900, color: accent });
+      text(ctx, v.age || '★', 0, 10, { size: fitSize(ctx, v.age || '00', 380, 260, 900), weight: 900, color: accent });
     }
     ctx.restore();
     ctx.restore();

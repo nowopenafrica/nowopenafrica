@@ -11,7 +11,7 @@
 //   docs/motion-bible/COVERAGE.md + coverage.json                 (real counts and gaps)
 //   docs/motion-bible/motion-taxonomy.json                        (full export)
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCatalogue } from '../../src/data/motion/catalogue.ts';
@@ -114,6 +114,7 @@ for (const t of TEMPLATES) {
     if (primary && !primary.specs.includes(t.specId)) warnings.push(`Template ${t.id}: spec ${t.specId} is not one of ${t.deliverableId}'s usual specs`);
   }
   if (t.posterTime > t.duration) errors.push(`Template ${t.id}: poster time after the end`);
+  if (!existsSync(join(ROOT, `public/motion/thumbs/${t.id}.jpg`))) warnings.push(`Template ${t.id}: no thumbnail; run node scripts/motion/render-thumbs.mjs`);
   dupes(t.fields, (f) => f.key, `field in template ${t.id}`);
   for (const f of t.fields) if (!['image'].includes(f.type) && f.default === undefined) errors.push(`Template ${t.id}: field ${f.key} has no default`);
 }
@@ -189,13 +190,16 @@ const sql = [
     cat.packageLinks.map((l) => [q(l.packageId), q(l.componentId), q(l.sort)])),
   `DELETE FROM motion_search_synonyms WHERE source = 'seed';\n`,
   upsert('motion_search_synonyms', ['group_id', 'term', 'source'], TERM_SYNONYMS.flatMap((g, gi) => g.map((t) => [q(gi + 1), q(t), `'seed'`])), ['group_id', 'term']),
-  // Templates: metadata is refreshed from code; status, score, previews and
+  // Templates: metadata is refreshed from code; status, quality score and
   // pricing are admin decisions and are never overwritten after the first insert.
   upsert('motion_templates',
-    ['slug', 'deliverable_id', 'title', 'description', 'kind', 'spec_id', 'width', 'height', 'fps', 'duration_sec', 'editable_elements', 'source_document', 'licence', 'status'],
+    ['slug', 'deliverable_id', 'title', 'description', 'kind', 'spec_id', 'width', 'height', 'fps', 'duration_sec', 'editable_elements', 'source_document', 'licence', 'preview_url', 'thumbnail_url', 'status'],
     TEMPLATES.map((t) => [q(t.id), q(t.deliverableId), q(t.name), q(t.description), q('native'), q(t.specId), q(t.width), q(t.height), q(t.fps), q(t.duration), q(t.fields.length),
       q({ engine: 'nowopen-canvas', template: t.id, version: 1, loop: t.loop, alsoFits: t.alsoFits, fields: t.fields.map((f) => ({ key: f.key, type: f.type })) }),
       q({ fonts: 'system fonts only (Inter/Helvetica/Arial, Georgia)', music: 'none (silent)', footage: 'none', images: 'supplied by the customer' }),
+      // The preview is the live player in Template Studio; the thumbnail is
+      // rendered by scripts/motion/render-thumbs.mjs.
+      q(`/motion/templates/${t.id}`), q(existsSync(join(ROOT, `public/motion/thumbs/${t.id}.jpg`)) ? `/motion/thumbs/${t.id}.jpg` : null),
       q('in_review')]),
     ['slug'], ['status']),
   upsert('motion_classification_examples', ['id', 'request', 'expected_id', 'expected_status', 'note'],
@@ -401,7 +405,7 @@ cov.push(`| … own synonyms | ${count.deliverablesWithOwnSynonyms} | ${count.de
 cov.push(`| Covered by an AI classification example | ${count.deliverablesWithAiExample} | ${count.deliverables} |`);
 cov.push(`| Description written | ${count.deliverablesWithDescription} | ${count.deliverables} |`);
 cov.push(`| A template fits (Template Studio) | ${count.deliverablesWithTemplate} | ${count.deliverables} |`);
-cov.push(`| Hosted preview file | 0 | ${count.deliverables} |`);
+cov.push(`| Template with thumbnail and live preview | ${cat.deliverables.filter((d) => TEMPLATES.some((t) => (t.deliverableId === d.id || t.alsoFits.includes(d.id)) && existsSync(join(ROOT, `public/motion/thumbs/${t.id}.jpg`)))).length} | ${count.deliverables} |`);
 cov.push(`| Native editor compatible (verified) | 0 | ${count.deliverables} |`);
 cov.push(`| Published | 0 | ${count.deliverables} |`);
 cov.push('', 'Production modes: ' + Object.entries(byMode).map(([m, n]) => `${n} ${MODE[m]}`).join(', ') + '.', '');
@@ -411,7 +415,7 @@ cov.push('', '## Deliverables added beyond the brief', '');
 for (const d of added) cov.push(`- ${d.path.join(' → ')}`);
 cov.push('', '## Known gaps', '');
 cov.push('- **No timeline video editor.** The repository holds the NowOpen Africa marketplace. Templates are edited in Template Studio (`/motion/templates`): fill-in fields, colours and images, live preview, and in-browser export. There is no timeline, keyframing, multi-scene editing, audio or server rendering.');
-cov.push(`- **${count.templatesMapped} templates in the bank, fitting ${count.deliverablesWithTemplate} deliverables.** They are seeded into \`motion_templates\` as \`in_review\`: an admin must check them, give a quality score and add hosted preview and thumbnail files before they can be marked published.`);
+cov.push(`- **${count.templatesMapped} templates in the bank, fitting ${count.deliverablesWithTemplate} deliverables.** They are seeded into \`motion_templates\` as \`in_review\`: each has a live preview (its Template Studio page) and a rendered thumbnail; an admin reviews it in Admin → Motion Bible, gives a quality score of 85 or more and publishes it.`);
 cov.push('- **Export is real-time and silent.** A 10-second template takes about 10 seconds to export in the visible tab. MP4 where the browser can record it (recent Chrome, Edge, Safari), WebM otherwise. No transparent (alpha) video: the lower third exports on green or black.');
 cov.push('- **Deliverable descriptions are not written.** Categories and families have descriptions; deliverables carry names, synonyms and notes only. Write descriptions in the admin or in the data. The seed never overwrites them.');
 cov.push(`- **AI examples cover ${count.deliverablesWithAiExample} of ${count.deliverables} deliverables** directly. The classifier uses names and synonyms for the rest; add examples where real requests are misread.`);

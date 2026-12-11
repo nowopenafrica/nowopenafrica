@@ -231,8 +231,8 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
         <p className="text-gray-600 mb-6 max-w-3xl">{tpl.description}</p>
 
         <div className={`grid gap-6 ${vertical ? 'lg:grid-cols-[minmax(0,420px)_1fr]' : 'lg:grid-cols-[minmax(0,1.4fr)_1fr]'}`}>
-          {/* Preview */}
-          <div>
+          {/* Preview (stays in view on desktop while the form scrolls) */}
+          <div className="lg:sticky lg:top-20 self-start">
             <div className="bg-gray-900 rounded-xl p-3 flex items-center justify-center">
               <canvas
                 ref={canvasRef}
