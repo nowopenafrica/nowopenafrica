@@ -7,7 +7,7 @@ request form, design intelligence, applications, synonyms, examples and routes t
 Founder brief: "NowOpen Create — Master Creative Taxonomy & Intelligence Architecture" (2026-12-11).
 Branch `creative-atlas` (worktree `Latest Web UI Updates/nowopen-atlas`), cut from production `370acb4`.
 
-**Status 2026-12-11: Phases 1–4 built and tested. Migration and seed applied to the live database on 2026-12-11 and recorded in the ledger. Customer screens (Phase 6) built at `/media/atlas`. Nothing deployed. No admin screens yet (Phase 7).**
+**Status 2026-12-11: Phases 1–4 built and tested; migration and seed live (ledger recorded). Phase 6 customer screens at `/media/atlas` deployed 2026-12-11. Phase 7 admin at `/admin/atlas` built, not yet deployed.**
 
 ---
 
@@ -84,9 +84,9 @@ Every published type passes the minimum standard (description, application, syno
 | Item | Status |
 |---|---|
 | Apply migration + seed to Supabase | Done 2026-12-11 with founder approval: 1,107 nodes, 536 specs, 611 examples live; anon reads published rows, all anon writes refused (checked over REST); ledger `20261211100000`. |
-| Phase 5: map the 130 code layouts + uploaded templates to `atlas_type_key` | Next. Mapping exists at subcategory level (`legacy`), layout-level backfill not written. |
-| Phase 6: discovery UI | Built 2026-12-11 at `/media/atlas` (`src/pages/CreativeAtlas.tsx`, `src/lib/atlas/routes.ts`): search with autocomplete, request reading (matched / one question / suggested set / unmatched), family → category → type, and steps 4–7 on the type page. Reads the bundled seed module, not the tables: switch to the tables when the admin manager can edit them. The request ends as a brief to copy; nothing is sent or stored. Templates are matched by subcategory AND canvas (a template whose canvas is not one of the type's sizes is left out). Unmatched requests from signed-in people are written to `creative_atlas_search_misses`. |
-| Phase 7: admin Atlas manager (CRUD, CSV/JSON import, suggestions review, health dashboard from real analytics) | Not started. Schema and health report are ready for it. |
+| Phase 5: template mapping | Code layouts: mapped through `legacy.catalogueSubcategory` plus a canvas check (`routes.ts`). Uploaded templates: linked one by one in the admin Templates tab (`design_templates.atlas_type_key`), with types that fit the canvas suggested first. None of the 71 uploads is linked yet. |
+| Phase 6: discovery UI | Built 2026-12-11 at `/media/atlas` (`src/pages/CreativeAtlas.tsx`, `src/lib/atlas/routes.ts`): search with autocomplete, request reading (matched / one question / suggested set / unmatched), family → category → type, and steps 4–7 on the type page. The tree, specs, questions and classifier ship in code; publishing state and wording (name, description, synonyms) are read from the tables on each page load and applied on top (`src/lib/atlas/live.ts`), falling back to the bundle if the read fails. The request ends as a brief to copy; nothing is sent or stored. Templates are matched by subcategory AND canvas (a template whose canvas is not one of the type's sizes is left out). Unmatched requests from signed-in people are written to `creative_atlas_search_misses`. |
+| Phase 7: admin manager | Built at `/admin/atlas` (admins only; `src/pages/AdminAtlas.tsx`, `src/lib/atlas/admin.ts`, `health.ts`). Health from the live tables (levels, statuses, types below standard, duplicate names, unlinked templates, unplaced searches, waiting suggestions; request and popularity counts shown as "Not measured" because nothing records them). Edit name, description, synonyms and status; CSV export, and CSV import that previews then updates existing rows only. Review suggestions (approval records the decision; it does not create a type). Link uploaded templates. **Not built:** adding, moving or deleting nodes, and editing specs or questions in the admin: those still change in `src/lib/atlas/data` and reach the tables via the seed. |
 | Submitting an Atlas request | Not built: no table holds requests yet. Today the brief is copied and taken to `/media/services`. |
 | Verifying platform sizes against official pages | Not done; every `verifiedAt` is empty on purpose. |
 | AI ranking layer | Not built. If added, it must choose from `classify().candidates` and write new ideas only to suggestions. |

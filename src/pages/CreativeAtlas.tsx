@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Film, Layers, PenTool, Search, Users } from 'lucide-react';
 
@@ -11,6 +11,8 @@ import { INDUSTRIES } from '../lib/atlas/industries';
 import { MEDIUM_LABEL, STATUS_LABEL, sizeText, specFacts } from '../lib/atlas/labels';
 import { routesFor, templatesFor, type Route as MakeRoute } from '../lib/atlas/routes';
 import type { Family, ResolvedType } from '../lib/atlas/types';
+import { uploadedTemplatesFor, useLive, view, visibleClassification, visibleTypes, type Live } from '../lib/atlas/live';
+import type { DesignTemplate } from '../lib/designTemplates';
 import AtlasRequestForm from '../components/atlas/AtlasRequestForm';
 import TemplateCard from '../components/create/TemplateCard';
 
@@ -31,6 +33,17 @@ const typeHref = (t: ResolvedType, extra = '') => `${BASE}/type/${t.slug}${extra
 const familyOf = (t: ResolvedType) => FAMILIES.find((f) => f.id === t.familyId)!;
 const categoryOf = (t: ResolvedType) => familyOf(t).categories.find((c) => c.id === t.categoryId)!;
 const industryName = (key: string | null) => (key ? INDUSTRIES.find((i) => i.key === key)?.name ?? null : null);
+
+/*
+ * What admins changed in the tables (publishing, wording), applied over the
+ * bundled Atlas. `null` = show the bundle as shipped (still loading, or the
+ * live read failed). See lib/atlas/live.ts.
+ */
+const LiveCtx = createContext<Live>(null);
+const useLiveView = () => {
+  const live = useContext(LiveCtx);
+  return { live, see: (t: ResolvedType) => view(t, live) };
+};
 
 function Crumbs({ items }: { items: { label: string; to?: string }[] }) {
   return (
@@ -65,11 +78,15 @@ function TypeCard({ t, industry }: { t: ResolvedType; industry?: string | null }
 
 function AtlasSearch({ initial }: { initial: string }) {
   const navigate = useNavigate();
+  const { live } = useLiveView();
   const [q, setQ] = useState(initial);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
-  const hits = useMemo(() => (q.trim().length >= 2 ? searchAtlas(q, 6) : []), [q]);
+  const hits = useMemo(
+    () => (q.trim().length >= 2 ? searchAtlas(q, 12).map((t) => view(t, live)).filter((t): t is ResolvedType => !!t).slice(0, 6) : []),
+    [q, live],
+  );
 
   useEffect(() => setQ(initial), [initial]);
   useEffect(() => {
@@ -225,24 +242,24 @@ function Reading({ result }: { result: Classification }) {
 
 /* ── Step 1: families ───────────────────────────────────────────────────── */
 
-const typeCount = (f: Family) => TYPES.filter((t) => t.familyId === f.id).length;
-
 function Home() {
   const [params] = useSearchParams();
   const q = params.get('q') ?? '';
-  const result = useMemo(() => (q.trim().length >= 2 ? classify(q) : null), [q]);
+  const live = useContext(LiveCtx);
+  const result = useMemo(() => (q.trim().length >= 2 ? visibleClassification(classify(q), live) : null), [q, live]);
+  const shown = useMemo(() => visibleTypes(live), [live]);
   // Suggested searches come from the data: the first example of the first
   // type in a handful of families, so they change when the catalogue does.
   const suggestions = useMemo(
-    () => FAMILIES.slice(0, 8).map((f) => TYPES.find((t) => t.familyId === f.id)?.examples[0]).filter((s): s is string => !!s).slice(0, 5),
-    [],
+    () => FAMILIES.slice(0, 8).map((f) => shown.find((t) => t.familyId === f.id)?.examples[0]).filter((s): s is string => !!s).slice(0, 5),
+    [shown],
   );
 
   return (
     <>
       <header className="mx-auto max-w-2xl text-center">
         <h1 className="font-coolvetica text-[2rem] leading-tight text-gray-900 sm:text-[2.6rem] dark:text-white">What do you want to create?</h1>
-        <p className="mt-2 text-[16px] text-gray-600 dark:text-gray-300">Describe it in your own words, or browse {TYPES.length} kinds of creative work.</p>
+        <p className="mt-2 text-[16px] text-gray-600 dark:text-gray-300">Describe it in your own words, or browse {shown.length} kinds of creative work.</p>
         <div className="mt-6 text-left"><AtlasSearch initial={q} /></div>
         {!result && (
           <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -264,7 +281,7 @@ function Home() {
               <span className="min-w-0">
                 <span className="block font-coolvetica text-[1.1rem] text-gray-900 dark:text-white">{f.name}</span>
                 <span className="mt-0.5 block line-clamp-2 text-[13px] text-gray-600 dark:text-gray-300">{f.description}</span>
-                <span className="mt-1.5 block text-[12px] text-gray-500 dark:text-gray-400">{f.categories.length} categories · {typeCount(f)} types</span>
+                <span className="mt-1.5 block text-[12px] text-gray-500 dark:text-gray-400">{f.categories.length} categories · {shown.filter((t) => t.familyId === f.id).length} types</span>
               </span>
             </Link>
           ))}
@@ -277,6 +294,8 @@ function Home() {
 /* ── Step 2: categories in a family ─────────────────────────────────────── */
 
 function FamilyView({ family }: { family: Family }) {
+  const live = useContext(LiveCtx);
+  const shown = useMemo(() => visibleTypes(live), [live]);
   return (
     <>
       <Crumbs items={[{ label: 'Creative Atlas', to: BASE }, { label: family.short }]} />
@@ -284,7 +303,7 @@ function FamilyView({ family }: { family: Family }) {
       <p className="mt-2 max-w-2xl text-[16px] text-gray-600 dark:text-gray-300">{family.description}</p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {family.categories.map((c) => {
-          const n = c.subcategories.reduce((a, s) => a + s.types.length, 0);
+          const n = shown.filter((t) => t.categoryId === c.id).length;
           return (
             <Link key={c.id} to={`${BASE}/${family.slug}/${c.slug}`} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-gray-400 hover:shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-500">
               <span className="font-coolvetica text-[1.15rem] text-gray-900 dark:text-white">{c.name}</span>
@@ -302,6 +321,7 @@ function FamilyView({ family }: { family: Family }) {
 /* ── Step 3: creative types in a category ───────────────────────────────── */
 
 function CategoryView({ family, categorySlug }: { family: Family; categorySlug: string }) {
+  const { see } = useLiveView();
   const category = family.categories.find((c) => c.slug === categorySlug);
   if (!category) return <NotFound />;
   return (
@@ -314,7 +334,7 @@ function CategoryView({ family, categorySlug }: { family: Family; categorySlug: 
           <h2 id={`sub-${s.slug}`} className="font-coolvetica text-lg text-gray-900 dark:text-white">{s.name}</h2>
           {s.description && <p className="mt-0.5 text-[14px] text-gray-500 dark:text-gray-400">{s.description}</p>}
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {s.types.map((ct) => TYPE_BY_SLUG.get(ct.slug)).filter((t): t is ResolvedType => !!t && t.status === 'published')
+            {s.types.map((ct) => TYPE_BY_SLUG.get(ct.slug)).map((t) => (t && t.status === 'published' ? see(t) : null)).filter((t): t is ResolvedType => !!t)
               .map((t) => <TypeCard key={t.id} t={t} />)}
           </div>
         </section>
@@ -348,9 +368,27 @@ function TypeView({ type }: { type: ResolvedType }) {
   const spec = type.specs.find((s) => s.key === specKey);
   const family = familyOf(type);
   const category = categoryOf(type);
-  const templates = useMemo(() => templatesFor(type), [type]);
-  const routes = useMemo(() => routesFor(type, spec), [type, spec]);
-  const related = useMemo(() => relatedTypes(type).filter((t) => t.status === 'published').slice(0, 6), [type]);
+  const { live } = useLiveView();
+  const [uploaded, setUploaded] = useState<DesignTemplate[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setUploaded([]);
+    void uploadedTemplatesFor(type.id).then((t) => { if (alive) setUploaded(t); });
+    return () => { alive = false; };
+  }, [type.id]);
+  // Code templates first, then uploads an admin linked to this type.
+  const templates = useMemo(() => [...templatesFor(type), ...uploaded], [type, uploaded]);
+  const routes = useMemo(() => {
+    const r = routesFor(type, spec);
+    // An uploaded template linked by an admin also makes the template route real.
+    return uploaded.length && type.modes.includes('template') && !r.some((x) => x.kind === 'template')
+      ? [{ kind: 'template' as const, label: 'Start with a template', detail: 'Pick a design below and make it yours.', href: '#templates' }, ...r]
+      : r;
+  }, [type, spec, uploaded])
+  const related = useMemo(
+    () => relatedTypes(type).map((t) => view(t, live)).filter((t): t is ResolvedType => !!t && t.status === 'published').slice(0, 6),
+    [type, live],
+  );
   const initial = useMemo(
     () => ({ ...(spec ? { size_preset: spec.label } : {}), ...(industry ? { industry: industry.name } : {}) }),
     [spec, industry],
@@ -490,7 +528,10 @@ function NotFound() {
 
 export default function CreativeAtlas() {
   const { family: familySlug, category, slug } = useParams<{ family?: string; category?: string; slug?: string }>();
-  const type = slug ? TYPE_BY_SLUG.get(slug) : undefined;
+  const loaded = useLive();
+  const live = loaded ?? null;
+  const bundled = slug ? TYPE_BY_SLUG.get(slug) : undefined;
+  const type = bundled ? view(bundled, live) ?? undefined : undefined;
   const family = familySlug ? FAMILIES.find((f) => f.slug === familySlug) : undefined;
 
   useEffect(() => {
@@ -512,13 +553,15 @@ export default function CreativeAtlas() {
   useEffect(() => { window.scrollTo(0, 0); }, [slug, familySlug, category]);
 
   let body: React.ReactNode;
-  if (slug) body = type && type.status === 'published' ? <TypeView type={type} /> : <NotFound />;
+  if (slug) body = type && type.status === 'published' ? <TypeView type={type} /> : bundled && loaded === undefined ? null : <NotFound />;
   else if (familySlug) body = !family ? <NotFound /> : category ? <CategoryView family={family} categorySlug={category} /> : <FamilyView family={family} />;
   else body = <Home />;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="site-container py-8 sm:py-12">{body}</div>
+      <LiveCtx.Provider value={live}>
+        <div className="site-container py-8 sm:py-12">{body}</div>
+      </LiveCtx.Provider>
     </div>
   );
 }

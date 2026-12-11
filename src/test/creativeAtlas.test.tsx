@@ -8,8 +8,22 @@ let signedIn = true;
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: signedIn ? { id: 'u1' } : null, loading: false }),
 }));
+// Live rows the page reads: null = the read fails (show the bundle).
+let liveRows: { slug: string; name: string; description: string; aka: string[] }[] | null = null;
 vi.mock('../lib/supabase', () => ({
-  supabase: { from: () => ({ insert }) },
+  supabase: {
+    from: (table: string) => {
+      const result = table === 'creative_atlas_nodes'
+        ? (liveRows ? { data: liveRows, error: null } : { data: null, error: { message: 'offline' } })
+        : { data: [], error: null };
+      const c: Record<string, unknown> = {
+        insert,
+        select: () => c, eq: () => c, limit: () => c,
+        then: (f: (v: unknown) => unknown, r?: (e: unknown) => unknown) => Promise.resolve(result).then(f, r),
+      };
+      return c;
+    },
+  },
 }));
 vi.mock('../lib/telemetry', () => ({ track: () => {} }));
 
@@ -17,6 +31,8 @@ import CreativeAtlas from '../pages/CreativeAtlas';
 import { FAMILIES, typeBySlug } from '../lib/atlas/atlas';
 import { buildForm } from '../lib/atlas/form';
 import { classify } from '../lib/atlas/classify';
+import { resetLive } from '../lib/atlas/live';
+import { TYPES } from '../lib/atlas/atlas';
 
 function at(url: string) {
   return render(
@@ -31,7 +47,7 @@ function at(url: string) {
   );
 }
 
-beforeEach(() => { insert.mockClear(); signedIn = true; window.scrollTo = vi.fn() as never; });
+beforeEach(() => { insert.mockClear(); signedIn = true; liveRows = null; resetLive(); window.scrollTo = vi.fn() as never; });
 afterEach(cleanup);
 
 describe('step 1: what do you want to create', () => {
@@ -157,5 +173,33 @@ describe('steps 4 to 7: one creative type', () => {
   it('carries the industry from the request into the form', () => {
     at('/media/atlas/type/promotional-flyer?industry=hospitality');
     expect(screen.getByText('For food, hospitality & tourism')).toBeInTheDocument();
+  });
+});
+
+describe('admin edits reach visitors', () => {
+  const rows = () => TYPES.map((t) => ({ slug: t.slug, name: t.name, description: t.description, aka: t.aka }));
+
+  it('hides a type an admin unpublished, from its page, its category and search', async () => {
+    liveRows = rows().filter((r) => r.slug !== 'business-card');
+    at('/media/atlas/type/business-card');
+    expect(await screen.findByText('Not in the Atlas')).toBeInTheDocument();
+    cleanup(); resetLive();
+    at('/media/atlas');
+    await screen.findByText(new RegExp(`browse ${TYPES.length - 1} kinds`));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'business card' } });
+    expect(within(screen.getByRole('listbox')).queryByText('Business card')).toBeNull();
+  });
+
+  it('shows the wording an admin edited', async () => {
+    liveRows = rows().map((r) => (r.slug === 'business-card' ? { ...r, name: 'Business card (edited)', description: 'Edited description for the card.' } : r));
+    at('/media/atlas/type/business-card');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Business card (edited)' })).toBeInTheDocument();
+    expect(screen.getByText('Edited description for the card.')).toBeInTheDocument();
+  });
+
+  it('shows the whole bundle when the live read fails', async () => {
+    liveRows = null;
+    at('/media/atlas');
+    expect(await screen.findByText(new RegExp(`browse ${TYPES.length} kinds`))).toBeInTheDocument();
   });
 });

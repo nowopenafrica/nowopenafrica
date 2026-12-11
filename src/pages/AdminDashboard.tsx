@@ -36,7 +36,7 @@ import { Business, Advertisement, MediaService, User as UserProfile } from '../t
 import {
   Shield, Users, ShoppingBag, Award, Film, Trash2, Search, SearchCode, ArrowLeft, RefreshCw, BadgeCheck,
   CalendarCheck, CreditCard, ListChecks, FileText, MessageSquare, Upload, Video, LayoutGrid, ShieldCheck,
-  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2, LifeBuoy,
+  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2, LifeBuoy, Layers,
 } from 'lucide-react';
 import { APPLICATION_STATUS_LABELS, hubRelationshipById } from '../lib/formsEngine';
 import { NOWOPEN_ORG_ID } from '../lib/workforce';
@@ -884,6 +884,15 @@ export default function AdminDashboard() {
               * The narrowest staff role (business_curator) deliberately misses
               * out: its RLS only covers `businesses`.
               */}
+            {role === 'admin' && (
+              <Link
+                to="/admin/atlas"
+                className="inline-flex items-center gap-2 px-4 min-h-[44px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm font-medium"
+              >
+                <Layers size={14} />
+                Creative Atlas
+              </Link>
+            )}
             {canAccessIntelligence(role) && (
               <Link
                 to="/admin/business-intelligence"

@@ -46,6 +46,7 @@ const AdvertDetail = lazyRoute(() => import('./pages/AdvertDetail'));
 const Media = lazyRoute(() => import('./pages/Media'));
 const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
 const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
+const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
@@ -344,6 +345,13 @@ function App() {
               <Route path="/admin/credits" element={
                 <AdminRoute adminOnly>
                   <AdminCredits />
+                </AdminRoute>
+              } />
+              {/* Creative Atlas manager: admins only (every write is is_admin()
+                  in RLS, and audited). */}
+              <Route path="/admin/atlas" element={
+                <AdminRoute adminOnly>
+                  <AdminAtlas />
                 </AdminRoute>
               } />
               <Route path="/wallet" element={
