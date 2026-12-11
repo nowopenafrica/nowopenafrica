@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  codeEntries, deliverablesFor, entryFromRow, mergeEntries, normaliseRow,
+  codeEntries, deliverablesFor, entryFromRow, filedUnder, mergeEntries, normaliseRow,
   type CatalogueEntry, type TemplateRow,
 } from './templateCatalogue';
 import { DESIGN_TEMPLATES } from '../designTemplates';
+import { isListed, listedFor, listedIn, NEEDS } from './needs';
 import {
   categoryCounts, clearUploadedDeliverables, deliverableFor, formatForTemplate,
   registerUploadedDeliverable, registerUploadedDeliverables,
@@ -139,6 +140,31 @@ describe('an uploaded template is classified, or it is invisible', () => {
     const after = categoryCounts([...DESIGN_TEMPLATES, entries[0].template]).flyers;
     expect(after).toBe(before + 1);
     expect(deliverableFor({ key: 'uploaded-layout' })?.category).toBe('flyers');
+  });
+
+  /*
+   * An upload used to know only its database category, so it sat in no need
+   * and the Create page never offered it, however good its look.
+   */
+  it('files an upload under the need its subcategory belongs to', () => {
+    const template = { ...DESIGN_TEMPLATES.find((t) => t.look)!, key: 'uploaded-layout', subcategory: 'carousel' };
+    const entries = [{ template, origin: 'uploaded' as const, editability: 'full' as const, rowId: 'row-1' }];
+    registerUploadedDeliverables(deliverablesFor(entries, [row({ category: 'social' })]));
+    expect(deliverableFor({ key: 'uploaded-layout' })).toMatchObject({ need: 'social', deliverable: 'carousel', subcategory: 'carousel' });
+    expect(isListed(template)).toBe(true);
+    expect(listedIn('social', [template]).map((t) => t.key)).toEqual(['uploaded-layout']);
+    expect(listedFor('carousel', [template]).map((t) => t.key)).toEqual(['uploaded-layout']);
+  });
+
+  it('files every need deliverable that is also a subcategory, and nothing else', () => {
+    for (const need of NEEDS) {
+      for (const d of need.deliverables) {
+        const got = filedUnder(d.slug);
+        if (got.need) expect(got).toEqual({ need: need.slug, deliverable: d.slug });
+      }
+    }
+    expect(filedUnder(undefined)).toEqual({});
+    expect(filedUnder('not-a-product')).toEqual({});
   });
 
   it('carries the canvas so a card does not open as a square', () => {

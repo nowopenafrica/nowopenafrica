@@ -40,6 +40,7 @@ import {
   type Deliverable, type DeliverableCategory,
 } from '../design/deliverables';
 import { supabase } from '../supabase';
+import { NEEDS, type NeedSlug } from './needs';
 
 /** Editorial state. Import state is separate — see the migration. */
 export type TemplateStatus =
@@ -264,9 +265,24 @@ export function deliverablesFor(
       ...(row.format ? { format: row.format } : {}),
       /* Carried in the document, so a review's hash covers it. */
       ...(entry.template.subcategory ? { subcategory: entry.template.subcategory } : {}),
+      ...filedUnder(entry.template.subcategory),
     };
   }
   return out;
+}
+
+/**
+ * The need and deliverable an upload is filed under, from its subcategory.
+ *
+ * A code template names both by hand; an upload only knew its database
+ * category, so it sat in no need and the Create page never offered it, look
+ * or no look. A subcategory that is one of a need's deliverables files it
+ * there, under the same slug a code template of that product uses.
+ */
+export function filedUnder(subcategory: string | undefined): { need?: NeedSlug; deliverable?: string } {
+  if (!subcategory) return {};
+  const need = NEEDS.find((n) => n.deliverables.some((d) => d.slug === subcategory));
+  return need ? { need: need.slug, deliverable: subcategory } : {};
 }
 
 /**
@@ -281,6 +297,7 @@ export function uploadedDeliverable(
     name: row.label || template.label,
     ...(row.format ? { format: row.format } : {}),
     ...(template.subcategory ? { subcategory: template.subcategory } : {}),
+    ...filedUnder(template.subcategory),
   };
 }
 

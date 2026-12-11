@@ -35,6 +35,7 @@ import {
   brandPalette, needsMet, remixLook, textNeeds, textSlotBox, type Harmony, type TextSlotBox,
 } from './remix';
 import { DESIGN_STYLES, applyStyle } from './styles';
+import { lookFailures } from './lookAudit';
 // The measuring itself is shared with the quality scorer (C5), so it lives there.
 import { MUTED_ALPHA, contrastFailures as measureFailures, toneRole } from './quality/checks/contrast';
 
@@ -213,6 +214,17 @@ describe('look contrast suite', () => {
         }
       }
     }
+  });
+
+  it('agrees with lookAudit, the same suite as one function, so uploads face exactly this', () => {
+    for (const tpl of LOOKED) expect(lookFailures(tpl), tpl.key).toEqual([]);
+    const base = LOOKED.find((t) => t.key === 'tiered-sale') as DesignTemplate;
+    const bad: DesignTemplate = {
+      ...base,
+      look: { ...(base.look as Look), palette: 'peach-sky' },
+      slots: base.slots.map((s) => (s.role === 'headline' ? { ...s, tone: 'accent' as const } : s)),
+    };
+    expect(lookFailures(bad).length).toBeGreaterThan(0);
   });
 
   it('would notice an unreadable look', () => {
