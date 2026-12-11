@@ -1,0 +1,702 @@
+{
+ "counts": {
+  "families": 20,
+  "categories": 69,
+  "subcategories": 3,
+  "deliverables": 750,
+  "customerFacingDeliverables": 698,
+  "productionAssets": 52,
+  "addedBeyondBrief": 29,
+  "specPresets": 48,
+  "outputFormats": 12,
+  "outputFormatsSupportedNow": 0,
+  "requestForms": 30,
+  "formFields": 55,
+  "styles": 30,
+  "techniques": 52,
+  "applications": 28,
+  "industries": 10,
+  "synonymsOnDeliverables": 208,
+  "synonymsOnCategories": 102,
+  "termSynonymGroups": 17,
+  "termSynonyms": 67,
+  "classificationExamples": 56,
+  "classificationExamplesPassing": 56,
+  "packageLinks": 63,
+  "deliverablesWithSpecs": 742,
+  "deliverablesWithForm": 750,
+  "deliverablesWithOwnSynonyms": 128,
+  "deliverablesWithAnySynonyms": 412,
+  "deliverablesWithDescription": 0,
+  "deliverablesWithAiExample": 32,
+  "templatesMapped": 0,
+  "templatesPublished": 0
+ },
+ "byMode": {
+  "template": 599,
+  "commissioned": 51,
+  "pre_rendered": 30,
+  "asset": 52,
+  "package": 18
+ },
+ "families": [
+  {
+   "family": "01. Digital & Online Advertising",
+   "deliverables": 54,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "59%",
+   "aiExample": "6%",
+   "modes": "54 template"
+  },
+  {
+   "family": "02. Social Media & Content Platforms",
+   "deliverables": 108,
+   "added": 12,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "86%",
+   "aiExample": "5%",
+   "modes": "108 template"
+  },
+  {
+   "family": "03. Outdoor Advertising & Out-of-Home Motion",
+   "deliverables": 66,
+   "added": 6,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "50%",
+   "aiExample": "6%",
+   "modes": "59 template, 7 pre-rendered"
+  },
+  {
+   "family": "04. Broadcast, Television & Radio Visuals",
+   "deliverables": 56,
+   "added": 4,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "45%",
+   "aiExample": "7%",
+   "modes": "29 template, 18 commissioned, 9 package"
+  },
+  {
+   "family": "05. Film, Cinema & Video Production",
+   "deliverables": 40,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "20%",
+   "aiExample": "5%",
+   "modes": "33 template, 7 commissioned"
+  },
+  {
+   "family": "06. Corporate, Business & Institutional Motion",
+   "deliverables": 40,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "53%",
+   "aiExample": "3%",
+   "modes": "39 template, 1 commissioned"
+  },
+  {
+   "family": "07. Product, Retail & E-Commerce Motion",
+   "deliverables": 39,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "8%",
+   "aiExample": "5%",
+   "modes": "31 template, 8 commissioned"
+  },
+  {
+   "family": "08. Events, Entertainment & Live Experiences",
+   "deliverables": 49,
+   "added": 3,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "59%",
+   "aiExample": "6%",
+   "modes": "48 template, 1 package"
+  },
+  {
+   "family": "09. Religious, Worship & Community Motion",
+   "deliverables": 33,
+   "added": 2,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "58%",
+   "aiExample": "6%",
+   "modes": "33 template"
+  },
+  {
+   "family": "10. Education, Training & Explainer Motion",
+   "deliverables": 32,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "38%",
+   "aiExample": "3%",
+   "modes": "28 template, 4 commissioned"
+  },
+  {
+   "family": "11. Infographics, Data & Information Visualisation",
+   "deliverables": 21,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "76%",
+   "aiExample": "5%",
+   "modes": "21 template"
+  },
+  {
+   "family": "12. Typography, Text & Editorial Motion",
+   "deliverables": 20,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "100%",
+   "aiExample": "0%",
+   "modes": "19 template, 1 pre-rendered"
+  },
+  {
+   "family": "13. Photo, Image & Slideshow Motion",
+   "deliverables": 22,
+   "added": 1,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "68%",
+   "aiExample": "5%",
+   "modes": "22 template"
+  },
+  {
+   "family": "14. Real Estate, Property & Architecture",
+   "deliverables": 16,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "81%",
+   "aiExample": "6%",
+   "modes": "13 template, 1 commissioned, 2 pre-rendered"
+  },
+  {
+   "family": "15. Fashion, Beauty, Food & Lifestyle",
+   "deliverables": 33,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "36%",
+   "aiExample": "0%",
+   "modes": "28 template, 5 commissioned"
+  },
+  {
+   "family": "16. Technology, Software & Digital Products",
+   "deliverables": 16,
+   "added": 1,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "100%",
+   "aiExample": "0%",
+   "modes": "15 template, 1 commissioned"
+  },
+  {
+   "family": "17. Transitions, Effects & Motion Assets",
+   "deliverables": 52,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "0%",
+   "aiExample": "0%",
+   "modes": "52 asset"
+  },
+  {
+   "family": "18. 2D, 3D, CGI & Specialised Animation",
+   "deliverables": 30,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "73%",
+   "aiExample": "0%",
+   "modes": "4 template, 6 commissioned, 20 pre-rendered"
+  },
+  {
+   "family": "19. Public Information, Government & Social Impact",
+   "deliverables": 15,
+   "added": 0,
+   "specs": "100%",
+   "form": "100%",
+   "synonyms": "100%",
+   "aiExample": "7%",
+   "modes": "15 template"
+  },
+  {
+   "family": "20. Complete Motion Branding & Campaign Systems",
+   "deliverables": 8,
+   "added": 0,
+   "specs": "0%",
+   "form": "100%",
+   "synonyms": "100%",
+   "aiExample": "13%",
+   "modes": "8 package"
+  }
+ ],
+ "warnings": [
+  "Near-duplicate deliverables (check they are truly different placements): social.linkedin.animated-corporate-announcement | corporate.corporate-communication.corporate-announcement",
+  "Near-duplicate deliverables (check they are truly different placements): social.whatsapp-and-messaging-platforms.animated-product-announcement | product.product-advertising.product-announcement"
+ ],
+ "classifier": [
+  {
+   "request": "I need an animated advert for a billboard in Lagos.",
+   "expect": "outdoor.billboard-advertising",
+   "got": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.41
+  },
+  {
+   "request": "I need a 15-second animated Instagram Story for my new product.",
+   "expect": "social.instagram.stories",
+   "note": "Product Promotion Story or New Product Story are both right.",
+   "got": "social.instagram.stories.new-product-story",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.57
+  },
+  {
+   "request": "I need a professional animated logo for my company.",
+   "expect": "corporate.corporate-identity",
+   "got": "corporate.corporate-identity.animated-corporate-logo",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.64
+  },
+  {
+   "request": "I need a 30-second television commercial for a new restaurant.",
+   "expect": "broadcast.television-commercials.30-second-tv-commercial",
+   "got": "broadcast.television-commercials.30-second-tv-commercial",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.89
+  },
+  {
+   "request": "I need moving graphics for the screens at our conference.",
+   "expect": "events.conference-and-exhibition.conference-motion-graphics-package",
+   "got": "events.conference-and-exhibition.conference-motion-graphics-package",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.61
+  },
+  {
+   "request": "I need an animated lower third for a presenter.",
+   "expect": "broadcast.television-programme-graphics.lower-third",
+   "got": "broadcast.television-programme-graphics.lower-third",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.54
+  },
+  {
+   "request": "I need a digital advert for a lamppost screen.",
+   "expect": "outdoor.lamppost-and-street-pole-advertising.digital-lamppost-screen-advertisement",
+   "got": "outdoor.lamppost-and-street-pole-advertising.digital-lamppost-screen-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "I need a billboard design",
+   "expect": "outdoor.billboard-advertising",
+   "status": "needs_clarification",
+   "note": "Could be printed artwork or a digital LED advert.",
+   "got": "outdoor.billboard-advertising.urban-digital-billboard",
+   "gotStatus": "needs_clarification",
+   "ok": true,
+   "confidence": 0.26
+  },
+  {
+   "request": "I need an animated advert for a digital billboard.",
+   "expect": "outdoor.billboard-advertising",
+   "got": "outdoor.billboard-advertising.digital-led-billboard-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.42
+  },
+  {
+   "request": "I need a professional TV commercial.",
+   "expect": "broadcast.television-commercials",
+   "got": "broadcast.television-commercials.5-second-tv-commercial",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.4
+  },
+  {
+   "request": "I need animated graphics for a conference LED screen.",
+   "expect": "events",
+   "got": "events.conference-and-exhibition.sponsor-screen-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.26
+  },
+  {
+   "request": "I need a cinematic logo reveal.",
+   "expect": "film.cinematic-visual-effects-and-motion-elements.cinematic-logo-reveal",
+   "got": "film.cinematic-visual-effects-and-motion-elements.cinematic-logo-reveal",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.71
+  },
+  {
+   "request": "I need an animated story for my restaurant's opening this weekend.",
+   "expect": "social.instagram.stories.restaurant-and-shop-opening-story",
+   "got": "social.instagram.stories.restaurant-and-shop-opening-story",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.79
+  },
+  {
+   "request": "I want a professional logo reveal for my company.",
+   "expect": "corporate.corporate-identity",
+   "got": "corporate.corporate-identity.animated-corporate-logo",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.56
+  },
+  {
+   "request": "Make me a TikTok intro for my cooking channel",
+   "expect": "social.tiktok.tiktok-intro",
+   "got": "social.tiktok.tiktok-intro",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "YouTube channel intro, about 5 seconds",
+   "expect": "social.youtube.animated-youtube-intro",
+   "got": "social.youtube.animated-youtube-intro",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  },
+  {
+   "request": "A WhatsApp status video announcing our 50% discount",
+   "expect": "social.whatsapp-and-messaging-platforms",
+   "got": "social.whatsapp-and-messaging-platforms.animated-whatsapp-status",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.96
+  },
+  {
+   "request": "Reels outro with our logo and handle",
+   "expect": "social.instagram.reels.reels-outro",
+   "got": "social.instagram.reels.reels-outro",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Animated carousel for LinkedIn about our company milestone",
+   "expect": "social.linkedin",
+   "got": "social.linkedin.animated-company-milestone",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.88
+  },
+  {
+   "request": "Animated flyer for our church crusade to share on WhatsApp",
+   "expect": "social",
+   "got": "social.whatsapp-and-messaging-platforms.animated-whatsapp-status",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.26
+  },
+  {
+   "request": "Countdown story for the album release on Instagram",
+   "expect": "social.instagram.stories.countdown-story",
+   "got": "social.instagram.stories.countdown-story",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Animated 300x250 banner for Google display",
+   "expect": "digital.website-advertising-banners.animated-medium-rectangle",
+   "got": "digital.website-advertising-banners.animated-medium-rectangle",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.48
+  },
+  {
+   "request": "An animated leaderboard banner for a news website",
+   "expect": "digital.website-advertising-banners.animated-website-leaderboard",
+   "got": "digital.website-advertising-banners.animated-website-leaderboard",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.88
+  },
+  {
+   "request": "Animated hero section video for our homepage",
+   "expect": "digital.website-and-landing-page-motion",
+   "got": "digital.website-and-landing-page-motion.animated-website-hero-section",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.67
+  },
+  {
+   "request": "Animated email header for our newsletter",
+   "expect": "digital.email-and-direct-digital-communication",
+   "got": "digital.email-and-direct-digital-communication.animated-newsletter-header",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.9
+  },
+  {
+   "request": "Digital menu board animation for my restaurant",
+   "expect": "digital.digital-screens-and-presentation-advertising.digital-menu-board-animation",
+   "got": "digital.digital-screens-and-presentation-advertising.digital-menu-board-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "Screen ad for a bus shelter in Nairobi",
+   "expect": "outdoor.street-furniture-digital-advertising.digital-bus-shelter-advertisement",
+   "got": "outdoor.street-furniture-digital-advertising.digital-bus-shelter-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Video advert for matatu screens",
+   "expect": "outdoor.transit-advertising.minibus-taxi-matatu-screen-advertisement",
+   "got": "outdoor.transit-advertising.minibus-taxi-matatu-screen-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.85
+  },
+  {
+   "request": "3D anamorphic billboard for our drink launch",
+   "expect": "outdoor.large-scale-architectural-displays.3d-anamorphic-billboard-content",
+   "got": "outdoor.large-scale-architectural-displays.3d-anamorphic-billboard-content",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.96
+  },
+  {
+   "request": "Ad for the LED screen at the mall entrance",
+   "expect": "outdoor.mall-and-retail-outdoor-displays",
+   "got": "outdoor.mall-and-retail-outdoor-displays.shopping-mall-led-advertisement",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.59
+  },
+  {
+   "request": "Animated content for airport screens at arrivals",
+   "expect": "outdoor.airport-and-public-infrastructure-displays",
+   "got": "outdoor.airport-and-public-infrastructure-displays.airport-arrival-display",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.75
+  },
+  {
+   "request": "I need a printed billboard poster",
+   "expect": "",
+   "status": "static_request",
+   "got": "",
+   "gotStatus": "static_request",
+   "ok": true,
+   "confidence": 0
+  },
+  {
+   "request": "News ticker and breaking news graphics for our TV station",
+   "expect": "broadcast",
+   "got": "broadcast.television-programme-graphics.news-ticker",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.74
+  },
+  {
+   "request": "Station ident for our new TV channel",
+   "expect": "broadcast.television-programme-graphics.tv-station-ident",
+   "got": "broadcast.television-programme-graphics.tv-station-ident",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Podcast intro with an audio visualiser",
+   "expect": "broadcast.radio-and-audio-first-promotions",
+   "got": "broadcast.radio-and-audio-first-promotions.podcast-intro",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.59
+  },
+  {
+   "request": "15 second TV advert for our bank",
+   "expect": "broadcast.television-commercials.15-second-tv-commercial",
+   "got": "broadcast.television-commercials.15-second-tv-commercial",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.45
+  },
+  {
+   "request": "Opening title sequence for my short film",
+   "expect": "film.film-titles",
+   "got": "film.film-titles.short-film-opener",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.73
+  },
+  {
+   "request": "End credits for our documentary",
+   "expect": "film",
+   "got": "film.documentary-and-storytelling.documentary-end-credits",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.81
+  },
+  {
+   "request": "Movie trailer for our Nollywood release",
+   "expect": "film.film-promotional-materials.movie-trailer",
+   "got": "film.film-promotional-materials.movie-trailer",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "Animated pitch deck for investors",
+   "expect": "corporate",
+   "got": "corporate.corporate-presentations.animated-investor-presentation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  },
+  {
+   "request": "Company profile video for our logistics firm",
+   "expect": "corporate.corporate-communication.company-profile-video",
+   "got": "corporate.corporate-communication.company-profile-video",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Product launch video for our new phone",
+   "expect": "product.product-advertising.product-launch-video",
+   "got": "product.product-advertising.product-launch-video",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.47
+  },
+  {
+   "request": "Flash sale animation for our online store",
+   "expect": "product.e-commerce.flash-sale-animation",
+   "got": "product.e-commerce.flash-sale-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "Countdown for the start of Sunday service",
+   "expect": "faith.church-and-ministry.sunday-service-countdown",
+   "got": "faith.church-and-ministry.sunday-service-countdown",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.93
+  },
+  {
+   "request": "Worship background loops for our church screens",
+   "expect": "faith",
+   "got": "faith.church-and-ministry.worship-background-loop",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  },
+  {
+   "request": "Sermon series opener for our new series on faith",
+   "expect": "faith.church-and-ministry.sermon-series-opener",
+   "got": "faith.church-and-ministry.sermon-series-opener",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  },
+  {
+   "request": "Animated wedding invitation for our traditional wedding",
+   "expect": "events.entertainment-and-celebrations",
+   "got": "events.entertainment-and-celebrations.traditional-wedding-invitation-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.97
+  },
+  {
+   "request": "Stage opener for an award ceremony",
+   "expect": "events.stage-and-led-screen-content.award-ceremony-opener",
+   "got": "events.stage-and-led-screen-content.award-ceremony-opener",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.93
+  },
+  {
+   "request": "LED wall visuals for a concert",
+   "expect": "events.stage-and-led-screen-content.concert-led-visuals",
+   "got": "events.stage-and-led-screen-content.concert-led-visuals",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.95
+  },
+  {
+   "request": "60-second explainer video for our insurance product",
+   "expect": "education.explainer-videos.60-second-explainer",
+   "got": "education.explainer-videos.60-second-explainer",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  },
+  {
+   "request": "Animated bar chart of our annual results",
+   "expect": "data.animated-data-and-statistics.animated-bar-chart",
+   "got": "data.animated-data-and-statistics.animated-bar-chart",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Property listing video for a 3-bedroom flat in Accra",
+   "expect": "property.property-marketing.property-listing-video",
+   "got": "property.property-marketing.property-listing-video",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.73
+  },
+  {
+   "request": "App promo video showing our mobile money app",
+   "expect": "tech.app-and-software-motion",
+   "got": "tech.app-and-software-motion.fintech-and-mobile-money-promotion",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.81
+  },
+  {
+   "request": "Public health awareness animation about malaria",
+   "expect": "public.public-information-and-campaigns.public-health-awareness-animation",
+   "got": "public.public-information-and-campaigns.public-health-awareness-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Photo slideshow for my mum’s 60th birthday",
+   "expect": "photo.slideshows-and-montages.birthday-photo-slideshow",
+   "got": "photo.slideshows-and-montages.birthday-photo-slideshow",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.93
+  },
+  {
+   "request": "Full motion package for our product launch campaign",
+   "expect": "packages.motion-packages.product-launch-campaign-package",
+   "got": "packages.motion-packages.product-launch-campaign-package",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.98
+  }
+ ]
+}

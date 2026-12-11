@@ -39,6 +39,9 @@ import { useState } from 'react';
                   <Link to="/media" className="text-gray-700 hover:text-blue-600 transition text-sm font-medium">
                     Create
                   </Link>
+                  <Link to="/motion" className="text-gray-700 hover:text-blue-600 transition text-sm font-medium">
+                    Motion
+                  </Link>
                   <Link to="/pricing" className="text-gray-700 hover:text-blue-600 transition text-sm font-medium">
                     Pricing
                   </Link>
@@ -105,6 +108,9 @@ import { useState } from 'react';
                   </Link>
                   <Link to="/media" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded text-sm">
                     Create
+                  </Link>
+                  <Link to="/motion" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded text-sm">
+                    Motion
                   </Link>
                   <Link to="/pricing" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded text-sm">
                     Pricing

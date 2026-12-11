@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/layout/Navigation';
@@ -19,6 +20,9 @@ import Pricing from './pages/Pricing';
 import Waitlist from './pages/Waitlist';
 import ProtectedRoute from './components/ProtectedRoute';
 import ChatBot from './components/ChatBot';
+
+// Loaded on demand: it carries the whole Motion Graphics Bible.
+const MotionBible = lazy(() => import('./pages/MotionBible'));
 import './index.css';
 
 function App() {
@@ -39,6 +43,11 @@ function App() {
           <Route path="/adverts/:id" element={<AdvertDetail />} />
           <Route path="/media" element={<Media />} />
           <Route path="/media/:id" element={<MediaDetail />} />
+          <Route path="/motion" element={
+            <Suspense fallback={<p className="p-8 text-center text-gray-600">Loading…</p>}>
+              <MotionBible />
+            </Suspense>
+          } />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/digital-forms" element={<DigitalForms />} />

@@ -4,9 +4,10 @@ import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Business, Advertisement, MediaService, User as UserProfile } from '../types';
-import { Shield, Users, ShoppingBag, Award, Film, Trash2, Search, ArrowLeft, RefreshCw, BadgeCheck } from 'lucide-react';
+import { Shield, Users, ShoppingBag, Award, Film, Trash2, Search, ArrowLeft, RefreshCw, BadgeCheck, Clapperboard } from 'lucide-react';
+import MotionAdmin from '../components/admin/MotionAdmin';
 
-type AdminTab = 'users' | 'businesses' | 'adverts' | 'media';
+type AdminTab = 'users' | 'businesses' | 'adverts' | 'media' | 'motion';
 
 const ROLES = ['business', 'media_service', 'admin'];
 
@@ -21,6 +22,7 @@ export default function AdminDashboard() {
   const [role, setRole] = useState<string | null>(null);
   const [checkingRole, setCheckingRole] = useState(true);
   const [activeTab, setActiveTab] = useState<AdminTab>('users');
+  const [motionRequestCount, setMotionRequestCount] = useState(0);
   const [search, setSearch] = useState('');
 
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -71,6 +73,11 @@ export default function AdminDashboard() {
       setBusinesses(businessRes.data || []);
       setAdverts(advertRes.data || []);
       setMediaServices(mediaRes.data || []);
+
+      // Motion requests live in tables added by a later migration; a missing
+      // table just leaves the count at 0 (the Motion tab explains why).
+      const motionRes = await supabase.from('motion_requests').select('id', { count: 'exact', head: true });
+      setMotionRequestCount(motionRes.error ? 0 : motionRes.count ?? 0);
 
       const firstError = usersRes.error || businessRes.error || advertRes.error || mediaRes.error;
       if (firstError) toast.error(`Some data failed to load: ${firstError.message}`);
@@ -193,6 +200,7 @@ export default function AdminDashboard() {
     { id: 'businesses', label: 'Businesses', icon: ShoppingBag, count: businesses.length },
     { id: 'adverts', label: 'Adverts', icon: Award, count: adverts.length },
     { id: 'media', label: 'Media Services', icon: Film, count: mediaServices.length },
+    { id: 'motion', label: 'Motion Bible', icon: Clapperboard, count: motionRequestCount },
   ];
 
   return (
@@ -228,7 +236,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {tabs.map(t => (
             <button
               key={t.id}
@@ -478,6 +486,8 @@ export default function AdminDashboard() {
                   </tbody>
                 </table>
               )}
+
+              {activeTab === 'motion' && <MotionAdmin search={search} />}
             </div>
           )}
         </div>

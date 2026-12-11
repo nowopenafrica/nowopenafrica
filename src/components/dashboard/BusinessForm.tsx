@@ -16,7 +16,7 @@ const USERNAME_REGEX = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/;
 const RESERVED_USERNAMES = [
   'admin', 'adverts', 'advert', 'api', 'app', 'business', 'businesses',
   'contact', 'dashboard', 'digital-forms', 'edit', 'help', 'home', 'login',
-  'media', 'new', 'pricing', 'profile', 'register', 'settings', 'signup',
+  'media', 'motion', 'new', 'pricing', 'profile', 'register', 'settings', 'signup',
   'support', 'terms', 'privacy', 'waitlist', 'www',
 ];
 
