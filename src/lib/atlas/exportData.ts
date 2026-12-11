@@ -1,0 +1,123 @@
+/**
+ * Turns the master data into importable files (brief §20: "structured,
+ * importable master data"). Pure functions; scripts/atlas/export-atlas.ts
+ * writes them, and a test checks the committed files are current.
+ *
+ *   atlas.json               the whole Atlas, nested, plus reference data
+ *   creative-types.csv       one row per creative type, for spreadsheets
+ *   creative_atlas_seed.sql  inserts for supabase (missing rows only)
+ */
+import { ATLAS_VERSION, FAMILIES, TYPES } from './atlas';
+import { FIELDS, PACKS } from './fields';
+import { INDUSTRIES } from './industries';
+import { SERVICE_PAIRS } from './services';
+import type { SpecPreset } from './types';
+
+export function atlasJson(): string {
+  return `${JSON.stringify({ version: ATLAS_VERSION, families: FAMILIES, industries: INDUSTRIES, fields: FIELDS, packs: PACKS, servicePairs: SERVICE_PAIRS }, null, 2)}\n`;
+}
+
+const csvCell = (v: unknown): string => {
+  const s = Array.isArray(v) ? v.join(' | ') : v === undefined || v === null ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+const specText = (s: SpecPreset) =>
+  `${s.label}${s.market ? ` [${s.market}]` : ''} (${s.status}${s.confirmWithSupplier ? ', confirm' : ''})`;
+
+export function typesCsv(): string {
+  const head = ['id', 'family', 'category', 'subcategory', 'name', 'aka', 'description', 'medium', 'modes', 'industries', 'uses', 'examples', 'specs', 'variations', 'related', 'complexity', 'days', 'status'];
+  const rows = TYPES.map((t) => [
+    t.id, t.path[0], t.path[1], t.path[2], t.name, t.aka, t.description, t.medium, t.modes, t.industries, t.uses,
+    t.examples, t.specs.map(specText), t.variations.map((v) => v.name), t.related, t.complexity, t.days?.join('–'), t.status,
+  ].map(csvCell).join(','));
+  return `${[head.join(','), ...rows].join('\n')}\n`;
+}
+
+// ── SQL ──────────────────────────────────────────────────────────────────
+
+const q = (v: string | null | undefined) => (v === null || v === undefined ? 'NULL' : `'${v.replace(/'/g, "''")}'`);
+const arr = (xs: (string | number)[] | undefined) =>
+  !xs || xs.length === 0 ? `'{}'` : `ARRAY[${xs.map((x) => (typeof x === 'number' ? String(x) : q(x))).join(',')}]`;
+const num = (v: number | undefined | null) => (v === undefined || v === null || !Number.isFinite(v) ? 'NULL' : String(v));
+const json = (v: unknown) => (v === undefined || v === null ? 'NULL' : `${q(JSON.stringify(v))}::jsonb`);
+const parent = (key: string) => `(SELECT id FROM public.creative_atlas_nodes WHERE key = ${q(key)})`;
+
+interface NodeRow {
+  key: string; slug: string; level: number; parentKey: string | null; name: string; description?: string; letter?: string;
+  aka?: string[]; uses?: string[]; industries?: string[]; platforms?: string[]; medium?: string; modes?: string[]; pricing?: string[];
+  packs?: string[]; fields?: string[]; required?: string[]; deliverables?: string[]; notes?: string[]; services?: string[];
+  production?: unknown; complexity?: number; days?: [number, number]; specRule?: string; legacy?: unknown; status: string; sort: number;
+}
+
+function nodeInsert(n: NodeRow): string {
+  return `INSERT INTO public.creative_atlas_nodes (key, slug, level, parent_id, name, description, letter, aka, uses, industries, platforms, medium, modes, pricing, packs, fields, required_fields, deliverables, notes, services, production, complexity, days_min, days_max, spec_rule, legacy, status, sort) VALUES (${[
+    q(n.key), q(n.slug), n.level, n.parentKey ? parent(n.parentKey) : 'NULL', q(n.name), q(n.description ?? ''), q(n.letter),
+    arr(n.aka), arr(n.uses), arr(n.industries), arr(n.platforms), q(n.medium), arr(n.modes), arr(n.pricing), arr(n.packs),
+    arr(n.fields), arr(n.required), arr(n.deliverables), arr(n.notes), arr(n.services), json(n.production), num(n.complexity),
+    num(n.days?.[0]), num(n.days?.[1]), q(n.specRule), json(n.legacy), q(n.status), n.sort,
+  ].join(', ')}) ON CONFLICT (key) DO NOTHING;`;
+}
+
+function specInsert(nodeKey: string, s: SpecPreset, sort: number): string {
+  const sized = (s.w ?? 0) > 0 && (s.h ?? 0) > 0;
+  return `INSERT INTO public.creative_atlas_specs (node_id, key, label, w, h, unit, dpi, bleed_mm, safe_mm, colour, formats, fps, duration_sec, codec, max_file_mb, market, status, confirm_with_supplier, source, verified_at, note, design_format, studio_preset, sort) VALUES (${[
+    parent(nodeKey), q(s.key), q(s.label), sized ? num(s.w) : 'NULL', sized ? num(s.h) : 'NULL', q(s.unit), num(s.dpi), num(s.bleedMm), num(s.safeMm),
+    q(s.colour), arr(s.formats), num(s.fps), arr(s.durationSec), q(s.codec), num(s.maxFileMb), q(s.market), q(s.status),
+    s.confirmWithSupplier ? 'true' : 'false', q(s.source), q(s.verifiedAt), q(s.note), q(s.designFormat), q(s.studioPreset), sort,
+  ].join(', ')}) ON CONFLICT (node_id, key) DO NOTHING;`;
+}
+
+export function seedSql(): string {
+  const out: string[] = [
+    '-- GENERATED by scripts/atlas/export-atlas.ts from src/lib/atlas. Do not edit by hand.',
+    `-- Creative Atlas seed ${ATLAS_VERSION}. Inserts missing rows only; never overwrites an admin edit.`,
+    '-- Apply after migration 20261211100000_creative_atlas.sql.',
+    'BEGIN;',
+    '',
+    '-- Reference data',
+  ];
+  for (const i of INDUSTRIES) out.push(`INSERT INTO public.creative_atlas_industries (key, name, words) VALUES (${q(i.key)}, ${q(i.name)}, ${arr(i.words)}) ON CONFLICT (key) DO NOTHING;`);
+  for (const f of FIELDS) {
+    out.push(`INSERT INTO public.creative_atlas_fields (key, label, kind, help, options, show_if, min, max, max_length, pattern) VALUES (${[
+      q(f.key), q(f.label), q(f.kind), q(f.help), f.options ? arr(f.options) : 'NULL', json(f.showIf), num(f.min), num(f.max), num(f.maxLength), q(f.pattern),
+    ].join(', ')}) ON CONFLICT (key) DO NOTHING;`);
+  }
+  for (const p of PACKS) out.push(`INSERT INTO public.creative_atlas_field_packs (key, label, fields, required) VALUES (${q(p.key)}, ${q(p.label)}, ${arr(p.fields)}, ${arr(p.required)}) ON CONFLICT (key) DO NOTHING;`);
+
+  const relations: string[] = [];
+  const examples: string[] = [];
+  FAMILIES.forEach((f, fi) => {
+    out.push('', `-- ${f.letter}. ${f.name}`);
+    out.push(nodeInsert({ key: f.id, slug: f.slug, level: 1, parentKey: null, name: f.name, description: f.description, letter: f.letter, ...f.defaults, status: 'published', sort: fi }));
+    f.categories.forEach((c, ci) => {
+      out.push(nodeInsert({ key: c.id, slug: c.slug, level: 2, parentKey: f.id, name: c.name, description: c.description, ...c.defaults, status: 'published', sort: ci }));
+      c.subcategories.forEach((s, si) => {
+        out.push(nodeInsert({ key: s.id, slug: s.slug, level: 3, parentKey: c.id, name: s.name, description: s.description, status: 'published', sort: si }));
+        s.types.forEach((t, ti) => {
+          out.push(nodeInsert({ ...t, key: t.id, level: 4, parentKey: s.id, status: t.status, sort: ti }));
+          t.specs.forEach((sp, k) => out.push(specInsert(t.id, sp, k)));
+          t.variations.forEach((v, vi) => out.push(nodeInsert({ key: `${t.id}.${v.slug}`, slug: v.slug, level: 5, parentKey: t.id, name: v.name, description: v.note ?? '', status: t.status, sort: vi })));
+          for (const e of t.examples) examples.push(`INSERT INTO public.creative_atlas_examples (node_id, phrase, source) VALUES (${parent(t.id)}, ${q(e)}, 'seed') ON CONFLICT DO NOTHING;`);
+          for (const r of t.related) {
+            const rel = TYPES.find((x) => x.slug === r);
+            if (rel) relations.push(`INSERT INTO public.creative_atlas_relations (node_id, related_id, kind) VALUES (${parent(t.id)}, ${parent(rel.id)}, '${t.specRule === 'per-component' ? 'component' : 'related'}') ON CONFLICT DO NOTHING;`);
+          }
+        });
+      });
+    });
+  });
+  out.push('', '-- Request examples', ...examples, '', '-- Relations', ...relations, '', '-- Deliverable ↔ service pairs');
+  for (const p of SERVICE_PAIRS) {
+    const t = TYPES.find((x) => x.slug === p.type)!;
+    out.push(`INSERT INTO public.creative_atlas_service_pairs (node_id, deliverable, service, service_category, kind) VALUES (${parent(t.id)}, ${q(p.deliverable)}, ${q(p.service)}, ${q(p.serviceCategory)}, ${q(p.kind)}) ON CONFLICT DO NOTHING;`);
+  }
+  out.push('', `INSERT INTO public.creative_atlas_versions (version, notes) VALUES (${q(ATLAS_VERSION)}, 'Seeded from src/lib/atlas') ON CONFLICT (version) DO NOTHING;`, '', 'COMMIT;', '');
+  return out.join('\n');
+}
+
+export const EXPORT_FILES = {
+  json: 'docs/creative-atlas/data/atlas.json',
+  csv: 'docs/creative-atlas/data/creative-types.csv',
+  sql: 'supabase/seed/creative_atlas_seed.sql',
+} as const;

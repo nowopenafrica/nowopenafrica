@@ -1,0 +1,89 @@
+import { A1, A2, cat, custom, fam, lf, px, sub, t } from '../build';
+
+const MEASURED = custom('measured', 'Measured on site', { unit: 'mm', colour: 'CMYK', formats: ['PDF', 'AI', 'DWG for fabricators'], note: 'Take the size from a site survey or the fabricator, never from a photo.' });
+
+export const ENVIRONMENTAL = fam('E', 'environmental', 'Environmental graphics, signage & spatial branding', 'Spaces',
+  'Signs, shopfronts, interiors, exhibition stands, wayfinding and vehicle branding.',
+  { medium: 'spatial', modes: ['custom', 'production'], pricing: ['quote', 'fixed-package'], packs: ['brand-basics', 'message', 'style', 'outdoor', 'timing'], deliverables: ['Scaled artwork (PDF/AI)', 'Visual on a site photo', 'Fabrication notes'], services: ['print-production', 'design-studio'], complexity: 3, days: [3, 10],
+    production: { methods: ['Large-format print', 'Cut vinyl', 'CNC routing', 'Fabrication'], materials: ['ACP (aluminium composite)', 'Acrylic', 'Flex', 'Vinyl', 'Steel', 'LED modules'], installation: 'Installed by a signage contractor; permits may be required by the state or council.' },
+    notes: ['Show it on a photo of the real site before anything is made.', 'Signs need council approval in many cities (e.g. LASAA in Lagos); the client confirms permits.'] },
+  [
+    cat('business-signage', 'Business signage', 'Signs that name and locate a business.',
+      {},
+      [
+        sub('exterior', 'Exterior signs', [
+          t('shopfront-sign', 'Shopfront sign', 'The main sign over a shop, salon, restaurant or office entrance.', {
+            aka: ['shop sign', 'signboard', 'sign board', 'shop front sign', 'fascia sign', 'shop banner', 'entrance sign', 'storefront sign'], uses: ['Naming a shop from the street'], ind: ['retail', 'hospitality', 'beauty', 'healthcare', 'finance', 'automotive'],
+            ex: ['I need a banner for my shop entrance', 'signboard for my salon', 'sign for the front of my restaurant', 'new shop sign'],
+            specs: [MEASURED, lf('fascia-example', 'Example fascia 12 × 3 ft', 12, 3, 'ft', { market: 'NG' })],
+            vars: [{ slug: 'flex-light-box', name: 'Flex light box' }, { slug: 'acp-letters', name: 'ACP with 3D letters' }, { slug: 'neon', name: 'Neon / LED neon' }, { slug: 'painted', name: 'Painted sign' }, { slug: 'projecting', name: 'Projecting / blade sign' }],
+            notes: ['Readable from across the road: business name and what it is, nothing more.', 'Night: check it lit and unlit.'], legacy: { catalogueSubcategory: 'shopfront-sign', createCategory: 'signage' }, rel: ['illuminated-sign', 'flex-banner', 'window-graphics', 'signage-identity'],
+          }),
+          t('building-sign', 'Building and pylon sign', 'Large signs naming a building, estate, mall or plaza, including pylons and monument signs.', { aka: ['pylon sign', 'monument sign', 'estate sign', 'plaza sign', 'building name sign', 'totem'], ind: ['real-estate', 'corporate', 'retail'], ex: ['sign at the gate of our estate', 'pylon sign listing shops in our plaza'], specs: [MEASURED], complexity: 4, rel: ['shopfront-sign', 'wayfinding-signage'] }),
+          t('illuminated-sign', 'Illuminated sign', 'Light boxes, channel letters and LED signs.', { aka: ['light box', 'lightbox sign', 'channel letters', 'led sign', 'backlit sign'], ind: ['retail', 'hospitality', 'finance'], ex: ['lighted sign for my shop'], specs: [MEASURED], rel: ['neon-sign', 'shopfront-sign'] }),
+          t('3d-letter-sign', '3D letter sign', 'Built-up letters in steel, acrylic or ACP mounted on a wall.', { aka: ['3d letters', 'raised letters', 'stainless steel letters', 'acrylic letters', 'reception letters'], ind: ['corporate', 'hospitality'], ex: ['3d letters of our logo on the wall'], specs: [MEASURED], rel: ['reception-sign'] }),
+          t('neon-sign', 'Neon sign', 'LED neon text or logo signs for interiors, bars and photo spots.', { aka: ['neon light sign', 'led neon', 'neon logo'], ind: ['hospitality', 'beauty', 'events'], ex: ['neon sign of our name for the lounge'], specs: [MEASURED], notes: ['Single-line script fonts only: neon is a tube, not a fill.'], rel: ['illuminated-sign'] }),
+          t('property-for-sale-sign', 'Property and agent board', 'For-sale, to-let and agent boards for properties and land.', { aka: ['for sale sign', 'to let sign', 'land for sale board', 'agent board', 'this land is not for sale', 'property sign'], ind: ['real-estate'], ex: ['for sale sign for my property', 'board for land we are selling'], specs: [lf('board-4x3ft', '4 × 3 ft', 4, 3, 'ft', { market: 'NG' }), lf('board-6x4ft', '6 × 4 ft', 6, 4, 'ft', { market: 'NG' })], medium: 'large-format', modes: ['template', 'design-editor', 'custom', 'production'], rel: ['estate-launch-campaign', 'roadside-panel'] }),
+        ]),
+        sub('interior', 'Interior signs', [
+          t('reception-sign', 'Reception sign', 'The logo sign behind a reception desk.', { aka: ['reception logo', 'lobby sign', 'front desk sign'], ind: ['corporate', 'healthcare', 'hospitality'], ex: ['logo on the wall behind reception'], specs: [MEASURED], rel: ['3d-letter-sign', 'office-branding'] }),
+          t('office-sign', 'Office door and room sign', 'Door plates and room identification signs.', { aka: ['door sign', 'room sign', 'office plate', 'nameplate'], ind: ['corporate', 'education', 'healthcare'], ex: ['signs for our office doors'], specs: [MEASURED], rel: ['wayfinding-signage'] }),
+          t('safety-signage', 'Safety and compliance signage', 'Fire exit, PPE, hazard and no-smoking signs to standard pictograms.', { aka: ['safety signs', 'fire exit sign', 'hse signs', 'warning signs'], ind: ['manufacturing', 'healthcare', 'corporate'], ex: ['safety signs for our factory'], specs: [MEASURED], notes: ['Use ISO 7010 pictograms and colours; do not restyle them.'], rel: ['wayfinding-signage'] }),
+        ]),
+      ]),
+
+    cat('retail-environment', 'Retail environment', 'Branding inside and on shops: windows, walls, displays and checkout.',
+      {},
+      [
+        sub('store', 'Store graphics', [
+          t('window-graphics', 'Window graphics and displays', 'Printed or cut vinyl on shop windows, including one-way vision and frosting.', { aka: ['window branding', 'window vinyl', 'one way vision', 'frosted glass sticker', 'window display'], ind: ['retail', 'finance', 'hospitality', 'beauty'], ex: ['brand my shop glass', 'window display for our sale'], specs: [MEASURED], vars: ['Full colour vinyl', 'One-way vision', 'Frosted', 'Cut lettering'], rel: ['window-sticker', 'shopfront-sign'] }),
+          t('interior-wall-graphics', 'Interior wall graphics', 'Wall murals, wallpaper and vinyl graphics inside a business.', { aka: ['wall branding', 'wallpaper design', 'wall mural print', 'office wall graphics'], ind: ['corporate', 'hospitality', 'education', 'technology'], ex: ['brand the walls of our office', 'wall graphics for our restaurant'], specs: [MEASURED], rel: ['mural-design', 'office-branding'] }),
+          t('floor-graphics', 'Floor graphics', 'Anti-slip printed floor graphics for promotions and directions.', { aka: ['floor sticker', 'floor decal'], ind: ['retail', 'events'], ex: ['floor stickers in our store'], specs: [MEASURED], rel: ['wayfinding-signage'] }),
+          t('pos-display', 'Point-of-sale display unit', 'Free-standing display units, counter displays and dump bins for products.', { aka: ['pos display', 'display stand', 'product stand', 'dump bin', 'counter display', 'fsdu'], ind: ['manufacturing', 'retail', 'beauty'], ex: ['display stand for our product in supermarkets'], specs: [custom('pos-dieline', 'Structural dieline from maker')], medium: 'packaging', complexity: 4, rel: ['shelf-talker', 'shelf-branding'] }),
+          t('shelf-branding', 'Shelf and checkout branding', 'Shelf strips, headers and checkout branding for a brand’s space in a store.', { aka: ['shelf strip', 'gondola header', 'checkout branding', 'planogram branding'], ind: ['manufacturing', 'retail'], ex: ['brand our shelf space in the supermarket'], specs: [MEASURED], rel: ['shelf-talker'] }),
+          t('in-store-campaign', 'In-store campaign kit', 'A set of matched in-store pieces for one promotion: posters, wobblers, danglers, standees.', { aka: ['in store promo kit', 'dangler', 'standee', 'store campaign'], ind: ['manufacturing', 'retail', 'finance'], ex: ['all the materials for our promo in stores'], specs: [A2, A1, MEASURED], complexity: 4, rel: ['retail-campaign'] }),
+          t('market-stall-branding', 'Market stall and kiosk branding', 'Branding for market stalls, kiosks, containers and umbrellas.', { aka: ['kiosk branding', 'container shop branding', 'stall branding', 'umbrella branding', 'branded umbrella'], ind: ['retail', 'finance', 'technology'], ex: ['brand my container shop', 'branded umbrellas for our agents'], specs: [MEASURED], rel: ['shopfront-sign', 'canopy-branding'] }),
+          t('office-branding', 'Office branding', 'A whole office’s brand environment: reception, walls, glass, meeting rooms.', { aka: ['office interior branding', 'workplace branding'], ind: ['corporate', 'technology', 'finance'], ex: ['brand our new office'], specs: [MEASURED], complexity: 4, rel: ['reception-sign', 'interior-wall-graphics'] }),
+        ]),
+      ]),
+
+    cat('exhibition-events', 'Exhibition & event environments', 'Stands, stages, registration and entrances for exhibitions and events.',
+      { packs: ['brand-basics', 'event', 'style', 'outdoor', 'timing'] },
+      [
+        sub('exhibition', 'Exhibitions', [
+          t('exhibition-stand', 'Exhibition booth and stand', 'The design of a trade-show booth: walls, counter, lighting and graphics.', { aka: ['exhibition booth', 'trade show stand', 'expo stand', 'booth design', 'shell scheme graphics'], ind: ['corporate', 'manufacturing', 'technology', 'agriculture'], ex: ['design our stand for the trade fair', 'booth for an exhibition'], specs: [MEASURED, custom('shell-scheme', 'Organiser’s shell-scheme panels (e.g. 3 × 3 m)')], vars: ['Shell scheme graphics', 'Space-only custom build', 'Modular / pop-up'], complexity: 4, days: [7, 21], rel: ['pop-up-display', 'roll-up-banner', 'exhibition-panel'] }),
+          t('exhibition-panel', 'Exhibition panel and wall', 'Printed panels and walls for exhibitions, museums and galleries.', { aka: ['exhibition wall', 'display panel', 'museum panel', 'gallery wall text'], ind: ['education', 'public-sector', 'entertainment'], ex: ['panels for our exhibition'], specs: [A1, A2, MEASURED], rel: ['exhibition-stand'] }),
+        ]),
+        sub('event-spaces', 'Event spaces', [
+          t('stage-branding', 'Stage branding', 'The full stage look: backdrop, side panels, podium, LED content and set.', { aka: ['stage design', 'stage set', 'stage decor branding', 'podium branding'], ind: ['events', 'religious', 'corporate', 'entertainment'], ex: ['stage design for our conference', 'brand the stage for church convention'], specs: [MEASURED], complexity: 4, rel: ['event-backdrop', 'led-stage-screen-content', 'conference-branding'] }),
+          t('led-stage-screen-content', 'LED stage screen content', 'Still and looping content mapped to an event’s LED walls.', { aka: ['led wall content', 'screen content for stage', 'stage visuals'], medium: 'motion', ind: ['events', 'religious', 'entertainment'], ex: ['visuals for the LED screen at our event'], specs: [px('led-map', 'Screen processor’s pixel map', 0, 0, { status: 'supplier', confirmWithSupplier: true })], modes: ['custom', 'video-editor'], rel: ['stage-branding', 'digital-billboard-animation'] }),
+          t('registration-desk', 'Registration desk branding', 'Branded counters and backdrops for check-in.', { aka: ['registration counter', 'check in desk branding'], ind: ['events', 'corporate'], ex: ['branding for our registration desk'], specs: [MEASURED], rel: ['conference-branding'] }),
+          t('entrance-branding', 'Event entrance branding', 'Arches, gates and walkways that welcome guests.', { aka: ['entrance arch', 'gate branding', 'walkway branding', 'event arch'], ind: ['events', 'religious'], ex: ['entrance arch for our event'], specs: [MEASURED], rel: ['stage-branding'] }),
+          t('photo-booth-backdrop', 'Photo booth and selfie spot', 'Designed photo spots: frames, props walls and selfie backdrops.', { aka: ['selfie wall', 'photo frame prop', 'instagram frame', 'photo booth'], ind: ['events', 'retail', 'hospitality'], ex: ['a giant instagram frame for our party'], specs: [MEASURED], rel: ['step-and-repeat-banner'] }),
+          t('conference-branding', 'Conference branding package', 'Everything branded at a conference: stage, signage, badges, screens, programmes.', { aka: ['conference branding', 'summit branding', 'event branding package', 'convention branding'], ind: ['events', 'corporate', 'religious', 'education'], ex: ['brand our whole conference', 'church convention branding'], packs: ['brand-basics', 'event', 'campaign', 'style', 'timing'], complexity: 5, days: [10, 30], rel: ['event-logo', 'stage-branding', 'visitor-pass', 'event-programme', 'event-campaign'] }),
+          t('canopy-branding', 'Event canopy and tent branding', 'Branded canopies, gazebos and tents for events and activations.', { aka: ['branded canopy', 'gazebo', 'tent branding', 'pop up tent'], ind: ['events', 'finance', 'manufacturing', 'technology'], ex: ['branded canopy for our activation'], specs: [custom('canopy-template', 'Canopy maker’s template (e.g. 3 × 3 m)')], medium: 'textile', rel: ['street-activation-kit', 'feather-flag'] }),
+          t('street-activation-kit', 'Street activation kit', 'Branding for street and market activations: canopy, flags, table, uniforms and handouts.', { aka: ['activation branding', 'roadshow branding', 'brand activation materials', 'market storm'], ind: ['finance', 'manufacturing', 'technology', 'public-sector'], ex: ['materials for our market activation', 'roadshow branding'], packs: ['brand-basics', 'campaign', 'style', 'timing'], complexity: 4, rel: ['canopy-branding', 'feather-flag', 'handbill', 'branded-tshirt'] }),
+        ]),
+      ]),
+
+    cat('wayfinding', 'Wayfinding', 'Systems that help people find their way through buildings, campuses and estates.',
+      { complexity: 4, days: [7, 30] },
+      [
+        sub('wayfinding-systems', 'Wayfinding systems', [
+          t('wayfinding-signage', 'Wayfinding signage system', 'A family of directional, identification and directory signs for a site.', { aka: ['directional signage', 'wayfinding', 'direction signs', 'signposting'], ind: ['healthcare', 'education', 'real-estate', 'corporate', 'public-sector'], ex: ['signs to help visitors find their way in our hospital', 'campus direction signs'], specs: [MEASURED], rel: ['building-directory', 'safety-signage', 'office-sign'] }),
+          t('building-directory', 'Building directory', 'Directory boards listing tenants, floors and rooms.', { aka: ['directory board', 'floor directory', 'tenant board'], ind: ['real-estate', 'corporate', 'healthcare'], ex: ['directory board for our plaza'], specs: [MEASURED], rel: ['wayfinding-signage'] }),
+          t('parking-signage', 'Parking and traffic signage', 'Parking, bay, gate and internal road signs.', { aka: ['parking signs', 'car park signs'], ind: ['real-estate', 'retail'], ex: ['parking signs for our estate'], specs: [MEASURED], rel: ['wayfinding-signage'] }),
+        ]),
+      ]),
+
+    cat('vehicle-transit', 'Vehicle & transit branding', 'Branding on vans, cars, buses, keke and okada boxes.',
+      { medium: 'large-format', packs: ['brand-basics', 'contact', 'message', 'style', 'timing'], notes: ['Design on the exact vehicle model’s template: doors, handles and windows cut through artwork.', 'Phone number and what you do, readable in traffic.'], production: { methods: ['Wrap vinyl', 'Cut vinyl', 'Reflective vinyl'], materials: ['Cast vinyl', 'Calendered vinyl', 'One-way vision for windows'] } },
+      [
+        sub('vehicles', 'Vehicles', [
+          t('vehicle-wrap', 'Vehicle branding and wrap', 'Full or part wraps and lettering for cars, vans, trucks and delivery bikes.', { aka: ['car branding', 'van branding', 'truck branding', 'vehicle livery', 'delivery bike box branding', 'fleet branding', 'car wrap'], ind: ['automotive', 'retail', 'hospitality', 'finance', 'manufacturing'], ex: ['brand our delivery van', 'car branding with our logo', 'branding for our bikes’ delivery boxes'], specs: [custom('vehicle-template', 'Vehicle model template (side, rear, front)', { note: 'Buy or measure the exact make, model and year.' })], vars: ['Full wrap', 'Half wrap', 'Lettering and logo', 'Fleet livery'], rel: ['bus-branding', 'keke-branding', 'promotional-sticker'] }),
+          t('bus-branding', 'Bus branding', 'Wraps and panels for buses, BRT and staff buses as moving advertising.', { aka: ['bus wrap', 'brt branding', 'danfo branding', 'bus advert', 'transit advertising'], ind: ['finance', 'technology', 'manufacturing', 'public-sector'], ex: ['advertise on buses in lagos', 'wrap our staff bus'], specs: [custom('bus-template', 'Operator’s bus template', { market: 'NG' })], rel: ['vehicle-wrap', 'bus-shelter-panel'] }),
+          t('keke-branding', 'Keke and tricycle branding', 'Branding for tricycles (keke), including the rear and side panels and canopy.', { aka: ['keke branding', 'tricycle branding', 'keke napep advert', 'okada branding'], ind: ['finance', 'technology', 'manufacturing', 'public-sector', 'religious'], ex: ['brand keke napep with our advert', 'tricycle branding for our campaign'], specs: [custom('keke-template', 'Keke panel template (measured)', { market: 'NG' })], rel: ['bus-branding', 'vehicle-wrap'] }),
+        ]),
+      ]),
+  ]);
+
