@@ -81,5 +81,13 @@ export const CLASSIFICATION_EXAMPLES: ClassificationExample[] = [
   { request: 'App promo video showing our mobile money app', expect: 'tech.app-and-software-motion' },
   { request: 'Public health awareness animation about malaria', expect: 'public.public-information-and-campaigns.public-health-awareness-animation' },
   { request: 'Photo slideshow for my mum’s 60th birthday', expect: 'photo.slideshows-and-montages.birthday-photo-slideshow' },
+  // Clips vs photos: the video layouts must not swallow photo requests, and the reverse.
+  { request: 'Video collage of my 4 clips from the weekend', expect: 'photo.multi-clip-video-layouts.video-collage' },
+  { request: 'Split screen video comparing two outfits', expect: 'photo.multi-clip-video-layouts.split-screen-video' },
+  { request: 'Split screen photos of our two branches', expect: 'photo.frames-layouts-and-reveals.split-screen-photo-sequence' },
+  { request: 'Before and after video of my salon makeover', expect: 'photo.multi-clip-video-layouts.before-and-after-video' },
+  { request: 'Before and after photos of the kitchen renovation', expect: 'photo.frames-layouts-and-reveals.before-and-after-animation' },
+  { request: 'Montage of my holiday clips', expect: 'photo.multi-clip-video-layouts.multi-clip-video-montage' },
+  { request: 'Picture in picture video with my face in the corner', expect: 'photo.frames-layouts-and-reveals.picture-in-picture' },
   { request: 'Full motion package for our product launch campaign', expect: 'packages.motion-packages.product-launch-campaign-package' },
 ];

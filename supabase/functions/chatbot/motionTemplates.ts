@@ -421,5 +421,123 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "broadcast.television-programme-graphics.news-headline-graphic",
       "broadcast.television-programme-graphics.news-ticker"
     ]
+  },
+  {
+    "id": "video-collage",
+    "name": "Video Collage",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.multi-clip-video-layouts.video-collage",
+      "lifestyle.travel-and-tourism.travel-recap",
+      "events.event-promotion.event-recap",
+      "lifestyle.fashion.lookbook-animation"
+    ]
+  },
+  {
+    "id": "split-screen-video",
+    "name": "Split-Screen Video",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.multi-clip-video-layouts.split-screen-video",
+      "social.instagram.reels.reels-promotional-template"
+    ]
+  },
+  {
+    "id": "before-after-video",
+    "name": "Before & After Video",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.multi-clip-video-layouts.before-and-after-video",
+      "photo.frames-layouts-and-reveals.before-and-after-animation"
+    ]
+  },
+  {
+    "id": "pip-video",
+    "name": "Picture-in-Picture Video",
+    "duration": 30,
+    "durations": [
+      15,
+      20,
+      30,
+      45,
+      60
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.frames-layouts-and-reveals.picture-in-picture",
+      "social.instagram.reels.reels-explainer"
+    ]
+  },
+  {
+    "id": "clip-montage",
+    "name": "Multi-Clip Montage",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30,
+      45
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.multi-clip-video-layouts.multi-clip-video-montage",
+      "lifestyle.travel-and-tourism.travel-recap",
+      "events.event-promotion.event-recap",
+      "photo.slideshows-and-montages.memories-video",
+      "social.instagram.reels.reels-event-recap"
+    ]
   }
 ];

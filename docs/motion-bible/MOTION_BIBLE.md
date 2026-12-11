@@ -27,12 +27,12 @@ A **+** marks a deliverable added beyond the original brief because real commiss
 | | Count |
 |---|---:|
 | Families | 20 |
-| Categories | 69 |
+| Categories | 70 |
 | Subcategories | 3 |
-| Deliverables | 750 |
-| Customer-facing deliverables | 698 |
+| Deliverables | 754 |
+| Customer-facing deliverables | 702 |
 | Production assets | 52 |
-| Added beyond the brief | 29 |
+| Added beyond the brief | 33 |
 | Specification presets | 48 |
 | Request forms | 30 |
 | Styles | 30 |
@@ -932,7 +932,7 @@ Accessible on-screen text for speech.
 - **Animated Captions** · template · Instagram Reel, YouTube video (HD), Broadcast graphics with alpha · brief: Typography and text animation · also: captions, burned-in captions, tiktok captions
 - **Animated Subtitles** · template · Instagram Reel, YouTube video (HD), Broadcast graphics with alpha · brief: Typography and text animation · also: subtitles
 
-### 13. Photo, Image & Slideshow Motion (22)
+### 13. Photo, Image & Slideshow Motion (26)
 
 Motion built from the client's own photos and clips.
 
@@ -964,9 +964,18 @@ Animated ways to present one or a few images.
 - **Animated Photo Frame** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage
 - **Animated Image Gallery** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage
 - **Picture-in-Picture** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage · also: pip
-- **Before-and-After Animation** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage · also: before and after
+- **Before-and-After Animation** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage · also: before and after, before and after photo, before and after photos, before and after picture, before and after pictures
 - **Photo Reveal** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage
 - **Image Mask Reveal** · template · Social feed portrait, Instagram Story, Social landscape · brief: Photo slideshow and montage
+
+#### +Multi-Clip Video Layouts
+
+Several of the client's own video clips on screen together or cut into one piece: grids, split screens, before-and-after and montages.
+
+- +**Video Collage** · template · Instagram Reel, Social feed portrait, Social feed square, Social landscape · brief: Photo slideshow and montage · also: collage video, video grid, grid video, clip collage, collage of clips, collage of videos
+- +**Split-Screen Video** · template · Instagram Reel, Social feed portrait, Social feed square, Social landscape · brief: Photo slideshow and montage · also: split screen, split screen video, side by side video, duet video
+- +**Before-and-After Video** · template · Instagram Reel, Social feed portrait, Social feed square, Social landscape · brief: Photo slideshow and montage · also: before and after video, transformation video
+- +**Multi-Clip Video Montage** · template · Instagram Reel, Social feed portrait, Social feed square, Social landscape · brief: Photo slideshow and montage · also: clip montage, video montage, highlight montage
 
 ### 14. Real Estate, Property & Architecture (16)
 
@@ -1487,7 +1496,7 @@ Each deliverable has one form. The form asks only its required fields first; the
 | Movie trailer for our Nollywood release | Film, Cinema & Video Production → Film Promotional Materials → Movie Trailer | 0.84 |
 | Animated pitch deck for investors | Corporate, Business & Institutional Motion → Corporate Presentations → Animated Investor Presentation | 0.98 |
 | Company profile video for our logistics firm | Corporate, Business & Institutional Motion → Corporate Communication → Company Profile Video | 0.94 |
-| Product launch video for our new phone | Product, Retail & E-Commerce Motion → Product Advertising → Product Launch Video | 0.47 |
+| Product launch video for our new phone | Product, Retail & E-Commerce Motion → Product Advertising → Product Launch Video | 0.46 |
 | Flash sale animation for our online store | Product, Retail & E-Commerce Motion → E-Commerce → Flash Sale Animation | 0.84 |
 | Countdown for the start of Sunday service | Religious, Worship & Community Motion → Church & Ministry → Sunday Service Countdown | 0.93 |
 | Worship background loops for our church screens | Religious, Worship & Community Motion → Church & Ministry → Worship Background Loop | 0.98 |
@@ -1501,6 +1510,13 @@ Each deliverable has one form. The form asks only its required fields first; the
 | App promo video showing our mobile money app | Technology, Software & Digital Products → App & Software Motion → Fintech & Mobile Money Promotion | 0.81 |
 | Public health awareness animation about malaria | Public Information, Government & Social Impact → Public Information & Campaigns → Public Health Awareness Animation | 0.94 |
 | Photo slideshow for my mum’s 60th birthday | Photo, Image & Slideshow Motion → Slideshows & Montages → Birthday Photo Slideshow | 0.93 |
+| Video collage of my 4 clips from the weekend | Photo, Image & Slideshow Motion → Multi-Clip Video Layouts → Video Collage | 0.5 |
+| Split screen video comparing two outfits | Photo, Image & Slideshow Motion → Multi-Clip Video Layouts → Split-Screen Video | 0.84 |
+| Split screen photos of our two branches | Photo, Image & Slideshow Motion → Frames, Layouts & Reveals → Split-Screen Photo Sequence | 0.94 |
+| Before and after video of my salon makeover | Photo, Image & Slideshow Motion → Multi-Clip Video Layouts → Before-and-After Video | 0.84 |
+| Before and after photos of the kitchen renovation | Photo, Image & Slideshow Motion → Frames, Layouts & Reveals → Before-and-After Animation | 0.97 |
+| Montage of my holiday clips | Photo, Image & Slideshow Motion → Multi-Clip Video Layouts → Multi-Clip Video Montage | 0.68 |
+| Picture in picture video with my face in the corner | Photo, Image & Slideshow Motion → Frames, Layouts & Reveals → Picture-in-Picture | 0.66 |
 | Full motion package for our product launch campaign | Complete Motion Branding & Campaign Systems → Motion Packages → Product Launch Campaign Package | 0.98 |
 
 ## Extending the Bible

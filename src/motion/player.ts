@@ -63,8 +63,9 @@ export function syncClips(tpl: MotionTemplate, values: Record<string, string>, m
     if (f.type !== 'video') continue;
     const v = media[f.key] as HTMLVideoElement | null;
     if (!v || !(v instanceof HTMLVideoElement)) continue;
-    const target = clipTime(v, clipStart(values, f.key), t);
-    if (playing) {
+    const local = tpl.clipTime ? tpl.clipTime(f.key, t, durationOf(tpl, values)) : t;
+    const target = clipTime(v, clipStart(values, f.key), Math.max(0, local));
+    if (playing && local >= 0) {
       if (Math.abs(v.currentTime - target) > 0.3) v.currentTime = target;
       if (v.paused) v.play().catch(() => undefined);
     } else {
@@ -107,8 +108,12 @@ export function videoFormat(withAudio = false): VideoFormat | null {
 }
 
 /** The first video clip whose sound should go into the export, if any. */
-function soundClip(tpl: MotionTemplate, values: Record<string, string>, media: Images) {
-  if ((values.sound ?? tpl.fields.find((f) => f.key === 'sound')?.default) === 'Silent') return null;
+export function soundClip(tpl: MotionTemplate, values: Record<string, string>, media: Images) {
+  const choice = values.sound ?? tpl.fields.find((f) => f.key === 'sound')?.default ?? '';
+  if (choice === 'Silent') return null;
+  // Multi-clip templates name the clip: "Sound from clip 2".
+  const n = /clip (\d+)/i.exec(choice)?.[1];
+  if (n && media[`clip${n}`] instanceof HTMLVideoElement) return media[`clip${n}`] as HTMLVideoElement;
   const f = tpl.fields.find((x) => x.type === 'video' && media[x.key] instanceof HTMLVideoElement);
   return f ? (media[f.key] as HTMLVideoElement) : null;
 }

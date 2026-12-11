@@ -82,6 +82,13 @@ export interface MotionTemplate {
   posterTime: number;
   fields: TemplateField[];
   render: (f: Frame) => void;
+  /**
+   * Optional: where a video field's clip should be (seconds into the clip,
+   * before its start point is added) at template time `t`. Defaults to `t`.
+   * Negative means "not yet": the clip waits paused on its first frame. Used
+   * by montages, where each clip starts when its turn comes.
+   */
+  clipTime?: (key: string, t: number, d: number) => number;
 }
 
 // ---------------------------------------------------------------------------
@@ -274,7 +281,9 @@ export function sizesOf(tpl: MotionTemplate): SizeVariant[] {
  */
 export function footage(ctx: CanvasRenderingContext2D, clip: CanvasImageSource | null | undefined, x: number, y: number, w: number, h: number, t: number, tint: string, zoom = 1) {
   const v = clip as HTMLVideoElement | null | undefined;
-  if (clip && (!(v && 'readyState' in v) || v.readyState >= 2)) {
+  // A clip that is seeking (after a scrub) still holds its last frame: keep
+  // drawing it rather than flashing the placeholder.
+  if (clip && (!(v && 'readyState' in v) || v.readyState >= 2 || (v.seeking && v.videoWidth > 0))) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);

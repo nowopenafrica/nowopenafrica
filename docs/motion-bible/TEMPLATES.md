@@ -26,6 +26,30 @@ Six templates are built around a clip the customer uploads. Each has four sizes,
 
 ![Video templates in all four sizes](video-templates-sheet.jpg)
 
+### Multi-clip templates (collages, split screens, montages)
+
+Five more video templates take two to four clips at once:
+
+| Template | Clips | Main deliverable | Lengths | What it does |
+|---|---|---|---|---|
+| Video Collage (`video-collage`) | 2–4 (choose) | +Video Collage | 15 / 20 / 30 s | Clips play together in a grid. Each takes a turn in the spotlight, then a call to action lands. |
+| Split-Screen Video (`split-screen-video`) | 2 | +Split-Screen Video | 15 / 20 / 30 s | Side by side (square, landscape) or stacked (vertical, portrait), labelled, with a badge on the seam. |
+| Before & After Video (`before-after-video`) | 2 | +Before-and-After Video | 15 / 20 / 30 s | A slider wipes from before to after, holds both, then lands on the after. Runs down in vertical, across elsewhere. |
+| Picture-in-Picture Video (`pip-video`) | 2 | Picture-in-Picture | 15–60 s | Main clip full frame, face clip in a corner bubble with a name tag. The corner is the customer's choice. |
+| Multi-Clip Montage (`clip-montage`) | 4 | +Multi-Clip Video Montage | 15–45 s | Clips cut in turn with chapter captions and a story progress bar, ending on all four in a grid. |
+
+![Multi-clip templates in all four sizes](collage-templates-sheet.jpg)
+
+- **Catalogue:**
+  - The catalogue had photo collages and split screens but nothing for several video clips. The new category "+Multi-Clip Video Layouts" sits in the Photo, Image & Slideshow family; its four deliverables are marked as additions beyond the brief.
+  - Classifier examples check that video requests go to the new entries and photo requests still go to the photo ones.
+- **Fields:**
+  - `multiClipFields(labels)` (in `videoKit.ts`) gives `clip1…clipN`, each with a start point, plus one **Sound** choice: which clip's sound runs under the whole video, or Silent.
+- **Montage timing:**
+  - A template can define `clipTime(key, t, d)` to say where each clip should be.
+  - The montage uses it so each clip starts from its own beginning when its turn comes. A clip whose turn hasn't come waits paused on its first frame.
+- **Scrubbing:** while a clip is seeking it keeps showing its last frame, so scrubbing a multi-clip template doesn't flash the placeholder.
+
 How the layouts differ by size:
 - **Vertical** keeps text and buttons out of the bottom ~420 px and the right ~120 px, where Reels and TikTok draw their own controls.
 - **Landscape** moves text beside the footage (promo panel, testimonial and app demo) instead of stacking it.

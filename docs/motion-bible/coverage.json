@@ -1,12 +1,12 @@
 {
  "counts": {
   "families": 20,
-  "categories": 69,
+  "categories": 70,
   "subcategories": 3,
-  "deliverables": 750,
-  "customerFacingDeliverables": 698,
+  "deliverables": 754,
+  "customerFacingDeliverables": 702,
   "productionAssets": 52,
-  "addedBeyondBrief": 29,
+  "addedBeyondBrief": 33,
   "specPresets": 48,
   "outputFormats": 13,
   "outputFormatsSupportedNow": 3,
@@ -16,25 +16,25 @@
   "techniques": 52,
   "applications": 28,
   "industries": 10,
-  "synonymsOnDeliverables": 208,
-  "synonymsOnCategories": 102,
+  "synonymsOnDeliverables": 227,
+  "synonymsOnCategories": 104,
   "termSynonymGroups": 17,
   "termSynonyms": 67,
-  "classificationExamples": 56,
-  "classificationExamplesPassing": 56,
+  "classificationExamples": 63,
+  "classificationExamplesPassing": 63,
   "packageLinks": 63,
-  "deliverablesWithSpecs": 742,
-  "deliverablesWithForm": 750,
-  "deliverablesWithOwnSynonyms": 128,
-  "deliverablesWithAnySynonyms": 412,
+  "deliverablesWithSpecs": 746,
+  "deliverablesWithForm": 754,
+  "deliverablesWithOwnSynonyms": 132,
+  "deliverablesWithAnySynonyms": 416,
   "deliverablesWithDescription": 0,
-  "deliverablesWithAiExample": 32,
-  "templatesMapped": 21,
-  "deliverablesWithTemplate": 76,
+  "deliverablesWithAiExample": 39,
+  "templatesMapped": 26,
+  "deliverablesWithTemplate": 86,
   "templatesPublished": 0
  },
  "byMode": {
-  "template": 599,
+  "template": 603,
   "commissioned": 51,
   "pre_rendered": 30,
   "asset": 52,
@@ -163,13 +163,13 @@
   },
   {
    "family": "13. Photo, Image & Slideshow Motion",
-   "deliverables": 22,
-   "added": 1,
+   "deliverables": 26,
+   "added": 5,
    "specs": "100%",
    "form": "100%",
-   "synonyms": "68%",
-   "aiExample": "5%",
-   "modes": "22 template"
+   "synonyms": "73%",
+   "aiExample": "31%",
+   "modes": "26 template"
   },
   {
    "family": "14. Real Estate, Property & Architecture",
@@ -585,7 +585,7 @@
    "got": "product.product-advertising.product-launch-video",
    "gotStatus": "classified",
    "ok": true,
-   "confidence": 0.47
+   "confidence": 0.46
   },
   {
    "request": "Flash sale animation for our online store",
@@ -690,6 +690,62 @@
    "gotStatus": "classified",
    "ok": true,
    "confidence": 0.93
+  },
+  {
+   "request": "Video collage of my 4 clips from the weekend",
+   "expect": "photo.multi-clip-video-layouts.video-collage",
+   "got": "photo.multi-clip-video-layouts.video-collage",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.5
+  },
+  {
+   "request": "Split screen video comparing two outfits",
+   "expect": "photo.multi-clip-video-layouts.split-screen-video",
+   "got": "photo.multi-clip-video-layouts.split-screen-video",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "Split screen photos of our two branches",
+   "expect": "photo.frames-layouts-and-reveals.split-screen-photo-sequence",
+   "got": "photo.frames-layouts-and-reveals.split-screen-photo-sequence",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.94
+  },
+  {
+   "request": "Before and after video of my salon makeover",
+   "expect": "photo.multi-clip-video-layouts.before-and-after-video",
+   "got": "photo.multi-clip-video-layouts.before-and-after-video",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.84
+  },
+  {
+   "request": "Before and after photos of the kitchen renovation",
+   "expect": "photo.frames-layouts-and-reveals.before-and-after-animation",
+   "got": "photo.frames-layouts-and-reveals.before-and-after-animation",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.97
+  },
+  {
+   "request": "Montage of my holiday clips",
+   "expect": "photo.multi-clip-video-layouts.multi-clip-video-montage",
+   "got": "photo.multi-clip-video-layouts.multi-clip-video-montage",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.68
+  },
+  {
+   "request": "Picture in picture video with my face in the corner",
+   "expect": "photo.frames-layouts-and-reveals.picture-in-picture",
+   "got": "photo.frames-layouts-and-reveals.picture-in-picture",
+   "gotStatus": "classified",
+   "ok": true,
+   "confidence": 0.66
   },
   {
    "request": "Full motion package for our product launch campaign",

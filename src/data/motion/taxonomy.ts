@@ -672,7 +672,20 @@ export const FAMILIES: FamilySrc[] = [
         name: 'Frames, Layouts & Reveals', description: 'Animated ways to present one or a few images.', specs: ['social-feed-4x5', 'ig-story', 'social-landscape-16x9'], form: 'slideshow', apps: ['social-feed', 'social-story-status'], mode: 'template',
         deliverables: [
           'Polaroid Animation', 'Filmstrip Animation', 'Photo Collage Animation', { name: 'Split-Screen Photo Sequence', synonyms: ['split screen'] }, 'Animated Photo Frame',
-          'Animated Image Gallery', { name: 'Picture-in-Picture', synonyms: ['pip'] }, { name: 'Before-and-After Animation', synonyms: ['before and after'] }, 'Photo Reveal', 'Image Mask Reveal',
+          'Animated Image Gallery', { name: 'Picture-in-Picture', synonyms: ['pip'] }, { name: 'Before-and-After Animation', synonyms: ['before and after', 'before and after photo', 'before and after photos', 'before and after picture', 'before and after pictures'] }, 'Photo Reveal', 'Image Mask Reveal',
+        ],
+      },
+      {
+        // Added: customers bring several phone clips and want them on screen
+        // together, which none of the photo-based entries above describe.
+        name: '+Multi-Clip Video Layouts', description: 'Several of the client\'s own video clips on screen together or cut into one piece: grids, split screens, before-and-after and montages.',
+        specs: ['ig-reel', 'social-feed-4x5', 'social-feed-1x1', 'social-landscape-16x9'], form: 'slideshow', apps: ['social-feed', 'social-story-status'], mode: 'template',
+        synonyms: ['multi clip video', 'several clips'],
+        deliverables: [
+          { name: 'Video Collage', synonyms: ['collage video', 'video grid', 'grid video', 'clip collage', 'collage of clips', 'collage of videos'] },
+          { name: 'Split-Screen Video', synonyms: ['split screen', 'split screen video', 'side by side video', 'duet video'] },
+          { name: 'Before-and-After Video', synonyms: ['before and after video', 'transformation video'] },
+          { name: 'Multi-Clip Video Montage', synonyms: ['clip montage', 'video montage', 'highlight montage'] },
         ],
       },
     ],

@@ -1,6 +1,6 @@
 // Shared pieces for video templates: the clip fields every one of them has,
 // the four sizes, and text helpers used across layouts.
-import { type TemplateField, type SizeVariant, SIZE, font, wrap } from '../engine.ts';
+import { type TemplateField, type SizeVariant, SIZE, font, footage, roundRect, wrap } from '../engine.ts';
 
 /** The clip, where to start it, and whether to keep its sound. */
 export const clipFields = (label = 'Your video clip'): TemplateField[] => [
@@ -86,3 +86,59 @@ export function scrimTop(ctx: CanvasRenderingContext2D, w: number, h: number, to
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h * to);
 }
+
+/**
+ * Fields for templates that take several clips: clip1…clipN with a start
+ * point each, and which clip's sound goes into the export.
+ */
+export const multiClipFields = (labels: string[], sound = 'Sound from clip 1'): TemplateField[] => [
+  ...labels.flatMap((label, i): TemplateField[] => [
+    { key: `clip${i + 1}`, label, type: 'video', help: i === 0 ? 'MP4 plays in every browser. A clip shorter than the template loops.' : undefined },
+    { key: `clip${i + 1}Start`, label: `${label}: start at (seconds)`, type: 'text', default: '0', maxLength: 6 },
+  ]),
+  { key: 'sound', label: 'Sound', type: 'select', default: sound, options: [...labels.map((_, i) => `Sound from clip ${i + 1}`), 'Silent'], help: 'One clip’s sound plays through the whole video.' },
+];
+
+/** Placeholder colours so empty tiles read as different clips. */
+export const TILE_TINTS = ['#E2603A', '#2F80ED', '#8E54E9', '#20A779'];
+
+/** Cut a box into parts side by side ('h') or stacked ('v'), with gaps. */
+export function splitBox(a: Box, dir: 'h' | 'v', parts: number[], gap: number): Box[] {
+  const total = parts.reduce((x, y) => x + y, 0);
+  const len = (dir === 'h' ? a.w : a.h) - gap * (parts.length - 1);
+  let off = 0;
+  return parts.map((p) => {
+    const s = (len * p) / total;
+    const b = dir === 'h' ? { x: a.x + off, y: a.y, w: s, h: a.h } : { x: a.x, y: a.y + off, w: a.w, h: s };
+    off += s + gap;
+    return b;
+  });
+}
+
+/** Collage tiles for 2–4 clips, arranged to suit the area's shape. */
+export function collageBoxes(a: Box, n: number, gap: number): Box[] {
+  const wide = a.w >= a.h * 0.95;
+  if (n >= 4) return splitBox(a, 'v', [1, 1], gap).flatMap((row) => splitBox(row, 'h', [1, 1], gap));
+  if (n === 3) {
+    if (wide) {
+      const [big, side] = splitBox(a, 'h', [1.45, 1], gap);
+      return [big, ...splitBox(side, 'v', [1, 1], gap)];
+    }
+    const [top, bottom] = splitBox(a, 'v', [1.1, 1], gap);
+    return [top, ...splitBox(bottom, 'h', [1, 1], gap)];
+  }
+  return splitBox(a, wide ? 'h' : 'v', [1, 1], gap);
+}
+
+/** One clip in a rounded tile. */
+export function clipTile(ctx: CanvasRenderingContext2D, clip: CanvasImageSource | null | undefined, b: Box, t: number, tint: string, r = 24, zoom = 1) {
+  if (b.w <= 1 || b.h <= 1) return;
+  ctx.save();
+  roundRect(ctx, b.x, b.y, b.w, b.h, Math.min(r, b.w / 2, b.h / 2));
+  ctx.clip();
+  footage(ctx, clip, b.x, b.y, b.w, b.h, t, tint, zoom);
+  ctx.restore();
+}
+
+/** Scale a box about its centre. */
+export const scaleBox = (b: Box, s: number): Box => ({ x: b.x + (b.w * (1 - s)) / 2, y: b.y + (b.h * (1 - s)) / 2, w: b.w * s, h: b.h * s });

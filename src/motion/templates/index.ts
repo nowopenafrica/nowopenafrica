@@ -23,6 +23,11 @@ import { videoTestimonial } from './videoTestimonial.ts';
 import { eventHighlights } from './eventHighlights.ts';
 import { deviceDemo } from './deviceDemo.ts';
 import { newsUpdate } from './newsUpdate.ts';
+import { videoCollage } from './videoCollage.ts';
+import { splitScreen } from './splitScreen.ts';
+import { beforeAfter } from './beforeAfter.ts';
+import { pipVideo } from './pipVideo.ts';
+import { clipMontage } from './clipMontage.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -47,6 +52,12 @@ export const TEMPLATES: MotionTemplate[] = [
   eventHighlights,
   deviceDemo,
   newsUpdate,
+  // Multi-clip video templates: collages, split screens and montages.
+  videoCollage,
+  splitScreen,
+  beforeAfter,
+  pipVideo,
+  clipMontage,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

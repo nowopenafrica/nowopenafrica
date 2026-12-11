@@ -2,12 +2,12 @@
  "generatedBy": "scripts/motion/build.mjs",
  "counts": {
   "families": 20,
-  "categories": 69,
+  "categories": 70,
   "subcategories": 3,
-  "deliverables": 750,
-  "customerFacingDeliverables": 698,
+  "deliverables": 754,
+  "customerFacingDeliverables": 702,
   "productionAssets": 52,
-  "addedBeyondBrief": 29,
+  "addedBeyondBrief": 33,
   "specPresets": 48,
   "outputFormats": 13,
   "outputFormatsSupportedNow": 3,
@@ -17,21 +17,21 @@
   "techniques": 52,
   "applications": 28,
   "industries": 10,
-  "synonymsOnDeliverables": 208,
-  "synonymsOnCategories": 102,
+  "synonymsOnDeliverables": 227,
+  "synonymsOnCategories": 104,
   "termSynonymGroups": 17,
   "termSynonyms": 67,
-  "classificationExamples": 56,
-  "classificationExamplesPassing": 56,
+  "classificationExamples": 63,
+  "classificationExamplesPassing": 63,
   "packageLinks": 63,
-  "deliverablesWithSpecs": 742,
-  "deliverablesWithForm": 750,
-  "deliverablesWithOwnSynonyms": 128,
-  "deliverablesWithAnySynonyms": 412,
+  "deliverablesWithSpecs": 746,
+  "deliverablesWithForm": 754,
+  "deliverablesWithOwnSynonyms": 132,
+  "deliverablesWithAnySynonyms": 416,
   "deliverablesWithDescription": 0,
-  "deliverablesWithAiExample": 32,
-  "templatesMapped": 21,
-  "deliverablesWithTemplate": 76,
+  "deliverablesWithAiExample": 39,
+  "templatesMapped": 26,
+  "deliverablesWithTemplate": 86,
   "templatesPublished": 0
  },
  "families": [
@@ -1081,6 +1081,20 @@
    "attributes": {},
    "added": false,
    "sort": 1
+  },
+  {
+   "id": "photo.multi-clip-video-layouts",
+   "familyId": "photo",
+   "name": "Multi-Clip Video Layouts",
+   "description": "Several of the client's own video clips on screen together or cut into one piece: grids, split screens, before-and-after and montages.",
+   "synonyms": [
+    "multi clip video",
+    "several clips"
+   ],
+   "relatedStatic": [],
+   "attributes": {},
+   "added": true,
+   "sort": 2
   },
   {
    "id": "property.property-marketing",
@@ -26143,7 +26157,11 @@
     "Before-and-After Animation"
    ],
    "synonyms": [
-    "before and after"
+    "before and after",
+    "before and after photo",
+    "before and after photos",
+    "before and after picture",
+    "before and after pictures"
    ],
    "contextSynonyms": [],
    "relatedStatic": [],
@@ -26261,6 +26279,213 @@
    "added": false,
    "customerFacing": true,
    "sort": 9
+  },
+  {
+   "id": "photo.multi-clip-video-layouts.video-collage",
+   "familyId": "photo",
+   "categoryId": "photo.multi-clip-video-layouts",
+   "subcategoryId": null,
+   "name": "Video Collage",
+   "path": [
+    "Photo, Image & Slideshow Motion",
+    "Multi-Clip Video Layouts",
+    "Video Collage"
+   ],
+   "synonyms": [
+    "collage video",
+    "video grid",
+    "grid video",
+    "clip collage",
+    "collage of clips",
+    "collage of videos"
+   ],
+   "contextSynonyms": [
+    "multi clip video",
+    "several clips"
+   ],
+   "relatedStatic": [],
+   "specs": [
+    "ig-reel",
+    "social-feed-4x5",
+    "social-feed-1x1",
+    "social-landscape-16x9"
+   ],
+   "form": "slideshow",
+   "apps": [
+    "social-feed",
+    "social-story-status"
+   ],
+   "industries": [
+    "food-and-hospitality",
+    "retail-and-commerce",
+    "technology-and-media",
+    "health-and-wellness",
+    "professional-services",
+    "trades-and-industry",
+    "education-and-community",
+    "arts-and-entertainment",
+    "government-and-public-sector",
+    "media-and-broadcasting"
+   ],
+   "mode": "template",
+   "durationSec": null,
+   "note": null,
+   "added": true,
+   "customerFacing": true,
+   "sort": 0
+  },
+  {
+   "id": "photo.multi-clip-video-layouts.split-screen-video",
+   "familyId": "photo",
+   "categoryId": "photo.multi-clip-video-layouts",
+   "subcategoryId": null,
+   "name": "Split-Screen Video",
+   "path": [
+    "Photo, Image & Slideshow Motion",
+    "Multi-Clip Video Layouts",
+    "Split-Screen Video"
+   ],
+   "synonyms": [
+    "split screen",
+    "split screen video",
+    "side by side video",
+    "duet video"
+   ],
+   "contextSynonyms": [
+    "multi clip video",
+    "several clips"
+   ],
+   "relatedStatic": [],
+   "specs": [
+    "ig-reel",
+    "social-feed-4x5",
+    "social-feed-1x1",
+    "social-landscape-16x9"
+   ],
+   "form": "slideshow",
+   "apps": [
+    "social-feed",
+    "social-story-status"
+   ],
+   "industries": [
+    "food-and-hospitality",
+    "retail-and-commerce",
+    "technology-and-media",
+    "health-and-wellness",
+    "professional-services",
+    "trades-and-industry",
+    "education-and-community",
+    "arts-and-entertainment",
+    "government-and-public-sector",
+    "media-and-broadcasting"
+   ],
+   "mode": "template",
+   "durationSec": null,
+   "note": null,
+   "added": true,
+   "customerFacing": true,
+   "sort": 1
+  },
+  {
+   "id": "photo.multi-clip-video-layouts.before-and-after-video",
+   "familyId": "photo",
+   "categoryId": "photo.multi-clip-video-layouts",
+   "subcategoryId": null,
+   "name": "Before-and-After Video",
+   "path": [
+    "Photo, Image & Slideshow Motion",
+    "Multi-Clip Video Layouts",
+    "Before-and-After Video"
+   ],
+   "synonyms": [
+    "before and after video",
+    "transformation video"
+   ],
+   "contextSynonyms": [
+    "multi clip video",
+    "several clips"
+   ],
+   "relatedStatic": [],
+   "specs": [
+    "ig-reel",
+    "social-feed-4x5",
+    "social-feed-1x1",
+    "social-landscape-16x9"
+   ],
+   "form": "slideshow",
+   "apps": [
+    "social-feed",
+    "social-story-status"
+   ],
+   "industries": [
+    "food-and-hospitality",
+    "retail-and-commerce",
+    "technology-and-media",
+    "health-and-wellness",
+    "professional-services",
+    "trades-and-industry",
+    "education-and-community",
+    "arts-and-entertainment",
+    "government-and-public-sector",
+    "media-and-broadcasting"
+   ],
+   "mode": "template",
+   "durationSec": null,
+   "note": null,
+   "added": true,
+   "customerFacing": true,
+   "sort": 2
+  },
+  {
+   "id": "photo.multi-clip-video-layouts.multi-clip-video-montage",
+   "familyId": "photo",
+   "categoryId": "photo.multi-clip-video-layouts",
+   "subcategoryId": null,
+   "name": "Multi-Clip Video Montage",
+   "path": [
+    "Photo, Image & Slideshow Motion",
+    "Multi-Clip Video Layouts",
+    "Multi-Clip Video Montage"
+   ],
+   "synonyms": [
+    "clip montage",
+    "video montage",
+    "highlight montage"
+   ],
+   "contextSynonyms": [
+    "multi clip video",
+    "several clips"
+   ],
+   "relatedStatic": [],
+   "specs": [
+    "ig-reel",
+    "social-feed-4x5",
+    "social-feed-1x1",
+    "social-landscape-16x9"
+   ],
+   "form": "slideshow",
+   "apps": [
+    "social-feed",
+    "social-story-status"
+   ],
+   "industries": [
+    "food-and-hospitality",
+    "retail-and-commerce",
+    "technology-and-media",
+    "health-and-wellness",
+    "professional-services",
+    "trades-and-industry",
+    "education-and-community",
+    "arts-and-entertainment",
+    "government-and-public-sector",
+    "media-and-broadcasting"
+   ],
+   "mode": "template",
+   "durationSec": null,
+   "note": null,
+   "added": true,
+   "customerFacing": true,
+   "sort": 3
   },
   {
    "id": "property.property-marketing.property-promotional-video",
@@ -36921,6 +37146,34 @@
   {
    "request": "Photo slideshow for my mum’s 60th birthday",
    "expect": "photo.slideshows-and-montages.birthday-photo-slideshow"
+  },
+  {
+   "request": "Video collage of my 4 clips from the weekend",
+   "expect": "photo.multi-clip-video-layouts.video-collage"
+  },
+  {
+   "request": "Split screen video comparing two outfits",
+   "expect": "photo.multi-clip-video-layouts.split-screen-video"
+  },
+  {
+   "request": "Split screen photos of our two branches",
+   "expect": "photo.frames-layouts-and-reveals.split-screen-photo-sequence"
+  },
+  {
+   "request": "Before and after video of my salon makeover",
+   "expect": "photo.multi-clip-video-layouts.before-and-after-video"
+  },
+  {
+   "request": "Before and after photos of the kitchen renovation",
+   "expect": "photo.frames-layouts-and-reveals.before-and-after-animation"
+  },
+  {
+   "request": "Montage of my holiday clips",
+   "expect": "photo.multi-clip-video-layouts.multi-clip-video-montage"
+  },
+  {
+   "request": "Picture in picture video with my face in the corner",
+   "expect": "photo.frames-layouts-and-reveals.picture-in-picture"
   },
   {
    "request": "Full motion package for our product launch campaign",
