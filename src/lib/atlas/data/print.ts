@@ -82,7 +82,7 @@ export const PRINT = fam('B', 'print', 'Print design & production', 'Print',
             specs: [
               lf('ng-40x20', 'Lagos common 40 × 20 ft', 40, 20, 'ft', { market: 'NG', note: 'Common Nigerian size; faces vary by media owner.' }),
               lf('ng-20x10', '20 × 10 ft', 20, 10, 'ft', { market: 'NG' }),
-              lf('ng-30x10', '30 × 10 ft', 30, 10, 'ft', { market: 'NG' }),
+              lf('ng-30x10', '30 × 10 ft', 30, 10, 'ft', { market: 'NG', designFormat: 'billboard' }),
               lf('uk-48-sheet', 'UK 48-sheet 6096 × 3048 mm', 6096, 3048, 'mm', { market: 'GB', status: 'industry-common', designFormat: 'board-48-sheet' }),
               lf('uk-96-sheet', 'UK 96-sheet 12192 × 3048 mm', 12192, 3048, 'mm', { market: 'GB', status: 'industry-common' }),
               lf('us-bulletin', 'US bulletin 14 × 48 ft', 48, 14, 'ft', { market: 'US', status: 'industry-common' }),

@@ -7,7 +7,7 @@ request form, design intelligence, applications, synonyms, examples and routes t
 Founder brief: "NowOpen Create — Master Creative Taxonomy & Intelligence Architecture" (2026-12-11).
 Branch `creative-atlas` (worktree `Latest Web UI Updates/nowopen-atlas`), cut from production `370acb4`.
 
-**Status 2026-12-11: Phases 1–4 built and tested in code. Migration and seed NOT applied to the live database. Nothing deployed. No UI yet (Phases 5–7).**
+**Status 2026-12-11: Phases 1–4 built and tested. Migration and seed applied to the live database on 2026-12-11 and recorded in the ledger. Customer screens (Phase 6) built at `/media/atlas`. Nothing deployed. No admin screens yet (Phase 7).**
 
 ---
 
@@ -83,11 +83,11 @@ Every published type passes the minimum standard (description, application, syno
 
 | Item | Status |
 |---|---|
-| Apply migration + seed to Supabase | Needs founder approval: dev and prod share one database. Then record in the ledger (`supabase_migrations.schema_migrations`). |
+| Apply migration + seed to Supabase | Done 2026-12-11 with founder approval: 1,107 nodes, 536 specs, 611 examples live; anon reads published rows, all anon writes refused (checked over REST); ledger `20261211100000`. |
 | Phase 5: map the 130 code layouts + uploaded templates to `atlas_type_key` | Next. Mapping exists at subcategory level (`legacy`), layout-level backfill not written. |
-| Phase 6: discovery UI (family → category → type → application → form → templates → route) | Not started. Must read the tables (or the seed module), never hard-code. |
+| Phase 6: discovery UI | Built 2026-12-11 at `/media/atlas` (`src/pages/CreativeAtlas.tsx`, `src/lib/atlas/routes.ts`): search with autocomplete, request reading (matched / one question / suggested set / unmatched), family → category → type, and steps 4–7 on the type page. Reads the bundled seed module, not the tables: switch to the tables when the admin manager can edit them. The request ends as a brief to copy; nothing is sent or stored. Templates are matched by subcategory AND canvas (a template whose canvas is not one of the type's sizes is left out). Unmatched requests from signed-in people are written to `creative_atlas_search_misses`. |
 | Phase 7: admin Atlas manager (CRUD, CSV/JSON import, suggestions review, health dashboard from real analytics) | Not started. Schema and health report are ready for it. |
-| Logging search misses from the UI | Table and policy exist; no client writes yet. |
+| Submitting an Atlas request | Not built: no table holds requests yet. Today the brief is copied and taken to `/media/services`. |
 | Verifying platform sizes against official pages | Not done; every `verifiedAt` is empty on purpose. |
 | AI ranking layer | Not built. If added, it must choose from `classify().candidates` and write new ideas only to suggestions. |
 

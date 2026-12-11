@@ -45,6 +45,7 @@ const Unsubscribe = lazyRoute(() => import('./pages/Unsubscribe'));
 const AdvertDetail = lazyRoute(() => import('./pages/AdvertDetail'));
 const Media = lazyRoute(() => import('./pages/Media'));
 const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
+const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
@@ -231,6 +232,13 @@ function App() {
               {/* Hire a creator, services, packs and credits - off the Create page.
                   Also before /media/:id, or "services" would be read as a media id. */}
               <Route path="/media/services" element={<MediaServices />} />
+              {/* NowOpen Creative Atlas: every kind of creative work, its sizes,
+                  its questions and how to get it made. Static "atlas" and
+                  "type" segments, declared before /media/:id. */}
+              <Route path="/media/atlas" element={<CreativeAtlas />} />
+              <Route path="/media/atlas/type/:slug" element={<CreativeAtlas />} />
+              <Route path="/media/atlas/:family" element={<CreativeAtlas />} />
+              <Route path="/media/atlas/:family/:category" element={<CreativeAtlas />} />
               {/* One design, before you edit it. Before /media/:id, or "templates" would be read as a media id. */}
               <Route path="/media/templates/:key" element={<TemplateDetail />} />
               {/* No index page of its own: the catalogue is /media. */}

@@ -4506,7 +4506,8 @@
                       ],
                       "status": "market-common",
                       "confirmWithSupplier": true,
-                      "market": "NG"
+                      "market": "NG",
+                      "designFormat": "billboard"
                     },
                     {
                       "key": "uk-48-sheet",

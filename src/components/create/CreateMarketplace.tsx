@@ -361,6 +361,12 @@ export default function CreateMarketplace() {
           className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:border-green-400">
           All services <ArrowRight size={14} />
         </Link>
+        {/* The Creative Atlas: every kind of creative work beyond the designs
+            above (billboards, packaging, video, 3D), with sizes and a brief. */}
+        <Link to="/media/atlas"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:border-green-400">
+          Every kind of creative work <ArrowRight size={14} />
+        </Link>
       </section>
 
       {configuring && (
