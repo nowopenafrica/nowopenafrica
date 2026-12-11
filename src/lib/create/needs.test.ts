@@ -8,6 +8,8 @@ import { CREATE_CATEGORIES } from './createCategories';
 import {
   NEEDS, POPULAR, isListed, needFor, deliverableSlugFor, listedIn, listedFor, shownNeeds, needFromLegacy,
 } from './needs';
+import { typeBySlug } from '../atlas/atlas';
+import { templatesFor } from '../atlas/routes';
 
 describe('the needs taxonomy', () => {
   it('has the nine needs in order', () => {
@@ -47,12 +49,25 @@ describe('the needs taxonomy', () => {
     expect(shownNeeds(DESIGN_TEMPLATES).length).toBe(9);
   });
 
-  it('keeps popular now to the six', () => {
+  it('starts from eight real requests, each inside its need', () => {
     expect(POPULAR.map((p) => p.label)).toEqual([
-      'Business card', 'Flyer', 'Instagram post', 'WhatsApp status', 'Menu', 'Invitation',
+      'Flyer to advertise my salon', 'Menu for my restaurant', 'Design for my WhatsApp status', 'Wedding invitation card',
+      'Stage backdrop for church convention', 'Price list for my salon', 'Billboard design for our launch', 'Business cards for our staff',
     ]);
     for (const p of POPULAR) {
       expect(NEEDS.find((n) => n.slug === p.need)?.deliverables.map((d) => d.slug)).toContain(p.deliverable);
+    }
+    /* PopularNow keys its chips by deliverable. */
+    expect(new Set(POPULAR.map((p) => p.deliverable)).size).toBe(POPULAR.length);
+  });
+
+  it('takes every request word for word from its Creative Atlas type, and that type leads to the same designs', () => {
+    for (const p of POPULAR) {
+      const type = typeBySlug(p.atlas);
+      expect(type, p.atlas).toBeTruthy();
+      expect(type!.examples.map((e) => e.toLowerCase()), p.label).toContain(p.label.toLowerCase());
+      expect(templatesFor(type!).filter(isListed).map(deliverableSlugFor), p.label).toContain(p.deliverable);
+      expect(listedFor(p.deliverable, DESIGN_TEMPLATES).length, p.label).toBeGreaterThan(0);
     }
   });
 

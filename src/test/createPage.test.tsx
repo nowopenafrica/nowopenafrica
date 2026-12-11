@@ -143,7 +143,7 @@ describe('the Create page, top to bottom', () => {
     expect(tileNeeds).toEqual(shownNeeds(thin).map((n) => n.slug));
     expect(tileNeeds).not.toContain('menus');
     const labels = popularChips().map((c) => c.textContent?.trim());
-    expect(labels).not.toContain('Invitation');
+    expect(labels).not.toContain('Wedding invitation card');
     expect(labels).toEqual(POPULAR.filter((p) => listedFor(p.deliverable, thin).length > 0).map((p) => p.label));
   });
 
@@ -159,9 +159,9 @@ describe('the Create page, top to bottom', () => {
     }
   });
 
-  it('opens the business-card options and the lane from Popular now', () => {
+  it('opens the business-card options and the lane from a request chip', () => {
     const { container } = at('/media');
-    const chip = popularChips().find((c) => c.textContent?.trim() === 'Business card');
+    const chip = popularChips().find((c) => c.textContent?.trim() === 'Business cards for our staff');
     expect(chip, 'Business card has finished designs, so its chip is shown').toBeTruthy();
     fireEvent.click(chip!);
 
@@ -235,7 +235,7 @@ describe('the footer strip', () => {
 describe('inside the need view, the gallery is embedded', () => {
   it('shows only the need view\'s chips, not the gallery\'s own need and item rows', () => {
     const { container } = at('/media');
-    fireEvent.click(popularChips().find((c) => c.textContent?.trim() === 'Business card')!);
+    fireEvent.click(popularChips().find((c) => c.textContent?.trim() === 'Business cards for our staff')!);
     const view = container.querySelector('[data-create-section="need"]') as HTMLElement;
     expect(within(view).queryByText('I need')).toBeNull();
     // One "Business card" chip (NeedView's), not a second one from the gallery.
@@ -245,7 +245,7 @@ describe('inside the need view, the gallery is embedded', () => {
 
   it('shows no count heading inside the need view', () => {
     const { container } = at('/media');
-    fireEvent.click(popularChips().find((c) => c.textContent?.trim() === 'Business card')!);
+    fireEvent.click(popularChips().find((c) => c.textContent?.trim() === 'Business cards for our staff')!);
     const view = container.querySelector('[data-create-section="need"]') as HTMLElement;
     expect(within(view).queryByTestId('gallery-count')).toBeNull();
     expect(view.textContent).not.toMatch(/designs, made from your brand/);

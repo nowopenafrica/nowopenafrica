@@ -140,14 +140,26 @@ export const NEEDS: Need[] = [
   },
 ];
 
-/** Popular now — exactly six, one tap each, in this order. */
-export const POPULAR: { need: NeedSlug; deliverable: string; label: string }[] = [
-  { need: 'stationery', deliverable: 'business-card', label: 'Business card' },
-  { need: 'flyers', deliverable: 'flyer', label: 'Flyer' },
-  { need: 'social', deliverable: 'instagram-post', label: 'Instagram post' },
-  { need: 'social', deliverable: 'story', label: 'WhatsApp status' },
-  { need: 'menus', deliverable: 'menu', label: 'Menu' },
-  { need: 'events', deliverable: 'invitation', label: 'Invitation' },
+/**
+ * Start from a request: eight real requests, one tap each, in this order.
+ *
+ * Each label is a request from the Creative Atlas (`atlas` names the creative
+ * type, lib/atlas/data), written the way people ask, and opens the designs
+ * that answer it. Plain data on purpose: importing the Atlas here would pull
+ * its 250 KB into the Create page. needs.test.ts holds every label to its
+ * Atlas type's request examples and that type to this deliverable.
+ *
+ * Not "popular": nothing counts what visitors pick, so the page claims no ranking.
+ */
+export const POPULAR: { need: NeedSlug; deliverable: string; label: string; atlas: string }[] = [
+  { need: 'flyers', deliverable: 'flyer', label: 'Flyer to advertise my salon', atlas: 'promotional-flyer' },
+  { need: 'menus', deliverable: 'menu', label: 'Menu for my restaurant', atlas: 'restaurant-menu' },
+  { need: 'social', deliverable: 'story', label: 'Design for my WhatsApp status', atlas: 'whatsapp-status' },
+  { need: 'events', deliverable: 'invitation', label: 'Wedding invitation card', atlas: 'wedding-invitation' },
+  { need: 'outdoor', deliverable: 'banner', label: 'Stage backdrop for church convention', atlas: 'event-backdrop' },
+  { need: 'menus', deliverable: 'price-list', label: 'Price list for my salon', atlas: 'price-list' },
+  { need: 'outdoor', deliverable: 'billboard', label: 'Billboard design for our launch', atlas: 'static-billboard' },
+  { need: 'stationery', deliverable: 'business-card', label: 'Business cards for our staff', atlas: 'business-card' },
 ];
 
 /** A need is shown on the page only when it has at least this many listed templates. */

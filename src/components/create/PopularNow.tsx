@@ -3,7 +3,8 @@ import { POPULAR, type NeedSlug } from '../../lib/create/needs';
 type Popular = (typeof POPULAR)[number];
 
 /**
- * Popular now — the six things most people come for, one tap each.
+ * Start from a request: real requests from the Creative Atlas, one tap each
+ * (lib/create/needs.ts POPULAR). Not "popular": nothing counts picks.
  *
  * The caller passes only the entries whose deliverable has at least one
  * finished design: a chip that opens an empty grid is worse than no chip.
@@ -19,8 +20,8 @@ export default function PopularNow({
   if (items.length === 0) return null;
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Popular now</h2>
-      {/* One scrolling row on a phone, wrapped from sm: six chips never
+      <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Start from a request</h2>
+      {/* One scrolling row on a phone, wrapped from sm: the chips never
           spend three rows of the fold. */}
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {items.map((p) => {

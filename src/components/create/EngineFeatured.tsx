@@ -18,7 +18,7 @@ import { TierBadge, TierFilterBar, TierNote } from './TierControls';
 /**
  * The Create page's default view, drawn by the engine (lib/create/compose/gallery.ts).
  *
- * The strip under the request box and the featured rows below Popular now
+ * The strip under the request box and the featured rows below the request chips
  * used to show the older templates. With the engine on (CONCEPTS_ON) they
  * show its designs instead, so the first thing a visitor sees meets the same
  * measured standard as the category galleries. A card opens its item's
@@ -155,7 +155,10 @@ function Featured({ part, onPick }: {
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">{r.title}</h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{r.blurb}</p>
+                {/* Real requests from the Creative Atlas, in the words people use. */}
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  {r.asks.map((a, i) => <span key={a}>{i > 0 && ' · '}“{a}”</span>)}
+                </p>
               </div>
               <button
                 type="button"

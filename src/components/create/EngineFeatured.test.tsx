@@ -37,14 +37,17 @@ describe('EngineFeatured: the Create page default view, drawn by the engine', ()
       expect(within(r).getAllByTestId('engine-featured-card')).toHaveLength(r.dataset.item === 'business-card' ? 4 : 6);
       expect(words(r)).not.toMatch(/lorem|your headline here|00%/i);
     }
-    expect(words(rows[1])).toMatch(/Your phone/);
-    expect(words(rows[3])).toMatch(/Your date/);
+    const row = (item: string) => rows.find((r) => r.dataset.item === item)!;
+    expect(words(row('business-card'))).toMatch(/Your phone/);
+    expect(words(row('event-poster'))).toMatch(/Your date/);
+    /* Each row quotes real requests from the Creative Atlas under its title. */
+    for (const r of FEATURED_ROWS) expect(words(row(r.item))).toContain(`“${r.asks[0]}”`);
   });
 
   it('opens a row’s gallery from See all or from a card', () => {
     const onPick = vi.fn();
     render(<EngineFeatured part="rows" onPick={onPick} />);
-    const events = screen.getAllByTestId('engine-featured-row')[3];
+    const events = screen.getAllByTestId('engine-featured-row').find((r) => r.dataset.item === 'event-poster')!;
     fireEvent.click(within(events).getByRole('button', { name: /See all/ }));
     fireEvent.click(within(events).getAllByTestId('engine-featured-card')[0]);
     expect(onPick.mock.calls).toEqual([['events', 'event-poster'], ['events', 'event-poster']]);
