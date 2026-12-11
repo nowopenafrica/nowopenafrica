@@ -7,7 +7,7 @@ import { applySeo } from '../lib/seo';
 import { formatLocalDate } from '../lib/dates';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { TYPES } from '../lib/atlas/atlas';
-import { health, typeGaps, type NodeRow } from '../lib/atlas/health';
+import { health, inheritedRules, typeGaps, type NodeRow } from '../lib/atlas/health';
 import {
   MISS_DAYS, loadAdminData, nodesToCsv, planImport, reviewSuggestion, setTemplateType, updateNode,
   type AdminData, type ImportPlan, type NodePatch, type SuggestionRow,
@@ -110,8 +110,8 @@ function HealthTab({ data, openType }: { data: AdminData; openType: (key: string
 
 /* ── Types: edit, publish, bulk CSV ─────────────────────────────────────── */
 
-function Editor({ node, specCount, exampleCount, onSave, onClose }: {
-  node: NodeRow; specCount: number; exampleCount: number;
+function Editor({ node, specCount, exampleCount, rule, onSave, onClose }: {
+  node: NodeRow; specCount: number; exampleCount: number; rule: string | null;
   onSave: (patch: NodePatch) => Promise<void>; onClose: () => void;
 }) {
   const [name, setName] = useState(node.name);
@@ -127,7 +127,7 @@ function Editor({ node, specCount, exampleCount, onSave, onClose }: {
   if (akaList.join('|') !== node.aka.join('|')) patch.aka = akaList;
   if (status !== node.status) patch.status = status;
   const dirty = Object.keys(patch).length > 0;
-  const gaps = node.level === 4 ? typeGaps({ ...node, description, aka: akaList }, specCount, exampleCount) : [];
+  const gaps = node.level === 4 ? typeGaps({ ...node, description, aka: akaList }, specCount, exampleCount, rule) : [];
   const slug = node.level === 4 ? node.slug : null;
 
   const save = async () => {
@@ -182,6 +182,7 @@ function TypesTab({ data, actor, focus, onChanged }: {
   const count = (ids: string[]) => { const m = new Map<string, number>(); for (const id of ids) m.set(id, (m.get(id) ?? 0) + 1); return m; };
   const specs = useMemo(() => count(data.specNodeIds), [data]);
   const examples = useMemo(() => count(data.exampleNodeIds), [data]);
+  const rules = useMemo(() => inheritedRules(data.nodes), [data]);
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return data.nodes.filter((n) => n.level === level && (!status || n.status === status)
@@ -269,7 +270,7 @@ function TypesTab({ data, actor, focus, onChanged }: {
       {node && (
         <Editor
           key={node.key + node.updated_at} node={node}
-          specCount={specs.get(node.id) ?? 0} exampleCount={examples.get(node.id) ?? 0}
+          specCount={specs.get(node.id) ?? 0} exampleCount={examples.get(node.id) ?? 0} rule={rules.get(node.id) ?? null}
           onSave={(p) => save(node, p)} onClose={() => setOpen(null)}
         />
       )}
@@ -277,7 +278,7 @@ function TypesTab({ data, actor, focus, onChanged }: {
       <p className="text-[13px] text-gray-500">{rows.length} {LEVEL[level].toLowerCase()}{rows.length === 1 ? '' : 's'}</p>
       <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-700 dark:bg-gray-900">
         {rows.slice(0, 300).map((n) => {
-          const gaps = n.level === 4 ? typeGaps(n, specs.get(n.id) ?? 0, examples.get(n.id) ?? 0) : [];
+          const gaps = n.level === 4 ? typeGaps(n, specs.get(n.id) ?? 0, examples.get(n.id) ?? 0, rules.get(n.id) ?? null) : [];
           return (
             <li key={n.id}>
               <button type="button" onClick={() => setOpen(n.key)} className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800">

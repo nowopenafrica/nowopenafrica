@@ -10614,6 +10614,7 @@
                     "responsive-logo-set"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "days": [
                     2,
                     5
@@ -10685,7 +10686,8 @@
                     "primary-logo",
                     "wedding-invitation"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-brief"
                 },
                 {
                   "id": "branding.logo-design.logos.responsive-logo-set",
@@ -10710,6 +10712,7 @@
                     "brand-guidelines"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "deliverables": [
                     "Vector + PNG set in every version"
                   ],
@@ -10750,6 +10753,7 @@
                     "church-anniversary-branding"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "days": [
                     3,
                     7
@@ -10800,6 +10804,7 @@
                     "social-media-kit"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "complexity": 4,
                   "days": [
                     15,
@@ -10836,6 +10841,7 @@
                     "typography-system"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "days": [
                     2,
                     4
@@ -10863,6 +10869,7 @@
                     "brand-colour-system"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "notes": [
                     "Fonts must be licensed for every use (desktop, web, app); free fonts need their licence checked too."
                   ],
@@ -10896,6 +10903,7 @@
                     "pattern-design"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "deliverables": [
                     "Seamless vector tile"
                   ]
@@ -10921,7 +10929,8 @@
                     "icon-system",
                     "interface-icons"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "branding.identity-systems.system-elements.brand-illustration-system",
@@ -10943,6 +10952,7 @@
                     "vector-illustration"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "complexity": 4
                 },
                 {
@@ -11058,6 +11068,7 @@
                     "email-signature"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "deliverables": [
                     "Print-ready PDFs",
                     "Editable Word letterhead",
@@ -11126,6 +11137,7 @@
                     "corporate-apparel"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "medium": "textile"
                 },
                 {
@@ -11149,6 +11161,7 @@
                     "wayfinding-signage"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "medium": "spatial"
                 },
                 {
@@ -11174,7 +11187,8 @@
                     "product-mockup",
                     "merchandise-pack"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 }
               ]
             }
@@ -11239,6 +11253,7 @@
                     "primary-logo"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "complexity": 2,
                   "days": [
                     3,
@@ -11265,7 +11280,8 @@
                     "logo-refresh",
                     "brand-identity-system"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "branding.rebranding.rebrand-types.rebrand",
@@ -11290,6 +11306,7 @@
                     "brand-awareness-campaign"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "complexity": 5,
                   "days": [
                     30,
@@ -12645,6 +12662,7 @@
                     "3d-product-render"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "medium": "3d",
                   "complexity": 2
                 }
@@ -14046,6 +14064,7 @@
                     "event-campaign"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "packs": [
                     "brand-basics",
                     "event",
@@ -14127,6 +14146,7 @@
                     "branded-tshirt"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "packs": [
                     "brand-basics",
                     "campaign",
@@ -20638,7 +20658,8 @@
                     "uniform-identity",
                     "corporate-apparel"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-brief"
                 },
                 {
                   "id": "merch.apparel.garments.corporate-apparel",
@@ -20731,6 +20752,7 @@
                     "cap-graphics"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "deliverables": [
                     "DST/PES stitch file",
                     "Vector"
@@ -20854,6 +20876,7 @@
                     "brand-pattern"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "deliverables": [
                     "Repeat tile at print resolution"
                   ],
@@ -20941,7 +20964,8 @@
                     "event-invitation",
                     "stage-branding"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 }
               ]
             }
@@ -22233,7 +22257,8 @@
                     "integrated-campaign",
                     "outdoor-campaign"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.product-launch-campaign",
@@ -22260,7 +22285,8 @@
                     "product-launch-video",
                     "campaign-key-visual"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.business-opening-campaign",
@@ -22291,7 +22317,8 @@
                     "flex-banner",
                     "promo-reel"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.seasonal-campaign",
@@ -22321,7 +22348,8 @@
                     "greeting-card",
                     "retail-campaign"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.retail-campaign",
@@ -22348,7 +22376,8 @@
                     "in-store-campaign",
                     "seasonal-campaign"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.public-awareness-campaign",
@@ -22375,7 +22404,8 @@
                     "awareness-poster",
                     "radio-commercial"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.political-campaign",
@@ -22406,6 +22436,7 @@
                     "branded-tshirt"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "notes": [
                     "Follow the electoral commission’s timelines and content rules (e.g. INEC in Nigeria); no misleading or defamatory content."
                   ]
@@ -22439,7 +22470,8 @@
                     "event-backdrop",
                     "conference-branding"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.recruitment-campaign",
@@ -22464,7 +22496,8 @@
                     "recruitment-graphic",
                     "recruitment-video"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.admission-campaign",
@@ -22492,7 +22525,8 @@
                     "promotional-flyer",
                     "flex-banner"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.fundraising-campaign",
@@ -22518,7 +22552,8 @@
                   "related": [
                     "impact-report"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.estate-launch-campaign",
@@ -22546,7 +22581,8 @@
                     "construction-hoarding",
                     "illustrated-map"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.church-anniversary-branding",
@@ -22575,7 +22611,8 @@
                     "event-backdrop",
                     "conference-branding"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.sermon-series-graphics",
@@ -22661,7 +22698,8 @@
                     "fashion-photography",
                     "fashion-lookbook"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-types.by-objective.film-promo-campaign",
@@ -22685,7 +22723,8 @@
                     "film-poster",
                     "film-trailer"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 }
               ]
             }
@@ -22727,7 +22766,8 @@
                     "outdoor-campaign",
                     "digital-campaign"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-by-channel.channels.outdoor-campaign",
@@ -22757,7 +22797,8 @@
                     "bus-shelter-panel",
                     "unipole-billboard"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-by-channel.channels.digital-campaign",
@@ -22781,7 +22822,8 @@
                     "display-ad-set",
                     "social-media-commercial"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-by-channel.channels.social-media-management",
@@ -22807,6 +22849,7 @@
                     "social-media-kit"
                   ],
                   "status": "published",
+                  "specRule": "per-component",
                   "pricing": [
                     "retainer"
                   ]
@@ -22921,7 +22964,8 @@
                   "related": [
                     "brand-guidelines"
                   ],
-                  "status": "published"
+                  "status": "published",
+                  "specRule": "per-component"
                 },
                 {
                   "id": "campaigns.campaign-assets.assets.recruitment-graphic",
@@ -23442,6 +23486,7 @@
                     "virtual-showroom"
                   ],
                   "status": "published",
+                  "specRule": "per-brief",
                   "complexity": 5
                 }
               ]

@@ -70,7 +70,7 @@ export const PACKAGING = fam('D', 'packaging', 'Packaging & product design', 'Pa
         sub('systems', 'Systems', [
           t('packaging-dieline', 'Packaging dieline', 'A structural dieline for a new box or pack, made to fit the product.', { aka: ['dieline', 'die line', 'box template', 'packaging template'], ex: ['make a dieline for my box'], specs: [DIELINE], notes: ['Structure follows the converter’s machines: confirm before final artwork.'], complexity: 3, rel: ['product-box'] }),
           t('packaging-series', 'Packaging range design', 'A family of packs across flavours, sizes or variants with one system.', { aka: ['range design', 'product line packaging', 'flavour variants'], ex: ['packaging for our whole range of 6 flavours'], specRule: 'per-component', complexity: 5, days: [15, 45], rel: ['brand-identity-system', 'product-box'] }),
-          t('packaging-visualisation', 'Packaging mock-up and visualisation', 'Realistic 3D previews of packaging before printing.', { aka: ['packaging mockup', 'box mockup', 'label mockup'], medium: '3d', ex: ['show my label on a bottle mockup'], rel: ['product-mockup', '3d-product-render'], complexity: 2 }),
+          t('packaging-visualisation', 'Packaging mock-up and visualisation', 'Realistic 3D previews of packaging before printing.', { specRule: 'per-brief', aka: ['packaging mockup', 'box mockup', 'label mockup'], medium: '3d', ex: ['show my label on a bottle mockup'], rel: ['product-mockup', '3d-product-render'], complexity: 2 }),
         ]),
       ]),
   ]);

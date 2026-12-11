@@ -51,13 +51,34 @@ export interface Health {
 
 export const MIN_DESCRIPTION = 20;
 
-/** What a type lacks against the minimum standard (brief §15). */
-export function typeGaps(n: NodeRow, specCount: number, exampleCount: number): string[] {
+/**
+ * Each node's sizing rule, inherited from the nearest ancestor that sets one,
+ * as the bundle resolves it (atlas.ts `near('specRule')`): a family such as
+ * Illustration is "per-brief" for every type under it.
+ */
+export function inheritedRules(nodes: NodeRow[]): Map<string, string | null> {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const memo = new Map<string, string | null>();
+  const rule = (id: string | null, depth = 0): string | null => {
+    if (!id || depth > 6) return null;
+    if (memo.has(id)) return memo.get(id)!;
+    const n = byId.get(id);
+    const r = n ? n.spec_rule ?? rule(n.parent_id, depth + 1) : null;
+    memo.set(id, r);
+    return r;
+  };
+  for (const n of nodes) rule(n.id);
+  return memo;
+}
+
+/** What a type lacks against the minimum standard (brief §15). `rule` is the
+ *  inherited sizing rule; it defaults to the row's own. */
+export function typeGaps(n: NodeRow, specCount: number, exampleCount: number, rule: string | null = n.spec_rule): string[] {
   const out: string[] = [];
   if (n.description.trim().length < MIN_DESCRIPTION) out.push('description');
   if (n.aka.length === 0) out.push('synonyms');
   if (exampleCount === 0) out.push('request examples');
-  if (specCount === 0 && !n.spec_rule) out.push('specifications');
+  if (specCount === 0 && !rule) out.push('specifications');
   return out;
 }
 
@@ -92,6 +113,7 @@ export function health(input: {
   };
   const specs = tally(input.specNodeIds);
   const examples = tally(input.exampleNodeIds);
+  const rules = inheritedRules(input.nodes);
 
   const levels = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Health['levels'];
   const types = { published: 0, draft: 0, deprecated: 0 };
@@ -101,7 +123,7 @@ export function health(input: {
     if (n.level !== 4) continue;
     types[n.status] += 1;
     if (n.status === 'deprecated') continue;
-    const missing = typeGaps(n, specs.get(n.id) ?? 0, examples.get(n.id) ?? 0);
+    const missing = typeGaps(n, specs.get(n.id) ?? 0, examples.get(n.id) ?? 0, rules.get(n.id) ?? null);
     if (missing.length) gaps.push({ key: n.key, name: n.name, status: n.status, missing });
   }
 

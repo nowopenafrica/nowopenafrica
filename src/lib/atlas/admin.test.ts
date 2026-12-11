@@ -4,7 +4,7 @@ vi.mock('../supabase', () => ({ supabase: {} }));
 
 import { TYPES, typeBySlug } from './atlas';
 import { classify } from './classify';
-import { groupMisses, health, typeGaps, type NodeRow } from './health';
+import { groupMisses, health, inheritedRules, typeGaps, type NodeRow } from './health';
 import { nodesToCsv, parseCsv, planImport } from './admin';
 import { typesForFormat, view, visibleClassification, visibleTypes, type Live, type LiveType } from './live';
 
@@ -19,6 +19,21 @@ describe('health from live rows', () => {
     expect(typeGaps(node(), 1, 1)).toEqual([]);
     expect(typeGaps(node({ description: 'short', aka: [] }), 0, 0)).toEqual(['description', 'synonyms', 'request examples', 'specifications']);
     expect(typeGaps(node({ spec_rule: 'per-brief' }), 0, 1)).toEqual([]);
+  });
+
+  it('inherits a sizing rule from the family, as the bundle does', () => {
+    const nodes = [
+      node({ id: 'f', key: 'illustration', level: 1, parent_id: null, spec_rule: 'per-brief' }),
+      node({ id: 'c', key: 'illustration.c', level: 2, parent_id: 'f' }),
+      node({ id: 's', key: 'illustration.c.s', level: 3, parent_id: 'c' }),
+      node({ id: 't', key: 'illustration.c.s.t', level: 4, parent_id: 's' }),
+      node({ id: 'u', key: 'print.u', level: 4, parent_id: 'nowhere' }),
+    ];
+    const rules = inheritedRules(nodes);
+    expect(rules.get('t')).toBe('per-brief');
+    expect(rules.get('u')).toBeNull();
+    const h = health({ nodes, specNodeIds: [], exampleNodeIds: ['t', 'u'], templates: [], misses: [], pendingSuggestions: 0 });
+    expect(h.gaps.map((g) => g.key)).toEqual(['print.u']);
   });
 
   it('counts levels, statuses, gaps, duplicates and unlinked templates', () => {
@@ -55,6 +70,16 @@ describe('health from live rows', () => {
     ]);
     expect(top[0]).toEqual({ query: 'Wedding Cake Topper', count: 2, last: '2026-12-03' });
     expect(top[1].query).toBe('drone show');
+  });
+});
+
+describe('every type says how it is sized', () => {
+  it('has sizes, or a rule saying they come per piece or per brief', () => {
+    expect(TYPES.filter((t) => t.specs.length === 0 && !t.specRule).map((t) => t.slug)).toEqual([]);
+  });
+
+  it('only calls a type a set when it names the pieces', () => {
+    expect(TYPES.filter((t) => t.specRule === 'per-component' && t.related.length === 0).map((t) => t.slug)).toEqual([]);
   });
 });
 
