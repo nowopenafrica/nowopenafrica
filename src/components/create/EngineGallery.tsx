@@ -14,6 +14,7 @@ import { formatOf } from '../../lib/design/formats';
 import { paletteOf } from '../../lib/design/palettes';
 import { matchesTier, TIERS, useTemplateTiers, type TierFilter } from '../../lib/create/tiers';
 import { TierBadge, TierFilterBar, TierNote, TierPriceLine } from './TierControls';
+import { usePremium } from '../../lib/create/premiumLibrary';
 
 const FIRST = 8;
 const MORE = 16;
@@ -47,6 +48,7 @@ export default function EngineGallery({ deliverables, dense = false, tier: tierF
   const first = dense ? DENSE_FIRST : FIRST;
   const most = dense ? DENSE_MORE : MORE;
   const tiers = useTemplateTiers();
+  const premium = usePremium();
   const [ownTier, setOwnTier] = useState<TierFilter>('all');
   const tier = tierFromParent ?? ownTier;
   const covered = useMemo(() => deliverables.filter(galleryCovers), [deliverables]);
@@ -149,7 +151,8 @@ export default function EngineGallery({ deliverables, dense = false, tier: tierF
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-[13px] font-semibold ${on ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-gray-600 dark:text-gray-300'}`}
               >
                 {name}
-                {info && info.tier !== 'free' && (
+                {/* In the Premium library every item has one price, shown on the badges; no per-item figure. */}
+                {!premium && info && info.tier !== 'free' && (
                   <span data-testid="item-tier" className={`text-[11px] font-medium ${on ? 'opacity-80' : 'text-amber-800 dark:text-amber-300'}`}>
                     {info.noc} NOC
                   </span>

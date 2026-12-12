@@ -4,10 +4,16 @@ import {
   TIER_BLURBS, TIER_NAMES, TIERS, badgeText, priceText,
   type TierFilter, type TierInfo, type TierTable,
 } from '../../lib/create/tiers';
+import { usePremium } from '../../lib/create/premiumLibrary';
 
 /*
  * The tier badge and the Free / Premium / Signature filter on Create.
  * All figures come from lib/create/tiers.ts (credit_actions + noc_markets).
+ *
+ * Inside the Premium library (PremiumContext, lib/create/premiumLibrary.ts)
+ * every design is one tier at one price, the founder's 2026-12-12 decision:
+ * the badge says that price, and the per-item filter and note step aside
+ * for the section's own note.
  */
 
 const BADGE: Record<TierInfo['tier'], string> = {
@@ -17,6 +23,20 @@ const BADGE: Record<TierInfo['tier'], string> = {
 };
 
 export function TierBadge({ info, table, className = '' }: { info: TierInfo | undefined; table: TierTable | null; className?: string }) {
+  const premium = usePremium();
+  if (premium) {
+    return (
+      <span
+        data-testid="tier-badge"
+        data-tier="premium"
+        title={`${TIER_BLURBS.premium}${premium.long ? ` ${premium.long}.` : ''}`}
+        className={`inline-flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4 ${BADGE.premium} ${className}`}
+      >
+        <Gem size={11} aria-hidden="true" />
+        <span className="truncate">{TIER_NAMES.premium}{premium.short ? ` · ${premium.short}` : ''}</span>
+      </span>
+    );
+  }
   if (!info || !table) return null;
   const naira = info.tier === 'free' ? 'No credits needed' : priceText(info, table.minorPerNoc, table.currency);
   return (
@@ -35,6 +55,14 @@ export function TierBadge({ info, table, className = '' }: { info: TierInfo | un
 
 /** One line under a premium design: the price, and that it is not on sale yet. */
 export function TierPriceLine({ info, table }: { info: TierInfo | undefined; table: TierTable | null }) {
+  const premium = usePremium();
+  if (premium) {
+    return premium.long ? (
+      <p data-testid="tier-price" className="mt-1 text-[11px] text-gray-600 dark:text-gray-400">
+        {TIER_NAMES.premium} price {premium.long}{premium.onSale ? '' : ' · free to edit until buying opens'}
+      </p>
+    ) : null;
+  }
   if (!info || !table || info.tier === 'free') return null;
   return (
     <p data-testid="tier-price" className="mt-1 text-[11px] text-gray-600 dark:text-gray-400">
@@ -51,8 +79,9 @@ export function TierFilterBar({ value, onChange, counts, id }: {
   counts: Partial<Record<TierFilter, number>>;
   id: string;
 }) {
+  const premium = usePremium();
   const options: TierFilter[] = ['all', ...TIERS.filter((t) => (counts[t] ?? 0) > 0)];
-  if (options.length < 2) return null;
+  if (premium || options.length < 2) return null;
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tier" id={id} data-testid="tier-filter">
       {options.map((t) => {
@@ -80,6 +109,7 @@ export function TierFilterBar({ value, onChange, counts, id }: {
 
 /** The note that goes with any view showing paid tiers. */
 export function TierNote() {
+  if (usePremium()) return null;
   return (
     <p data-testid="tier-note" className="max-w-[70ch] text-[12px] text-gray-600 dark:text-gray-400">
       Premium and Signature prices are set in NowOpen Credits (NOC). Buying opens once a design passes NowOpen&rsquo;s review
