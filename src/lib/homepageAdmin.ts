@@ -262,6 +262,54 @@ export async function uploadHomepageMedia(file: File): Promise<{ url: string; ki
 // for YouTube and Vimeo, a HEAD check for files, address checks on every hop.
 // ---------------------------------------------------------------------------
 
+// ---- Phase 4: a brand's own web page -> a slide draft -------------------------------
+
+export type BrandFieldSource = 'open_graph' | 'twitter' | 'structured_data' | 'meta' | 'title' | 'icon';
+export interface BrandField { value: string; source: BrandFieldSource }
+export interface BrandAnswer {
+  ok: true; page_url: string; domain: string;
+  name: BrandField | null; description: BrandField | null; images: BrandField[]; logo: BrandField | null;
+  video: BrandField | null; location: BrandField | null; theme_color: string | null; same_as: string[]; notes: string[];
+}
+
+export const BRAND_SOURCE_LABEL: Record<BrandFieldSource, string> = {
+  open_graph: 'its share card', twitter: 'its X card', structured_data: 'its structured data',
+  meta: 'its page description', title: 'its page title', icon: 'its app icon',
+};
+
+/** Read a brand's page on the server (robots.txt respected). Nothing is saved. */
+export async function readBrandSite(url: string): Promise<BrandAnswer | { ok: false; reason: string }> {
+  const r = await invokeIngest({ url, action: 'brand' });
+  return r as BrandAnswer | { ok: false; reason: string };
+}
+
+/** The draft fields a brand page gives, exactly as the page states them. Empty where it says nothing. */
+export function brandDraftFields(b: BrandAnswer) {
+  const image = b.images[0]?.value ?? '';
+  return {
+    headline: b.name?.value ?? '',
+    body: b.description?.value ?? '',
+    media_url: image,
+    media_kind: (image ? 'image' : 'none') as HomepageMediaKind,
+    media_provider: image ? 'external' : null,
+    logo_url: b.logo?.value ?? '',
+    location: b.location?.value ?? '',
+    cta_url: b.page_url,
+    cta_label: 'Visit website',
+    source_url: b.page_url,
+    meta: {
+      brand_page: b.page_url,
+      credit: b.domain,
+      read_at: new Date().toISOString(),
+      fields: Object.fromEntries(
+        (['name', 'description', 'logo', 'location'] as const)
+          .filter((k) => b[k]).map((k) => [k, b[k]!.source]),
+      ),
+      ...(image ? { image_source: b.images[0].source } : {}),
+    } as Record<string, unknown>,
+  };
+}
+
 export interface IngestAnswer {
   ok: true;
   media_kind: 'embed' | 'video' | 'image';
@@ -280,8 +328,12 @@ export interface IngestAnswer {
 }
 
 export async function readMediaLink(url: string): Promise<IngestAnswer | { ok: false; reason: string }> {
+  return invokeIngest({ url }) as Promise<IngestAnswer | { ok: false; reason: string }>;
+}
+
+async function invokeIngest(body: Record<string, string>): Promise<{ ok: true } | { ok: false; reason: string }> {
   try {
-    const { data, error } = await supabase.functions.invoke('homepage-ingest', { body: { url } });
+    const { data, error } = await supabase.functions.invoke('homepage-ingest', { body });
     if (error) {
       // A 403 body still says why; prefer it over the generic transport message.
       const ctx = (error as { context?: Response }).context;
@@ -290,7 +342,7 @@ export async function readMediaLink(url: string): Promise<IngestAnswer | { ok: f
       }
       return { ok: false, reason: error.message || 'Could not read that link.' };
     }
-    if (data && data.ok === true) return data as IngestAnswer;
+    if (data && data.ok === true) return data as { ok: true };
     return { ok: false, reason: (data && typeof data.reason === 'string') ? data.reason : 'Could not read that link.' };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : String(e) };

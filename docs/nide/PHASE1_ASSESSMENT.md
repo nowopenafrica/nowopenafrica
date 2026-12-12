@@ -160,3 +160,13 @@ Checks: 15 tests for the reader (shapes, refusals, SSRF, redirects, DNS, HEAD fa
 Front end: the slider reports a view after 1.5s on screen with the tab visible, and a click (with its view first) when the button is pressed; batches of up to 20, sent after 8s or when the tab is hidden; failures are silent. The admin preview counts nothing. Admin page shows "views · clicks · rate" (14 days) on the playlist and library, rate only from 50 views.
 
 Checks: 12 groups in check-homepage-engine (adds stats, stats-rls); removing the click-needs-view rule failed `stats: click counted without a view`. Live: anon call with an unknown id returned 0; anon cannot read the stats table. The admin stats read pages at 1000 rows (the repo's row-cap guard caught a 5000 limit).
+
+## 12. Phase 4: a slide from a brand's website (2026-12-12; homepage-ingest redeployed; front end not yet deployed)
+
+`_shared/homepageBrand.ts` (`action: "brand"` on homepage-ingest, admins only): reads robots.txt first (a rule against `NowOpenAfricaHomepage` stops it), fetches the page through safeFetch, reads at most 1.5 MB, and takes only what the page declares about itself: name (organisation structured data, then og:site_name, then title), description (og, meta, structured data; 280 chars), share images (og, X card, structured data; https only; stock hosts and svg dropped), logo (structured data, else an icon of 96px or more), city/country (structured data address). No AI, nothing written for the brand; every field says where it came from; missing parts are named, not filled.
+
+Admin: "Start from a brand's website" on Add a slide fills the draft (all fields editable, choice of the page's images). Saving needs a box confirming the brand agreed and its images may be used (stored as media_meta.rights_confirmed_at); it saves as origin/source `external_url`, review only ("Save and approve" is hidden), with a reminder to check claims such as "#1".
+
+Fix found while testing against real sites: Phase 3's address check refused every IPv6 DNS answer (it reused the typed-URL classifier, which rejects all IPv6 literals by design), so most Cloudflare/Google-hosted sites, YouTube included, were refused in production. `addressRefused` now allows global unicast IPv6 (2000::/3) and refuses loopback, link-local, unique local, multicast, mapped, documentation, Teredo, and 6to4/NAT64 forms carrying a refused IPv4. Typed IPv6 hosts are still refused. Checked locally against Jumia, Flutterwave, Dangote and YouTube (read) and Paystack (refuses bots with 403, reported as such).
+
+Checks: 9 reader tests, 3 address tests, 2 page tests; removing the robots rule or the rights check each fails a test.

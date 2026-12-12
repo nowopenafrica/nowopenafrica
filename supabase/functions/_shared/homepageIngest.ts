@@ -109,10 +109,47 @@ const httpsOrNull = (v: unknown): string | null => {
 // Safe requests
 // ---------------------------------------------------------------------------
 
-/** Is this literal address one we would refuse? Uses the same classifier as the URL check. */
-function addressRefused(ip: string): boolean {
-  const host = ip.includes(':') ? `[${ip}]` : ip;
-  return !checkFetchUrl(`https://${host}/`).safe;
+/** Expand an IPv6 address to its 8 groups, or null if it is not one. */
+function ipv6Groups(ip: string): number[] | null {
+  let v = ip.toLowerCase().replace(/^\[|\]$/g, '').replace(/%.*$/, '');
+  const dotted = /(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v);
+  if (dotted) {
+    const o = dotted.slice(1).map(Number);
+    if (o.some((n) => n > 255)) return null;
+    v = v.slice(0, dotted.index) + `${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
+  }
+  const halves = v.split('::');
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(':') : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  if (fill < 0 || (halves.length === 1 && head.length !== 8)) return null;
+  const all = [...head, ...Array(fill).fill('0'), ...tail];
+  if (all.length !== 8 || all.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return all.map((g) => parseInt(g, 16));
+}
+
+const v4Refused = (o: number[]) => !checkFetchUrl(`https://${o.join('.')}/`).safe;
+
+/**
+ * Is a DNS answer an address we must not reach? IPv4 goes through the same
+ * classifier as typed URLs. IPv6 answers are allowed only in global unicast
+ * (2000::/3), minus documentation, Teredo, and 6to4 or NAT64 forms that carry
+ * a refused IPv4 address; everything else (loopback, link-local, unique local,
+ * multicast, mapped, unspecified) is refused. Typed IPv6 hosts are still
+ * refused outright by checkFetchUrl; this is only for what a name resolves to.
+ */
+export function addressRefused(ip: string): boolean {
+  if (!ip.includes(':')) return !checkFetchUrl(`https://${ip}/`).safe;
+  const g = ipv6Groups(ip);
+  if (!g) return true;
+  const embedded = (hi: number, lo: number) => [hi >> 8, hi & 0xff, lo >> 8, lo & 0xff];
+  if (g[0] === 0x64 && g[1] === 0xff9b) return v4Refused(embedded(g[6], g[7])); // NAT64
+  if (g[0] < 0x2000 || g[0] > 0x3fff) return true;                                // not global unicast
+  if (g[0] === 0x2001 && g[1] === 0x0db8) return true;                            // documentation
+  if (g[0] === 0x2001 && g[1] === 0x0000) return true;                            // Teredo
+  if (g[0] === 0x2002) return v4Refused(embedded(g[1], g[2]));                    // 6to4
+  return false;
 }
 
 export interface SafeFetchDeps { fetch: Fetcher; resolve?: Resolver; timeoutMs?: number }

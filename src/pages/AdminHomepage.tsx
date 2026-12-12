@@ -11,6 +11,7 @@ import {
   type HomepageStatus, type HomepageTemplate,
 } from '../lib/homepageEngine';
 import {
+  BRAND_SOURCE_LABEL, brandDraftFields, readBrandSite, type BrandAnswer,
   FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, captureVideoFrame, countLibrary, creditLine, describeSchedule,
   guessMedia, loadCurrentSelection, loadEngineRuns, loadHomepageItems, loadItemStats, metaFromIngest, readMediaLink,
   searchBusinesses, statsLine, toPreviewSlide, uploadHomepageMedia, type ItemStats,
@@ -323,13 +324,16 @@ interface Draft {
   /** What reading the link found (credit, title, size); saved in media_meta. */
   meta: Record<string, unknown>;
   source_url: string;
+  /** Started from a brand's web page (Phase 4): saved as external_url, for review only. */
+  from_brand: boolean;
+  rights_ok: boolean;
 }
 
 const EMPTY_DRAFT: Draft = {
   family: 'editorial', template: 'image_banner', headline: '', body: '', media_url: '', media_kind: 'none', media_provider: null,
   poster_url: '', logo_url: '', cta_label: '', cta_url: '', location: '', category: '', business: null, business_id: null,
   sponsored: false, sponsor_label: '', starts_at: '', ends_at: '', priority: 0, editorial_weight: 0, aspect: '',
-  meta: {}, source_url: '',
+  meta: {}, source_url: '', from_brand: false, rights_ok: false,
 };
 
 const toLocal = (iso: string | null) => {
@@ -350,6 +354,8 @@ function draftFromRow(row: HomepageItemRow): Draft {
     aspect: row.media_meta && typeof row.media_meta.aspect === 'string' ? row.media_meta.aspect : '',
     meta: row.media_meta ?? {},
     source_url: row.media_meta && typeof row.media_meta.source_url === 'string' ? row.media_meta.source_url : '',
+    from_brand: row.origin === 'external_url',
+    rights_ok: Boolean(row.media_meta?.rights_confirmed_at),
   };
 }
 
@@ -411,6 +417,33 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
   const [foundTitle, setFoundTitle] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
   const autoPoster = useRef<string | null>(null);
+
+  const [brandUrl, setBrandUrl] = useState('');
+  const [brand, setBrand] = useState<BrandAnswer | null>(null);
+  const [brandErr, setBrandErr] = useState<string | null>(null);
+  const [readingBrand, setReadingBrand] = useState(false);
+
+  /** Fill the draft from what the brand's own page says. Every field stays editable. */
+  const readBrand = async () => {
+    const url = brandUrl.trim();
+    if (!url || readingBrand) return;
+    setReadingBrand(true); setBrandErr(null); setBrand(null);
+    const r = await readBrandSite(url);
+    setReadingBrand(false);
+    if (!r.ok) { setBrandErr(r.reason); return; }
+    setBrand(r);
+    const f = brandDraftFields(r);
+    setD((p) => ({
+      ...p, ...f,
+      family: p.family === 'editorial' ? 'business' : p.family,
+      template: f.media_url ? (p.template === 'announcement' ? 'image_banner' : p.template) : p.template,
+      poster_url: '', from_brand: true, rights_ok: false, sponsored: false, sponsor_label: '',
+    }));
+    setFoundTitle(null);
+    setMediaNote(f.media_url ? { text: `Image from ${BRAND_SOURCE_LABEL[r.images[0].source]} on ${r.domain}.`, bad: false } : null);
+  };
+
+  const pickBrandImage = (url: string) => setD((p) => ({ ...p, media_url: url, media_kind: 'image', media_provider: 'external' }));
 
   /** Ask the server what the link really is: poster, title, credit, size. */
   const readLink = async () => {
@@ -499,9 +532,11 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
     if (d.sponsored && !d.sponsor_label.trim()) { setErr('A sponsored slide needs a sponsor label, for example "Sponsored by Acme".'); return; }
     if (d.media_url && d.media_kind === 'none' && d.template !== 'announcement') { setErr('The media link was not recognised. Fix it or clear it.'); return; }
     if (d.starts_at && d.ends_at && d.ends_at <= d.starts_at) { setErr('The end must be after the start.'); return; }
+    if (d.from_brand && !d.rights_ok) { setErr('Confirm the brand has agreed to appear, and that its images may be used.'); return; }
+    if (d.from_brand && approve) { setErr('A slide started from a website is saved for review first. Check it in the preview, then approve it from the library.'); return; }
     const input: HomepageItemInput = {
       ...(d.id ? { id: d.id } : {}),
-      family: d.family, template: d.template, source_kind: d.business_id ? 'business' : 'manual',
+      family: d.family, template: d.template, source_kind: d.business_id ? 'business' : d.from_brand ? 'external_url' : 'manual',
       ...(d.business_id ? { source_id: d.business_id } : {}),
       business_id: d.business_id, media_kind: d.media_url ? d.media_kind : 'none', media_url: d.media_url || null,
       poster_url: d.poster_url || null, media_provider: d.media_provider,
@@ -510,7 +545,8 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
       logo_url: d.logo_url || null, headline: d.headline.trim(), body: d.body.trim() || null,
       cta_label: d.cta_label.trim() || null, cta_url: d.cta_url.trim() || null, location: d.location.trim() || null,
       category: d.category.trim() || null, sponsored: d.sponsored, sponsor_label: d.sponsored ? d.sponsor_label.trim() : null,
-      origin: 'admin',
+      origin: d.from_brand ? 'external_url' : 'admin',
+      ...(d.from_brand ? { media_meta: { ...d.meta, ...(d.aspect ? { aspect: d.aspect } : {}), rights_confirmed_at: typeof d.meta.rights_confirmed_at === 'string' ? d.meta.rights_confirmed_at : new Date().toISOString() } } : {}),
       starts_at: d.starts_at ? new Date(d.starts_at).toISOString() : null,
       ends_at: d.ends_at ? new Date(d.ends_at).toISOString() : null,
       priority: d.priority, editorial_weight: d.editorial_weight,
@@ -530,6 +566,44 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className="space-y-4">
         {d.id && <p className="rounded-lg bg-blue-50 p-2 text-sm text-blue-900 dark:bg-blue-900/30 dark:text-blue-100">Editing an existing slide. Turning on &quot;sponsored&quot; sends it back for review.</p>}
+        {!d.id && (
+          <section className="rounded-xl border border-gray-200 p-3 dark:border-gray-700" aria-label="Start from a brand's website">
+            <span className={label}>Start from a brand&apos;s website (optional)</span>
+            <p className="mt-0.5 text-xs text-gray-500">Fills the slide with only what the brand&apos;s own page says about itself: its name, description, share image, logo and city. Nothing is written for it. Sites that ask automated readers to stay away are not read.</p>
+            <div className="mt-2 flex gap-2">
+              <input className={field} type="url" inputMode="url" placeholder="https://brand.com" value={brandUrl}
+                onChange={(e) => setBrandUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void readBrand(); } }} />
+              <button type="button" className={btn} onClick={readBrand} disabled={readingBrand || !brandUrl.trim()}>{readingBrand ? 'Reading…' : 'Read site'}</button>
+            </div>
+            {brandErr && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{brandErr}</p>}
+            {brand && (
+              <div className="mt-2 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+                <ul className="space-y-0.5">
+                  {brand.name && <li>Name from {BRAND_SOURCE_LABEL[brand.name.source]}.</li>}
+                  {brand.description && <li>Supporting line from {BRAND_SOURCE_LABEL[brand.description.source]}.</li>}
+                  {brand.logo && <li>Logo from {BRAND_SOURCE_LABEL[brand.logo.source]}.</li>}
+                  {brand.location && <li>City from {BRAND_SOURCE_LABEL[brand.location.source]}.</li>}
+                  {brand.notes.map((n) => <li key={n} className="text-amber-700 dark:text-amber-300">{n}</li>)}
+                  <li>These are the brand&apos;s own words. Check any claim, such as being &quot;#1&quot; or &quot;the best&quot;, before approving.</li>
+                </ul>
+                {brand.images.length > 1 && (
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Images the page offers">
+                    {brand.images.map((im) => (
+                      <button key={im.value} type="button" onClick={() => pickBrandImage(im.value)} aria-pressed={d.media_url === im.value}
+                        className={`h-14 w-24 overflow-hidden rounded border-2 ${d.media_url === im.value ? 'border-gray-900 dark:border-white' : 'border-transparent'}`}>
+                        <img src={im.value} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <label className="flex items-start gap-2 text-sm text-gray-800 dark:text-gray-100">
+                  <input type="checkbox" className="mt-1" checked={d.rights_ok} onChange={(e) => { const on = e.target.checked; setD((p) => ({ ...p, rights_ok: on })); }} />
+                  <span>The brand has agreed to appear on the NowOpen homepage, and its images may be used. (Saved for review; approve it from the library after checking the preview.)</span>
+                </label>
+              </div>
+            )}
+          </section>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <label><span className={label}>Kind</span>
             <select className={`${field} mt-1`} value={d.family} onChange={(e) => set('family', e.target.value as HomepageFamily)}>
@@ -621,8 +695,8 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
 
         {err && <p className="text-sm font-semibold text-red-700 dark:text-red-300">{err}</p>}
         <div className="flex flex-wrap gap-2">
-          <button className={primary} disabled={saving || Boolean(uploading)} onClick={() => save(true)}><Check size={14} /> {saving ? 'Saving…' : 'Save and approve'}</button>
-          <button className={btn} disabled={saving || Boolean(uploading)} onClick={() => save(false)}>Save for review</button>
+          {!d.from_brand && <button className={primary} disabled={saving || Boolean(uploading)} onClick={() => save(true)}><Check size={14} /> {saving ? 'Saving…' : 'Save and approve'}</button>}
+          <button className={d.from_brand ? primary : btn} disabled={saving || Boolean(uploading)} onClick={() => save(false)}>{d.from_brand && saving ? 'Saving…' : 'Save for review'}</button>
           <button className={btn} disabled={saving} onClick={onCancel}>Cancel</button>
         </div>
         <p className="text-xs text-gray-500">Approved slides join the next rebuild. The database checks the rules again and refuses anything ineligible.</p>

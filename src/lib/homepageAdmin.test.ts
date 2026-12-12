@@ -110,3 +110,14 @@ describe('slide stats on the admin page', () => {
     expect(statsLine(undefined)).toBe('no views counted yet');
   });
 });
+
+describe('brand page draft fields', () => {
+  it('uses only what the page stated, and leaves the rest empty', async () => {
+    const { brandDraftFields } = await import('./homepageAdmin');
+    const f = brandDraftFields({ ok: true, page_url: 'https://k.example/', domain: 'k.example', name: { value: 'Mama Put', source: 'title' },
+      description: null, images: [], logo: null, video: null, location: null, theme_color: null, same_as: [], notes: [] });
+    expect(f).toMatchObject({ headline: 'Mama Put', body: '', media_url: '', media_kind: 'none', logo_url: '', location: '',
+      cta_url: 'https://k.example/', cta_label: 'Visit website', source_url: 'https://k.example/' });
+    expect(f.meta).toMatchObject({ brand_page: 'https://k.example/', credit: 'k.example', fields: { name: 'title' } });
+  });
+});

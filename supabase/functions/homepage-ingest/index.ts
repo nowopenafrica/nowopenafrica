@@ -1,7 +1,9 @@
 /**
  * homepage-ingest — read a pasted media link for a homepage slide (NIDE Phase 3).
  *
- * Admins only. Takes { url } and answers with what the link is (YouTube, Vimeo,
+ * Admins only. Takes { url } (or { action: "brand", url } for a brand's web
+ * page, Phase 4: name, description, share images, logo, city, all as the page
+ * itself declares them, robots.txt respected) and answers with what the link is (YouTube, Vimeo,
  * an image or a video file), a poster, the title and credit, the shape and, for
  * files, type and size. It reads only: nothing is saved here. The admin page
  * puts the answer into the slide form, and saving still goes through
@@ -12,6 +14,7 @@
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { ingestLink, type Fetcher, type Resolver } from "../_shared/homepageIngest.ts";
+import { readBrandPage } from "../_shared/homepageBrand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,15 +58,18 @@ Deno.serve(async (req) => {
   if (!(await isAdmin(req))) return json({ ok: false, reason: "Admins only." }, 403);
 
   let url = "";
+  let action = "media";
   try {
     const body = await req.json();
     url = String(body?.url ?? "");
+    action = body?.action === "brand" ? "brand" : "media";
   } catch {
     return json({ ok: false, reason: "Send JSON with a url." }, 400);
   }
 
   try {
-    return json(await ingestLink(url, { fetch: fetcher, resolve }));
+    const deps = { fetch: fetcher, resolve };
+    return json(action === "brand" ? await readBrandPage(url, deps) : await ingestLink(url, deps));
   } catch (e) {
     return json({ ok: false, reason: `Could not read that link: ${(e as Error)?.message ?? "unknown error"}` }, 200);
   }

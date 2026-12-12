@@ -146,6 +146,48 @@ describe('/admin/homepage', () => {
     expect(rpc).not.toHaveBeenCalledWith('homepage_set_status', expect.anything());
   });
 
+  it('drafts a slide from a brand page, needs the rights box, and only saves it for review', async () => {
+    rpc.mockImplementation((fn: string) => Promise.resolve(
+      fn === 'homepage_rules' ? { data: RULES, error: null } : fn === 'homepage_save_item' ? { data: 'brand-id', error: null } : { data: null, error: null }));
+    invoke.mockResolvedValue({ data: {
+      ok: true, page_url: 'https://acme.example/', domain: 'acme.example',
+      name: { value: 'Acme Shoes', source: 'open_graph' }, description: { value: 'Handmade in Lagos.', source: 'meta' },
+      images: [{ value: 'https://acme.example/a.jpg', source: 'open_graph' }, { value: 'https://acme.example/b.jpg', source: 'twitter' }],
+      logo: { value: 'https://acme.example/logo.png', source: 'structured_data' }, video: null,
+      location: { value: 'Lagos, NG', source: 'structured_data' }, theme_color: null, same_as: [], notes: [],
+    }, error: null });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /add a slide/i }));
+    fireEvent.change(screen.getByPlaceholderText('https://brand.com'), { target: { value: 'https://acme.example/' } });
+    fireEvent.click(screen.getByRole('button', { name: /read site/i }));
+    expect(await screen.findByText(/Name from its share card/)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('homepage-ingest', { body: { url: 'https://acme.example/', action: 'brand' } });
+    expect(screen.getByLabelText(/^headline/i)).toHaveValue('Acme Shoes');
+    expect(screen.queryByRole('button', { name: /save and approve/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /save for review/i }));
+    expect(await screen.findByText(/Confirm the brand has agreed/)).toBeInTheDocument();
+    expect(rpc).not.toHaveBeenCalledWith('homepage_save_item', expect.anything());
+    fireEvent.click(screen.getAllByRole('button', { pressed: false })[0]); // the second image
+    fireEvent.click(screen.getByRole('checkbox', { name: /brand has agreed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /save for review/i }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('homepage_save_item', { p: expect.objectContaining({
+      headline: 'Acme Shoes', body: 'Handmade in Lagos.', origin: 'external_url', source_kind: 'external_url',
+      media_url: 'https://acme.example/b.jpg', media_kind: 'image', logo_url: 'https://acme.example/logo.png', location: 'Lagos, NG',
+      cta_url: 'https://acme.example/', source_url: 'https://acme.example/', sponsored: false,
+      media_meta: expect.objectContaining({ brand_page: 'https://acme.example/', rights_confirmed_at: expect.any(String) }),
+    }) }));
+    expect(rpc).not.toHaveBeenCalledWith('homepage_set_status', expect.anything());
+  });
+
+  it('says why a brand site was not read', async () => {
+    invoke.mockResolvedValue({ data: { ok: false, reason: 'This site’s robots.txt asks automated readers not to read that page, so NowOpen will not.' }, error: null });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /add a slide/i }));
+    fireEvent.change(screen.getByPlaceholderText('https://brand.com'), { target: { value: 'https://acme.example/' } });
+    fireEvent.click(screen.getByRole('button', { name: /read site/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/robots\.txt asks/);
+  });
+
   it('shows why a link was refused', async () => {
     invoke.mockResolvedValue({ data: { ok: false, reason: 'The owner of this YouTube video does not allow it to be embedded on other sites.' }, error: null });
     renderPage();

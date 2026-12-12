@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { aspectOf, ingestLink, safeFetch, vimeoIdOf, youTubeIdOf, type Fetcher } from './homepageIngest';
+import { aspectOf, ingestLink, safeFetch, vimeoIdOf, youTubeIdOf, type Fetcher, addressRefused } from './homepageIngest';
 
 type Route = { status: number; headers?: Record<string, string>; body?: string };
 function fakeNet(routes: Record<string, Route>) {
@@ -131,5 +131,21 @@ describe('address safety', () => {
       'HEAD https://a.example.org/4': { status: 301, headers: { location: '/5' } },
     });
     expect(await safeFetch('https://a.example.org/1', 'HEAD', {}, { fetch: net.fetch })).toMatchObject({ ok: false, reason: 'Too many redirects.' });
+  });
+});
+
+describe('addressRefused (DNS answers)', () => {
+  it('allows public IPv4 and global IPv6', () => {
+    for (const ip of ['104.18.8.49', '2606:4700::6812:831', '2a00:1450:4009:81f::200e', '2603:1061:14:53::1']) expect(addressRefused(ip), ip).toBe(false);
+  });
+  it('refuses private, local and tunnelled forms', () => {
+    for (const ip of ['10.0.0.1', '127.0.0.1', '169.254.169.254', '::1', '::', 'fe80::1', 'fd00::1', 'fc00::5', 'ff02::1',
+      '::ffff:127.0.0.1', '::ffff:7f00:1', '64:ff9b::a00:1', '2002:7f00:1::', '2001:db8::1', '2001:0:4136:e378::1', 'nonsense', '1:2:3']) {
+      expect(addressRefused(ip), ip).toBe(true);
+    }
+  });
+  it('lets a NAT64 or 6to4 form through only when the IPv4 inside is public', () => {
+    expect(addressRefused('64:ff9b::6812:831')).toBe(false);
+    expect(addressRefused('2002:6812:831::1')).toBe(false);
   });
 });
