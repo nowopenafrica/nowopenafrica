@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countLibrary, guessMedia, uploadBlocker, cleanSearch, toPreviewSlide, type HomepageItemRow } from './homepageAdmin';
+import { countLibrary, describeSchedule, guessMedia, uploadBlocker, cleanSearch, toPreviewSlide, type HomepageItemRow } from './homepageAdmin';
 
 const row = (over: Partial<HomepageItemRow> = {}): HomepageItemRow => ({
   id: 'i', family: 'business', source_kind: 'manual', source_id: null, business_id: null, template: 'image_banner',
@@ -67,5 +67,20 @@ describe('toPreviewSlide', () => {
   it('draws a library row with the visitor safety filter', () => {
     expect(toPreviewSlide(row({ media_meta: { aspect: '16:9' } }))?.aspect).toBe('16:9');
     expect(toPreviewSlide(row({ sponsored: true, sponsor_label: null }))).toBeNull();
+  });
+});
+
+describe('describeSchedule', () => {
+  const now = Date.parse('2026-12-12T12:00:00Z');
+  const run = (minsAgo: number, ok = true) => ({ id: 1, ran_at: new Date(now - minsAgo * 60000).toISOString(), ok, result: {}, error: ok ? null : 'boom', duration_ms: 40 });
+  it('says when it last ran', () => {
+    expect(describeSchedule([run(12)], 30, true, now)).toEqual({ text: 'Scheduled every 30 minutes. Last run 12 min ago.', bad: false });
+  });
+  it('flags a failed run and a stalled job', () => {
+    expect(describeSchedule([run(3, false)], 30, true, now).bad).toBe(true);
+    expect(describeSchedule([run(90)], 30, true, now)).toMatchObject({ bad: true, text: expect.stringMatching(/nowopen-homepage-refresh/) });
+  });
+  it('is honest before the first run', () => {
+    expect(describeSchedule([], 30, true, now).text).toMatch(/has not run yet/);
   });
 });

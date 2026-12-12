@@ -11,9 +11,9 @@ import {
   type HomepageStatus, type HomepageTemplate,
 } from '../lib/homepageEngine';
 import {
-  FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, countLibrary, guessMedia, loadCurrentSelection,
-  loadHomepageItems, searchBusinesses, toPreviewSlide, uploadHomepageMedia,
-  type BusinessOption, type HomepageItemRow, type SelectionRow,
+  FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, countLibrary, describeSchedule, guessMedia, loadCurrentSelection,
+  loadEngineRuns, loadHomepageItems, searchBusinesses, toPreviewSlide, uploadHomepageMedia,
+  type BusinessOption, type EngineRun, type HomepageItemRow, type SelectionRow,
 } from '../lib/homepageAdmin';
 
 /**
@@ -86,16 +86,21 @@ function Preview({ row }: { row: HomepageItemRow }) {
 
 /* ── On the homepage now ───────────────────────────────────────────────── */
 
-function NowTab({ selection, items, rules, onRefresh, refreshing }: {
-  selection: SelectionRow | null; items: HomepageItemRow[]; rules: HomepageRules | null;
+function NowTab({ selection, items, rules, runs, onRefresh, refreshing }: {
+  selection: SelectionRow | null; items: HomepageItemRow[]; rules: HomepageRules | null; runs: EngineRun[];
   onRefresh: () => void; refreshing: boolean;
 }) {
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const [open, setOpen] = useState<string | null>(null);
+  const schedule = rules ? describeSchedule(runs, rules.refresh_minutes, rules.auto_select) : null;
+  const scheduleLine = schedule && (
+    <p className={`text-sm ${schedule.bad ? 'font-semibold text-red-700 dark:text-red-300' : 'text-gray-600 dark:text-gray-400'}`}>{schedule.text}</p>
+  );
   if (!selection || selection.item_ids.length === 0) {
     return (
       <div className={card}>
         <p className="text-sm text-gray-700 dark:text-gray-200">No playlist is built, so the homepage shows only the NowOpen hero.</p>
+        <div className="mt-1">{scheduleLine}</div>
         <button className={`${primary} mt-3`} onClick={onRefresh} disabled={refreshing}><RefreshCw size={14} /> Build it now</button>
       </div>
     );
@@ -107,8 +112,9 @@ function NowTab({ selection, items, rules, onRefresh, refreshing }: {
         <p className="text-sm text-gray-700 dark:text-gray-200">
           Built {ago(selection.created_at)} ({selection.built_by}), last checked {ago(selection.checked_at)}.
           {' '}Slide 1 is always the NowOpen hero; these follow it.
-          {rules && !rules.auto_select && <strong className="ml-1 text-amber-700 dark:text-amber-300">Automatic selection is off: the engine only rebuilds when you press Refresh.</strong>}
+          {rules && !rules.auto_select && <strong className="ml-1 text-amber-700 dark:text-amber-300">Automatic selection is off: the playlist only changes when you press Rebuild now.</strong>}
         </p>
+        <div className="w-full">{scheduleLine}</div>
         <button className={btn} onClick={onRefresh} disabled={refreshing}><RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {refreshing ? 'Rebuilding…' : 'Rebuild now'}</button>
       </div>
 
@@ -599,7 +605,7 @@ function RulesTab({ rules, onSaved }: { rules: HomepageRules; onSaved: (r: Homep
           <input type="number" min={0} max={100} className={`${field} w-24`} value={Math.round(r.max_sponsored_share * 100)}
             onChange={(e) => setR((p) => ({ ...p, max_sponsored_share: Math.max(0, Math.min(100, Number(e.target.value) || 0)) / 100 }))} />
         </label>
-        <p className="text-xs text-gray-500">The rebuild schedule runs once the scheduled job is switched on (Phase 5). Until then, rebuilds happen when you press Rebuild.</p>
+        <p className="text-xs text-gray-500">The scheduler checks every 5 minutes and rebuilds once this many minutes have passed since the last check, so the real gap can be up to 5 minutes longer.</p>
       </div>
 
       <div className={`${card} space-y-2`}>
@@ -629,6 +635,7 @@ export default function AdminHomepage() {
   const [items, setItems] = useState<HomepageItemRow[]>([]);
   const [selection, setSelection] = useState<SelectionRow | null>(null);
   const [rules, setRules] = useState<HomepageRules | null>(null);
+  const [runs, setRuns] = useState<EngineRun[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -640,9 +647,9 @@ export default function AdminHomepage() {
   const reload = useCallback(() => {
     setErr(null);
     const say = (m: string) => (/permission denied|Admins only|Only admins/i.test(m) ? 'Homepage Intelligence is for NowOpen admins.' : m);
-    Promise.all([loadHomepageItems(), loadCurrentSelection(), loadHomepageRules()])
-      .then(([i, s, r]) => {
-        setItems(i); setSelection(s);
+    Promise.all([loadHomepageItems(), loadCurrentSelection(), loadHomepageRules(), loadEngineRuns()])
+      .then(([i, s, r, runRows]) => {
+        setItems(i); setSelection(s); setRuns(runRows);
         if (r.ok) setRules(r.data); else setErr(say(r.error));
       })
       .catch((e) => setErr(say(e instanceof Error ? e.message : String(e))))
@@ -714,7 +721,7 @@ export default function AdminHomepage() {
         {err && <p className="mb-3 text-sm text-red-700 dark:text-red-300">Could not load: {err}</p>}
         {!loaded ? <p className="text-sm text-gray-500">Loading…</p>
           : err ? null
-          : tab === 'now' ? <NowTab selection={selection} items={items} rules={rules} onRefresh={refresh} refreshing={refreshing} />
+          : tab === 'now' ? <NowTab selection={selection} items={items} rules={rules} runs={runs} onRefresh={refresh} refreshing={refreshing} />
             : tab === 'library' ? <LibraryTab items={items} rules={rules} reload={reload} onEdit={openEditor} />
               : tab === 'editor' ? <EditorTab initial={draft} onCancel={() => setTab('library')} onSaved={() => { reload(); setDraft(EMPTY_DRAFT); setTab('library'); }} />
                 : rules ? <RulesTab rules={rules} onSaved={setRules} /> : null}

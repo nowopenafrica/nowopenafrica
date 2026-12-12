@@ -82,6 +82,31 @@ export async function loadCurrentSelection(): Promise<SelectionRow | null> {
   return (data as SelectionRow | null) ?? null;
 }
 
+export interface EngineRun { id: number; ran_at: string; ok: boolean; result: Record<string, unknown> | null; error: string | null; duration_ms: number | null }
+
+/** The scheduler's recent runs (newest first). Ticks that were not due are not logged. */
+export async function loadEngineRuns(): Promise<EngineRun[]> {
+  const { data, error } = await supabase
+    .from('homepage_engine_runs')
+    .select('id, ran_at, ok, result, error, duration_ms')
+    .order('id', { ascending: false })
+    .limit(20);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as EngineRun[];
+}
+
+/** Plain words for where the schedule stands. */
+export function describeSchedule(runs: EngineRun[], refreshMinutes: number, autoSelect: boolean, now = Date.now()): { text: string; bad: boolean } {
+  const last = runs[0];
+  if (!last) return { text: `Scheduled every ${refreshMinutes} minutes; it has not run yet.`, bad: false };
+  const mins = Math.round((now - Date.parse(last.ran_at)) / 60000);
+  const when = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : `${Math.round(mins / 60)} h ago`;
+  if (!last.ok) return { text: `The last scheduled run failed ${when}: ${last.error ?? 'unknown error'}`, bad: true };
+  // Ticks come every 5 minutes; a run older than the interval plus two ticks means the job is not running.
+  if (mins > refreshMinutes + 10) return { text: `The schedule last ran ${when}, longer ago than its ${refreshMinutes}-minute interval. Check the nowopen-homepage-refresh cron job.`, bad: true };
+  return { text: `Scheduled every ${refreshMinutes} minutes${autoSelect ? '' : ' (checks only: automatic selection is off)'}. Last run ${when}.`, bad: false };
+}
+
 /** A library row as the homepage would draw it (same safety filter as visitors get). */
 export function toPreviewSlide(row: HomepageItemRow): HomepageSlide | null {
   const aspect = row.media_meta && typeof row.media_meta.aspect === 'string' ? row.media_meta.aspect : null;

@@ -1,5 +1,5 @@
 ﻿#!/usr/bin/env node
-// Behaviour checks for the Promote discovery migration.
+// Behaviour checks for the homepage engine migrations.
 //
 // Usage:  node scripts/check-homepage-engine.mjs            (after the migration is applied)
 //         node scripts/check-homepage-engine.mjs --dry-run  (runs the migration body first)
@@ -20,6 +20,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MIGRATIONS = [
   'supabase/migrations/20261212200000_homepage_engine.sql',
   'supabase/migrations/20261212210000_homepage_discover_video.sql',
+  'supabase/migrations/20261212220000_homepage_schedule.sql',
 ];
 const CHECKS = 'scripts/check-homepage-engine.sql';
 const dry = process.argv.includes('--dry-run');

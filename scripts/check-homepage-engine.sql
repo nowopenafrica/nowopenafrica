@@ -1,4 +1,4 @@
--- Behaviour checks for supabase/migrations/20261212200000_homepage_engine.sql.
+-- Behaviour checks for the homepage engine migrations (20261212200000, 210000, 220000).
 -- ONE transaction that ALWAYS rolls back. Throwaway rows are named
 -- "zz-homepage-check". Run through scripts/check-homepage-engine.mjs.
 
@@ -238,6 +238,44 @@ DO $$
 BEGIN
   ASSERT (SELECT items FROM seen_as_user) = 0 AND (SELECT sels FROM seen_as_user) = 0, 'rls: a non-admin reads homepage tables';
   PERFORM pg_temp.ok('rls');
+END $$;
+
+-- 9. Schedule (20261212220000): the cron job exists, only the scheduler can tick,
+--    a tick does nothing until a rebuild is due, and a due tick rebuilds and logs.
+DO $$
+DECLARE r jsonb; n_before bigint; refused boolean := false;
+BEGIN
+  ASSERT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'nowopen-homepage-refresh' AND schedule = '*/5 * * * *'
+                   AND command ILIKE '%tick_homepage()%' AND active), 'schedule: cron job missing';
+
+  PERFORM pg_temp.act('authenticated', pg_temp.id('admin'));
+  BEGIN PERFORM public.tick_homepage(); EXCEPTION WHEN insufficient_privilege THEN refused := true; END;
+  ASSERT refused, 'schedule: a signed-in user could run the tick';
+
+  PERFORM pg_temp.act('service_role');
+  SELECT count(*) INTO n_before FROM public.homepage_engine_runs;
+  UPDATE public.homepage_selections SET checked_at = now() WHERE is_current;
+  r := public.tick_homepage();
+  ASSERT r ->> 'skipped' = 'not due', 'schedule: ran before it was due: ' || r::text;
+  ASSERT (SELECT count(*) FROM public.homepage_engine_runs) = n_before, 'schedule: a skipped tick was logged';
+
+  UPDATE public.homepage_selections SET checked_at = now() - interval '2 hours' WHERE is_current;
+  ASSERT public.homepage_refresh_due(), 'schedule: not due after 2 hours';
+  r := public.tick_homepage();
+  ASSERT r ? 'selection' AND r -> 'selection' IS NOT NULL AND jsonb_typeof(r -> 'selection') = 'object', 'schedule: due tick did not rebuild: ' || r::text;
+  ASSERT (SELECT ok FROM public.homepage_engine_runs ORDER BY id DESC LIMIT 1), 'schedule: run not logged as ok';
+  ASSERT NOT public.homepage_refresh_due(), 'schedule: still due right after a tick';
+  PERFORM pg_temp.ok('schedule');
+END $$;
+
+SELECT pg_temp.act('authenticated', pg_temp.id('user'));
+SET LOCAL ROLE authenticated;
+CREATE TEMP TABLE runs_seen_as_user AS SELECT (SELECT count(*) FROM public.homepage_engine_runs) AS n;
+RESET ROLE;
+DO $$
+BEGIN
+  ASSERT (SELECT n FROM runs_seen_as_user) = 0, 'schedule: a non-admin reads the run log';
+  PERFORM pg_temp.ok('schedule-rls');
 END $$;
 
 SELECT string_agg(name, ', ') AS checks_passed, count(*) AS n_passed

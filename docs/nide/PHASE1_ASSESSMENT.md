@@ -128,3 +128,11 @@ Uploads go to the public `hero-videos` bucket under `homepage/` (staff-only writ
 No database change in this phase: every write uses the Phase 2 functions, which check `is_admin()`, refuse ineligible slides and write `audit_log`.
 
 Not verified in a browser as an admin (the dev browser was not signed in, and the page showed the admin refusal correctly). Covered instead by `src/pages/AdminHomepage.test.tsx` (8 render tests with fixture rows) and `src/lib/homepageAdmin.test.ts` (7).
+
+## 9. Phase 5: scheduled refresh (2026-12-12, migration APPLIED live, ledger 297)
+
+`20261212220000_homepage_schedule.sql`: pg_cron job `nowopen-homepage-refresh` every 5 minutes runs `tick_homepage()`. The tick refuses signed-in callers, never overlaps (advisory lock), and does work only when `homepage_refresh_due()`: no current selection, or the current one last checked more than `refresh_minutes` ago (minimum 5). It then calls `homepage_refresh(false)`, which rebuilds only if `auto_select` is on. Each tick that does work, or fails, writes a row to `homepage_engine_runs` (staff read only; newest 500 kept). A failed refresh is rolled back and logged, never half-applied.
+
+The admin page shows where the schedule stands: last run, a failed run, or a stalled job (no run for longer than the interval plus 10 minutes).
+
+Checks: `check-homepage-engine` now has 10 groups (adds schedule, schedule-rls). Mutating the due rule to always-true made `schedule: ran before it was due` fail, as it should. First live run 16:10 UTC: ok, 265 ms, 3 slides; the 16:15 tick was correctly skipped as not due.

@@ -6,11 +6,12 @@ import type { HomepageItemRow, SelectionRow } from '../lib/homepageAdmin';
 const rpc = vi.fn();
 let items: HomepageItemRow[] = [];
 let selection: SelectionRow | null = null;
+let runs: { id: number; ran_at: string; ok: boolean; result: null; error: string | null; duration_ms: number }[] = [];
 
 // A thenable query builder: every chained call returns itself, awaiting gives the table's rows.
 function from(table: string) {
-  const result = table === 'homepage_items'
-    ? { data: items, error: null }
+  const result = table === 'homepage_items' ? { data: items, error: null }
+    : table === 'homepage_engine_runs' ? { data: runs, error: null }
     : { data: selection, error: null };
   const q: Record<string, unknown> = {};
   for (const m of ['select', 'order', 'limit', 'eq', 'ilike']) q[m] = () => q;
@@ -47,6 +48,7 @@ const renderPage = () => render(<MemoryRouter><AdminHomepage /></MemoryRouter>);
 describe('/admin/homepage', () => {
   beforeEach(() => {
     rpc.mockReset();
+    runs = [{ id: 1, ran_at: new Date(Date.now() - 4 * 60000).toISOString(), ok: true, result: null, error: null, duration_ms: 50 }];
     rpc.mockImplementation((fn: string) => Promise.resolve(fn === 'homepage_rules' ? { data: RULES, error: null } : { data: null, error: null }));
     items = [
       row({ id: 'a', headline: "Dee's Collection" }),
@@ -71,6 +73,7 @@ describe('/admin/homepage', () => {
     expect(screen.getByText(/Business · score 52 · family share/)).toBeInTheDocument();
     expect(screen.getByText(/Product · score 40 · filled by score/)).toBeInTheDocument();
     expect(screen.getByText('2 aimed · 1 got')).toBeInTheDocument();
+    expect(screen.getByText(/Scheduled every 30 minutes\. Last run 4 min ago/)).toBeInTheDocument();
   });
 
   it('counts the library from real rows', async () => {
