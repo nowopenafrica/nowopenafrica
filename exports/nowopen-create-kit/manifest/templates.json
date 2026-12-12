@@ -1,0 +1,5168 @@
+{
+  "generatedFrom": {
+    "repo": "nowopenafrica/nowopenafrica",
+    "branch": "claude/motion-graphics-bible",
+    "commit": "1ccaf9c"
+  },
+  "generatedAt": "2026-12-12T04:17:07.444Z",
+  "count": 36,
+  "templates": [
+    {
+      "id": "opening-day-story",
+      "name": "Grand Opening Story",
+      "description": "Shutters open on your headline, then the date, address and call to action rise in. For restaurants, shops and salons opening their doors.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.stories.restaurant-and-shop-opening-story",
+        "name": "Restaurant & Shop Opening Story",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Stories",
+          "Restaurant & Shop Opening Story"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.retail-and-in-store-displays.store-opening-announcement",
+          "name": "Store Opening Announcement",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Retail & In-Store Displays",
+            "Store Opening Announcement"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.business-announcement-story",
+          "name": "Business Announcement Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Business Announcement Story"
+          ]
+        },
+        {
+          "id": "social.whatsapp-and-messaging-platforms.animated-business-status",
+          "name": "Animated Business Status",
+          "path": [
+            "Social Media & Content Platforms",
+            "WhatsApp & Messaging Platforms",
+            "Animated Business Status"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/opening-day-story--vertical.jpg"
+        }
+      ],
+      "durations": [
+        10
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Background photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "business",
+          "label": "Business name",
+          "type": "text",
+          "default": "Mama Put Kitchen",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Small line above the headline",
+          "type": "text",
+          "default": "We are",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "NOW OPEN",
+          "maxLength": 24
+        },
+        {
+          "key": "date",
+          "label": "Date and time",
+          "type": "text",
+          "default": "Saturday 14 June · 10am",
+          "maxLength": 40
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "type": "text",
+          "default": "12 Admiralty Way, Lekki, Lagos",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Come and taste the difference",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB800"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#1B1033"
+        }
+      ],
+      "source": "src/templates/openingDay.ts"
+    },
+    {
+      "id": "flash-sale-story",
+      "name": "Flash Sale Story",
+      "description": "A discount that counts up over moving stripes and a scrolling ticker. For weekend sales, promo codes and price drops.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.stories.sale-and-discount-story",
+        "name": "Sale and Discount Story",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Stories",
+          "Sale and Discount Story"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.animated-flyers-and-posters.animated-sale-poster",
+          "name": "Animated Sale Poster",
+          "path": [
+            "Social Media & Content Platforms",
+            "Animated Flyers & Posters",
+            "Animated Sale Poster"
+          ]
+        },
+        {
+          "id": "social.whatsapp-and-messaging-platforms.animated-discount-announcement",
+          "name": "Animated Discount Announcement",
+          "path": [
+            "Social Media & Content Platforms",
+            "WhatsApp & Messaging Platforms",
+            "Animated Discount Announcement"
+          ]
+        },
+        {
+          "id": "social.whatsapp-and-messaging-platforms.animated-promotional-status",
+          "name": "Animated Promotional Status",
+          "path": [
+            "Social Media & Content Platforms",
+            "WhatsApp & Messaging Platforms",
+            "Animated Promotional Status"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/flash-sale-story--vertical.jpg"
+        }
+      ],
+      "durations": [
+        8
+      ],
+      "defaultDuration": 8,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product",
+          "kind": "image",
+          "label": "Product photo (optional, cut-out PNG works best)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand or shop name",
+          "type": "text",
+          "default": "KICKS ABUJA",
+          "maxLength": 30
+        },
+        {
+          "key": "ticker",
+          "label": "Ticker words",
+          "type": "text",
+          "default": "FLASH SALE",
+          "maxLength": 20
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "type": "text",
+          "default": "50%",
+          "maxLength": 6,
+          "help": "A number with % counts up, e.g. 30%. Other text simply pops in."
+        },
+        {
+          "key": "label",
+          "label": "Under the discount",
+          "type": "text",
+          "default": "OFF ALL SNEAKERS",
+          "maxLength": 30
+        },
+        {
+          "key": "dates",
+          "label": "When",
+          "type": "text",
+          "default": "This weekend only · Fri–Sun",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "DM to order",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Main colour",
+          "type": "color",
+          "default": "#FF3D57"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#FFE14D"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#0E0E12"
+        }
+      ],
+      "source": "src/templates/flashSale.ts"
+    },
+    {
+      "id": "product-spotlight",
+      "name": "Product Spotlight",
+      "description": "Your product floats on a lit plinth while three feature callouts pop in around it, then the price and call to action. For launches, showcases and promos.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.product-advertising.product-showcase",
+        "name": "Product Showcase",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Product Advertising",
+          "Product Showcase"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-feature-animation",
+          "name": "Product Feature Animation",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Feature Animation"
+          ]
+        },
+        {
+          "id": "product.product-advertising.product-launch-video",
+          "name": "Product Launch Video",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Launch Video"
+          ]
+        },
+        {
+          "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+          "name": "Animated Product Launch Flyer",
+          "path": [
+            "Social Media & Content Platforms",
+            "Animated Flyers & Posters",
+            "Animated Product Launch Flyer"
+          ]
+        },
+        {
+          "id": "social.facebook.animated-facebook-product-promotion",
+          "name": "Animated Facebook Product Promotion",
+          "path": [
+            "Social Media & Content Platforms",
+            "Facebook",
+            "Animated Facebook Product Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/product-spotlight--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product",
+          "kind": "image",
+          "label": "Product photo (cut-out PNG works best)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Small line at the top",
+          "type": "text",
+          "default": "NEW IN",
+          "maxLength": 20
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "Shea Glow Body Butter",
+          "maxLength": 40
+        },
+        {
+          "key": "features",
+          "label": "Three features (one per line)",
+          "type": "longtext",
+          "default": "100% raw shea\nNo added fragrance\nMade in Tamale",
+          "help": "Keep each to a few words."
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₵85",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order on WhatsApp",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2BB673"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#F3EFE7"
+        }
+      ],
+      "source": "src/templates/productSpotlight.ts"
+    },
+    {
+      "id": "vertical-channel-intro",
+      "name": "Short-Video Intro",
+      "description": "A 4-second vertical opener: colour bars wipe through, your photo pops in and the episode title lands. For TikTok, Reels and YouTube Shorts series.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.tiktok.tiktok-intro",
+        "name": "TikTok Intro",
+        "path": [
+          "Social Media & Content Platforms",
+          "TikTok",
+          "TikTok Intro"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.youtube.youtube-shorts-intro",
+          "name": "YouTube Shorts Intro",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "YouTube Shorts Intro"
+          ]
+        },
+        {
+          "id": "social.instagram.reels.reels-intro",
+          "name": "Reels Intro",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Intro"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "tiktok-video",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/vertical-channel-intro--vertical.jpg"
+        }
+      ],
+      "durations": [
+        5
+      ],
+      "defaultDuration": 5,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "avatar",
+          "kind": "image",
+          "label": "Your photo or logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "handle",
+          "label": "Handle",
+          "type": "text",
+          "default": "@chefamaka",
+          "maxLength": 30
+        },
+        {
+          "key": "series",
+          "label": "Series or episode",
+          "type": "text",
+          "default": "Episode 12",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Lagos street food in 60 seconds",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FE2C55"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#25F4EE"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#101014"
+        }
+      ],
+      "source": "src/templates/channelIntro.ts"
+    },
+    {
+      "id": "vertical-follow-outro",
+      "name": "Follow Outro",
+      "description": "A 6-second closing card: a cursor taps Follow, the button turns into a tick and your posting schedule appears. For TikTok, Reels and YouTube Shorts.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.tiktok.tiktok-outro",
+        "name": "TikTok Outro",
+        "path": [
+          "Social Media & Content Platforms",
+          "TikTok",
+          "TikTok Outro"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.youtube.youtube-shorts-outro",
+          "name": "YouTube Shorts Outro",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "YouTube Shorts Outro"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "tiktok-video",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/vertical-follow-outro--vertical.jpg"
+        }
+      ],
+      "durations": [
+        6
+      ],
+      "defaultDuration": 6,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "avatar",
+          "kind": "image",
+          "label": "Your photo or logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Enjoyed this?",
+          "maxLength": 30
+        },
+        {
+          "key": "handle",
+          "label": "Handle",
+          "type": "text",
+          "default": "@chefamaka",
+          "maxLength": 30
+        },
+        {
+          "key": "button",
+          "label": "Button text",
+          "type": "text",
+          "default": "Follow",
+          "maxLength": 14
+        },
+        {
+          "key": "done",
+          "label": "Button text after the tap",
+          "type": "text",
+          "default": "Following",
+          "maxLength": 14
+        },
+        {
+          "key": "schedule",
+          "label": "Line under the button",
+          "type": "text",
+          "default": "New recipes every Friday",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Button colour",
+          "type": "color",
+          "default": "#FE2C55"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#101014"
+        }
+      ],
+      "source": "src/templates/followOutro.ts"
+    },
+    {
+      "id": "event-countdown-story",
+      "name": "Event Countdown Story",
+      "description": "Numbers roll down to \"7 days to go\" inside spinning rings, then the event name, date and venue stack in. For concerts, launches, conferences and owambe.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.stories.countdown-story",
+        "name": "Countdown Story",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Stories",
+          "Countdown Story"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.event-promotion.event-countdown",
+          "name": "Event Countdown",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Event Promotion",
+            "Event Countdown"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.event-announcement-story",
+          "name": "Event Announcement Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Event Announcement Story"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.event-reminder-story",
+          "name": "Event Reminder Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Event Reminder Story"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/event-countdown-story--vertical.jpg"
+        }
+      ],
+      "durations": [
+        9
+      ],
+      "defaultDuration": 9,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "days",
+          "label": "Number",
+          "type": "text",
+          "default": "7",
+          "maxLength": 3,
+          "help": "Digits only, e.g. 3"
+        },
+        {
+          "key": "unit",
+          "label": "Words under the number",
+          "type": "text",
+          "default": "DAYS TO GO",
+          "maxLength": 20
+        },
+        {
+          "key": "event",
+          "label": "Event name",
+          "type": "text",
+          "default": "Accra Food Festival",
+          "maxLength": 40
+        },
+        {
+          "key": "date",
+          "label": "Date and time",
+          "type": "text",
+          "default": "Saturday 21 June · 12pm till late",
+          "maxLength": 50
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Independence Square, Accra",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tickets: link in bio",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#22D3A6"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#0B1B2B"
+        }
+      ],
+      "source": "src/templates/eventCountdown.ts"
+    },
+    {
+      "id": "church-programme-flyer",
+      "name": "Church Programme Flyer",
+      "description": "Slow light rays and rising embers behind your programme title, theme scripture and service details. For crusades, vigils, Sunday services and conventions.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.animated-flyers-and-posters.animated-church-flyer",
+        "name": "Animated Church Flyer",
+        "path": [
+          "Social Media & Content Platforms",
+          "Animated Flyers & Posters",
+          "Animated Church Flyer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.church-and-ministry.church-service-opener",
+          "name": "Church Service Opener",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Church Service Opener"
+          ]
+        },
+        {
+          "id": "faith.church-and-ministry.sermon-title-animation",
+          "name": "Sermon Title Animation",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Sermon Title Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/church-programme-flyer--portrait.jpg"
+        }
+      ],
+      "durations": [
+        12
+      ],
+      "defaultDuration": 12,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "church",
+          "label": "Church or ministry",
+          "type": "text",
+          "default": "Grace Assembly International",
+          "maxLength": 50
+        },
+        {
+          "key": "presents",
+          "label": "Small line above the title",
+          "type": "text",
+          "default": "presents",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Programme title",
+          "type": "text",
+          "default": "Night of Glory",
+          "maxLength": 40
+        },
+        {
+          "key": "theme",
+          "label": "Theme or scripture",
+          "type": "text",
+          "default": "“Arise, shine; for your light has come” — Isaiah 60:1",
+          "maxLength": 90
+        },
+        {
+          "key": "date",
+          "label": "Date and time",
+          "type": "text",
+          "default": "Friday 27 June · 9pm till dawn",
+          "maxLength": 50
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Main Auditorium, Ikeja",
+          "maxLength": 50
+        },
+        {
+          "key": "minister",
+          "label": "Minister(s)",
+          "type": "text",
+          "default": "Ministering: Pastor A. Okoro",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Light colour",
+          "type": "color",
+          "default": "#F5C542"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#140A2E"
+        }
+      ],
+      "source": "src/templates/churchService.ts"
+    },
+    {
+      "id": "birthday-celebration",
+      "name": "Birthday Celebration",
+      "description": "Confetti falls around a framed photo while the name and age pop in. For birthday shout-outs from family, friends, churches and teams.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.animated-flyers-and-posters.animated-birthday-flyer",
+        "name": "Animated Birthday Flyer",
+        "path": [
+          "Social Media & Content Platforms",
+          "Animated Flyers & Posters",
+          "Animated Birthday Flyer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.entertainment-and-celebrations.birthday-animation",
+          "name": "Birthday Animation",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Birthday Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/birthday-celebration--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "greeting",
+          "label": "Greeting",
+          "type": "text",
+          "default": "Happy Birthday",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Adaeze",
+          "maxLength": 30
+        },
+        {
+          "key": "age",
+          "label": "Age or milestone (optional)",
+          "type": "text",
+          "default": "30",
+          "maxLength": 6
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "More life, more grace, more joy!",
+          "maxLength": 70
+        },
+        {
+          "key": "from",
+          "label": "From",
+          "type": "text",
+          "default": "With love from the family",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF4FA3"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#FFF4E6"
+        }
+      ],
+      "source": "src/templates/birthday.ts"
+    },
+    {
+      "id": "wedding-invitation",
+      "name": "Wedding Invitation",
+      "description": "A gold frame draws itself on while petals drift; then the couple’s names, date, venue and RSVP appear. For white weddings, traditional weddings and engagements.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.wedding-invitation-animation",
+        "name": "Wedding Invitation Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Wedding Invitation Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.entertainment-and-celebrations.traditional-wedding-invitation-animation",
+          "name": "Traditional Wedding Invitation Animation",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Traditional Wedding Invitation Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/wedding-invitation--vertical.jpg"
+        }
+      ],
+      "durations": [
+        12
+      ],
+      "defaultDuration": 12,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Couple photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "intro",
+          "label": "Opening line",
+          "type": "text",
+          "default": "Together with their families",
+          "maxLength": 50
+        },
+        {
+          "key": "names",
+          "label": "Couple",
+          "type": "text",
+          "default": "Tolu & Chidi",
+          "maxLength": 40
+        },
+        {
+          "key": "invite",
+          "label": "Invitation line",
+          "type": "text",
+          "default": "request the pleasure of your company at their wedding",
+          "maxLength": 90
+        },
+        {
+          "key": "date",
+          "label": "Date and time",
+          "type": "text",
+          "default": "Saturday 9 August · 11am",
+          "maxLength": 50
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Holy Trinity Church, Victoria Island",
+          "maxLength": 70
+        },
+        {
+          "key": "reception",
+          "label": "Reception (optional)",
+          "type": "text",
+          "default": "Reception: Oriental Hotel, Lekki",
+          "maxLength": 70
+        },
+        {
+          "key": "hashtag",
+          "label": "Hashtag or RSVP",
+          "type": "text",
+          "default": "#TC2025 · RSVP 0803 000 0000",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Gold / accent colour",
+          "type": "color",
+          "default": "#C9A24B"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#0F2A22"
+        }
+      ],
+      "source": "src/templates/weddingInvitation.ts"
+    },
+    {
+      "id": "property-listing-reel",
+      "name": "Property Listing Reel",
+      "description": "Three photos with slow pan-and-zoom, the price and key features, then a closing card with the agent’s contact. For sales and rentals.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "property.property-marketing.property-listing-video",
+        "name": "Property Listing Video",
+        "path": [
+          "Real Estate, Property & Architecture",
+          "Property Marketing",
+          "Property Listing Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "property.property-marketing.property-promotional-video",
+          "name": "Property Promotional Video",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Property Marketing",
+            "Property Promotional Video"
+          ]
+        },
+        {
+          "id": "property.property-marketing.real-estate-advertisement",
+          "name": "Real Estate Advertisement",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Property Marketing",
+            "Real Estate Advertisement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/property-listing-reel--vertical.jpg"
+        }
+      ],
+      "durations": [
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Photo 1 (front)"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Photo 2 (inside)"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Photo 3 (another room)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "status",
+          "label": "Tag",
+          "type": "text",
+          "default": "FOR SALE",
+          "maxLength": 16
+        },
+        {
+          "key": "title",
+          "label": "Property",
+          "type": "text",
+          "default": "4-Bedroom Detached Duplex",
+          "maxLength": 50
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "text",
+          "default": "Lekki Phase 1, Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦250,000,000",
+          "maxLength": 24
+        },
+        {
+          "key": "features",
+          "label": "Key features (one per line)",
+          "type": "longtext",
+          "default": "4 bedrooms · all en suite\nFitted kitchen & BQ\nParking for 3 cars\nC of O",
+          "help": "Up to 4 short lines."
+        },
+        {
+          "key": "agent",
+          "label": "Agent or agency",
+          "type": "text",
+          "default": "Adeyemi Homes",
+          "maxLength": 40
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "Call / WhatsApp 0803 000 0000",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E8B04A"
+        },
+        {
+          "key": "background",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#14213D"
+        }
+      ],
+      "source": "src/templates/propertyListing.ts"
+    },
+    {
+      "id": "kinetic-quote-post",
+      "name": "Kinetic Quote Post",
+      "description": "Your quote builds word by word under a large quotation mark, then the author slides in. For thought leadership, scripture, proverbs and customer reviews.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.feed.animated-quote-post",
+        "name": "Animated Quote Post",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Feed",
+          "Animated Quote Post"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "type.kinetic-and-display-typography.animated-quotes",
+          "name": "Animated Quotes",
+          "path": [
+            "Typography, Text & Editorial Motion",
+            "Kinetic & Display Typography",
+            "Animated Quotes"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.quote-story",
+          "name": "Quote Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Quote Story"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/kinetic-quote-post--square.jpg"
+        }
+      ],
+      "durations": [
+        8
+      ],
+      "defaultDuration": 8,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "quote",
+          "label": "Quote",
+          "type": "longtext",
+          "default": "If you want to go fast, go alone. If you want to go far, go together.",
+          "maxLength": 180
+        },
+        {
+          "key": "author",
+          "label": "Author or source",
+          "type": "text",
+          "default": "African proverb",
+          "maxLength": 50
+        },
+        {
+          "key": "handle",
+          "label": "Handle or brand (optional)",
+          "type": "text",
+          "default": "@nowopenafrica",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2563EB"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#F7F3EA"
+        }
+      ],
+      "source": "src/templates/quotePost.ts"
+    },
+    {
+      "id": "digital-billboard-spot",
+      "name": "Digital Billboard Spot",
+      "description": "A clean, loopable 8-second screen ad: headline, one offer and a short call to action in very large type, with a photo panel. Sizes and length must be confirmed with the screen owner.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "outdoor.billboard-advertising.urban-digital-billboard",
+        "name": "Urban Digital Billboard",
+        "path": [
+          "Outdoor Advertising & Out-of-Home Motion",
+          "Billboard Advertising",
+          "Urban Digital Billboard"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "outdoor.billboard-advertising.digital-led-billboard-advertisement",
+          "name": "Digital LED Billboard Advertisement",
+          "path": [
+            "Outdoor Advertising & Out-of-Home Motion",
+            "Billboard Advertising",
+            "Digital LED Billboard Advertisement"
+          ]
+        },
+        {
+          "id": "outdoor.billboard-advertising.roadside-digital-billboard",
+          "name": "Roadside Digital Billboard",
+          "path": [
+            "Outdoor Advertising & Out-of-Home Motion",
+            "Billboard Advertising",
+            "Roadside Digital Billboard"
+          ]
+        },
+        {
+          "id": "outdoor.billboard-advertising.highway-digital-billboard",
+          "name": "Highway Digital Billboard",
+          "path": [
+            "Outdoor Advertising & Out-of-Home Motion",
+            "Billboard Advertising",
+            "Highway Digital Billboard"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "",
+          "specId": "dooh-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/digital-billboard-spot--landscape.jpg"
+        }
+      ],
+      "durations": [
+        8
+      ],
+      "defaultDuration": 8,
+      "fps": 25,
+      "loop": true,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "SwiftNet",
+          "maxLength": 24
+        },
+        {
+          "key": "headline",
+          "label": "Headline (keep it under 7 words)",
+          "type": "text",
+          "default": "Fast internet for every home",
+          "maxLength": 50
+        },
+        {
+          "key": "offer",
+          "label": "Offer",
+          "type": "text",
+          "default": "From ₦9,900 a month",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Dial *123#",
+          "maxLength": 24
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00C2FF"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#071A3A"
+        }
+      ],
+      "source": "src/templates/digitalBillboard.ts"
+    },
+    {
+      "id": "digital-menu-board",
+      "name": "Digital Menu Board",
+      "description": "A 15-second loop for a counter screen: your menu on the left, with a highlight that steps through each dish and shows it large on the right.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.animated-food-menu",
+        "name": "Animated Food Menu",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Animated Food Menu"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "digital.digital-screens-and-presentation-advertising.digital-menu-board-animation",
+          "name": "Digital Menu Board Animation",
+          "path": [
+            "Digital & Online Advertising",
+            "Digital Screens & Presentation Advertising",
+            "Digital Menu Board Animation"
+          ]
+        },
+        {
+          "id": "product.retail-and-in-store-displays.promotional-digital-menu",
+          "name": "Promotional Digital Menu",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Retail & In-Store Displays",
+            "Promotional Digital Menu"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "",
+          "specId": "menu-board",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/digital-menu-board--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 25,
+      "loop": true,
+      "posterTime": 1.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Food photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Today’s Menu",
+          "maxLength": 30
+        },
+        {
+          "key": "items",
+          "label": "Menu items (one per line: name | price)",
+          "type": "longtext",
+          "default": "Jollof Rice & Chicken | ₦3,500\nEfo Riro & Pounded Yam | ₦4,000\nSuya Platter | ₦5,500\nPepper Soup (Goat) | ₦3,000\nChapman | ₦1,500",
+          "help": "Up to 6 lines. Put a | between the dish and its price."
+        },
+        {
+          "key": "footer",
+          "label": "Footer",
+          "type": "text",
+          "default": "Order at the counter · Delivery on WhatsApp",
+          "maxLength": 70
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF8A00"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#1A120B"
+        }
+      ],
+      "source": "src/templates/menuBoard.ts"
+    },
+    {
+      "id": "logo-sting",
+      "name": "Logo Sting",
+      "description": "Particles gather into your logo, which lands with a light sweep and a tagline. A 5-second opener or closer for videos, adverts and presentations.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "corporate.corporate-identity.corporate-logo-sting",
+        "name": "Corporate Logo Sting",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Identity",
+          "Corporate Logo Sting"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-identity.animated-corporate-logo",
+          "name": "Animated Corporate Logo",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Animated Corporate Logo"
+          ]
+        },
+        {
+          "id": "events.stage-and-led-screen-content.event-logo-animation",
+          "name": "Event Logo Animation",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Stage & LED Screen Content",
+            "Event Logo Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/logo-sting--landscape.jpg"
+        }
+      ],
+      "durations": [
+        5
+      ],
+      "defaultDuration": 5,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (PNG with transparent background works best)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand name (used when there is no logo)",
+          "type": "text",
+          "default": "NOVA",
+          "maxLength": 20
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Powering Africa’s next idea",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#7C5CFF"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#0A0A14"
+        }
+      ],
+      "source": "src/templates/logoSting.ts"
+    },
+    {
+      "id": "speaker-lower-third",
+      "name": "Speaker Name Strap",
+      "description": "A name and title strap that wipes in, holds and wipes out. Exports on green for keying over footage, or on black.",
+      "group": "Animated (no footage)",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.conference-and-exhibition.speaker-lower-third",
+        "name": "Speaker Lower Third",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Conference & Exhibition",
+          "Speaker Lower Third"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.youtube.video-lower-third",
+          "name": "Video Lower Third",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "Video Lower Third"
+          ]
+        },
+        {
+          "id": "broadcast.television-programme-graphics.lower-third",
+          "name": "Lower Third",
+          "path": [
+            "Broadcast, Television & Radio Visuals",
+            "Television Programme Graphics",
+            "Lower Third"
+          ]
+        },
+        {
+          "id": "film.documentary-and-storytelling.documentary-lower-third",
+          "name": "Documentary Lower Third",
+          "path": [
+            "Film, Cinema & Video Production",
+            "Documentary & Storytelling",
+            "Documentary Lower Third"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/speaker-lower-third--landscape.jpg"
+        }
+      ],
+      "durations": [
+        6
+      ],
+      "defaultDuration": 6,
+      "fps": 25,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Dr. Amina Bello",
+          "maxLength": 40
+        },
+        {
+          "key": "role",
+          "label": "Title or organisation",
+          "type": "text",
+          "default": "Chief Executive, Sahel Agritech",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF7A00"
+        },
+        {
+          "key": "bar",
+          "label": "Strap colour",
+          "type": "color",
+          "default": "#FFFFFF"
+        },
+        {
+          "key": "screen",
+          "label": "Background",
+          "type": "select",
+          "default": "Green screen",
+          "options": [
+            "Green screen",
+            "Black",
+            "Checkerboard (preview only)"
+          ]
+        }
+      ],
+      "source": "src/templates/lowerThird.ts"
+    },
+    {
+      "id": "video-promo-ad",
+      "name": "Video Promo Ad",
+      "description": "Your footage with a headline, offer and call to action building over it, then a branded end card. Four layouts: 9:16, 4:5, 1:1 and 16:9. Choose 15, 20 or 30 seconds.",
+      "group": "Social video",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.instagram.reels.reels-advertisement",
+        "name": "Reels Advertisement",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Reels",
+          "Reels Advertisement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.tiktok.tiktok-promotional-video",
+          "name": "TikTok Promotional Video",
+          "path": [
+            "Social Media & Content Platforms",
+            "TikTok",
+            "TikTok Promotional Video"
+          ]
+        },
+        {
+          "id": "social.tiktok.tiktok-product-advertisement",
+          "name": "TikTok Product Advertisement",
+          "path": [
+            "Social Media & Content Platforms",
+            "TikTok",
+            "TikTok Product Advertisement"
+          ]
+        },
+        {
+          "id": "social.youtube.youtube-promotional-advertisement",
+          "name": "YouTube Promotional Advertisement",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "YouTube Promotional Advertisement"
+          ]
+        },
+        {
+          "id": "social.facebook.animated-facebook-advertisement",
+          "name": "Animated Facebook Advertisement",
+          "path": [
+            "Social Media & Content Platforms",
+            "Facebook",
+            "Animated Facebook Advertisement"
+          ]
+        },
+        {
+          "id": "social.x-and-other-social-platforms.animated-social-advertisement",
+          "name": "Animated Social Advertisement",
+          "path": [
+            "Social Media & Content Platforms",
+            "X & Other Social Platforms",
+            "Animated Social Advertisement"
+          ]
+        },
+        {
+          "id": "digital.digital-campaign-advertising.promotional-display-advertisement",
+          "name": "Promotional Display Advertisement",
+          "path": [
+            "Digital & Online Advertising",
+            "Digital Campaign Advertising",
+            "Promotional Display Advertisement"
+          ]
+        },
+        {
+          "id": "digital.digital-campaign-advertising.brand-awareness-advertisement",
+          "name": "Brand Awareness Advertisement",
+          "path": [
+            "Digital & Online Advertising",
+            "Digital Campaign Advertising",
+            "Brand Awareness Advertisement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/video-promo-ad--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/video-promo-ad--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/video-promo-ad--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/video-promo-ad--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Zuri Juice Co.",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Cold-pressed. Made fresh in Nairobi every morning.",
+          "maxLength": 80
+        },
+        {
+          "key": "offer",
+          "label": "Offer",
+          "type": "text",
+          "default": "Buy 2, get 1 free",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order on WhatsApp",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact line on the end card",
+          "type": "text",
+          "default": "0712 000 000 · zurijuice.co.ke",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF7A1A"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#14301F"
+        }
+      ],
+      "source": "src/templates/videoPromoAd.ts"
+    },
+    {
+      "id": "captioned-video",
+      "name": "Captioned Talking Video",
+      "description": "Your talking-to-camera clip with big word-by-word captions, a title card and a progress bar, so it works with the sound off. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15 to 60 seconds.",
+      "group": "Social video",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "type.captions-and-subtitles.animated-captions",
+        "name": "Animated Captions",
+        "path": [
+          "Typography, Text & Editorial Motion",
+          "Captions & Subtitles",
+          "Animated Captions"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "type.captions-and-subtitles.animated-subtitles",
+          "name": "Animated Subtitles",
+          "path": [
+            "Typography, Text & Editorial Motion",
+            "Captions & Subtitles",
+            "Animated Subtitles"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/captioned-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/captioned-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/captioned-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/captioned-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        30,
+        45,
+        60
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5.2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your talking clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "title",
+          "label": "Title card",
+          "type": "text",
+          "default": "3 ways to grow your small business online",
+          "maxLength": 70
+        },
+        {
+          "key": "handle",
+          "label": "Name or handle",
+          "type": "text",
+          "default": "@fola.builds",
+          "maxLength": 30
+        },
+        {
+          "key": "captions",
+          "label": "Captions (one per line)",
+          "type": "longtext",
+          "default": "0:00 Most small businesses post and hope.\n0:04 Here are three things that actually work.\n0:08 One: answer every comment within an hour.\n0:13 Two: post the same time every week.\n0:18 Three: show your face. People buy from people.\n0:24 Follow for part two.",
+          "help": "Start a line with a time (0:08) to place it; without times the lines share the length evenly."
+        },
+        {
+          "key": "accent",
+          "label": "Highlight colour",
+          "type": "color",
+          "default": "#FFD400"
+        },
+        {
+          "key": "background",
+          "label": "Title card colour",
+          "type": "color",
+          "default": "#111111"
+        }
+      ],
+      "source": "src/templates/captionedVideo.ts"
+    },
+    {
+      "id": "video-testimonial",
+      "name": "Video Testimonial",
+      "description": "A customer speaking in a framed clip, with their star rating, their words and their name. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15, 20 or 30 seconds.",
+      "group": "Social video",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.instagram.reels.reels-testimonial",
+        "name": "Reels Testimonial",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Reels",
+          "Reels Testimonial"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-testimonial",
+          "name": "Product Testimonial",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Testimonial"
+          ]
+        },
+        {
+          "id": "social.instagram.feed.animated-testimonial",
+          "name": "Animated Testimonial",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Feed",
+            "Animated Testimonial"
+          ]
+        },
+        {
+          "id": "corporate.corporate-communication.corporate-testimonial",
+          "name": "Corporate Testimonial",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Corporate Testimonial"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.testimonial-story",
+          "name": "Testimonial Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Testimonial Story"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/video-testimonial--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/video-testimonial--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/video-testimonial--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/video-testimonial--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Customer clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "quote",
+          "label": "What they said",
+          "type": "longtext",
+          "default": "I ordered on Monday and it was at my shop in Kumasi by Wednesday. Customer service actually answers the phone!",
+          "maxLength": 220
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Akosua Mensah",
+          "maxLength": 40
+        },
+        {
+          "key": "role",
+          "label": "Who they are",
+          "type": "text",
+          "default": "Owner, Akos Provisions, Kumasi",
+          "maxLength": 60
+        },
+        {
+          "key": "rating",
+          "label": "Stars",
+          "type": "select",
+          "default": "5",
+          "options": [
+            "5",
+            "4",
+            "3",
+            "None"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Your brand",
+          "type": "text",
+          "default": "SupplyHub",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F5B301"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#F6F1E9"
+        }
+      ],
+      "source": "src/templates/videoTestimonial.ts"
+    },
+    {
+      "id": "event-highlights-video",
+      "name": "Event Highlights",
+      "description": "Your event footage cut to a beat, with a stacked kinetic title, a date-and-venue strip and a \"see you next time\" close. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15, 20 or 30 seconds.",
+      "group": "Social video",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "events.event-promotion.event-highlights",
+        "name": "Event Highlights",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Event Promotion",
+          "Event Highlights"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.event-promotion.event-recap",
+          "name": "Event Recap",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Event Promotion",
+            "Event Recap"
+          ]
+        },
+        {
+          "id": "social.instagram.reels.reels-event-recap",
+          "name": "Reels Event Recap",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Event Recap"
+          ]
+        },
+        {
+          "id": "lifestyle.travel-and-tourism.travel-recap",
+          "name": "Travel Recap",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Travel Recap"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/event-highlights-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/event-highlights-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/event-highlights-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/event-highlights-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Event footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "title",
+          "label": "Event title (each word on its own line)",
+          "type": "text",
+          "default": "AFRO FEST 2025",
+          "maxLength": 40
+        },
+        {
+          "key": "tagline",
+          "label": "Line under the title",
+          "type": "text",
+          "default": "What a night, Lagos.",
+          "maxLength": 40
+        },
+        {
+          "key": "details",
+          "label": "Date and venue strip",
+          "type": "text",
+          "default": "14 June · Eko Atlantic",
+          "maxLength": 50
+        },
+        {
+          "key": "close",
+          "label": "Closing line",
+          "type": "text",
+          "default": "See you next year",
+          "maxLength": 30
+        },
+        {
+          "key": "hashtag",
+          "label": "Hashtag or link",
+          "type": "text",
+          "default": "#AfroFest2025",
+          "maxLength": 30
+        },
+        {
+          "key": "bpm",
+          "label": "Beat (cuts per minute)",
+          "type": "select",
+          "default": "120",
+          "options": [
+            "90",
+            "100",
+            "120",
+            "128",
+            "Off"
+          ]
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF2E88"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#00E0B8"
+        }
+      ],
+      "source": "src/templates/eventHighlights.ts"
+    },
+    {
+      "id": "app-demo-video",
+      "name": "App Demo in a Phone",
+      "description": "Your screen recording plays inside a phone while the app name, headline, features and download button build around it. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15, 20 or 30 seconds.",
+      "group": "Social video",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "tech.app-and-software-motion.app-feature-demonstration",
+        "name": "App Feature Demonstration",
+        "path": [
+          "Technology, Software & Digital Products",
+          "App & Software Motion",
+          "App Feature Demonstration"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "tech.app-and-software-motion.app-promotional-video",
+          "name": "App Promotional Video",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "App Promotional Video"
+          ]
+        },
+        {
+          "id": "tech.app-and-software-motion.ui-ux-demonstration",
+          "name": "UI/UX Demonstration",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "UI/UX Demonstration"
+          ]
+        },
+        {
+          "id": "product.product-advertising.product-demonstration",
+          "name": "Product Demonstration",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Demonstration"
+          ]
+        },
+        {
+          "id": "digital.digital-campaign-advertising.app-download-advertisement",
+          "name": "App Download Advertisement",
+          "path": [
+            "Digital & Online Advertising",
+            "Digital Campaign Advertising",
+            "App Download Advertisement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/app-demo-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/app-demo-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/app-demo-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/app-demo-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Screen recording (portrait works best)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "app",
+          "label": "App name",
+          "type": "text",
+          "default": "PayLink",
+          "maxLength": 24
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Get paid by any bank or mobile money in seconds",
+          "maxLength": 70
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Share one payment link\nM-Pesa, MTN MoMo and cards\nInstant receipts on WhatsApp"
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Download free",
+          "maxLength": 30
+        },
+        {
+          "key": "stores",
+          "label": "Line under the button",
+          "type": "text",
+          "default": "Google Play · App Store",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#3B5BFD"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#EEF1FF"
+        }
+      ],
+      "source": "src/templates/deviceDemo.ts"
+    },
+    {
+      "id": "news-update-video",
+      "name": "News Update",
+      "description": "Your footage presented like a news report: live bug, a tag and headline in a lower third and a scrolling ticker. For company news, community notices and media pages. Four layouts: 9:16, 4:5, 1:1 and 16:9.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.corporate-communication.corporate-news-update",
+        "name": "Corporate News Update",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Communication",
+          "Corporate News Update"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "broadcast.television-programme-graphics.news-headline-graphic",
+          "name": "News Headline Graphic",
+          "path": [
+            "Broadcast, Television & Radio Visuals",
+            "Television Programme Graphics",
+            "News Headline Graphic"
+          ]
+        },
+        {
+          "id": "broadcast.television-programme-graphics.news-ticker",
+          "name": "News Ticker",
+          "path": [
+            "Broadcast, Television & Radio Visuals",
+            "Television Programme Graphics",
+            "News Ticker"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/news-update-video--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "social-story-9x16",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/news-update-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/news-update-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/news-update-video--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "News footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "channel",
+          "label": "Channel or company",
+          "type": "text",
+          "default": "KIGALI DAILY",
+          "maxLength": 24
+        },
+        {
+          "key": "tag",
+          "label": "Tag",
+          "type": "select",
+          "default": "BREAKING",
+          "options": [
+            "BREAKING",
+            "UPDATE",
+            "LIVE",
+            "EXCLUSIVE",
+            "ANNOUNCEMENT"
+          ]
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "New electric bus route links Kimironko to the city centre",
+          "maxLength": 90
+        },
+        {
+          "key": "detail",
+          "label": "Second line",
+          "type": "text",
+          "default": "Service starts Monday · fares from RWF 400",
+          "maxLength": 70
+        },
+        {
+          "key": "place",
+          "label": "Location",
+          "type": "text",
+          "default": "KIGALI",
+          "maxLength": 20
+        },
+        {
+          "key": "ticker",
+          "label": "Ticker items (one per line)",
+          "type": "longtext",
+          "default": "Buses every 10 minutes at peak times\nCard and mobile money accepted on board\nSecond route to Nyabugogo planned for March"
+        },
+        {
+          "key": "accent",
+          "label": "Tag colour",
+          "type": "color",
+          "default": "#E1251B"
+        },
+        {
+          "key": "bar",
+          "label": "Bar colour",
+          "type": "color",
+          "default": "#FFFFFF"
+        }
+      ],
+      "source": "src/templates/newsUpdate.ts"
+    },
+    {
+      "id": "video-collage",
+      "name": "Video Collage",
+      "description": "Two to four of your clips playing together in a grid. Each takes a turn in the spotlight, with your title and a call to action. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15, 20 or 30 seconds.",
+      "group": "Multi-clip layouts",
+      "kind": "video",
+      "clipSlots": 4,
+      "deliverable": {
+        "id": "photo.multi-clip-video-layouts.video-collage",
+        "name": "Video Collage",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Multi-Clip Video Layouts",
+          "Video Collage"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.travel-and-tourism.travel-recap",
+          "name": "Travel Recap",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Travel Recap"
+          ]
+        },
+        {
+          "id": "events.event-promotion.event-recap",
+          "name": "Event Recap",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Event Promotion",
+            "Event Recap"
+          ]
+        },
+        {
+          "id": "lifestyle.fashion.lookbook-animation",
+          "name": "Lookbook Animation",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Fashion",
+            "Lookbook Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/video-collage--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/video-collage--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/video-collage--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/video-collage--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Clip 1",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Clip 2",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Clip 3",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "clip4",
+          "kind": "video",
+          "label": "Clip 4",
+          "startKey": "clip4Start"
+        }
+      ],
+      "fields": [
+        {
+          "key": "tiles",
+          "label": "How many clips",
+          "type": "select",
+          "default": "4 clips",
+          "options": [
+            "4 clips",
+            "3 clips",
+            "2 clips"
+          ]
+        },
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Sound from clip 4",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "kicker",
+          "label": "Small line above the title",
+          "type": "text",
+          "default": "Travel diary",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Our weekend in Zanzibar",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Plan yours · @safiri.africa",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB800"
+        },
+        {
+          "key": "background",
+          "label": "Background colour",
+          "type": "color",
+          "default": "#101418"
+        }
+      ],
+      "source": "src/templates/videoCollage.ts"
+    },
+    {
+      "id": "split-screen-video",
+      "name": "Split-Screen Video",
+      "description": "Two of your clips side by side or stacked, each labelled, with a badge on the seam and a question that becomes your call to action. For comparisons, duets and \"this or that\". Four layouts: 9:16, 4:5, 1:1 and 16:9.",
+      "group": "Multi-clip layouts",
+      "kind": "video",
+      "clipSlots": 2,
+      "deliverable": {
+        "id": "photo.multi-clip-video-layouts.split-screen-video",
+        "name": "Split-Screen Video",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Multi-Clip Video Layouts",
+          "Split-Screen Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.instagram.reels.reels-promotional-template",
+          "name": "Reels Promotional Template",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Promotional Template"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/split-screen-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/split-screen-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/split-screen-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/split-screen-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Left / top clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Right / bottom clip",
+          "startKey": "clip2Start"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "label1",
+          "label": "Left / top label",
+          "type": "text",
+          "default": "Office",
+          "maxLength": 24
+        },
+        {
+          "key": "label2",
+          "label": "Right / bottom label",
+          "type": "text",
+          "default": "Weekend",
+          "maxLength": 24
+        },
+        {
+          "key": "badge",
+          "label": "Badge on the seam",
+          "type": "text",
+          "default": "VS",
+          "maxLength": 4
+        },
+        {
+          "key": "title",
+          "label": "Question or title",
+          "type": "text",
+          "default": "One outfit, two ways. Which one?",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Shop the look · link in bio",
+          "maxLength": 40
+        },
+        {
+          "key": "accent1",
+          "label": "Left / top colour",
+          "type": "color",
+          "default": "#FF5A36"
+        },
+        {
+          "key": "accent2",
+          "label": "Right / bottom colour",
+          "type": "color",
+          "default": "#2F6BFF"
+        }
+      ],
+      "source": "src/templates/splitScreen.ts"
+    },
+    {
+      "id": "before-after-video",
+      "name": "Before & After Video",
+      "description": "A slider wipes between your \"before\" and \"after\" clips, holds them side by side, then lands on the result with your call to action. For makeovers, renovations, cleaning, hair and beauty. Four layouts: 9:16, 4:5, 1:1 and 16:9.",
+      "group": "Multi-clip layouts",
+      "kind": "video",
+      "clipSlots": 2,
+      "deliverable": {
+        "id": "photo.multi-clip-video-layouts.before-and-after-video",
+        "name": "Before-and-After Video",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Multi-Clip Video Layouts",
+          "Before-and-After Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "photo.frames-layouts-and-reveals.before-and-after-animation",
+          "name": "Before-and-After Animation",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Frames, Layouts & Reveals",
+            "Before-and-After Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/before-after-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/before-after-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/before-after-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/before-after-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Before clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "After clip",
+          "startKey": "clip2Start"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 2",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Living room makeover in 3 days",
+          "maxLength": 60
+        },
+        {
+          "key": "beforeLabel",
+          "label": "Before label",
+          "type": "text",
+          "default": "Before",
+          "maxLength": 16
+        },
+        {
+          "key": "afterLabel",
+          "label": "After label",
+          "type": "text",
+          "default": "After",
+          "maxLength": 16
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Free quote · 0803 000 0000",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFC531"
+        }
+      ],
+      "source": "src/templates/beforeAfter.ts"
+    },
+    {
+      "id": "pip-video",
+      "name": "Picture-in-Picture Video",
+      "description": "Your main clip fills the frame and a second clip of you talking sits in a corner bubble with your name. For tutorials, reactions, walkthroughs and expert tips. Four layouts: 9:16, 4:5, 1:1 and 16:9.",
+      "group": "Multi-clip layouts",
+      "kind": "video",
+      "clipSlots": 2,
+      "deliverable": {
+        "id": "photo.frames-layouts-and-reveals.picture-in-picture",
+        "name": "Picture-in-Picture",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Frames, Layouts & Reveals",
+          "Picture-in-Picture"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.instagram.reels.reels-explainer",
+          "name": "Reels Explainer",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Explainer"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/pip-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/pip-video--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/pip-video--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/pip-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30,
+        45,
+        60
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Main clip (screen or scene)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Face clip",
+          "startKey": "clip2Start"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 2",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "3 signs you need a dental check-up",
+          "maxLength": 60
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Dr. Amara Eze",
+          "maxLength": 30
+        },
+        {
+          "key": "role",
+          "label": "Role or handle",
+          "type": "text",
+          "default": "Dentist · Abuja",
+          "maxLength": 40
+        },
+        {
+          "key": "corner",
+          "label": "Bubble corner",
+          "type": "select",
+          "default": "Bottom left",
+          "options": [
+            "Bottom left",
+            "Bottom right",
+            "Top left",
+            "Top right"
+          ]
+        },
+        {
+          "key": "bubble",
+          "label": "Bubble shape",
+          "type": "select",
+          "default": "Circle",
+          "options": [
+            "Circle",
+            "Rounded square"
+          ]
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#14C38E"
+        }
+      ],
+      "source": "src/templates/pipVideo.ts"
+    },
+    {
+      "id": "clip-montage",
+      "name": "Multi-Clip Montage",
+      "description": "Four of your clips cut one after another with chapter captions and a story-style progress bar, ending on all four together with your title. For trips, events, a day in the life and recaps. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15 to 45 seconds.",
+      "group": "Multi-clip layouts",
+      "kind": "video",
+      "clipSlots": 4,
+      "deliverable": {
+        "id": "photo.multi-clip-video-layouts.multi-clip-video-montage",
+        "name": "Multi-Clip Video Montage",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Multi-Clip Video Layouts",
+          "Multi-Clip Video Montage"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.travel-and-tourism.travel-recap",
+          "name": "Travel Recap",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Travel Recap"
+          ]
+        },
+        {
+          "id": "events.event-promotion.event-recap",
+          "name": "Event Recap",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Event Promotion",
+            "Event Recap"
+          ]
+        },
+        {
+          "id": "photo.slideshows-and-montages.memories-video",
+          "name": "Memories Video",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Slideshows & Montages",
+            "Memories Video"
+          ]
+        },
+        {
+          "id": "social.instagram.reels.reels-event-recap",
+          "name": "Reels Event Recap",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Event Recap"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/clip-montage--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/clip-montage--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/clip-montage--square.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/clip-montage--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": true,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Clip 1",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Clip 2",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Clip 3",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "clip4",
+          "kind": "video",
+          "label": "Clip 4",
+          "startKey": "clip4Start"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Sound from clip 4",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Zanzibar in 4 days",
+          "maxLength": 40
+        },
+        {
+          "key": "caption1",
+          "label": "Caption for clip 1",
+          "type": "text",
+          "default": "Stone Town",
+          "maxLength": 40
+        },
+        {
+          "key": "caption2",
+          "label": "Caption for clip 2",
+          "type": "text",
+          "default": "Nungwi beach",
+          "maxLength": 40
+        },
+        {
+          "key": "caption3",
+          "label": "Caption for clip 3",
+          "type": "text",
+          "default": "Spice farm tour",
+          "maxLength": 40
+        },
+        {
+          "key": "caption4",
+          "label": "Caption for clip 4",
+          "type": "text",
+          "default": "Sunset on a dhow",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Plan yours · @safiri.africa",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB800"
+        },
+        {
+          "key": "background",
+          "label": "End card colour",
+          "type": "color",
+          "default": "#101418"
+        }
+      ],
+      "source": "src/templates/clipMontage.ts"
+    },
+    {
+      "id": "company-profile-video",
+      "name": "Company Profile",
+      "description": "Three chapters on three of your clips, an opening title, who you are and what you do, then an end card with your logo and contact details. Landscape 16:9. Choose 30, 45 or 60 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 3,
+      "deliverable": {
+        "id": "corporate.corporate-communication.company-profile-video",
+        "name": "Company Profile Video",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Communication",
+          "Company Profile Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-communication.company-introduction",
+          "name": "Company Introduction",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Company Introduction"
+          ]
+        },
+        {
+          "id": "corporate.corporate-communication.corporate-overview",
+          "name": "Corporate Overview",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Corporate Overview"
+          ]
+        },
+        {
+          "id": "corporate.corporate-identity.brand-story-animation",
+          "name": "Brand Story Animation",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Brand Story Animation"
+          ]
+        },
+        {
+          "id": "social.linkedin.animated-business-promotion",
+          "name": "Animated Business Promotion",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Business Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/company-profile-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        30,
+        45,
+        60
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.6,
+      "timedClips": true,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Opening shot",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Your team or premises",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Your work in action",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional, PNG with transparency works best)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "Kijani Build & Design",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Opening line",
+          "type": "text",
+          "default": "Building homes East Africa is proud of.",
+          "maxLength": 70
+        },
+        {
+          "key": "since",
+          "label": "Small line under it",
+          "type": "text",
+          "default": "Since 2009 · Nairobi · Kampala · Kigali",
+          "maxLength": 60
+        },
+        {
+          "key": "aboutTitle",
+          "label": "Chapter 2 heading",
+          "type": "text",
+          "default": "Who we are",
+          "maxLength": 30
+        },
+        {
+          "key": "about",
+          "label": "Chapter 2 text",
+          "type": "longtext",
+          "default": "A team of 120 architects, engineers and builders who design and deliver homes, schools and offices, on time and on budget.",
+          "maxLength": 200
+        },
+        {
+          "key": "servicesTitle",
+          "label": "Chapter 3 heading",
+          "type": "text",
+          "default": "What we do",
+          "maxLength": 30
+        },
+        {
+          "key": "services",
+          "label": "Chapter 3 list (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Architecture & planning\nResidential construction\nSchools & public buildings\nRenovation & fit-out",
+          "maxLength": 200
+        },
+        {
+          "key": "contact",
+          "label": "Contact line",
+          "type": "text",
+          "default": "kijanibuild.co.ke · +254 700 000 000",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F2B33D"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#10302A"
+        }
+      ],
+      "source": "src/templates/companyProfile.ts"
+    },
+    {
+      "id": "service-showcase-video",
+      "name": "Service Showcase",
+      "description": "Up to five services listed beside your clip, each opening up in turn with a one-line description, then a call to action. Landscape 16:9. Choose 20, 30 or 45 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.business-development-and-sales.service-introduction",
+        "name": "Service Introduction",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Business Development & Sales",
+          "Service Introduction"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.business-development-and-sales.animated-service-catalogue",
+          "name": "Animated Service Catalogue",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Business Development & Sales",
+            "Animated Service Catalogue"
+          ]
+        },
+        {
+          "id": "corporate.business-development-and-sales.business-pitch-video",
+          "name": "Business Pitch Video",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Business Development & Sales",
+            "Business Pitch Video"
+          ]
+        },
+        {
+          "id": "social.linkedin.animated-business-promotion",
+          "name": "Animated Business Promotion",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Business Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/service-showcase-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip (your team at work)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Mwangaza Digital",
+          "maxLength": 40
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "How we grow your business",
+          "maxLength": 50
+        },
+        {
+          "key": "services",
+          "label": "Services (one per line, \"Name — what it does\", up to 5)",
+          "type": "longtext",
+          "default": "Websites — fast sites that turn visitors into customers\nSocial media — content and ads that reach the right people\nBranding — logos and identities people remember\nPhotography — product and team shoots in our studio",
+          "maxLength": 400
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a free consultation",
+          "maxLength": 36
+        },
+        {
+          "key": "contact",
+          "label": "Contact line",
+          "type": "text",
+          "default": "mwangaza.digital · 0722 000 000",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#3DD6C4"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#141A33"
+        }
+      ],
+      "source": "src/templates/serviceShowcase.ts"
+    },
+    {
+      "id": "impact-stats-video",
+      "name": "Impact in Numbers",
+      "description": "Up to four of your figures count up over your clip with their labels, then a closing line and your logo. Good for anniversaries, annual results and milestones. Landscape 16:9 and square 1:1. Choose 15, 20 or 30 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.business-development-and-sales.company-statistics-animation",
+        "name": "Company Statistics Animation",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Business Development & Sales",
+          "Company Statistics Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-communication.corporate-achievement-video",
+          "name": "Corporate Achievement Video",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Corporate Achievement Video"
+          ]
+        },
+        {
+          "id": "corporate.corporate-communication.corporate-milestone-announcement",
+          "name": "Corporate Milestone Announcement",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Corporate Milestone Announcement"
+          ]
+        },
+        {
+          "id": "social.linkedin.animated-business-promotion",
+          "name": "Animated Business Promotion",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Business Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/impact-stats-video--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/impact-stats-video--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "Safari Fresh Foods",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Small line above the heading",
+          "type": "text",
+          "default": "2026 in review",
+          "maxLength": 30
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "A year of growing together",
+          "maxLength": 60
+        },
+        {
+          "key": "stat1",
+          "label": "Figure 1",
+          "type": "text",
+          "default": "12",
+          "maxLength": 12
+        },
+        {
+          "key": "label1",
+          "label": "Figure 1 label",
+          "type": "text",
+          "default": "years in business",
+          "maxLength": 30
+        },
+        {
+          "key": "stat2",
+          "label": "Figure 2 (leave empty to drop it)",
+          "type": "text",
+          "default": "3,500+",
+          "maxLength": 12
+        },
+        {
+          "key": "label2",
+          "label": "Figure 2 label",
+          "type": "text",
+          "default": "customers served",
+          "maxLength": 30
+        },
+        {
+          "key": "stat3",
+          "label": "Figure 3 (leave empty to drop it)",
+          "type": "text",
+          "default": "48",
+          "maxLength": 12
+        },
+        {
+          "key": "label3",
+          "label": "Figure 3 label",
+          "type": "text",
+          "default": "towns we deliver to",
+          "maxLength": 30
+        },
+        {
+          "key": "stat4",
+          "label": "Figure 4 (leave empty to drop it)",
+          "type": "text",
+          "default": "98%",
+          "maxLength": 12
+        },
+        {
+          "key": "label4",
+          "label": "Figure 4 label",
+          "type": "text",
+          "default": "orders on time",
+          "maxLength": 30
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Thank you for choosing us.",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFC233"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0E2A47"
+        }
+      ],
+      "source": "src/templates/impactStats.ts"
+    },
+    {
+      "id": "product-commercial-video",
+      "name": "Product Commercial",
+      "description": "Your footage in widescreen, the product name as a large title, three features one after another, then a pack shot with the price and where to buy. Landscape 16:9. Choose 15, 20 or 30 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "product.product-advertising.product-launch-video",
+        "name": "Product Launch Video",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Product Advertising",
+          "Product Launch Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.industry-specific-product-motion.consumer-goods-advertisement",
+          "name": "Consumer Goods Advertisement",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Consumer Goods Advertisement"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.food-and-beverage-product-commercial",
+          "name": "Food & Beverage Product Commercial",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Food & Beverage Product Commercial"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.beauty-product-commercial",
+          "name": "Beauty Product Commercial",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Beauty Product Commercial"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.electronics-product-commercial",
+          "name": "Electronics Product Commercial",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Electronics Product Commercial"
+          ]
+        },
+        {
+          "id": "social.youtube.youtube-promotional-advertisement",
+          "name": "YouTube Promotional Advertisement",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "YouTube Promotional Advertisement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/product-commercial-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your product footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "product",
+          "kind": "image",
+          "label": "Product photo for the last shot (optional, cut-out PNG works best)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Amani Coffee",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "Highland Reserve",
+          "maxLength": 40
+        },
+        {
+          "key": "tagline",
+          "label": "Line under the name",
+          "type": "text",
+          "default": "Single-origin Arabica from the slopes of Mt. Elgon",
+          "maxLength": 70
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Hand-picked at peak ripeness\nSlow-roasted in small batches\nRich chocolate and citrus notes",
+          "maxLength": 200
+        },
+        {
+          "key": "price",
+          "label": "Price (optional)",
+          "type": "text",
+          "default": "KSh 1,250",
+          "maxLength": 20
+        },
+        {
+          "key": "where",
+          "label": "Where to buy",
+          "type": "text",
+          "default": "In supermarkets nationwide · amanicoffee.co.ke",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D9A45B"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#1C120C"
+        }
+      ],
+      "source": "src/templates/productCommercial.ts"
+    },
+    {
+      "id": "hiring-video",
+      "name": "We’re Hiring",
+      "description": "A job advert on your own footage: the role, location and job type, up to three reasons to join, then how to apply and the closing date. Landscape 16:9 and square 1:1 for LinkedIn and Facebook. Choose 15, 20 or 30 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.corporate-communication.recruitment-campaign-animation",
+        "name": "Recruitment Campaign Animation",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Communication",
+          "Recruitment Campaign Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.linkedin.animated-recruitment-post",
+          "name": "Animated Recruitment Post",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Recruitment Post"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/hiring-video--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/hiring-video--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip (your team or workplace)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "Tamu Logistics",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Opening words",
+          "type": "text",
+          "default": "We’re hiring",
+          "maxLength": 24
+        },
+        {
+          "key": "role",
+          "label": "Job title",
+          "type": "text",
+          "default": "Senior Operations Manager",
+          "maxLength": 50
+        },
+        {
+          "key": "place",
+          "label": "Location",
+          "type": "text",
+          "default": "Lagos, Nigeria",
+          "maxLength": 30
+        },
+        {
+          "key": "kind",
+          "label": "Job type",
+          "type": "text",
+          "default": "Full-time",
+          "maxLength": 24
+        },
+        {
+          "key": "perks",
+          "label": "Reasons to join (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Lead a team of 40 across 3 depots\nHealth cover for you and your family\nClear path to regional leadership",
+          "maxLength": 200
+        },
+        {
+          "key": "apply",
+          "label": "How to apply",
+          "type": "text",
+          "default": "Apply at tamulogistics.com/careers",
+          "maxLength": 60
+        },
+        {
+          "key": "deadline",
+          "label": "Closing date (optional)",
+          "type": "text",
+          "default": "Applications close 31 January",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF5A4E"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#FFFFFF"
+        }
+      ],
+      "source": "src/templates/hiringVideo.ts"
+    },
+    {
+      "id": "brand-ident-video",
+      "name": "Brand Ident",
+      "description": "Your footage, a sweep of light, then your logo locks up with your tagline typing in underneath. For the start or end of your videos. Landscape 16:9 and square 1:1. Choose 6, 8 or 10 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.corporate-identity.corporate-brand-ident",
+        "name": "Corporate Brand Ident",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Identity",
+          "Corporate Brand Ident"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-identity.corporate-identity-reveal",
+          "name": "Corporate Identity Reveal",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Corporate Identity Reveal"
+          ]
+        },
+        {
+          "id": "corporate.corporate-identity.brand-tagline-animation",
+          "name": "Brand Tagline Animation",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Brand Tagline Animation"
+          ]
+        },
+        {
+          "id": "corporate.corporate-identity.corporate-closing-sequence",
+          "name": "Corporate Closing Sequence",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Corporate Closing Sequence"
+          ]
+        },
+        {
+          "id": "social.youtube.channel-ident",
+          "name": "Channel Ident",
+          "path": [
+            "Social Media & Content Platforms",
+            "YouTube",
+            "Channel Ident"
+          ]
+        },
+        {
+          "id": "tech.app-and-software-motion.technology-brand-ident",
+          "name": "Technology Brand Ident",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "Technology Brand Ident"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/brand-ident-video--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/brand-ident-video--square.jpg"
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        10
+      ],
+      "defaultDuration": 8,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Background clip (optional)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (PNG with transparency works best)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Brand name (shown if there is no logo)",
+          "type": "text",
+          "default": "NURU ENERGY",
+          "maxLength": 30
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Power for every home",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0B1F3A"
+        }
+      ],
+      "source": "src/templates/brandIdent.ts"
+    },
+    {
+      "id": "how-it-works-video",
+      "name": "How It Works",
+      "description": "Three steps, each on its own clip, with a big step number, a title and a line of explanation, a progress track along the bottom, then all three ticked off with a call to action. Landscape 16:9. Choose 20, 30 or 45 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 3,
+      "deliverable": {
+        "id": "corporate.business-development-and-sales.customer-journey-animation",
+        "name": "Customer Journey Animation",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Business Development & Sales",
+          "Customer Journey Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.business-development-and-sales.sales-process-animation",
+          "name": "Sales Process Animation",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Business Development & Sales",
+            "Sales Process Animation"
+          ]
+        },
+        {
+          "id": "education.explainer-videos.process-explainer",
+          "name": "Process Explainer",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Explainer Videos",
+            "Process Explainer"
+          ]
+        },
+        {
+          "id": "education.instructional-and-demonstration.process-demonstration",
+          "name": "Process Demonstration",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Instructional & Demonstration",
+            "Process Demonstration"
+          ]
+        },
+        {
+          "id": "tech.app-and-software-motion.fintech-and-mobile-money-promotion",
+          "name": "Fintech & Mobile Money Promotion",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "Fintech & Mobile Money Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/how-it-works-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": true,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Step 1 clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Step 2 clip",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Step 3 clip",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Haraka Pay",
+          "maxLength": 40
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Get paid in three steps",
+          "maxLength": 50
+        },
+        {
+          "key": "steps",
+          "label": "Steps (3 lines, \"Title — explanation\")",
+          "type": "longtext",
+          "default": "Sign up — Open your account in two minutes with your ID\nShare your link — Send customers your payment link or QR code\nGet paid — Money lands in your mobile wallet the same day",
+          "maxLength": 300
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Start free today",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact line",
+          "type": "text",
+          "default": "harakapay.africa",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#22C55E"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0F172A"
+        }
+      ],
+      "source": "src/templates/howItWorks.ts"
+    },
+    {
+      "id": "corporate-announcement-video",
+      "name": "Company Announcement",
+      "description": "A kicker, headline, short paragraph and date over your footage. Add a person’s photo for appointments and welcomes: it appears in a ring with their name and role. Landscape 16:9 and square 1:1. Choose 10, 15 or 20 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "corporate.corporate-communication.corporate-announcement",
+        "name": "Corporate Announcement",
+        "path": [
+          "Corporate, Business & Institutional Motion",
+          "Corporate Communication",
+          "Corporate Announcement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-communication.employee-announcement",
+          "name": "Employee Announcement",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Employee Announcement"
+          ]
+        },
+        {
+          "id": "corporate.corporate-communication.corporate-milestone-announcement",
+          "name": "Corporate Milestone Announcement",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Communication",
+            "Corporate Milestone Announcement"
+          ]
+        },
+        {
+          "id": "social.linkedin.animated-corporate-announcement",
+          "name": "Animated Corporate Announcement",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Corporate Announcement"
+          ]
+        },
+        {
+          "id": "social.x-and-other-social-platforms.animated-social-announcement",
+          "name": "Animated Social Announcement",
+          "path": [
+            "Social Media & Content Platforms",
+            "X & Other Social Platforms",
+            "Animated Social Announcement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/corporate-announcement-video--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/corporate-announcement-video--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Person’s photo (optional, for appointments)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "Pamoja Bank",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "Announcement",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "We are opening our first branch in Kigali",
+          "maxLength": 80
+        },
+        {
+          "key": "body",
+          "label": "Short paragraph",
+          "type": "longtext",
+          "default": "From 3 March, customers in Rwanda can open accounts, get business loans and send money home from our new branch on KN 4 Avenue.",
+          "maxLength": 240
+        },
+        {
+          "key": "name",
+          "label": "Person’s name (with the photo)",
+          "type": "text",
+          "default": "Aline Uwase",
+          "maxLength": 40
+        },
+        {
+          "key": "role",
+          "label": "Person’s role (with the photo)",
+          "type": "text",
+          "default": "Country Manager, Rwanda",
+          "maxLength": 50
+        },
+        {
+          "key": "date",
+          "label": "Date line",
+          "type": "text",
+          "default": "Kigali · 3 March 2026",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00B3A4"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0A2540"
+        }
+      ],
+      "source": "src/templates/corporateAnnouncement.ts"
+    },
+    {
+      "id": "business-event-promo",
+      "name": "Business Event Promo",
+      "description": "Your event’s name, date, time and venue with drawn icons, up to three speakers, then a register call to action, over your clip. For masterclasses, launches, conferences and community events. Landscape 16:9 and square 1:1. Choose 15, 20 or 30 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.linkedin.animated-professional-event-promotion",
+        "name": "Animated Professional Event Promotion",
+        "path": [
+          "Social Media & Content Platforms",
+          "LinkedIn",
+          "Animated Professional Event Promotion"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.other-religious-and-community-institutions.community-event-announcement",
+          "name": "Community Event Announcement",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Other Religious & Community Institutions",
+            "Community Event Announcement"
+          ]
+        },
+        {
+          "id": "social.x-and-other-social-platforms.animated-promotional-graphic",
+          "name": "Animated Promotional Graphic",
+          "path": [
+            "Social Media & Content Platforms",
+            "X & Other Social Platforms",
+            "Animated Promotional Graphic"
+          ]
+        },
+        {
+          "id": "education.education.online-course-promotion",
+          "name": "Online Course Promotion",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "Online Course Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/business-event-promo--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/business-event-promo--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your video clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Organiser",
+          "type": "text",
+          "default": "Lagos SME Hub",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "Free masterclass",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Event name",
+          "type": "text",
+          "default": "Selling online: grow your shop in 2026",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "Saturday 14 February",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "10:00 – 13:00 WAT",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Victoria Island, Lagos · and online",
+          "maxLength": 50
+        },
+        {
+          "key": "speakers",
+          "label": "Speakers (one per line, \"Name — role\", up to 3)",
+          "type": "longtext",
+          "default": "Tolu Adeyemi — Founder, ShopEasy\nKwame Mensah — Head of Payments, PayWave",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Register free",
+          "maxLength": 30
+        },
+        {
+          "key": "link",
+          "label": "Where to register",
+          "type": "text",
+          "default": "lagossmehub.ng/masterclass",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#7C5CFF"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#111827"
+        }
+      ],
+      "source": "src/templates/eventPromo.ts"
+    },
+    {
+      "id": "youtube-end-screen",
+      "name": "YouTube End Screen",
+      "description": "A branded end screen for the last seconds of your YouTube video, with clear space for YouTube’s own \"watch next\" videos and subscribe button, which you place in YouTube Studio. Your clip can keep playing behind it. Landscape 16:9. Choose 10, 15 or 20 seconds.",
+      "group": "Business & brand",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.youtube.animated-end-screen",
+        "name": "Animated End Screen",
+        "path": [
+          "Social Media & Content Platforms",
+          "YouTube",
+          "Animated End Screen"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "corporate.corporate-identity.corporate-closing-sequence",
+          "name": "Corporate Closing Sequence",
+          "path": [
+            "Corporate, Business & Institutional Motion",
+            "Corporate Identity",
+            "Corporate Closing Sequence"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "yt-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/youtube-end-screen--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Background clip (optional, e.g. the last shot of your video)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo or channel picture (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "channel",
+          "label": "Channel or business name",
+          "type": "text",
+          "default": "Mama Ngozi’s Kitchen",
+          "maxLength": 40
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Thanks for watching!",
+          "maxLength": 40
+        },
+        {
+          "key": "line",
+          "label": "Line under it",
+          "type": "text",
+          "default": "New recipes every Friday. Watch the next one →",
+          "maxLength": 70
+        },
+        {
+          "key": "subscribe",
+          "label": "Words beside the subscribe space",
+          "type": "text",
+          "default": "Subscribe for more",
+          "maxLength": 30
+        },
+        {
+          "key": "frames",
+          "label": "Frames for YouTube’s elements",
+          "type": "select",
+          "default": "Show frames",
+          "options": [
+            "Show frames",
+            "Hide frames"
+          ],
+          "help": "Frames mark where to put YouTube’s video and subscribe elements in YouTube Studio. YouTube sets their exact size, so line them up there."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF3B30"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#161616"
+        }
+      ],
+      "source": "src/templates/youtubeEndScreen.ts"
+    }
+  ]
+}

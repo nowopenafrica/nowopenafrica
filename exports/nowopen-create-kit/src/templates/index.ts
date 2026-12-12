@@ -1,0 +1,88 @@
+// The template bank. Each entry is a code-defined template that renders in the
+// browser (see ../engine.ts). Add new templates here; scripts/motion/build.mjs
+// checks every one against the catalogue and seeds it into motion_templates.
+import type { MotionTemplate } from '../engine.ts';
+import { openingDay } from './openingDay.ts';
+import { flashSale } from './flashSale.ts';
+import { eventCountdown } from './eventCountdown.ts';
+import { churchService } from './churchService.ts';
+import { digitalBillboard } from './digitalBillboard.ts';
+import { lowerThird } from './lowerThird.ts';
+import { logoSting } from './logoSting.ts';
+import { birthday } from './birthday.ts';
+import { menuBoard } from './menuBoard.ts';
+import { quotePost } from './quotePost.ts';
+import { channelIntro } from './channelIntro.ts';
+import { followOutro } from './followOutro.ts';
+import { weddingInvitation } from './weddingInvitation.ts';
+import { propertyListing } from './propertyListing.ts';
+import { productSpotlight } from './productSpotlight.ts';
+import { videoPromoAd } from './videoPromoAd.ts';
+import { captionedVideo } from './captionedVideo.ts';
+import { videoTestimonial } from './videoTestimonial.ts';
+import { eventHighlights } from './eventHighlights.ts';
+import { deviceDemo } from './deviceDemo.ts';
+import { newsUpdate } from './newsUpdate.ts';
+import { videoCollage } from './videoCollage.ts';
+import { splitScreen } from './splitScreen.ts';
+import { beforeAfter } from './beforeAfter.ts';
+import { pipVideo } from './pipVideo.ts';
+import { clipMontage } from './clipMontage.ts';
+import { companyProfile } from './companyProfile.ts';
+import { serviceShowcase } from './serviceShowcase.ts';
+import { impactStats } from './impactStats.ts';
+import { productCommercial } from './productCommercial.ts';
+import { hiringVideo } from './hiringVideo.ts';
+import { brandIdent } from './brandIdent.ts';
+import { howItWorks } from './howItWorks.ts';
+import { youtubeEndScreen } from './youtubeEndScreen.ts';
+import { corporateAnnouncement } from './corporateAnnouncement.ts';
+import { eventPromo } from './eventPromo.ts';
+
+export const TEMPLATES: MotionTemplate[] = [
+  openingDay,
+  flashSale,
+  productSpotlight,
+  channelIntro,
+  followOutro,
+  eventCountdown,
+  churchService,
+  birthday,
+  weddingInvitation,
+  propertyListing,
+  quotePost,
+  digitalBillboard,
+  menuBoard,
+  logoSting,
+  lowerThird,
+  // Video templates: built around the customer's own clip, four sizes each.
+  videoPromoAd,
+  captionedVideo,
+  videoTestimonial,
+  eventHighlights,
+  deviceDemo,
+  newsUpdate,
+  // Multi-clip video templates: collages, split screens and montages.
+  videoCollage,
+  splitScreen,
+  beforeAfter,
+  pipVideo,
+  clipMontage,
+  // Landscape business and brand videos.
+  companyProfile,
+  serviceShowcase,
+  impactStats,
+  productCommercial,
+  hiringVideo,
+  brandIdent,
+  howItWorks,
+  corporateAnnouncement,
+  eventPromo,
+  youtubeEndScreen,
+];
+
+export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
+
+/** Templates built for, or also fitting, a catalogue deliverable. */
+export const templatesFor = (deliverableId: string) =>
+  TEMPLATES.filter((t) => t.deliverableId === deliverableId || t.alsoFits.includes(deliverableId));
