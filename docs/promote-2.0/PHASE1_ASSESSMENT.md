@@ -147,3 +147,22 @@ Decisions 2–5 are still open.
 - `src/lib/promote/pricing.ts`: typed reader for `promote_price` (adds nothing itself).
 
 **Next (Phase 3):** `promote-sync` edge function on pg_cron with upload / JSON / XML connectors, stale sweep, admin Integration Centre; owner form fields for taxonomy, coordinates and structured rates; admin agreement editor.
+
+## 10. Phase 3 sync engine and Integration Centre — done 2026-12-12
+
+- Migration `20261212140000_promote_sync_engine.sql` APPLIED to production and recorded in the ledger (292). Additive; no existing row changed.
+  - One path for every import: `promote_begin_run` (one run per idempotency key) → `promote_stage_records` (each record validated and planned: create / update / unchanged / hold / reject, with reasons; nothing touches placements) → `promote_apply_run`. Uploads stop at staged for an admin to review.
+  - Applying never lists a placement: new rows are `pending_review`, linked to the source's media owner, provenance `partner_rate_card`, pricing source "feed: <source>", price history attributed to the run, availability recorded with method `feed`.
+  - Held for a person, not applied: a price moving more than 50%, and a record that looks like a placement already on NowOpen (same site within 30 m or same name in the city).
+  - Full-inventory runs mark records the provider no longer lists as removed and unavailable; nothing is archived or deleted.
+  - Refused: prospects and directory references (no connector), sources that are not active, sources with no media owner or a rejected one.
+  - Failures back off 5, 10, 20, 40 min (capped at 6 h); the 5th failure is dead and kept; 3 in a row mark the source failing. A daily sweep (`nowopen-promote-stale-sweep`, 04:40) marks active sources with no success inside their freshness window as failing.
+  - `tick_promote_sync` on pg_cron every 15 min calls the edge function only when a feed is due. Today no source is active, so it calls nothing.
+  - A source can name only a `PROMOTE_FEED_*` secret (never the service key) and only an https feed.
+- Edge function `promote-sync` DEPLOYED: fetches JSON / XML feeds (https only, no private addresses, 10 MB, 30 s, redirects checked), parses, stages, and applies only when the source has `auto_apply` on. Automation key or an admin's JWT; fails closed. Live: no key → refused; automation "due" → nothing due.
+- One parser, `supabase/functions/_shared/promoteFeed.ts`, for scheduled feeds and admin uploads alike: CSV, XLSX (first sheet), JSON, XML; common provider column names; a per-source field map and admin-set defaults; never invents a value (no guessed city, coordinates or precision); an unreadable price is rejected, never 0. 18 tests.
+- `/admin/promote/integrations` (admins only, linked from the admin dashboard): every source with its status, connector, owner, last success, errors and what NowOpen still needs; edit and add sources; upload a file, see its problems, stage it, review every row, apply or discard; every run with counts, retries and events.
+- Checks: `node scripts/check-promote-sync.mjs` (14 rolled-back checks, also `--dry-run`) pass live, with the foundation (12), trust and partner-portal suites. Logged-out REST: staged records, runs, sources and every sync function refused.
+- Awaiting provider access (unchanged, nothing faked): VacantBoards, Alternative Adverts, JCDecaux Africa need an agreement, a feed or export, and permission to list. When one agrees: add its media owner, link it, choose the connector, set the feed URL and `PROMOTE_FEED_*` secret (or upload its file), review the first run, then switch on the schedule.
+
+**Not in Phase 3 (moved):** owner form fields for taxonomy, coordinates and structured rates, and the admin agreement editor go with Phase 4 (quotes), where the provider portal is reworked.

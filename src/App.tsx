@@ -47,6 +47,7 @@ const Media = lazyRoute(() => import('./pages/Media'));
 const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
 const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
+const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteIntegrations'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
@@ -352,6 +353,13 @@ function App() {
               <Route path="/admin/atlas" element={
                 <AdminRoute adminOnly>
                   <AdminAtlas />
+                </AdminRoute>
+              } />
+              {/* Promote Integration Centre: admins only (every table is
+                  is_admin() under RLS; writes go through the sync functions). */}
+              <Route path="/admin/promote/integrations" element={
+                <AdminRoute adminOnly>
+                  <AdminPromoteIntegrations />
                 </AdminRoute>
               } />
               <Route path="/wallet" element={

@@ -893,6 +893,15 @@ export default function AdminDashboard() {
                 Creative Atlas
               </Link>
             )}
+            {role === 'admin' && (
+              <Link
+                to="/admin/promote/integrations"
+                className="inline-flex items-center gap-2 px-4 min-h-[44px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm font-medium"
+              >
+                <Megaphone size={14} />
+                Promote integrations
+              </Link>
+            )}
             {canAccessIntelligence(role) && (
               <Link
                 to="/admin/business-intelligence"
