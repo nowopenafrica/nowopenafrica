@@ -11,7 +11,7 @@
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  CHECKOUT_KINDS, FOUNDING_MEMBER_LIMIT, priceFixedItem, pricePlacement, priceService,
+  CHECKOUT_KINDS, FOUNDING_MEMBER_LIMIT, priceFixedItem, priceService,
   type BillingCycle, type CheckoutKind, type PricedItem,
 } from "./catalogue.ts";
 import { fetchUsdRates, minorToMajor, usdToMinor } from "./money.ts";
@@ -80,11 +80,15 @@ async function priceItem(db: SupabaseClient, anon: SupabaseClient, req: Checkout
   const cycle: BillingCycle | null = req.cycle === "annual" ? "annual" : req.cycle === "monthly" ? "monthly" : null;
 
   if (kind === "placement_booking") {
-    const { data, error } = await db.from("advertisements").select("id, title, pricing").eq("id", req.itemId ?? "").maybeSingle();
-    if (error || !data) throw new CheckoutError(404, "That placement is not available.");
-    const priced = pricePlacement(data, Number(req.days));
-    if (!priced) throw new CheckoutError(400, "That placement cannot be booked for those dates.");
-    return priced;
+    // Promote 2.0, founder decision 2026-12-12: quote first. A placement is
+    // paid for only after its media owner confirms the dates and NowOpen
+    // issues a quote (Phase 4 adds promote quotes and opens this path for an
+    // accepted quote only). Until then nobody pays for an unconfirmed site,
+    // including by calling this endpoint directly.
+    throw new CheckoutError(
+      409,
+      "Placements are paid for after the media owner confirms your dates and NowOpen sends a quote. Request a quote from the placement page.",
+    );
   }
   if (kind === "service_booking") {
     const { data, error } = await db.from("media_services").select("id, title, pricing, pricing_model").eq("id", req.itemId ?? "").maybeSingle();

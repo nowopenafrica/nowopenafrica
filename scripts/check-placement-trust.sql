@@ -287,33 +287,45 @@ END $$;
 -- 10 --------------------------------------------------------------------
 -- Against the real rows that existed before this script: none of the
 -- throwaway rows count, and the number is read, not hardcoded.
+-- The legacy imports (unverified_import, no owner) were archived from public
+-- on 2026-12-12 (Promote 2.0, founder decision), so each one is either still
+-- 'imported' (and then honest in placement_trust) or 'archived' (and then
+-- absent from it).
 DO $$
 DECLARE
   v_total integer;
+  v_listed integer;
 BEGIN
   SELECT count(*) INTO v_total
-    FROM public.advertisements WHERE title NOT LIKE 'zz-trust-check %';
+    FROM public.advertisements
+   WHERE title NOT LIKE 'zz-trust-check %' AND provenance = 'unverified_import' AND owner_id IS NULL;
   ASSERT v_total > 0, 'the_97_are_honest: no pre-existing placements found';
 
   ASSERT (SELECT count(*) FROM public.advertisements
-           WHERE title NOT LIKE 'zz-trust-check %' AND lifecycle IS DISTINCT FROM 'imported') = 0,
-    'the_97_are_honest: a pre-existing placement is not lifecycle imported';
+           WHERE title NOT LIKE 'zz-trust-check %' AND provenance = 'unverified_import' AND owner_id IS NULL
+             AND lifecycle NOT IN ('imported', 'archived')) = 0,
+    'the_97_are_honest: a legacy import is neither imported nor archived';
   ASSERT (SELECT count(*) FROM public.advertisements
-           WHERE title NOT LIKE 'zz-trust-check %' AND country_code IS NULL) = 0,
+           WHERE title NOT LIKE 'zz-trust-check %' AND provenance = 'unverified_import' AND owner_id IS NULL
+             AND country_code IS NULL) = 0,
     'the_97_are_honest: a pre-existing placement has no country_code';
   ASSERT (SELECT count(*) FROM public.advertisements
-           WHERE title NOT LIKE 'zz-trust-check %' AND rights_holder IS NOT NULL) = 0,
+           WHERE title NOT LIKE 'zz-trust-check %' AND provenance = 'unverified_import' AND owner_id IS NULL
+             AND rights_holder IS NOT NULL) = 0,
     'the_97_are_honest: rights_holder was set on a pre-existing placement';
   ASSERT (SELECT count(*) FROM public.placement_trust t
             JOIN public.advertisements a ON a.id = t.advert_id
-           WHERE a.title NOT LIKE 'zz-trust-check %') = v_total,
-    'the_97_are_honest: a pre-existing placement is missing from placement_trust';
+           WHERE a.title NOT LIKE 'zz-trust-check %' AND a.lifecycle = 'archived') = 0,
+    'the_97_are_honest: an archived placement is still in placement_trust';
+  SELECT count(*) INTO v_listed FROM public.advertisements
+   WHERE title NOT LIKE 'zz-trust-check %' AND provenance = 'unverified_import' AND owner_id IS NULL
+     AND lifecycle = 'imported';
   ASSERT (SELECT count(*) FROM public.placement_trust t
             JOIN public.advertisements a ON a.id = t.advert_id
-           WHERE a.title NOT LIKE 'zz-trust-check %'
+           WHERE a.title NOT LIKE 'zz-trust-check %' AND a.lifecycle = 'imported' AND a.owner_id IS NULL
              AND t.trust_label = 'source_listed'
-             AND t.availability = 'requires_confirmation') = v_total,
-    'the_97_are_honest: a pre-existing placement is not source_listed / requires_confirmation';
+             AND t.availability = 'requires_confirmation') = v_listed,
+    'the_97_are_honest: a listed legacy placement is not source_listed / requires_confirmation';
   PERFORM pg_temp.chk_pass('the_97_are_honest');
 END $$;
 

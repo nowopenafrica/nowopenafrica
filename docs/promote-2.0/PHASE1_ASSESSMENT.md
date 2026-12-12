@@ -125,3 +125,25 @@ No provider in the brief (VacantBoards, Alternative Adverts, LASAA, OHMSA, OOH C
 - Copy fix on branch `promote-2.0` (not deployed): `MediumBrowser.tsx` no longer shows "Rates are derived from published Nigerian OOH rate cards" (shown only when placements exist, with no blanket rate-card claim), and the empty state invites media owners to list their sites. Typecheck clean, 338 Promote tests pass, checked in the browser on localhost:5192.
 
 Decisions 2–5 are still open.
+
+**2026-12-12 — Decisions 2–5 approved by the founder ("approve all"), as recommended:**
+2. Quote first: no payment before the media owner confirms and the advertiser accepts a quote.
+3. Default commission 7.5%; each provider agreement records `reseller` or `referral` and its rate.
+4. Provider's own rate shown only where its agreement says `disclose_provider_rate`.
+5. First market: Lagos and Abuja (NGN, LASAA verification reference).
+
+## 9. Phase 2 foundation — done 2026-12-12
+
+- Migration `20261212120000_promote_inventory_foundation.sql` APPLIED to production and recorded in the ledger (291). Additive only; no existing row changed.
+  - Taxonomy: 7 families, 102 subcategories from the brief; formats table empty (no invented specs).
+  - `advertisements` + subcategory, format, latitude/longitude with `geo_precision` (a map pin needs `exact` + coordinates), region/city/district/landmark, production and installation costs; `rate_period` also allows spot / insertion / campaign.
+  - `promote_price_history` (append-only, trigger on every rate change), `promote_currencies` (12), `promote_fx_snapshots`.
+  - `promote_provider_agreements` + `promote_commission_rules` (default 7.5% seeded), both audited to `audit_log`.
+  - `promote_price(advert, units, on)`: the one pricing function. No agreement → `priced=false, reason=no_agreement`. Reseller: customer pays provider + fee. Referral: customer pays provider price, provider owes fee. Commission on media only, never stored back into the rate. Undisclosed provider rates are null for the public.
+  - `promote_sources` / `promote_sync_runs` / `promote_sync_events` / `promote_source_records` (UNIQUE source + external id). Named providers seeded as `awaiting_access` (VacantBoards, Alternative Adverts, JCDecaux Africa) or `directory_reference` (LASAA, OHMSA, OOH Central); a reference can never be made an active connector.
+  - `promote_duplicate_candidates` view (same subcategory within 30 m, or same title in the same city).
+- Checks: `node scripts/check-promote-foundation.mjs` (12 rolled-back checks, also `--dry-run`) all pass live; trust (updated for the archived legacy rows) and partner-portal suites pass. Logged-out REST: taxonomy readable; agreements, sources, price history, duplicates refused; commission rules return nothing.
+- Quote first in code: placement page's main action is "Request a quote" (opens the enquiry with the dates filled in) and says nothing is paid until the owner confirms; the `placement_booking` checkout on the server returns 409 for every request until Phase 4 adds accepted quotes.
+- `src/lib/promote/pricing.ts`: typed reader for `promote_price` (adds nothing itself).
+
+**Next (Phase 3):** `promote-sync` edge function on pg_cron with upload / JSON / XML connectors, stale sweep, admin Integration Centre; owner form fields for taxonomy, coordinates and structured rates; admin agreement editor.

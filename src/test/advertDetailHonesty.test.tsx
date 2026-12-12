@@ -90,12 +90,14 @@ describe('a placement page is honest about its photo and its offer', () => {
     expect(`${document.title} ${description}`).not.toMatch(/\bbook/i);
   });
 
-  it('says what each action does: "Pay to reserve these dates" opens payment, and an enquiry is offered', async () => {
+  it('quote first: the main action requests a quote, says nothing is paid yet, and no payment is offered', async () => {
     row.current = advert('https://abc.supabase.co/x.jpg');
     open();
     await screen.findByRole('heading', { name: 'Allen Avenue bus shelter' });
-    // The checkout button names the payment rather than dressing it up as a request.
-    expect(screen.getByRole('button', { name: 'Pay to reserve these dates' })).toBeTruthy();
+    // Founder decision 2026-12-12: nothing is paid before the media owner confirms.
+    expect(screen.getByRole('button', { name: 'Request a quote' })).toBeTruthy();
+    expect(screen.getByTestId('quote-first').textContent).toMatch(/Nothing is paid until the media owner confirms/);
+    expect(screen.queryByRole('button', { name: /Pay to reserve|Pay now|Checkout/i })).toBeNull();
     expect(screen.getByText(/^Enquire about this placement/)).toBeTruthy();
     // No button claims a booking, and none hides a payment behind request wording.
     for (const b of screen.getAllByRole('button')) {

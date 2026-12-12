@@ -4,7 +4,6 @@ import toast from 'react-hot-toast';
 import { Calendar, ChevronLeft, DollarSign, Eye, ListPlus, Loader2, Mail, MapPin, MessageCircle, Phone, Share2, Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useCurrency } from '../contexts/CurrencyContext';
-import PaymentModal from '../components/PaymentModal';
 import PlatformEnquiryModal from '../components/PlatformEnquiryModal';
 import { generateAdverts, isSampleId } from '../data/populateData';
 import { Advertisement } from '../types';
@@ -42,7 +41,7 @@ export default function AdvertDetail() {
    */
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [quoteDraft, setQuoteDraft] = useState<string | null>(null);
   /*
    * An AI assistant's draft link (#draft=enquiry&message=...) opens the
    * enquiry form with its message filled in. The person checks it and sends
@@ -632,12 +631,20 @@ export default function AdvertDetail() {
               <AvailabilityLine trust={trustNow} className="text-center mb-4" />
 
               <button
-                onClick={() => setCheckoutOpen(true)}
-                className="block text-center w-full px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition mb-3"
+                onClick={() => {
+                  setQuoteDraft(
+                    `I would like a quote for "${advert.title}": ${effectiveDays} day${effectiveDays === 1 ? '' : 's'} starting ${new Date(startDate).toLocaleDateString()}. Please confirm availability and the price for these dates.`,
+                  );
+                  setEnquiryOpen(true);
+                }}
+                className="block text-center w-full px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition mb-1"
               >
-                {/* This opens the Paystack checkout, so it says so. Whether payment should come before a media owner confirms is the founder's Promote step-3 decision. */}
-                Pay to reserve these dates
+                {/* Quote first (founder decision 2026-12-12): nothing is paid until the media owner confirms the dates and NowOpen sends a quote. The server refuses placement checkout too. */}
+                Request a quote
               </button>
+              <p data-testid="quote-first" className="text-center text-xs text-gray-500 dark:text-gray-400 mb-3">
+                Nothing is paid until the media owner confirms your dates and you accept the quote.
+              </p>
 
               {ownerBusiness?.phone ? (
                 <div className="grid grid-cols-2 gap-2 mb-3">
@@ -746,28 +753,14 @@ export default function AdvertDetail() {
         </div>
       </div>
 
-      {checkoutOpen && advert.pricing != null && (
-        <PaymentModal
-          item={{
-            kind: 'placement_booking',
-            itemId: String(advert.id),
-            title: `${advert.title} — ${effectiveDays}-day campaign starting ${new Date(startDate).toLocaleDateString()}`,
-            amountUsd: totalPrice,
-            amountNote: `for ${effectiveDays} days`,
-            days: effectiveDays,
-          }}
-          onClose={() => setCheckoutOpen(false)}
-        />
-      )}
-
       {enquiryOpen && (
         <PlatformEnquiryModal
           kind="advert"
           itemId={String(advert.id)}
           itemTitle={advert.title}
           subjectPrefix="Placement enquiry"
-          initialMessage={draftMessage}
-          onClose={() => setEnquiryOpen(false)}
+          initialMessage={quoteDraft ?? draftMessage}
+          onClose={() => { setEnquiryOpen(false); setQuoteDraft(null); }}
         />
       )}
       <PlanTray />
