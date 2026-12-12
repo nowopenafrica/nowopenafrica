@@ -70,6 +70,8 @@ export type AdminTabId =
   | 'registrations' | 'applications' | 'enquiries' | 'audit' | 'hero-videos'
   | 'review-queue' | 'imports' | 'switches' | 'pages' | 'activation'
   | 'profile-requests' | 'create-orders' | 'claimreach' | 'claims' | 'onboarding'
+  // Admin only: campaigns email real businesses, and approving one is the founder's call.
+  | 'business-growth'
   // Admin only: posting as the brand is the founder's call, and every
   // brand_social_* table is is_admin()-gated, so an editor would see nothing.
   | 'brand-social'

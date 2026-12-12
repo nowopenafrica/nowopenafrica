@@ -9,6 +9,7 @@ import FeatureFlagPanel from '../components/admin/FeatureFlagPanel';
 import ServiceCatalogue from '../components/admin/ServiceCatalogue';
 import PageEditor from '../components/admin/PageEditor';
 import ActivationPanel from '../components/admin/ActivationPanel';
+import BusinessGrowthPanel from '../components/admin/growth/BusinessGrowthPanel';
 import ProfileRequests from '../components/admin/ProfileRequests';
 import ClaimsPanel from '../components/admin/ClaimsPanel';
 import UpdatesModerationPanel from '../components/admin/UpdatesModerationPanel';
@@ -799,6 +800,8 @@ export default function AdminDashboard() {
     { id: 'create-orders', label: 'Create Orders', icon: ShoppingBag, count: 0 },
     // Outreach, and only ever as a plan: the console cannot send.
     { id: 'claimreach', label: 'ClaimReach', icon: Radio, count: 0 },
+    // Business Activation (12-12): who we can reach, campaigns, and what happened next.
+    { id: 'business-growth', label: 'Business Growth', icon: Megaphone, count: 0 },
     // Who owns a placement, and whether a person has checked. Admin-only (not in EDITOR_TABS).
     { id: 'media-owners', label: 'Media owners', icon: Building2, count: 0 },
     { id: 'onboarding', label: 'Onboarding', icon: MessageCircle, count: 0 },
@@ -1673,6 +1676,7 @@ export default function AdminDashboard() {
               {activeTab === 'updates' && <UpdatesModerationPanel />}
               {activeTab === 'create-orders' && <CreateOrders />}
               {activeTab === 'claimreach' && <ClaimReachConsole />}
+              {activeTab === 'business-growth' && <BusinessGrowthPanel />}
               {activeTab === 'media-owners' && <MediaOwnersPanel />}
               {activeTab === 'onboarding' && <OnboardingMessagingPanel />}
           {activeTab === 'brand-social' && <BrandSocialPanel />}

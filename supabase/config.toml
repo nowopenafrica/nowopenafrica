@@ -227,3 +227,28 @@ verify_jwt = true
 [functions.instagram-autopilot]
 enabled = true
 verify_jwt = true
+
+# Business Activation (phases 2-3). activation-run: pg_cron (tick_activation)
+# with x-automation-key; fails closed; sends only for approved, running
+# campaigns while activation_outreach and email_outreach_enabled are on.
+[functions.activation-run]
+enabled = true
+verify_jwt = true
+
+# activation-admin: admin screen (status, preview, test to the admin's own
+# address). verify_jwt is the outer gate; caller() + is_admin() the inner one.
+[functions.activation-admin]
+enabled = true
+verify_jwt = true
+
+# resend-webhook: Resend presents no JWT; the Svix signature is the
+# authentication. 503 until RESEND_WEBHOOK_SECRET is set.
+[functions.resend-webhook]
+enabled = true
+verify_jwt = false
+
+# outreach-unsubscribe: RFC 8058 one-click target. Mail apps POST with no
+# login. Always 200, so it cannot reveal whether an address is on file.
+[functions.outreach-unsubscribe]
+enabled = true
+verify_jwt = false
