@@ -1,0 +1,243 @@
+// Admin side of the homepage engine (NIDE Phase 7): reading the library and the
+// current selection, recognising pasted media, uploading files, searching
+// businesses to link. Every write goes through the database functions wrapped
+// in homepageEngine.ts; the database decides who may do what.
+
+import { supabase } from './supabase';
+import { parsePlaylist, type HomepageSlide, type HomepageFamily, type HomepageMediaKind, type HomepageStatus, type HomepageTemplate } from './homepageEngine';
+import { youTubeId, vimeoId, youTubeThumbnail } from './heroSlides';
+import { isStockPlaceholder } from './stockImage';
+
+export interface HomepageItemRow {
+  id: string;
+  family: HomepageFamily;
+  source_kind: string;
+  source_id: string | null;
+  business_id: string | null;
+  template: HomepageTemplate;
+  media_kind: HomepageMediaKind;
+  media_url: string | null;
+  poster_url: string | null;
+  media_provider: string | null;
+  media_meta: Record<string, unknown> | null;
+  logo_url: string | null;
+  headline: string;
+  body: string | null;
+  cta_label: string | null;
+  cta_url: string | null;
+  category: string | null;
+  location: string | null;
+  sponsored: boolean;
+  sponsor_label: string | null;
+  origin: 'engine' | 'admin' | 'ai_draft' | 'external_url' | 'business_submission';
+  status: HomepageStatus;
+  auto_managed: boolean;
+  eligible: boolean;
+  ineligible_reason: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  pinned_position: number | null;
+  priority: number;
+  editorial_weight: number;
+  score: number;
+  score_reasons: Record<string, number | string> | null;
+  times_selected: number;
+  last_selected_at: string | null;
+  review_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SelectionEntry { item_id: string; family: HomepageFamily; score: number; pinned: number | null; why: string }
+
+export interface SelectionRow {
+  id: string;
+  item_ids: string[];
+  entries: SelectionEntry[];
+  mix_target: Partial<Record<HomepageFamily, number>>;
+  mix_actual: Partial<Record<HomepageFamily, number>>;
+  built_by: string;
+  reason: string | null;
+  created_at: string;
+  checked_at: string;
+}
+
+export async function loadHomepageItems(): Promise<HomepageItemRow[]> {
+  const { data, error } = await supabase
+    .from('homepage_items')
+    .select('*')
+    .order('updated_at', { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as HomepageItemRow[];
+}
+
+export async function loadCurrentSelection(): Promise<SelectionRow | null> {
+  const { data, error } = await supabase
+    .from('homepage_selections')
+    .select('*')
+    .eq('is_current', true)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as SelectionRow | null) ?? null;
+}
+
+/** A library row as the homepage would draw it (same safety filter as visitors get). */
+export function toPreviewSlide(row: HomepageItemRow): HomepageSlide | null {
+  const aspect = row.media_meta && typeof row.media_meta.aspect === 'string' ? row.media_meta.aspect : null;
+  return parsePlaylist({ items: [{ ...row, aspect }] }).slides[0] ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Overview numbers. Counted from rows we actually read, never estimated.
+// ---------------------------------------------------------------------------
+
+export interface LibraryCounts {
+  live: number;        // approved, eligible, inside its dates
+  pending: number;
+  scheduled: number;   // approved, starts in the future
+  paused: number;
+  blocked: number;     // approved but ineligible: will not show until fixed
+  endingSoon: number;  // approved, ends within 7 days
+  videos: number;      // live items with video or embed media
+  engine: number;      // live items the engine found by itself
+}
+
+export function countLibrary(items: HomepageItemRow[], now = new Date()): LibraryCounts {
+  const t = now.getTime();
+  const week = t + 7 * 86400_000;
+  const c: LibraryCounts = { live: 0, pending: 0, scheduled: 0, paused: 0, blocked: 0, endingSoon: 0, videos: 0, engine: 0 };
+  for (const i of items) {
+    if (i.status === 'pending') c.pending += 1;
+    if (i.status === 'paused') c.paused += 1;
+    if (i.status !== 'approved') continue;
+    const starts = i.starts_at ? Date.parse(i.starts_at) : null;
+    const ends = i.ends_at ? Date.parse(i.ends_at) : null;
+    if (!i.eligible) { c.blocked += 1; continue; }
+    if (starts !== null && starts > t) { c.scheduled += 1; continue; }
+    if (ends !== null && ends <= t) continue;
+    c.live += 1;
+    if (i.media_kind === 'video' || i.media_kind === 'embed') c.videos += 1;
+    if (i.origin === 'engine') c.engine += 1;
+    if (ends !== null && ends <= week) c.endingSoon += 1;
+  }
+  return c;
+}
+
+// ---------------------------------------------------------------------------
+// Media recognition for a pasted link.
+// ---------------------------------------------------------------------------
+
+export type MediaGuess =
+  | { ok: true; media_kind: HomepageMediaKind; media_provider: string; poster_url: string | null; note?: string }
+  | { ok: false; reason: string };
+
+const VIDEO_EXT = /\.(mp4|m4v|webm|mov|ogv)([?#]|$)/i;
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif)([?#]|$)/i;
+
+/**
+ * What a pasted link is. Only YouTube and Vimeo play as embeds (their official
+ * players are what frame-src allows); any other page link is refused rather
+ * than guessed at, because a page is not a picture.
+ */
+export function guessMedia(raw: string): MediaGuess {
+  const url = (raw || '').trim();
+  if (!url) return { ok: false, reason: 'Paste a link first.' };
+  const yt = youTubeId(url);
+  if (yt) return { ok: true, media_kind: 'embed', media_provider: 'youtube', poster_url: youTubeThumbnail(yt) };
+  if (vimeoId(url)) {
+    return { ok: true, media_kind: 'embed', media_provider: 'vimeo', poster_url: null,
+      note: 'Vimeo does not give us a poster image. Add one so the slide is not blank while the player loads.' };
+  }
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return { ok: false, reason: 'That is not a full link. Include https://' }; }
+  if (parsed.protocol !== 'https:') return { ok: false, reason: 'Use an https link.' };
+  if (isStockPlaceholder(url)) return { ok: false, reason: 'Stock photos cannot be used on the homepage.' };
+  if (VIDEO_EXT.test(parsed.pathname)) return { ok: true, media_kind: 'video', media_provider: 'file', poster_url: null,
+    note: 'Add a poster image: it shows while the video loads and on slow connections.' };
+  if (IMAGE_EXT.test(parsed.pathname) || /\/storage\/v1\/object\/public\//.test(parsed.pathname)) {
+    return { ok: true, media_kind: 'image', media_provider: 'file', poster_url: null };
+  }
+  return { ok: false, reason: 'That link is a page, not an image or video file. Use a direct image or video link, or a YouTube or Vimeo link. (Brand pages from a URL come in Phase 4.)' };
+}
+
+// ---------------------------------------------------------------------------
+// Uploads go to the public hero-videos bucket under homepage/, which the hero
+// background playlist never lists (it reads only the bucket's top level).
+// ---------------------------------------------------------------------------
+
+export const UPLOAD_BUCKET = 'hero-videos';
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const VIDEO_TYPES = ['video/mp4', 'video/webm'];
+/** The homepage is a first impression on mobile data: keep files small. */
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
+
+export function uploadBlocker(file: { type: string; size: number }): string | null {
+  if (IMAGE_TYPES.includes(file.type)) {
+    return file.size > MAX_IMAGE_BYTES ? 'Images must be 5 MB or smaller. Export it at 1920px wide as WebP or JPEG.' : null;
+  }
+  if (VIDEO_TYPES.includes(file.type)) {
+    return file.size > MAX_VIDEO_BYTES ? 'Videos must be 40 MB or smaller. Trim it to under 20 seconds or export at 1080p.' : null;
+  }
+  return 'Use a JPEG, PNG or WebP image, or an MP4 or WebM video.';
+}
+
+export async function uploadHomepageMedia(file: File): Promise<{ url: string; kind: 'image' | 'video' }> {
+  const blocked = uploadBlocker(file);
+  if (blocked) throw new Error(blocked);
+  const ext = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '') || (file.type.split('/')[1] ?? 'bin');
+  const path = `homepage/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(UPLOAD_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(error.message);
+  const url = supabase.storage.from(UPLOAD_BUCKET).getPublicUrl(path).data.publicUrl;
+  return { url, kind: file.type.startsWith('video/') ? 'video' : 'image' };
+}
+
+// ---------------------------------------------------------------------------
+// Link a slide to a business.
+// ---------------------------------------------------------------------------
+
+export interface BusinessOption {
+  id: string; name: string; logo_url: string | null; image_url: string | null;
+  location: string | null; category: string | null; claim_status: string | null;
+}
+
+/** PostgREST filter syntax uses , ( ) and % ; strip them from a typed search. */
+export const cleanSearch = (term: string) => term.replace(/[%,()*\\]/g, ' ').trim().slice(0, 80);
+
+export async function searchBusinesses(term: string): Promise<BusinessOption[]> {
+  const q = cleanSearch(term);
+  if (q.length < 2) return [];
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('id, name, logo_url, image_url, location, category, claim_status')
+    .ilike('name', `%${q}%`)
+    .order('name')
+    .limit(8);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BusinessOption[];
+}
+
+/** Plain words for the score parts stored by homepage_compute_score(). */
+export const SCORE_PART_LABEL: Record<string, string> = {
+  media: 'Media', authenticity: 'Authentic source', verification: 'Verification', completeness: 'Profile completeness',
+  freshness: 'Freshness', priority: 'Campaign priority', editorial: 'Editorial weight', sponsored: 'Sponsored',
+  exposure: 'Recent exposure (subtracts)', engagement: 'Engagement',
+};
+
+export const FAMILY_LABEL: Record<HomepageFamily, string> = {
+  business: 'Business', campaign: 'Campaign', product: 'Product', opportunity: 'Advertising space',
+  creative: 'Creative', announcement: 'Announcement', editorial: 'Editorial',
+};
+
+export const TEMPLATE_LABEL: Record<HomepageTemplate, string> = {
+  cinematic_video: 'Cinematic video', image_banner: 'Image banner', split_discovery: 'Split discovery',
+  product_showcase: 'Product showcase', opportunity: 'Advertising opportunity', creative_showcase: 'Creative showcase',
+  announcement: 'Announcement (no media)', sponsored: 'Sponsored campaign',
+};
+
+export const ORIGIN_LABEL: Record<HomepageItemRow['origin'], string> = {
+  engine: 'Found by the engine', admin: 'Added by an admin', ai_draft: 'AI draft', external_url: 'From an outside link',
+  business_submission: 'Submitted by a business',
+};

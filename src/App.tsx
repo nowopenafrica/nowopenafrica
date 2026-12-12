@@ -48,6 +48,7 @@ const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
 const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
 const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteIntegrations'));
+const AdminHomepage = lazyRoute(() => import('./pages/AdminHomepage'));
 const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
@@ -357,6 +358,13 @@ function App() {
               <Route path="/admin/atlas" element={
                 <AdminRoute adminOnly>
                   <AdminAtlas />
+                </AdminRoute>
+              } />
+              {/* Homepage Intelligence: admins only (every homepage_* write
+                  function checks is_admin() and writes the audit log). */}
+              <Route path="/admin/homepage" element={
+                <AdminRoute adminOnly>
+                  <AdminHomepage />
                 </AdminRoute>
               } />
               {/* Promote Integration Centre: admins only (every table is

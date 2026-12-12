@@ -282,7 +282,7 @@ interface SlideViewProps {
   onVideoEnded: () => void;
 }
 
-function SlideView({ slide, active, mountMedia, position, total, muted, videoRef, onVideoDuration, onVideoEnded }: SlideViewProps) {
+export function SlideView({ slide, active, mountMedia, position, total, muted, videoRef, onVideoDuration, onVideoEnded }: SlideViewProps) {
   const media = resolveMedia(slide);
   const split = slide.template === 'split_discovery' || slide.template === 'product_showcase';
   const announcement = slide.template === 'announcement' || media.kind === 'none';

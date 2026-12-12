@@ -113,3 +113,18 @@ Founder approved the five defaults above.
 - Live data: one real `homepage_refresh(true)` was run (claimed owners only, as approved), and the playlist currently holds 3 slides. Production does not read it until deploy.
 - Verified in the Browser at 1765 px desktop, 768 tablet and 375 mobile: autoplay, hover pause, dot jump, arrow keys. Phone overlay darkened after a white-image contrast problem. A video slide was not seen playing (not in today's rotation).
 - `npm run verify`: only the existing fetchAllBusinesses failure. `npm run build` passes (its css-syntax-error warning was already there before this work).
+
+## 8. Phase 7: Homepage Intelligence admin (built 2026-12-12, uncommitted)
+
+`/admin/homepage` (admins only; linked from the Admin dashboard). Four tabs:
+
+- **On the homepage now**: the current playlist in order (slide 1 is always the NowOpen hero), each slide's score and why it was picked (pinned, family share, filled by score), a preview drawn by the homepage's own `SlideView`, mix aimed for vs got, and Rebuild now (`homepage_refresh(true)`).
+- **Library**: every item, filtered by waiting for review / approved / approved but blocked / paused / ended, with plain-words ineligibility, the score breakdown, approve / reject (note goes to the audit log) / pause / resume / archive, pin to a place, and edit.
+- **Add a slide**: kind, layout, optional linked business (search), headline, supporting line, media by link or upload (YouTube / Vimeo recognised; direct image or video files; pages and stock refused), poster, logo, button, location, category, dates, priority, editorial weight, sponsored + label. Save for review, or save and approve. Live preview.
+- **Rules**: auto-select, playlist size, rebuild interval, minimum score, per-business / per-category caps, sponsored share, mix (must total 100).
+
+Uploads go to the public `hero-videos` bucket under `homepage/` (staff-only writes by existing storage policy). The hero background lists only the bucket's top level and filters by extension, so these never play as background video. Limits: images 5 MB, video 40 MB.
+
+No database change in this phase: every write uses the Phase 2 functions, which check `is_admin()`, refuse ineligible slides and write `audit_log`.
+
+Not verified in a browser as an admin (the dev browser was not signed in, and the page showed the admin refusal correctly). Covered instead by `src/pages/AdminHomepage.test.tsx` (8 render tests with fixture rows) and `src/lib/homepageAdmin.test.ts` (7).
