@@ -45,6 +45,35 @@ describe('a valid upload becomes a real template', () => {
       .toBeGreaterThan(0);
   });
 
+  /*
+   * A row of chips read back as a column ran down through its chips; a name
+   * lost the one-line limit the fitter needs. The flow fields survive now.
+   */
+  it('keeps how a slot\'s words flow', () => {
+    const raw = good();
+    raw.slots.push(
+      { role: 'services', x: 0.08, y: 0.5, w: 0.84, size: 0.03, direction: 'row', max: 3, gap: 2.2, bullet: 'check' } as never,
+      { role: 'brand', x: 0.5, y: 0.9, w: 0.4, size: 0.02, maxLines: 1, h: 0.04, balance: true, face: 'text' } as never,
+    );
+    const { template } = accept(raw);
+    expect(template.slots.find((s) => s.role === 'services')).toMatchObject({ direction: 'row', max: 3, gap: 2.2, bullet: 'check' });
+    expect(template.slots.find((s) => s.role === 'brand')).toMatchObject({ maxLines: 1, h: 0.04, balance: true, face: 'text' });
+  });
+
+  it('bounds the flow fields and drops unknown values', () => {
+    const raw = good();
+    raw.slots.push({ role: 'services', x: 0.08, y: 0.5, w: 0.84, direction: 'diagonal', max: 400, gap: -3, bullet: 'star', maxLines: 0, h: -1, font: 'comic' } as never);
+    const s = accept(raw).template.slots.find((x) => x.role === 'services')!;
+    expect(s.direction).toBeUndefined();
+    expect(s.bullet).toBeUndefined();
+    expect(s.h).toBeUndefined();
+    expect(s.max).toBe(12);
+    expect(s.gap).toBe(0.5);
+    expect(s.maxLines).toBe(1);
+    /* A typeface would override the look's pairing; it stays the look's choice. */
+    expect((s as { font?: string }).font).toBeUndefined();
+  });
+
   it('never shadows a template that already exists', () => {
     const existing = DESIGN_TEMPLATES[0].key;
     const { template, notes } = accept({ ...good(), key: existing });

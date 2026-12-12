@@ -152,6 +152,8 @@ export function templateKeyFrom(title: string, taken: ReadonlySet<string>): stri
   return `${base}-${Date.now()}`;
 }
 
+const BULLETS = new Set(['dot', 'check', 'number', 'bar', 'none']);
+
 function readSlot(raw: unknown, index: number): { slot: SlotSpec } | { why: string } {
   if (!raw || typeof raw !== 'object') return { why: `slot ${index + 1} is not an object` };
   const r = raw as Record<string, unknown>;
@@ -196,6 +198,27 @@ function readSlot(raw: unknown, index: number): { slot: SlotSpec } | { why: stri
   if (typeof r.tone === 'string' && SLOT_TONES.has(r.tone)) slot.tone = r.tone as SlotSpec['tone'];
   /* The palette role a slot sits on, so its ink is measured against that role. */
   if (typeof r.on === 'string' && ROLES.has(r.on)) slot.on = r.on as PaletteRole;
+
+  /*
+   * How a slot's words flow. These were missing from the allowlist, so a row
+   * of chips (direction 'row') was read back as a column running down
+   * through them, a list lost its spacing and its count, and a one-line name
+   * lost the limit that lets the fitter shrink it to one line. Plain numbers
+   * and named options only, each bounded.
+   */
+  if (r.direction === 'row' || r.direction === 'column') slot.direction = r.direction;
+  const max = num(r.max);
+  if (max !== null) slot.max = Math.max(1, Math.min(12, Math.round(max)));
+  const gap = num(r.gap);
+  if (gap !== null) slot.gap = Math.max(0.5, Math.min(4, gap));
+  if (typeof r.bullet === 'string' && BULLETS.has(r.bullet)) slot.bullet = r.bullet as SlotSpec['bullet'];
+  const maxLines = num(r.maxLines);
+  if (maxLines !== null) slot.maxLines = Math.max(1, Math.min(12, Math.round(maxLines)));
+  const boxH = num(r.h);
+  if (boxH !== null && boxH > 0) slot.h = Math.min(1, boxH);
+  if (typeof r.balance === 'boolean') slot.balance = r.balance;
+  if (r.pillStyle === 'tint' || r.pillStyle === 'solid') slot.pillStyle = r.pillStyle;
+  if (r.face === 'display' || r.face === 'text' || r.face === 'accent') slot.face = r.face;
 
   return { slot };
 }
