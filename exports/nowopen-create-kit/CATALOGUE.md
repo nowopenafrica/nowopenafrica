@@ -1,6 +1,6 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (36 templates, commit 1ccaf9c). Do not edit by hand.
+GENERATED from `manifest/templates.json` (44 templates, commit a544c05). Do not edit by hand.
 
 ## Animated (no footage) (15)
 
@@ -21,6 +21,19 @@ GENERATED from `manifest/templates.json` (36 templates, commit 1ccaf9c). Do not 
 | **Digital Menu Board** `digital-menu-board` | landscape (1920×1080) | 15 s | photo | Animated Food Menu |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 | **Speaker Name Strap** `speaker-lower-third` | landscape (1920×1080) | 6 s | none | Speaker Lower Third |
+
+## Industry advertising (8)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Restaurant & Food Delivery Ad** `restaurant-ad-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Restaurant Promotional Video |
+| **Property Showcase** `property-showcase-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo, agent | Property Feature Showcase |
+| **Salon & Beauty Services Ad** `salon-beauty-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Salon Promotional Video |
+| **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
+| **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
+| **School Admissions Ad** `school-admissions-ad` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | School Promotional Video |
+| **Fundraising Campaign** `fundraising-campaign-ad` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Fundraising Campaign |
+| **Fashion Drop** `fashion-drop-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 3 clips, logo | Clothing Launch Announcement |
 
 ## Business & brand (11)
 
@@ -203,3 +216,35 @@ GENERATED from `manifest/templates.json` (36 templates, commit 1ccaf9c). Do not 
 **YouTube End Screen** `youtube-end-screen` — A branded end screen for the last seconds of your YouTube video, with clear space for YouTube’s own "watch next" videos and subscribe button, which you place in YouTube Studio. Your clip can keep playing behind it. Landscape 16:9. Choose 10, 15 or 20 seconds.
 
 <img src="thumbs/youtube-end-screen--landscape.jpg" alt="YouTube End Screen, landscape" height="120">
+
+**Restaurant & Food Delivery Ad** `restaurant-ad-video` — Your food footage with the headline, then each dish with its price on a tag, your opening hours and delivery, ending on how to order. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/restaurant-ad-video--vertical.jpg" alt="Restaurant & Food Delivery Ad, vertical" height="120"> <img src="thumbs/restaurant-ad-video--portrait.jpg" alt="Restaurant & Food Delivery Ad, portrait" height="120"> <img src="thumbs/restaurant-ad-video--landscape.jpg" alt="Restaurant & Food Delivery Ad, landscape" height="120">
+
+**Property Showcase** `property-showcase-video` — Your walkthrough footage with the price, location and bedrooms, bathrooms and size, the features ticked off one by one, then an agent card with photo and phone. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/property-showcase-video--vertical.jpg" alt="Property Showcase, vertical" height="120"> <img src="thumbs/property-showcase-video--portrait.jpg" alt="Property Showcase, portrait" height="120"> <img src="thumbs/property-showcase-video--landscape.jpg" alt="Property Showcase, landscape" height="120">
+
+**Salon & Beauty Services Ad** `salon-beauty-ad` — Your salon footage with an elegant price list that writes itself in, an offer ribbon, then how to book. For hair, nails, barbers, spas and make-up artists. Vertical, portrait and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/salon-beauty-ad--vertical.jpg" alt="Salon & Beauty Services Ad, vertical" height="120"> <img src="thumbs/salon-beauty-ad--portrait.jpg" alt="Salon & Beauty Services Ad, portrait" height="120"> <img src="thumbs/salon-beauty-ad--square.jpg" alt="Salon & Beauty Services Ad, square" height="120">
+
+**Car Dealer Ad** `car-dealer-ad` — Your footage of the car with the make and model swept in, a spec strip (year, mileage, gearbox, fuel), the price and your monthly payment offer, then your showroom details. Landscape and vertical. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/car-dealer-ad--landscape.jpg" alt="Car Dealer Ad, landscape" height="120"> <img src="thumbs/car-dealer-ad--vertical.jpg" alt="Car Dealer Ad, vertical" height="120">
+
+**Hotel & Travel Ad** `hotel-travel-ad` — Three of your clips dissolve behind a postcard-style title and stamp, a row of amenities with icons, your "from" rate, then how to book. For hotels, lodges, tour operators and travel agents. Landscape and vertical. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/hotel-travel-ad--landscape.jpg" alt="Hotel & Travel Ad, landscape" height="120"> <img src="thumbs/hotel-travel-ad--vertical.jpg" alt="Hotel & Travel Ad, vertical" height="120">
+
+**School Admissions Ad** `school-admissions-ad` — An "Admissions open" ribbon over your campus footage, three reasons to choose your school, an open day calendar tile, then how to apply. For nurseries, schools, colleges and training centres. Landscape and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/school-admissions-ad--landscape.jpg" alt="School Admissions Ad, landscape" height="120"> <img src="thumbs/school-admissions-ad--square.jpg" alt="School Admissions Ad, square" height="120">
+
+**Fundraising Campaign** `fundraising-campaign-ad` — Your footage of the work, the cause and what a gift does, a progress bar filling to the amount raised against your goal, then how to give. For NGOs, churches, schools and community groups. Portrait, vertical and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/fundraising-campaign-ad--portrait.jpg" alt="Fundraising Campaign, portrait" height="120"> <img src="thumbs/fundraising-campaign-ad--vertical.jpg" alt="Fundraising Campaign, vertical" height="120"> <img src="thumbs/fundraising-campaign-ad--landscape.jpg" alt="Fundraising Campaign, landscape" height="120">
+
+**Fashion Drop** `fashion-drop-ad` — Three of your clips cut hard to the beat behind huge outlined type, the collection name, price and sizes on tags, then how to order. For clothing brands, boutiques and designers. Vertical and portrait. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/fashion-drop-ad--vertical.jpg" alt="Fashion Drop, vertical" height="120"> <img src="thumbs/fashion-drop-ad--portrait.jpg" alt="Fashion Drop, portrait" height="120">

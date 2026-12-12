@@ -38,6 +38,14 @@ import { howItWorks } from './howItWorks.ts';
 import { youtubeEndScreen } from './youtubeEndScreen.ts';
 import { corporateAnnouncement } from './corporateAnnouncement.ts';
 import { eventPromo } from './eventPromo.ts';
+import { restaurantAd } from './restaurantAd.ts';
+import { propertyShowcase } from './propertyShowcase.ts';
+import { salonAd } from './salonAd.ts';
+import { carDealerAd } from './carDealerAd.ts';
+import { hotelTravelAd } from './hotelTravelAd.ts';
+import { schoolAdmissions } from './schoolAdmissions.ts';
+import { fundraisingAd } from './fundraisingAd.ts';
+import { fashionDrop } from './fashionDrop.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -79,6 +87,15 @@ export const TEMPLATES: MotionTemplate[] = [
   corporateAnnouncement,
   eventPromo,
   youtubeEndScreen,
+  // Industry advertising: food, property, beauty, cars, travel, schools, causes, fashion.
+  restaurantAd,
+  propertyShowcase,
+  salonAd,
+  carDealerAd,
+  hotelTravelAd,
+  schoolAdmissions,
+  fundraisingAd,
+  fashionDrop,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "1ccaf9c"
+    "commit": "a544c05"
   },
-  "generatedAt": "2026-12-12T04:17:07.444Z",
-  "count": 36,
+  "generatedAt": "2026-12-12T05:53:51.284Z",
+  "count": 44,
   "templates": [
     {
       "id": "opening-day-story",
@@ -5163,6 +5163,1436 @@
         }
       ],
       "source": "src/templates/youtubeEndScreen.ts"
+    },
+    {
+      "id": "restaurant-ad-video",
+      "name": "Restaurant & Food Delivery Ad",
+      "description": "Your food footage with the headline, then each dish with its price on a tag, your opening hours and delivery, ending on how to order. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.restaurant-promotional-video",
+        "name": "Restaurant Promotional Video",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Restaurant Promotional Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.food-and-hospitality.food-delivery-advertisement",
+          "name": "Food Delivery Advertisement",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Food & Hospitality",
+            "Food Delivery Advertisement"
+          ]
+        },
+        {
+          "id": "lifestyle.food-and-hospitality.hospitality-campaign",
+          "name": "Hospitality Campaign",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Food & Hospitality",
+            "Hospitality Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/restaurant-ad-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/restaurant-ad-video--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/restaurant-ad-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4.2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your food footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Restaurant name",
+          "type": "text",
+          "default": "Mama Put Kitchen",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lagos flavour, delivered hot",
+          "maxLength": 50
+        },
+        {
+          "key": "dishes",
+          "label": "Dishes (one per line, \"Dish — price\", up to 3)",
+          "type": "longtext",
+          "default": "Smoky jollof & chicken — ₦4,500\nPounded yam & egusi — ₦5,200\nSuya platter — ₦3,800",
+          "maxLength": 200
+        },
+        {
+          "key": "hours",
+          "label": "Opening hours",
+          "type": "text",
+          "default": "Open daily 11:00 – 23:00",
+          "maxLength": 40
+        },
+        {
+          "key": "delivery",
+          "label": "Delivery line",
+          "type": "text",
+          "default": "Free delivery within 5 km",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order on WhatsApp",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or link",
+          "type": "text",
+          "default": "0803 000 0000 · Lekki Phase 1",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFC107"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#B3261E"
+        }
+      ],
+      "source": "src/templates/restaurantAd.ts"
+    },
+    {
+      "id": "property-showcase-video",
+      "name": "Property Showcase",
+      "description": "Your walkthrough footage with the price, location and bedrooms, bathrooms and size, the features ticked off one by one, then an agent card with photo and phone. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "property.property-marketing.property-feature-showcase",
+        "name": "Property Feature Showcase",
+        "path": [
+          "Real Estate, Property & Architecture",
+          "Property Marketing",
+          "Property Feature Showcase"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "property.property-marketing.property-promotional-video",
+          "name": "Property Promotional Video",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Property Marketing",
+            "Property Promotional Video"
+          ]
+        },
+        {
+          "id": "property.property-marketing.property-launch-announcement",
+          "name": "Property Launch Announcement",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Property Marketing",
+            "Property Launch Announcement"
+          ]
+        },
+        {
+          "id": "property.property-marketing.estate-promotional-animation",
+          "name": "Estate Promotional Animation",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Property Marketing",
+            "Estate Promotional Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/property-showcase-video--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/property-showcase-video--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/property-showcase-video--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your walkthrough footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Agency logo (optional)"
+        },
+        {
+          "key": "agent",
+          "kind": "image",
+          "label": "Agent photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Agency name",
+          "type": "text",
+          "default": "Savanna Homes",
+          "maxLength": 30
+        },
+        {
+          "key": "status",
+          "label": "Label",
+          "type": "text",
+          "default": "For sale",
+          "maxLength": 20
+        },
+        {
+          "key": "title",
+          "label": "Property",
+          "type": "text",
+          "default": "4-bedroom villa with garden",
+          "maxLength": 50
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "text",
+          "default": "Runda, Nairobi",
+          "maxLength": 40
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "KSh 48M",
+          "maxLength": 20
+        },
+        {
+          "key": "beds",
+          "label": "Bedrooms",
+          "type": "text",
+          "default": "4",
+          "maxLength": 4
+        },
+        {
+          "key": "baths",
+          "label": "Bathrooms",
+          "type": "text",
+          "default": "3",
+          "maxLength": 4
+        },
+        {
+          "key": "area",
+          "label": "Size",
+          "type": "text",
+          "default": "320 m²",
+          "maxLength": 12
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Borehole and solar backup\nDSQ and 2-car garage\n24-hour gated security\n10 min to Two Rivers Mall",
+          "maxLength": 200
+        },
+        {
+          "key": "agentName",
+          "label": "Agent name",
+          "type": "text",
+          "default": "Wanjiru Kamau",
+          "maxLength": 40
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "text",
+          "default": "0722 000 000",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E0B44C"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#1D2B24"
+        }
+      ],
+      "source": "src/templates/propertyShowcase.ts"
+    },
+    {
+      "id": "salon-beauty-ad",
+      "name": "Salon & Beauty Services Ad",
+      "description": "Your salon footage with an elegant price list that writes itself in, an offer ribbon, then how to book. For hair, nails, barbers, spas and make-up artists. Vertical, portrait and square. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.beauty.salon-promotional-video",
+        "name": "Salon Promotional Video",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Beauty",
+          "Salon Promotional Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.beauty.beauty-service-advertisement",
+          "name": "Beauty Service Advertisement",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Beauty",
+            "Beauty Service Advertisement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/salon-beauty-ad--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/salon-beauty-ad--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/salon-beauty-ad--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your salon footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Salon name",
+          "type": "text",
+          "default": "Nia Hair Studio",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Look good. Feel better.",
+          "maxLength": 40
+        },
+        {
+          "key": "listTitle",
+          "label": "Price list heading",
+          "type": "text",
+          "default": "Price list",
+          "maxLength": 24
+        },
+        {
+          "key": "services",
+          "label": "Services (one per line, \"Service — price\", up to 5)",
+          "type": "longtext",
+          "default": "Knotless braids — KSh 3,500\nSilk press — KSh 2,000\nGel manicure — KSh 1,200\nLash extensions — KSh 2,800",
+          "maxLength": 260
+        },
+        {
+          "key": "offer",
+          "label": "Offer ribbon (optional)",
+          "type": "text",
+          "default": "20% off every Tuesday",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book on WhatsApp",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone and address",
+          "type": "text",
+          "default": "0712 000 000 · Kilimani, Nairobi",
+          "maxLength": 50
+        },
+        {
+          "key": "hours",
+          "label": "Opening hours (optional)",
+          "type": "text",
+          "default": "Mon – Sat, 8am – 8pm",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C9A26B"
+        },
+        {
+          "key": "background",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#FBF5EE"
+        }
+      ],
+      "source": "src/templates/salonAd.ts"
+    },
+    {
+      "id": "car-dealer-ad",
+      "name": "Car Dealer Ad",
+      "description": "Your footage of the car with the make and model swept in, a spec strip (year, mileage, gearbox, fuel), the price and your monthly payment offer, then your showroom details. Landscape and vertical. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "product.industry-specific-product-motion.automobile-product-advertisement",
+        "name": "Automobile Product Advertisement",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Industry-Specific Product Motion",
+          "Automobile Product Advertisement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-launch-video",
+          "name": "Product Launch Video",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Launch Video"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/car-dealer-ad--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/car-dealer-ad--vertical.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your footage of the car",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Dealer logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Dealer name",
+          "type": "text",
+          "default": "Accra Auto Hub",
+          "maxLength": 30
+        },
+        {
+          "key": "make",
+          "label": "Make",
+          "type": "text",
+          "default": "Toyota",
+          "maxLength": 20
+        },
+        {
+          "key": "model",
+          "label": "Model",
+          "type": "text",
+          "default": "RAV4 Hybrid XLE",
+          "maxLength": 30
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "type": "text",
+          "default": "2021",
+          "maxLength": 6
+        },
+        {
+          "key": "mileage",
+          "label": "Mileage",
+          "type": "text",
+          "default": "38,000 km",
+          "maxLength": 14
+        },
+        {
+          "key": "gearbox",
+          "label": "Gearbox",
+          "type": "text",
+          "default": "Automatic",
+          "maxLength": 14
+        },
+        {
+          "key": "fuel",
+          "label": "Fuel",
+          "type": "text",
+          "default": "Hybrid",
+          "maxLength": 14
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "GH₵ 385,000",
+          "maxLength": 20
+        },
+        {
+          "key": "finance",
+          "label": "Payment offer (optional, as you offer it)",
+          "type": "text",
+          "default": "Or from GH₵ 9,800 a month",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a test drive",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone and address",
+          "type": "text",
+          "default": "024 000 0000 · Spintex Road, Accra",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E63946"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0D0D0F"
+        }
+      ],
+      "source": "src/templates/carDealerAd.ts"
+    },
+    {
+      "id": "hotel-travel-ad",
+      "name": "Hotel & Travel Ad",
+      "description": "Three of your clips dissolve behind a postcard-style title and stamp, a row of amenities with icons, your \"from\" rate, then how to book. For hotels, lodges, tour operators and travel agents. Landscape and vertical. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 3,
+      "deliverable": {
+        "id": "lifestyle.travel-and-tourism.hotel-showcase",
+        "name": "Hotel Showcase",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Travel & Tourism",
+          "Hotel Showcase"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.food-and-hospitality.hotel-promotional-video",
+          "name": "Hotel Promotional Video",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Food & Hospitality",
+            "Hotel Promotional Video"
+          ]
+        },
+        {
+          "id": "lifestyle.travel-and-tourism.destination-promotional-video",
+          "name": "Destination Promotional Video",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Destination Promotional Video"
+          ]
+        },
+        {
+          "id": "lifestyle.travel-and-tourism.travel-agency-promotion",
+          "name": "Travel Agency Promotion",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Travel Agency Promotion"
+          ]
+        },
+        {
+          "id": "lifestyle.travel-and-tourism.tourism-campaign",
+          "name": "Tourism Campaign",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Tourism Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/hotel-travel-ad--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hotel-travel-ad--vertical.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.5,
+      "timedClips": true,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Clip 1 (the view)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Clip 2 (rooms)",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Clip 3 (activities)",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "brand",
+          "label": "Hotel or agency name",
+          "type": "text",
+          "default": "Baobab Beach Lodge",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Small line above the place",
+          "type": "text",
+          "default": "Greetings from",
+          "maxLength": 24
+        },
+        {
+          "key": "place",
+          "label": "Place",
+          "type": "text",
+          "default": "Diani Beach",
+          "maxLength": 30
+        },
+        {
+          "key": "line",
+          "label": "Line under it",
+          "type": "text",
+          "default": "White sand, warm water, slow mornings",
+          "maxLength": 60
+        },
+        {
+          "key": "amenities",
+          "label": "Amenities (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Free Wi-Fi\nInfinity pool\nBreakfast included\nAirport transfer",
+          "maxLength": 160
+        },
+        {
+          "key": "rate",
+          "label": "Rate (as you set it)",
+          "type": "text",
+          "default": "From $85 per night",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your stay",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Booking contact",
+          "type": "text",
+          "default": "baobablodge.co.ke · +254 700 000 000",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F28C28"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0E4D64"
+        }
+      ],
+      "source": "src/templates/hotelTravelAd.ts"
+    },
+    {
+      "id": "school-admissions-ad",
+      "name": "School Admissions Ad",
+      "description": "An \"Admissions open\" ribbon over your campus footage, three reasons to choose your school, an open day calendar tile, then how to apply. For nurseries, schools, colleges and training centres. Landscape and square. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "education.education.school-promotional-video",
+        "name": "School Promotional Video",
+        "path": [
+          "Education, Training & Explainer Motion",
+          "Education",
+          "School Promotional Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.education.university-promotional-video",
+          "name": "University Promotional Video",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "University Promotional Video"
+          ]
+        },
+        {
+          "id": "education.education.online-course-promotion",
+          "name": "Online Course Promotion",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "Online Course Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/school-admissions-ad--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/school-admissions-ad--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your campus footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "School crest or logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "School name",
+          "type": "text",
+          "default": "Greenfield Academy",
+          "maxLength": 40
+        },
+        {
+          "key": "ribbon",
+          "label": "Ribbon",
+          "type": "text",
+          "default": "Admissions open 2026/27",
+          "maxLength": 32
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Where curious minds grow",
+          "maxLength": 50
+        },
+        {
+          "key": "reasons",
+          "label": "Reasons to choose you (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Small classes, 20 pupils at most\nCoding, robotics and music for every child\nSafe school bus across Abuja",
+          "maxLength": 200
+        },
+        {
+          "key": "levels",
+          "label": "Levels",
+          "type": "text",
+          "default": "Nursery · Primary · Secondary",
+          "maxLength": 50
+        },
+        {
+          "key": "openDay",
+          "label": "Open day date (optional, e.g. 14 MAR)",
+          "type": "text",
+          "default": "14 MAR",
+          "maxLength": 8
+        },
+        {
+          "key": "openDayLine",
+          "label": "Open day line",
+          "type": "text",
+          "default": "Open day, 10am – 2pm",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Apply now",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website or phone",
+          "type": "text",
+          "default": "greenfield.edu.ng · 0809 000 0000",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB703"
+        },
+        {
+          "key": "background",
+          "label": "School colour",
+          "type": "color",
+          "default": "#023E8A"
+        }
+      ],
+      "source": "src/templates/schoolAdmissions.ts"
+    },
+    {
+      "id": "fundraising-campaign-ad",
+      "name": "Fundraising Campaign",
+      "description": "Your footage of the work, the cause and what a gift does, a progress bar filling to the amount raised against your goal, then how to give. For NGOs, churches, schools and community groups. Portrait, vertical and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "faith.other-religious-and-community-institutions.fundraising-campaign",
+        "name": "Fundraising Campaign",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Other Religious & Community Institutions",
+          "Fundraising Campaign"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.other-religious-and-community-institutions.ngo-campaign-video",
+          "name": "NGO Campaign Video",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Other Religious & Community Institutions",
+            "NGO Campaign Video"
+          ]
+        },
+        {
+          "id": "faith.other-religious-and-community-institutions.charity-campaign-animation",
+          "name": "Charity Campaign Animation",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Other Religious & Community Institutions",
+            "Charity Campaign Animation"
+          ]
+        },
+        {
+          "id": "faith.other-religious-and-community-institutions.social-impact-campaign",
+          "name": "Social Impact Campaign",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Other Religious & Community Institutions",
+            "Social Impact Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/fundraising-campaign-ad--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fundraising-campaign-ad--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/fundraising-campaign-ad--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your footage of the work",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Organisation",
+          "type": "text",
+          "default": "Maji Safi Foundation",
+          "maxLength": 40
+        },
+        {
+          "key": "cause",
+          "label": "The cause",
+          "type": "text",
+          "default": "Clean water for Kisumu schools",
+          "maxLength": 60
+        },
+        {
+          "key": "story",
+          "label": "Why it matters (short)",
+          "type": "longtext",
+          "default": "Children walk 4 km for water before class. A borehole changes that for good.",
+          "maxLength": 140
+        },
+        {
+          "key": "impact",
+          "label": "What a gift does",
+          "type": "text",
+          "default": "KSh 1,000 keeps one child in clean water for a year",
+          "maxLength": 70
+        },
+        {
+          "key": "raised",
+          "label": "Raised so far (leave empty to hide the bar)",
+          "type": "text",
+          "default": "KSh 1,840,000",
+          "maxLength": 24
+        },
+        {
+          "key": "goal",
+          "label": "Goal",
+          "type": "text",
+          "default": "KSh 3,000,000",
+          "maxLength": 24
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Give today",
+          "maxLength": 30
+        },
+        {
+          "key": "how",
+          "label": "How to give",
+          "type": "text",
+          "default": "M-Pesa Paybill 000000 · Account WATER",
+          "maxLength": 60
+        },
+        {
+          "key": "site",
+          "label": "Website (optional)",
+          "type": "text",
+          "default": "majisafi.org",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2EC4B6"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#11253D"
+        }
+      ],
+      "source": "src/templates/fundraisingAd.ts"
+    },
+    {
+      "id": "fashion-drop-ad",
+      "name": "Fashion Drop",
+      "description": "Three of your clips cut hard to the beat behind huge outlined type, the collection name, price and sizes on tags, then how to order. For clothing brands, boutiques and designers. Vertical and portrait. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 3,
+      "deliverable": {
+        "id": "lifestyle.fashion.clothing-launch-announcement",
+        "name": "Clothing Launch Announcement",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Fashion",
+          "Clothing Launch Announcement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.fashion.fashion-campaign-video",
+          "name": "Fashion Campaign Video",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Fashion",
+            "Fashion Campaign Video"
+          ]
+        },
+        {
+          "id": "lifestyle.fashion.fashion-product-showcase",
+          "name": "Fashion Product Showcase",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Fashion",
+            "Fashion Product Showcase"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.fashion-product-commercial",
+          "name": "Fashion Product Commercial",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Fashion Product Commercial"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fashion-drop-ad--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/fashion-drop-ad--portrait.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.5,
+      "timedClips": true,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Clip 1",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Clip 2",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Clip 3",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "ADIRE LAB",
+          "maxLength": 24
+        },
+        {
+          "key": "big",
+          "label": "Big word",
+          "type": "text",
+          "default": "NEW DROP",
+          "maxLength": 14
+        },
+        {
+          "key": "collection",
+          "label": "Collection",
+          "type": "text",
+          "default": "The Indigo Collection",
+          "maxLength": 40
+        },
+        {
+          "key": "details",
+          "label": "Detail line",
+          "type": "text",
+          "default": "Hand-dyed adire, cut in Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦18,500",
+          "maxLength": 20
+        },
+        {
+          "key": "sizesLine",
+          "label": "Sizes",
+          "type": "text",
+          "default": "Sizes S – XXL",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "DM to order",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Handle or link",
+          "type": "text",
+          "default": "@adirelab · ships nationwide",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#3D5AFE"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#F4F1EA"
+        }
+      ],
+      "source": "src/templates/fashionDrop.ts"
     }
   ]
 }
