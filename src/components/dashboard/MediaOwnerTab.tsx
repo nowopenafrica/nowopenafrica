@@ -5,6 +5,7 @@ import { enableMediaOwner, getMyMediaOwner, type MyMediaOwner } from '../../lib/
 import OwnerVerificationPanel from './OwnerVerificationPanel';
 import OwnerPlacementList from './OwnerPlacementList';
 import PlacementImport from './PlacementImport';
+import OwnerQuoteInbox from './OwnerQuoteInbox';
 
 /**
  * The business Dashboard's "Media owner" tab: a business that sells
@@ -144,6 +145,9 @@ export default function MediaOwnerTab({ businesses }: { businesses: MemberBusine
               onChanged={() => load()}
             />
           )}
+
+          {/* Quote requests first: they are the time-sensitive work. */}
+          {owner && <OwnerQuoteInbox key={`quotes-${owner.id}`} owner={owner} />}
 
           {owner && <OwnerPlacementList key={`placements-${owner.id}-${imports}`} owner={owner} />}
 

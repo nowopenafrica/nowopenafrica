@@ -5,6 +5,7 @@ import { Calendar, ChevronLeft, DollarSign, Eye, ListPlus, Loader2, Mail, MapPin
 import { supabase } from '../lib/supabase';
 import { useCurrency } from '../contexts/CurrencyContext';
 import PlatformEnquiryModal from '../components/PlatformEnquiryModal';
+import QuoteRequestModal from '../components/promote/QuoteRequestModal';
 import { generateAdverts, isSampleId } from '../data/populateData';
 import { Advertisement } from '../types';
 import { telHref, whatsappHref } from '../lib/phone';
@@ -42,6 +43,8 @@ export default function AdvertDetail() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [quoteDraft, setQuoteDraft] = useState<string | null>(null);
+  // Owned, listed placements get a real quote request (Phase 4); others an enquiry.
+  const [quoteOpen, setQuoteOpen] = useState(false);
   /*
    * An AI assistant's draft link (#draft=enquiry&message=...) opens the
    * enquiry form with its message filled in. The person checks it and sends
@@ -632,6 +635,12 @@ export default function AdvertDetail() {
 
               <button
                 onClick={() => {
+                  if (advert.owner_id && isListedPlacement(advert) && !isSampleId(String(advert.id))) {
+                    setQuoteOpen(true);
+                    return;
+                  }
+                  // No media owner on NowOpen yet: nobody can confirm a quote, so
+                  // the request goes as an enquiry NowOpen follows up by hand.
                   setQuoteDraft(
                     `I would like a quote for "${advert.title}": ${effectiveDays} day${effectiveDays === 1 ? '' : 's'} starting ${new Date(startDate).toLocaleDateString()}. Please confirm availability and the price for these dates.`,
                   );
@@ -753,6 +762,15 @@ export default function AdvertDetail() {
         </div>
       </div>
 
+      {quoteOpen && (
+        <QuoteRequestModal
+          advertId={String(advert.id)}
+          advertTitle={advert.title}
+          initialStart={startDate}
+          initialDays={effectiveDays}
+          onClose={() => setQuoteOpen(false)}
+        />
+      )}
       {enquiryOpen && (
         <PlatformEnquiryModal
           kind="advert"

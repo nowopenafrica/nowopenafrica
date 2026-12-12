@@ -4,6 +4,7 @@ import { ArrowLeft, Play, Plus, RefreshCw, Upload } from 'lucide-react';
 
 import { applySeo } from '../lib/seo';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { AgreementsTab, QuotesTab } from '../components/promote/admin/PromoteDealsTabs';
 import {
   KIND_LABEL, STATUS_LABEL, applyRun, createSource, describeCounts, discardRun, loadOwners, loadRunDetail, loadRuns,
   loadSources, parseUpload, runNow, runNowBlocker, stageUpload, updateSource, uploadBlocker,
@@ -25,8 +26,11 @@ import {
  * without a connector kind and a linked media owner (the database refuses).
  */
 
-type Tab = 'sources' | 'upload' | 'runs';
-const TABS: [Tab, string][] = [['sources', 'Sources'], ['upload', 'Upload inventory'], ['runs', 'Sync runs']];
+type Tab = 'sources' | 'upload' | 'runs' | 'agreements' | 'quotes';
+const TABS: [Tab, string][] = [
+  ['sources', 'Sources'], ['upload', 'Upload inventory'], ['runs', 'Sync runs'],
+  ['agreements', 'Agreements'], ['quotes', 'Quotes & settlements'],
+];
 
 const card = 'rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900';
 const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700';
@@ -459,7 +463,11 @@ function RunsTab({ runs, sources, openRun, setOpenRun, reload }: {
 /* ── Page ───────────────────────────────────────────────────────────────── */
 
 export default function AdminPromoteIntegrations() {
-  const [tab, setTab] = useState<Tab>('sources');
+  // ?tab=quotes from the "quote waiting for terms" notification.
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+    return TABS.some(([k]) => k === t) ? (t as Tab) : 'sources';
+  });
   const [sources, setSources] = useState<SourceRow[]>([]);
   const [runs, setRuns] = useState<RunRow[]>([]);
   const [owners, setOwners] = useState<OwnerOption[]>([]);
@@ -522,6 +530,8 @@ export default function AdminPromoteIntegrations() {
           : err ? null
           : tab === 'sources' ? <SourcesTab sources={sources} owners={owners} reload={reload} />
             : tab === 'upload' ? <UploadTab sources={sources} onStaged={(id) => { reload(); setOpenRun(id); setTab('runs'); }} />
+              : tab === 'agreements' ? <AgreementsTab owners={owners} />
+              : tab === 'quotes' ? <QuotesTab owners={owners} />
               : <RunsTab runs={runs} sources={sources} openRun={openRun} setOpenRun={setOpenRun} reload={reload} />}
       </div>
     </div>

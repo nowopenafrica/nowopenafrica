@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarCheck, Loader2, Pencil, Plus } from 'lucide-react';
+import { CalendarCheck, ListChecks, Loader2, Pencil, Plus } from 'lucide-react';
 
 import {
   listMyPlacements, ownerRateText, recordAvailability, PARTNER_MESSAGES,
@@ -7,6 +7,7 @@ import {
 } from '../../lib/promote/partner';
 import { trustLabelText } from '../../lib/promote/trust';
 import OwnerPlacementForm from './OwnerPlacementForm';
+import PlacementDetailsForm from './PlacementDetailsForm';
 
 /**
  * The owner's own placements in the Media owner tab: what is listed, what is
@@ -68,6 +69,7 @@ export default function OwnerPlacementList({ owner }: { owner: MyMediaOwner }) {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const [availabilityFor, setAvailabilityFor] = useState<string | null>(null);
+  const [detailsFor, setDetailsFor] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -160,7 +162,15 @@ export default function OwnerPlacementList({ owner }: { owner: MyMediaOwner }) {
                     onClick={() => { setSaved(null); setAvailabilityFor(availabilityFor === p.id ? null : p.id); }}>
                     <CalendarCheck size={15} /> Availability
                   </button>
+                  <button type="button" className={BTN_PLAIN} aria-label={`Details for ${p.title}`}
+                    aria-expanded={detailsFor === p.id} disabled={rejected}
+                    onClick={() => { setSaved(null); setDetailsFor(detailsFor === p.id ? null : p.id); }}>
+                    <ListChecks size={15} /> Type, map and costs
+                  </button>
                 </div>
+                {!rejected && detailsFor === p.id && (
+                  <PlacementDetailsForm advertId={p.id} title={p.title} onSaved={() => { setDetailsFor(null); afterSave('Details saved'); }} />
+                )}
                 {!rejected && availabilityFor === p.id && (
                   <AvailabilityForm placement={p} onSaved={() => afterSave('Availability saved')} />
                 )}

@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
 import { activatePlanFromIntent } from "../_shared/planActivation.ts";
+import { fulfilQuoteFromIntent } from "../_shared/promoteQuote.ts";
 import { fulfilNocPurchase } from "../_shared/nocFulfil.ts";
 import { ADAPTERS } from "../_shared/payments/registry.ts";
 
@@ -113,6 +114,7 @@ Deno.serve(async (req: Request) => {
     // sure the plan is granted (activatePlanFromIntent no-ops if it already is).
     if (intent.status === "paid") {
       await activatePlanFromIntent(supabase, { ...intent, reference });
+      await fulfilQuoteFromIntent(supabase, { ...intent, reference });
       return jsonResponse({ verified: true, message: "Payment already confirmed." });
     }
 
@@ -147,6 +149,7 @@ Deno.serve(async (req: Request) => {
       // charge or a browser-priced row is confirmed but grants nothing (see
       // planGrantRefusal).
       await activatePlanFromIntent(supabase, { ...intent, reference, provider_domain: domain });
+      await fulfilQuoteFromIntent(supabase, { ...intent, reference, provider_domain: domain });
       return jsonResponse({
         verified: true,
         testMode: domain === "test",

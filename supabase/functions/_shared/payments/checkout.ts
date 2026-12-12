@@ -14,7 +14,7 @@ import {
   CHECKOUT_KINDS, FOUNDING_MEMBER_LIMIT, priceFixedItem, priceService,
   type BillingCycle, type CheckoutKind, type PricedItem,
 } from "./catalogue.ts";
-import { fetchUsdRates, minorToMajor, usdToMinor } from "./money.ts";
+import { fetchUsdRates, minorToMajor, minorUnitsPer, usdToMinor } from "./money.ts";
 import { chooseChargeCurrency, cleanCountry, routeProviders, type ProviderRow } from "./routing.ts";
 import { ADAPTERS, availableAdapterCodes } from "./registry.ts";
 import { REFERENCE_FORMAT, mintReference, safeCallbackUrl } from "./rules.ts";
@@ -35,6 +35,12 @@ export interface CheckoutRequest {
   /** Mobile app: its own reference, accepted only in NowOpen's format. */
   reference?: string | null;
   userId?: string | null;
+  /**
+   * True only when userId came from a verified session token (payment-checkout).
+   * initialize-transaction takes userId from its body, so it never sets this,
+   * and nothing that depends on who the buyer is (a Promote quote) is sold there.
+   */
+  userVerified?: boolean;
 }
 
 export interface OfferedProvider {
@@ -80,15 +86,41 @@ async function priceItem(db: SupabaseClient, anon: SupabaseClient, req: Checkout
   const cycle: BillingCycle | null = req.cycle === "annual" ? "annual" : req.cycle === "monthly" ? "monthly" : null;
 
   if (kind === "placement_booking") {
-    // Promote 2.0, founder decision 2026-12-12: quote first. A placement is
-    // paid for only after its media owner confirms the dates and NowOpen
-    // issues a quote (Phase 4 adds promote quotes and opens this path for an
-    // accepted quote only). Until then nobody pays for an unconfirmed site,
-    // including by calling this endpoint directly.
-    throw new CheckoutError(
-      409,
-      "Placements are paid for after the media owner confirms your dates and NowOpen sends a quote. Request a quote from the placement page.",
-    );
+    // Promote 2.0, founder decision 2026-12-12: quote first. itemId is a
+    // promote quote; only its requester, signed in, can pay it, only once
+    // they accepted it, and only the amount the database froze when NowOpen
+    // issued it (promote_quote_for_checkout). Fulfilment: promote_quote_mark_paid.
+    if (!req.userVerified || !req.userId) {
+      throw new CheckoutError(401, "Sign in on the website to pay for your quote.");
+    }
+    if (!/^[0-9a-f-]{36}$/i.test(String(req.itemId ?? ""))) {
+      throw new CheckoutError(
+        409,
+        "Placements are paid for after the media owner confirms your dates and NowOpen sends a quote. Request a quote from the placement page.",
+      );
+    }
+    const { data, error } = await db.rpc("promote_quote_for_checkout", { p_quote_id: req.itemId, p_user_id: req.userId });
+    if (error) throw new CheckoutError(500, "Could not load your quote.");
+    const q = data as { ok: boolean; reason?: string; quote_id?: string; reference?: string; currency?: string; amount?: number; usd_rate?: number | null; title?: string };
+    if (!q?.ok) {
+      const why: Record<string, string> = {
+        not_found: "That quote was not found on your account.",
+        expired: "This quote has expired. Request a new one from the placement page.",
+        status_quoted: "Accept the quote before paying.",
+        status_paid: "This quote is already paid.",
+      };
+      throw new CheckoutError(409, why[q?.reason ?? ""] ?? "This quote cannot be paid now.");
+    }
+    const amount = Number(q.amount);
+    const rate = Number(q.usd_rate);
+    const usdKnown = Number.isFinite(rate) && rate > 0;
+    return {
+      kind, itemId: String(q.quote_id), cycle: null,
+      usd: usdKnown ? Math.round((amount / rate) * 100) / 100 : 0,
+      title: `${q.title} — quote ${q.reference}`,
+      note: "accepted quote",
+      local: { currency: String(q.currency), amount, usdKnown },
+    };
   }
   if (kind === "service_booking") {
     const { data, error } = await db.from("media_services").select("id, title, pricing, pricing_model").eq("id", req.itemId ?? "").maybeSingle();
@@ -111,6 +143,26 @@ export async function quoteCheckout(db: SupabaseClient, anon: SupabaseClient, re
   const providerRows = (rows ?? []) as ProviderRow[];
   const available = availableAdapterCodes();
   const country = cleanCountry(req.country);
+
+  // A quote is charged in its own currency, exactly, or not online at all.
+  if (item.local) {
+    const currency = item.local.currency.toUpperCase();
+    const routed = routeProviders(providerRows, { currency, country, available });
+    if (routed.length === 0) {
+      throw new CheckoutError(503, `Online payment in ${currency} is not available yet. Contact NowOpen to pay this quote.`);
+    }
+    const amountMinor = Math.round(item.local.amount * minorUnitsPer(currency));
+    return {
+      item, currency, amountMinor, amountMajor: minorToMajor(amountMinor, currency),
+      fxRate: null, fxSource: null,
+      providers: routed.map((r) => ({
+        code: r.code, name: r.name, methods: r.methods,
+        local: Boolean(country && r.countries.includes(country)),
+        testMode: ADAPTERS[r.code]?.mode() !== "live",
+      })),
+    };
+  }
+
   const wanted = String(req.currency ?? "USD").toUpperCase().slice(0, 3) || "USD";
 
   let currency = chooseChargeCurrency(providerRows, { currency: wanted, country, available });
@@ -178,7 +230,7 @@ export async function startCheckout(db: SupabaseClient, anon: SupabaseClient, re
     kind: quote.item.kind,
     item_id: quote.item.itemId,
     item_title: quote.item.title,
-    amount_usd: quote.item.usd,
+    amount_usd: quote.item.local && !quote.item.local.usdKnown ? null : quote.item.usd,
     currency: quote.currency,
     amount_local: quote.amountMajor,
     method: chosen.methods[0] ?? null,

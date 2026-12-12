@@ -48,6 +48,7 @@ const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
 const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
 const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteIntegrations'));
+const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
@@ -305,6 +306,9 @@ function App() {
               {/* Universal Forms Hub — one public URL for every relationship
                   journey. Static route, ranked above the /:username catch-all. */}
               <Route path="/forms" element={<Forms />} />
+              {/* Promote quotes (Phase 4): the advertiser's own requests and quotes. */}
+              <Route path="/promote/quotes" element={<ProtectedRoute><PromoteQuotes /></ProtectedRoute>} />
+              <Route path="/promote/quotes/:reference" element={<ProtectedRoute><PromoteQuotes /></ProtectedRoute>} />
               <Route path="/profile" element={
                 <ProtectedRoute>
                   <Profile />

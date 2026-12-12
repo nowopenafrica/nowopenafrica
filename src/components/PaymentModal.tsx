@@ -65,7 +65,12 @@ export default function PaymentModal({ item, onClose }: PaymentModalProps) {
     let cancelled = false;
     setQuote(null);
     setQuoteError(null);
-    quoteCheckout(product, currency, country)
+    // A Promote quote is priced for its requester only, so the quote call
+    // carries the session; other products are priced the same for everyone.
+    const token = item.kind === 'placement_booking'
+      ? supabase.auth.getSession().then(({ data }) => data.session?.access_token ?? null).catch(() => null)
+      : Promise.resolve(null);
+    token.then((t) => quoteCheckout(product, currency, country, t))
       .then((q) => {
         if (cancelled) return;
         setQuote(q);
@@ -77,6 +82,8 @@ export default function PaymentModal({ item, onClose }: PaymentModalProps) {
   }, [item.kind, item.itemId, item.title, item.days, currency]);
 
   const payable = Boolean(quote && quote.providers.length > 0);
+  // A Promote quote is paid exactly or not at all: no "reserve" lead fallback.
+  const isQuote = item.kind === 'placement_booking';
   const chosen = quote?.providers.find((p) => p.code === gateway) ?? quote?.providers[0] ?? null;
   const others = quote?.providers.filter((p) => p.code !== chosen?.code) ?? [];
 
@@ -246,13 +253,18 @@ export default function PaymentModal({ item, onClose }: PaymentModalProps) {
                 )}
                 <span className="text-xs text-gray-500 dark:text-gray-400">{quote?.note ?? item.amountNote}</span>
               </div>
-              {quote && payable && quote.currency !== 'USD' && (
+              {quote && payable && quote.currency !== 'USD' && quote.fxRate != null && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {formatUsd(quote.usd)} USD at {quote.fxRate?.toLocaleString(undefined, { maximumFractionDigits: 2 })} {quote.currency}/USD
                   {quote.fxSource ? ` (${quote.fxSource})` : ''}. This is the exact amount you'll be charged.
                 </p>
               )}
-              {quote && payable && quote.currency !== currency && (
+              {quote && payable && item.kind === 'placement_booking' && (
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  The amount in your accepted quote, charged in {quote.currency}. This is the exact amount you'll be charged.
+                </p>
+              )}
+              {quote && payable && item.kind !== 'placement_booking' && quote.currency !== currency && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   Online payment isn't available in {currency} yet, so this is charged in {quote.currency}.
                 </p>
@@ -262,7 +274,7 @@ export default function PaymentModal({ item, onClose }: PaymentModalProps) {
             {quoteError && (
               <p className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400" role="alert">
                 <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-                {quoteError} You can still reserve this and we'll email a payment link.
+                {quoteError}{isQuote ? '' : " You can still reserve this and we'll email a payment link."}
               </p>
             )}
 
@@ -340,7 +352,7 @@ export default function PaymentModal({ item, onClose }: PaymentModalProps) {
 
             <button
               type="submit"
-              disabled={submitting || (!quote && !quoteError)}
+              disabled={submitting || (!quote && !quoteError) || (isQuote && !payable)}
               className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50 text-sm min-h-[44px]"
             >
               {submitting ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}

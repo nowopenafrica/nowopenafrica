@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { activatePlanFromIntent } from "../_shared/planActivation.ts";
+import { fulfilQuoteFromIntent } from "../_shared/promoteQuote.ts";
 import { checkCharge, toMinor } from "../_shared/paystackCharge.ts";
 import { fulfilNocPurchase } from "../_shared/nocFulfil.ts";
 import {
@@ -163,6 +164,7 @@ Deno.serve(async (req: Request) => {
       // Grant the plan if this charge was a subscription (idempotent; refused
       // for test money and browser-priced rows, see planGrantRefusal).
       await activatePlanFromIntent(supabase, { ...intent, reference, provider_domain: domain });
+      await fulfilQuoteFromIntent(supabase, { ...intent, reference, provider_domain: domain });
       await finish(logId, "processed");
     } else if (event.event === "charge.failed") {
       await supabase

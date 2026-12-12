@@ -151,8 +151,9 @@ async function callCheckout<T>(body: Record<string, unknown>, accessToken?: stri
   return data as T;
 }
 
-export function quoteCheckout(product: CheckoutProduct, currency: string, country: string | null): Promise<CheckoutQuote> {
-  return callCheckout<CheckoutQuote>({ action: 'quote', ...product, currency, country });
+/** accessToken: needed only where the price depends on who is buying (a Promote quote). */
+export function quoteCheckout(product: CheckoutProduct, currency: string, country: string | null, accessToken?: string | null): Promise<CheckoutQuote> {
+  return callCheckout<CheckoutQuote>({ action: 'quote', ...product, currency, country }, accessToken);
 }
 
 export function startCheckout(

@@ -84,6 +84,13 @@ export interface PricedItem {
   note: string;
   usd: number;
   cycle: BillingCycle | null;
+  /**
+   * Charged in this currency and amount exactly, with no conversion: a
+   * Promote quote is priced by the database in the placement's currency
+   * (promote_quote_for_checkout). `usd` is then the quote-day estimate, or 0
+   * when no rate was on file; it is never what is charged.
+   */
+  local?: { currency: string; amount: number; usdKnown: boolean };
 }
 
 /** Cents, rounded the way Pricing.tsx rounds the founding discount. */

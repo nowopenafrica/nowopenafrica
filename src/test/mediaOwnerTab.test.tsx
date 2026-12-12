@@ -82,7 +82,7 @@ import MediaOwnerTab from '../components/dashboard/MediaOwnerTab';
 import { PARTNER_MESSAGES } from '../lib/promote/partner';
 
 const rpcs = (name: string) => calls.filter((c) => c.op === 'rpc' && c.name === name);
-const nonReads = () => calls.filter((c) => !(c.op === 'select' || (c.op === 'rpc' && ['get_my_media_owner', 'owner_verification_reason'].includes(c.name!))));
+const nonReads = () => calls.filter((c) => !(c.op === 'select' || (c.op === 'rpc' && ['get_my_media_owner', 'owner_verification_reason', 'promote_owner_quotes'].includes(c.name!))));
 
 const BUSINESSES = [{ id: 'b1', name: 'Test Cafe' }];
 const verifiedOwner = { id: 'o1', name: 'Test Cafe', website: null, country_codes: [], verification: 'unverified', verified_at: null, verification_note: null };

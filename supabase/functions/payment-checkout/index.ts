@@ -47,7 +47,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (body.action === "quote") {
-      const q = await quoteCheckout(db, anon, body);
+      // userId only ever from the verified token, never from the body.
+      const q = await quoteCheckout(db, anon, { ...body, userId: await callerId(req), userVerified: true });
       return json({
         title: q.item.title,
         note: q.item.note,
@@ -62,7 +63,7 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "start") {
       if (isRateLimited(`start:${ip}`, 10, 60_000)) return json({ error: "Too many checkouts — please wait a moment." }, 429);
-      const started = await startCheckout(db, anon, { ...body, userId: await callerId(req), reference: null });
+      const started = await startCheckout(db, anon, { ...body, userId: await callerId(req), userVerified: true, reference: null });
       return json(started);
     }
     return json({ error: "Unknown action." }, 400);
