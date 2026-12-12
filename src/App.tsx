@@ -42,6 +42,7 @@ const ProjectDetail = lazyRoute(() => import('./pages/ProjectDetail'));
 const Adverts = lazyRoute(() => import('./pages/Adverts'));
 const MediaPlan = lazyRoute(() => import('./pages/MediaPlan'));
 const Unsubscribe = lazyRoute(() => import('./pages/Unsubscribe'));
+const ClaimLink = lazyRoute(() => import('./pages/ClaimLink'));
 const AdvertDetail = lazyRoute(() => import('./pages/AdvertDetail'));
 const Media = lazyRoute(() => import('./pages/Media'));
 const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
@@ -222,6 +223,7 @@ function App() {
               {/* Reached from a link in an outreach email. No account, no
                   login — the recipient never asked to have one. */}
               <Route path="/unsubscribe" element={<Unsubscribe />} />
+              <Route path="/claim" element={<ClaimLink />} />
               <Route path="/adverts" element={<Adverts />} />
               <Route path="/adverts/:id" element={<AdvertDetail />} />
               <Route path="/media" element={<Media />} />
