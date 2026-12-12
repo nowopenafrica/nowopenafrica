@@ -473,7 +473,11 @@ export default function AdminPromoteIntegrations() {
     setErr(null);
     Promise.all([loadSources(), loadRuns(), loadOwners()])
       .then(([s, r, o]) => { setSources(s); setRuns(r); setOwners(o); })
-      .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
+      .catch((e) => {
+        const m = e instanceof Error ? e.message : String(e);
+        // RLS refusal reads as a missing-function grant; say what it means.
+        setErr(/permission denied/i.test(m) ? 'This account cannot read Promote sources. The Integration Centre is for NowOpen admins.' : m);
+      })
       .finally(() => setLoaded(true));
   }, []);
   useEffect(reload, [reload]);
@@ -498,7 +502,7 @@ export default function AdminPromoteIntegrations() {
         {[['Active sources', active], ['Failing', failing], ['Awaiting provider access', awaiting], ['Runs waiting for review', staged]].map(([k, v]) => (
           <div key={k as string} className={card}>
             <p className="text-[12px] font-semibold uppercase tracking-wide text-gray-500">{k}</p>
-            <p className="mt-1 font-coolvetica text-2xl text-gray-900 dark:text-white">{loaded ? v : '…'}</p>
+            <p className="mt-1 font-coolvetica text-2xl text-gray-900 dark:text-white">{!loaded ? '…' : err ? '—' : v}</p>
           </div>
         ))}
       </div>
@@ -515,6 +519,7 @@ export default function AdminPromoteIntegrations() {
       <div className="mt-4">
         {err && <p className="mb-3 text-sm text-red-700 dark:text-red-300">Could not load: {err}</p>}
         {!loaded ? <p className="text-sm text-gray-500">Loading…</p>
+          : err ? null
           : tab === 'sources' ? <SourcesTab sources={sources} owners={owners} reload={reload} />
             : tab === 'upload' ? <UploadTab sources={sources} onStaged={(id) => { reload(); setOpenRun(id); setTab('runs'); }} />
               : <RunsTab runs={runs} sources={sources} openRun={openRun} setOpenRun={setOpenRun} reload={reload} />}
