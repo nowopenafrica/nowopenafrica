@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+// Build the NowOpen Create kit: everything another project (and another Claude
+// Code session) needs to onboard the motion templates into a video editor.
+//
+//   node scripts/motion/export-create-kit.mjs           → exports/nowopen-create-kit/
+//   node scripts/motion/export-create-kit.mjs --zip     → also exports/nowopen-create-kit.zip
+//
+// The kit is GENERATED: edit the sources (src/motion, scripts/motion/create-kit)
+// and run this again. Nothing in it needs network access or credentials.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
+import { build } from 'esbuild';
+import { buildCatalogue } from '../../src/data/motion/catalogue.ts';
+import { SPEC_PRESETS } from '../../src/data/motion/dimensions.ts';
+import { TEMPLATES } from '../../src/motion/templates/index.ts';
+import { sizesOf } from '../../src/motion/engine.ts';
+import { describeTemplate } from '../../src/motion/editorAdapter.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const KIT_SRC = join(ROOT, 'scripts/motion/create-kit');
+const OUT = join(ROOT, 'exports/nowopen-create-kit');
+const ZIP = process.argv.includes('--zip');
+
+const sh = (cmd) => { try { return execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
+const commit = sh('git rev-parse --short HEAD') ?? 'unknown';
+const branch = sh('git rev-parse --abbrev-ref HEAD') ?? 'unknown';
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+
+// 1. Source: engine, player, adapter and every template, same layout as src/motion.
+mkdirSync(join(OUT, 'src/templates'), { recursive: true });
+for (const f of ['engine.ts', 'player.ts', 'editorAdapter.ts']) cpSync(join(ROOT, 'src/motion', f), join(OUT, 'src', f));
+for (const f of readdirSync(join(ROOT, 'src/motion/templates'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/templates', f), join(OUT, 'src/templates', f));
+writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\n`);
+
+// 2. Manifest: machine-readable description of every template.
+const cat = buildCatalogue();
+const deliverable = new Map(cat.deliverables.map((d) => [d.id, d]));
+const dl = (id) => { const d = deliverable.get(id); return { id, name: d?.name ?? id, path: d?.path ?? null }; };
+const GROUPS = [
+  ['Animated (no footage)', (t) => !t.fields.some((f) => f.type === 'video')],
+  ['Business & brand', (t) => /^(corporate|product\.product-advertising|social\.youtube\.animated-end-screen|social\.linkedin\.animated-professional)/.test(t.deliverableId)],
+  ['Multi-clip layouts', (t) => t.fields.filter((f) => f.type === 'video').length > 1],
+  ['Social video', () => true],
+];
+const groupOf = (t) => GROUPS.find(([, test]) => test(t))[0];
+
+const templates = TEMPLATES.map((t) => {
+  const s = describeTemplate(t);
+  return {
+    id: t.id,
+    name: t.name,
+    description: t.description,
+    group: groupOf(t),
+    kind: s.usesVideo ? 'video' : 'animated',
+    clipSlots: s.slots.filter((x) => x.kind === 'video').length,
+    deliverable: dl(t.deliverableId),
+    alsoFits: t.alsoFits.map(dl),
+    sizes: sizesOf(t).map((z) => ({ ...z, thumbnail: `thumbs/${t.id}--${z.key}.jpg` })),
+    durations: s.durations,
+    defaultDuration: s.defaultDuration,
+    fps: t.fps,
+    loop: t.loop,
+    posterTime: t.posterTime,
+    timedClips: Boolean(t.clipTime),
+    slots: s.slots,
+    fields: s.fields,
+    source: `src/templates/${readdirSync(join(ROOT, 'src/motion/templates')).find((f) => readFileSync(join(ROOT, 'src/motion/templates', f), 'utf8').includes(`id: '${t.id}'`))}`,
+  };
+});
+const usedSpecs = new Set(templates.flatMap((t) => t.sizes.map((z) => z.specId)));
+mkdirSync(join(OUT, 'manifest'), { recursive: true });
+const meta = { generatedFrom: { repo: 'nowopenafrica/nowopenafrica', branch, commit }, generatedAt: new Date().toISOString(), count: templates.length };
+writeFileSync(join(OUT, 'manifest/templates.json'), JSON.stringify({ ...meta, templates }, null, 2));
+writeFileSync(join(OUT, 'manifest/specs.json'), JSON.stringify(SPEC_PRESETS.filter((s) => usedSpecs.has(s.id)), null, 2));
+cpSync(join(KIT_SRC, 'templates.schema.json'), join(OUT, 'manifest/templates.schema.json'));
+
+// 3. Thumbnails: one per size, plus the default.
+mkdirSync(join(OUT, 'thumbs'), { recursive: true });
+const thumbs = join(ROOT, 'public/motion/thumbs');
+let missing = 0;
+for (const t of templates) for (const z of t.sizes) {
+  const f = `${t.id}--${z.key}.jpg`;
+  // Single-size templates have only <id>.jpg; ship it under the per-size name.
+  const src = [f, `${t.id}.jpg`].map((x) => join(thumbs, x)).find((x) => existsSync(x));
+  if (src) cpSync(src, join(OUT, 'thumbs', f));
+  else missing++;
+}
+
+// 4. Standalone demo page (open demo/index.html, no server needed).
+const video = templates.filter((t) => t.kind === 'video').length;
+writeFileSync(join(KIT_SRC, '.names.json'), JSON.stringify(Object.fromEntries(templates.flatMap((t) => [t.deliverable, ...t.alsoFits].map((d) => [d.id, d.name])))));
+const bundle = await build({ entryPoints: [join(KIT_SRC, 'demo-entry.ts')], bundle: true, format: 'iife', minify: true, write: false, loader: { '.json': 'json' } });
+rmSync(join(KIT_SRC, '.names.json'));
+const page = readFileSync(join(KIT_SRC, 'demo.html'), 'utf8')
+  .replaceAll('{{TOTAL}}', String(templates.length))
+  .replaceAll('{{VIDEO}}', String(video))
+  .replaceAll('{{ANIMATED}}', String(templates.length - video))
+  .replace('/*BUNDLE*/', () => bundle.outputFiles[0].text.replaceAll('</script', '<\\/script'));
+mkdirSync(join(OUT, 'demo'), { recursive: true });
+writeFileSync(join(OUT, 'demo/index.html'), page);
+
+// 5. Docs, examples, package files.
+for (const f of readdirSync(KIT_SRC)) {
+  if (f.endsWith('.md')) cpSync(join(KIT_SRC, f), join(OUT, f));
+}
+cpSync(join(KIT_SRC, 'examples'), join(OUT, 'examples'), { recursive: true });
+cpSync(join(KIT_SRC, 'package.json'), join(OUT, 'package.json'));
+cpSync(join(KIT_SRC, 'tsconfig.json'), join(OUT, 'tsconfig.json'));
+
+// 6. CATALOGUE.md, generated from the manifest.
+const md = [`# Template catalogue`, '', `GENERATED from \`manifest/templates.json\` (${templates.length} templates, commit ${commit}). Do not edit by hand.`, ''];
+for (const [g] of GROUPS) {
+  const list = templates.filter((t) => t.group === g);
+  if (!list.length) continue;
+  md.push(`## ${g} (${list.length})`, '', '| Template | Sizes | Lengths | Media | Built for |', '|---|---|---|---|---|');
+  for (const t of list) {
+    const media = [t.clipSlots ? `${t.clipSlots} clip${t.clipSlots > 1 ? 's' : ''}` : null, ...t.slots.filter((x) => x.kind === 'image').map((x) => x.key)].filter(Boolean).join(', ') || 'none';
+    md.push(`| **${t.name}** \`${t.id}\` | ${t.sizes.map((z) => `${z.label || z.key} (${z.width}×${z.height})`).join('<br>')} | ${t.durations.join(' / ')} s | ${media} | ${t.deliverable.name} |`);
+  }
+  md.push('');
+}
+md.push('## Previews', '');
+for (const t of templates) md.push(`**${t.name}** \`${t.id}\` — ${t.description}`, '', t.sizes.map((z) => `<img src="${z.thumbnail}" alt="${t.name}, ${z.key}" height="120">`).join(' '), '');
+writeFileSync(join(OUT, 'CATALOGUE.md'), md.join('\n'));
+
+writeFileSync(join(OUT, 'VERSION.json'), JSON.stringify({ ...meta, templates: templates.length, video, animated: templates.length - video, thumbnailsMissing: missing }, null, 2));
+
+if (ZIP) {
+  rmSync(`${OUT}.zip`, { force: true });
+  execSync(`cd ${JSON.stringify(dirname(OUT))} && zip -qr nowopen-create-kit.zip nowopen-create-kit`);
+}
+
+console.log(`Kit written to exports/nowopen-create-kit: ${templates.length} templates (${video} video, ${templates.length - video} animated), ${usedSpecs.size} specs${missing ? `, ${missing} thumbnails MISSING` : ''}${ZIP ? ', zipped' : ''}.`);

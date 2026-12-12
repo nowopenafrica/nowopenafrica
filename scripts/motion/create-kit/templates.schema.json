@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nowopen.africa/schemas/motion-templates.json",
+  "title": "NowOpen motion template manifest",
+  "type": "object",
+  "required": ["generatedFrom", "generatedAt", "count", "templates"],
+  "properties": {
+    "generatedFrom": { "type": "object", "properties": { "repo": { "type": "string" }, "branch": { "type": "string" }, "commit": { "type": "string" } } },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "count": { "type": "integer" },
+    "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } }
+  },
+  "$defs": {
+    "ref": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "path": { "type": ["string", "null"] } } },
+    "size": {
+      "type": "object",
+      "required": ["key", "specId", "width", "height", "thumbnail"],
+      "properties": {
+        "key": { "enum": ["vertical", "portrait", "square", "landscape"] },
+        "label": { "type": "string" },
+        "specId": { "type": "string", "description": "Row in manifest/specs.json" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "thumbnail": { "type": "string", "description": "Path inside the kit" }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": ["key", "kind", "label"],
+      "properties": {
+        "key": { "type": "string" },
+        "kind": { "enum": ["video", "image"] },
+        "label": { "type": "string" },
+        "help": { "type": "string" },
+        "startKey": { "type": "string", "description": "Value key holding the clip's start point in seconds" }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["key", "label", "type"],
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "enum": ["text", "longtext", "color", "select"] },
+        "default": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "maxLength": { "type": "integer" },
+        "help": { "type": "string" }
+      }
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "name", "description", "group", "kind", "deliverable", "sizes", "durations", "defaultDuration", "fps", "loop", "posterTime", "slots", "fields", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "group": { "type": "string" },
+        "kind": { "enum": ["video", "animated"] },
+        "clipSlots": { "type": "integer" },
+        "deliverable": { "$ref": "#/$defs/ref" },
+        "alsoFits": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+        "sizes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/size" } },
+        "durations": { "type": "array", "items": { "type": "number" } },
+        "defaultDuration": { "type": "number" },
+        "fps": { "type": "number" },
+        "loop": { "type": "boolean" },
+        "posterTime": { "type": "number" },
+        "timedClips": { "type": "boolean", "description": "True when clips start at different times (use clipSourceTime)" },
+        "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "source": { "type": "string" }
+      }
+    }
+  }
+}

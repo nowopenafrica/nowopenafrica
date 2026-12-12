@@ -21,3 +21,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Generated zip of the NowOpen Create kit (rebuild with npm run motion:kit -- --zip)
+exports/*.zip

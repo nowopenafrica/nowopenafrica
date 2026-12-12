@@ -594,7 +594,8 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ],
     "size": "1920x1080",
     "sizes": [
-      "1920x1080"
+      "1920x1080",
+      "1080x1080"
     ],
     "usesVideo": true,
     "deliverables": [
@@ -638,12 +639,123 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ],
     "size": "1920x1080",
     "sizes": [
-      "1920x1080"
+      "1920x1080",
+      "1080x1080"
     ],
     "usesVideo": true,
     "deliverables": [
       "corporate.corporate-communication.recruitment-campaign-animation",
       "social.linkedin.animated-recruitment-post"
+    ]
+  },
+  {
+    "id": "brand-ident-video",
+    "name": "Brand Ident",
+    "duration": 8,
+    "durations": [
+      6,
+      8,
+      10
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.corporate-identity.corporate-brand-ident",
+      "corporate.corporate-identity.corporate-identity-reveal",
+      "corporate.corporate-identity.brand-tagline-animation",
+      "corporate.corporate-identity.corporate-closing-sequence",
+      "social.youtube.channel-ident",
+      "tech.app-and-software-motion.technology-brand-ident"
+    ]
+  },
+  {
+    "id": "how-it-works-video",
+    "name": "How It Works",
+    "duration": 20,
+    "durations": [
+      20,
+      30,
+      45
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.business-development-and-sales.customer-journey-animation",
+      "corporate.business-development-and-sales.sales-process-animation",
+      "education.explainer-videos.process-explainer",
+      "education.instructional-and-demonstration.process-demonstration",
+      "tech.app-and-software-motion.fintech-and-mobile-money-promotion"
+    ]
+  },
+  {
+    "id": "corporate-announcement-video",
+    "name": "Company Announcement",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.corporate-communication.corporate-announcement",
+      "corporate.corporate-communication.employee-announcement",
+      "corporate.corporate-communication.corporate-milestone-announcement",
+      "social.linkedin.animated-corporate-announcement",
+      "social.x-and-other-social-platforms.animated-social-announcement"
+    ]
+  },
+  {
+    "id": "business-event-promo",
+    "name": "Business Event Promo",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "social.linkedin.animated-professional-event-promotion",
+      "faith.other-religious-and-community-institutions.community-event-announcement",
+      "social.x-and-other-social-platforms.animated-promotional-graphic",
+      "education.education.online-course-promotion"
+    ]
+  },
+  {
+    "id": "youtube-end-screen",
+    "name": "YouTube End Screen",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "social.youtube.animated-end-screen",
+      "corporate.corporate-identity.corporate-closing-sequence"
     ]
   }
 ];

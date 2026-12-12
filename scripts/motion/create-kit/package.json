@@ -1,0 +1,17 @@
+{
+  "name": "@nowopen/motion-templates",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NowOpen motion and video templates: canvas render functions, an editor adapter, a manifest and thumbnails. Generated from nowopenafrica/nowopenafrica.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapter": "./src/editorAdapter.ts",
+    "./player": "./src/player.ts",
+    "./engine": "./src/engine.ts",
+    "./manifest": "./manifest/templates.json",
+    "./specs": "./manifest/specs.json"
+  },
+  "files": ["src", "manifest", "thumbs", "demo", "examples", "*.md"],
+  "sideEffects": false
+}

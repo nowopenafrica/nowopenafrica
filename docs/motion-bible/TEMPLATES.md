@@ -52,21 +52,35 @@ Five more video templates take two to four clips at once:
 
 ### Landscape business and brand videos
 
-Five 16:9 templates (1920×1080, social landscape spec) for company and brand promotion on LinkedIn, Facebook, YouTube and in presentations. Each is built for an existing catalogue deliverable; no categories were added.
+Ten templates for company and brand promotion on LinkedIn, Facebook, YouTube and in presentations, landscape first (1920×1080), some with a square 1:1 layout too. Each is built for an existing catalogue deliverable; no categories were added.
 
 | Template | Clips | Main deliverable | Lengths | What it does |
 |---|---|---|---|---|
 | Company Profile (`company-profile-video`) | 3 | Company Profile Video | 30 / 45 / 60 s | Three chapters, one per clip: opening title, "who we are", "what we do" (up to 4 items), then a logo end card. Chapters change with an accent-bar wipe. |
 | Service Showcase (`service-showcase-video`) | 1 | Service Introduction | 20 / 30 / 45 s | Up to five services listed beside the clip. Each opens in turn with its one-line description, then a call to action. |
-| Impact in Numbers (`impact-stats-video`) | 1 | Company Statistics Animation | 15 / 20 / 30 s | Up to four of the customer's figures count up over the clip, then a closing line and logo. |
+| Impact in Numbers (`impact-stats-video`) | 1 | Company Statistics Animation | 15 / 20 / 30 s | Up to four of the customer's figures count up over the clip, then a closing line and logo. Also square (2×2 grid). |
 | Product Commercial (`product-commercial-video`) | 1 | Product Launch Video | 15 / 20 / 30 s | Widescreen bars, a serif product title, three features in turn, then a pack shot (product photo or framed clip), price and where to buy. |
-| We're Hiring (`hiring-video`) | 1 | Recruitment Campaign Animation | 15 / 20 / 30 s | Role, location and job type, up to three reasons to join, then how to apply and the closing date. |
+| We're Hiring (`hiring-video`) | 1 | Recruitment Campaign Animation | 15 / 20 / 30 s | Role, location and job type, up to three reasons to join, then how to apply and the closing date. Also square. |
+| Brand Ident (`brand-ident-video`) | 1 (optional) | Corporate Brand Ident | 6 / 8 / 10 s | Footage, a sweep of light, then the logo locks up and the tagline types in. Landscape (YouTube spec) and square. |
+| How It Works (`how-it-works-video`) | 3 | Customer Journey Animation | 20 / 30 / 45 s | Three steps, one clip each, with step numbers and a progress track, then all three ticked off with a call to action. |
+| Company Announcement (`corporate-announcement-video`) | 1 | Corporate Announcement | 10 / 15 / 20 s | Kicker, headline, paragraph and date; add a person's photo for appointments and it appears in a ring with name and role. Also square. |
+| Business Event Promo (`business-event-promo`) | 1 | Professional Event Promotion (LinkedIn) | 15 / 20 / 30 s | Event name, date, time and venue with drawn icons, up to three speakers, then register. Also square. |
+| YouTube End Screen (`youtube-end-screen`) | 1 (optional) | Animated End Screen | 10 / 15 / 20 s | Branded end screen with guide frames for YouTube's own video and subscribe elements, placed in YouTube Studio (frames can be hidden). |
 
 ![Landscape business templates](business-templates-sheet.jpg)
 
+![Landscape business templates, second set](business-templates-sheet-2.jpg)
+
 - **Figures are typed, not calculated.** `countUp()` animates whatever the customer enters ("3,500+", "KSh 2.5M", "98%"), keeping its prefix, suffix and separators. Text with no number is shown as typed.
 - **Logo or name.** `brandMark()` draws the uploaded logo, or the company name in bold when there is none.
-- Company Profile uses `clipTime`, so each chapter's clip starts from its own start point when its chapter begins.
+- Company Profile and How It Works use `clipTime`, so each section's clip starts from its own start point when its turn comes.
+- The YouTube end screen only draws guide frames: YouTube sets the size of its own end-screen elements, so creators line them up in YouTube Studio. The spec note keeps end screens to the last 5–20 s; the template's lengths stay inside that.
+
+## Kit for NowOpen Create (video editor)
+
+`npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.
+
+The adapter treats a placed template as one timeline item: a JSON `TemplateInstance` (template, size, length, values, media asset IDs), `clipSourceTime()` to seek each clip, `audioSlot()` for the sound, `renderInstance()` to draw a frame at any scale, and `validateInstance()` / `parseInstance()` for the inspector and saved projects.
 
 How the layouts differ by size:
 - **Vertical** keeps text and buttons out of the bottom ~420 px and the right ~120 px, where Reels and TikTok draw their own controls.

@@ -33,6 +33,11 @@ import { serviceShowcase } from './serviceShowcase.ts';
 import { impactStats } from './impactStats.ts';
 import { productCommercial } from './productCommercial.ts';
 import { hiringVideo } from './hiringVideo.ts';
+import { brandIdent } from './brandIdent.ts';
+import { howItWorks } from './howItWorks.ts';
+import { youtubeEndScreen } from './youtubeEndScreen.ts';
+import { corporateAnnouncement } from './corporateAnnouncement.ts';
+import { eventPromo } from './eventPromo.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -69,6 +74,11 @@ export const TEMPLATES: MotionTemplate[] = [
   impactStats,
   productCommercial,
   hiringVideo,
+  brandIdent,
+  howItWorks,
+  corporateAnnouncement,
+  eventPromo,
+  youtubeEndScreen,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
