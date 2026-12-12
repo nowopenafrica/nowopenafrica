@@ -1,0 +1,127 @@
+# Promote 2.0, Phase 1: audit and implementation assessment
+
+Date: 2026-12-12. Branch `promote-2.0`, cut from production commit `ca8ac16`.
+Brief: "Promote Intelligence & Inventory Network" (founder, 2026-12-12).
+Status: **audit only. No migration, no data change and no deploy has been made.**
+
+---
+
+## 1. What the live inventory is today (measured on production, 12-12)
+
+| Measure | Value |
+|---|---|
+| Placements in `advertisements` | **97** (89 `active`, 8 `pending`) |
+| `provenance` | 97 `unverified_import` |
+| `lifecycle` | 97 `imported` |
+| Created | all 97 between 2026-08-24 and 2026-08-26, by a bulk insert |
+| Linked to a media owner (`owner_id`) | **0** |
+| Linked to a user or business | **0** |
+| `rights_verified_at` set | **0** |
+| `media_owners` rows | **0** |
+| Availability confirmations (`placement_availability`) | **0** |
+| Placement claims | **0** |
+| Price source rows | 97, all `source_listed` / "published rate card", but **no rate card, URL or document is stored for any of them** |
+| Photos | 97 of 97 are Pexels/Unsplash stock (already labelled "Stock photo — not this site") |
+| Coordinates | **none**: the table has no latitude/longitude columns |
+| Title names a different city from `location` | **16** (e.g. "Corner Screen, Plateau, Abidjan" filed as Windhoek; "Street Pole Network, Algiers" filed as an Airport in Marrakech; "Mall Screen Network, Gaborone" filed as Lusaka) |
+| Countries | 21 (NG 53, ZA 8, GH 6, KE 6, EG 4, others 1–2) |
+| `type` | free text, 13 values (Billboard 38, Digital Screen 13, Transit 10, Airport 9, Vehicle Wrap 9, …) |
+
+**Verdict:** these 97 rows are exactly what the brief says it does not want. They have no source, no owner, stock photos, unconfirmed prices, and 16 of them have a mismatched location. They are already worded honestly on screen ("indicative", "not confirmed", stock-photo captions), but they are still presented as placements you can plan, enquire about and pay for. The label "published rate card" is itself an unsupported claim, because no rate card is on file.
+
+Other money facts:
+- `advertisements.pricing` is stored in **USD** and converted for display, but the `currency` column says `NGN` on every row. `rate_amount` and `rate_period` (the newer, correct fields) are empty on all 97.
+- `promotion_orders`: 0 rows. `ad_campaigns` (media plans) can only reach `draft`, `enquiry_sent` or `archived`, so no "confirmed" state exists, which is correct.
+
+## 2. What already exists and works (keep it, extend it)
+
+The earlier Promote work (Oct–Nov 2026) already built a good part of the brief's foundations. None of it needs rebuilding.
+
+| Brief section | Already built | Where |
+|---|---|---|
+| Trust and verification (§5, §6) | Append-only `placement_availability` with freshness by medium (outdoor/transit 30 days, digital 14, broadcast/print/online 7). "Available" shows only with an in-date confirmation covering today. Price basis per field (`placement_field_source`). Public view `placement_trust`. All wording in one file. | `20261109*_placement_trust*.sql`, `src/lib/promote/trust.ts` |
+| Media owners (§3B, §8) | `media_owners` + `media_owner_contacts`, verification = company registration + one site proof, document storage, admin approve/reject RPC with audit | `20261111*_partner_portal*.sql`, `src/lib/promote/partner.ts`, `mediaOwners.ts` |
+| Provider portal (§8) | Dashboard "Media owner" tab: verification, add/edit own placements, availability updates, claim an existing placement. Owner placements wait in `pending_review` until an admin approves. | `src/components/dashboard/MediaOwnerTab.tsx`, `OwnerPlacementForm/List`, `PlacementImport` |
+| Bulk import (§3C) | CSV and XLSX with field mapping, validation and preview | `src/lib/promote/placementImport.ts` (725 lines, tested) |
+| Admin (§12B) | `MediaOwnersPanel` with 3 queues (owners, placements, claims); lifecycle changes only through `set_placement_lifecycle` | `src/components/admin/MediaOwnersPanel.tsx` |
+| Public listing rule | One rule hides `pending_review`, `rejected`, `archived` everywhere public, including the sitemap and chatbot | `src/lib/promote/listing.ts` |
+| Campaign planning (§10) | Media plans (`ad_campaigns`), plan tray, never sums prices of different bases, a line with no duration costs null, not 0 | `src/lib/promote/campaigns.ts`, `campaignPlan.ts`, `/advertise/plan` |
+| Advertiser hub (§9) | `/adverts`: request bar, 6 goals, budget mix, medium browser, artwork preview sized to the placement | `src/components/promote/*` |
+| AI and agents (§11) | Chatbot reads inventory; the public MCP server exposes `search_advertising_placements` and `prepare_placement_enquiry`, which already describe prices as estimates and never claim availability | `supabase/functions/chatbot`, `api/mcp.ts` |
+| Background jobs (§14) | 25 pg_cron jobs calling edge functions (discovery, enrichment, publishing, expiry sweeps). This is the proven pattern for sync. | `cron.job` |
+| Payments | Paystack `placement_booking` checkout | `supabase/functions/_shared/payments/checkout.ts` |
+
+## 3. What is missing (gap against the brief)
+
+| Brief need | State | Notes |
+|---|---|---|
+| Structured taxonomy, 7 families → subcategory → format (§4) | **Missing** | `type` is free text. The Creative Atlas (5 levels, tables + seed + admin) is a working model to copy. |
+| Coordinates, map discovery (§9) | **Missing** | No lat/lng columns. A map can only show placements that have real coordinates, so it would start empty. |
+| Price history (§6, acceptance 5) | **Missing** | A price edit overwrites the old one. |
+| Commission engine (§7) | **Missing** | No commission table, no single pricing function, no reseller/referral flag. |
+| Multi-currency, done properly (§7) | **Partial / inconsistent** | Legacy `pricing` (USD) vs `rate_amount` + `currency`. No exchange-rate snapshots. |
+| Sources, connectors, sync runs, sync log (§6, §12C) | **Missing** | No `source_id` + `external_id`, so a re-import cannot update a row or avoid duplicating it. |
+| JSON / XML / feed imports (§3C) | **Missing** | Only CSV/XLSX, only from the browser, only create. No update or archive of existing rows. |
+| Duplicate detection (acceptance 6) | **Missing** | |
+| Quotation → booking state machine (§10) | **Partial** | Plans reach `enquiry_sent`; Paystack can take money; there is no quote, no provider confirmation step, no proof of deployment. **Open founder decision 1** (Nov): a visitor can currently pay "to reserve these dates" before any owner has confirmed. The brief says a booking must never be confirmed by a request alone. |
+| Provider team members, enquiry inbox, statements (§8) | **Missing** | |
+| Settlements, transaction accounting (§7, §12E) | **Missing** | |
+| Sync dashboard, integration centre (§6, §12C–D) | **Missing** | |
+| AI media-plan builder (§11) | **Partial** | Chatbot search exists; no budget optimiser or plan generator. |
+
+## 4. External sources: what is true today
+
+No provider in the brief (VacantBoards, Alternative Adverts, LASAA, OHMSA, OOH Central, JCDecaux) has a partnership, feed, API key or data licence with NowOpen. Earlier work already recorded these as **partnership targets, never scraping sources**. The rule stays:
+
+- Build the connector architecture now, with one connector type per access method (authorised JSON/XML feed, partner CSV/XLSX upload, partner API, manual entry).
+- Each named provider gets a source record marked **"awaiting provider access"**, listing exactly what we need from them (feed URL or API key, redistribution permission, commission terms).
+- LASAA and OHMSA directories are **verification references** (is this practitioner/structure approved?), not inventory and not permission to resell.
+- Outreach to providers is a human, commercial step. The system can draft invitations; it does not send them unasked.
+
+## 5. Decisions the founder needs to make before Phase 2
+
+1. **The 97 legacy placements.** Recommended: take them off public surfaces (lifecycle `archived` with reason "no verified source", reversible, nothing deleted). Keep them in the database as a prospect list: each names a site and a likely owner to approach. Promote then shows an honest empty state, "Inventory is being onboarded from verified media owners", plus "List your inventory". The alternative is to keep them public under a new "Market reference — not bookable" label, with enquiry but no payment.
+2. **Payment before provider confirmation** (the open decision from November). Recommended: quote first. The advertiser requests, the provider confirms dates and price, NowOpen issues the quote, the advertiser accepts and pays, then the booking is confirmed. Turn off "Pay to reserve these dates" until the provider confirms.
+3. **Default commission and model.** Recommended: 7.5% default, stored per agreement, effective-dated; every provider agreement records `reseller` or `referral`. No commission shows on a placement whose owner has not agreed to it.
+4. **Commission disclosure.** The brief asks to show provider price, NowOpen fee and total separately. Confirm that the provider's own rate may be shown publicly, per provider (some will not allow it).
+5. **First market.** The brief says Lagos and Abuja first. Confirm, so taxonomy defaults, currency (NGN), and LASAA verification fields are built for it first.
+
+## 6. Implementation plan (each phase ends with a report and a founder check)
+
+**Phase 2 — Inventory foundation (database + admin).** Additive migrations only; existing columns stay.
+- `promote_taxonomy` (family → subcategory → format, with pricing models and spec templates), seeded from the brief's 7 families; `advertisements.format_id`.
+- Location: `latitude`, `longitude`, `geo_precision` (`exact` / `street` / `city`), `region`, `district`, `landmark`. A map pin only for `exact`.
+- Money: make `rate_amount` + `currency` + `rate_period` authoritative; one-off backfill from legacy `pricing`; `promote_price_history` (append-only, written by trigger).
+- Sources: `promote_sources` (provider, connector type, schedule, freshness, status, "awaiting access" requirements), `promote_sync_runs`, `promote_sync_events`, `promote_import_records` with `UNIQUE (source_id, external_id)` so re-imports update rather than duplicate.
+- Commission: `promote_commission_rules` (default / provider / category / placement, effective dates) and **one** SQL function `promote_price(advert, period, units)` that returns provider price, commission, taxes, total. The frontend, chatbot and MCP all call it. Commission is never stored back into the provider price, so it cannot be applied twice.
+- Checks: rolled-back SQL test file in the same style as `check-placement-trust.sql` (RLS isolation between two providers, price history, commission once, dedupe).
+
+**Phase 3 — Sync engine.** Edge function `promote-sync` scheduled by pg_cron (no new Vercel function: the 12-function cap is reached). Connectors: `partner_upload` (CSV/XLSX/JSON/XML, staged then applied), `json_feed`, `xml_feed`, `partner_api` (interface only until a partner gives access). Idempotent runs, backoff, dead-letter status, per-source rate limits, stale-inventory sweep that downgrades availability once freshness passes. Admin Integration Centre.
+
+**Phase 4 — Commercial and booking.** Quote requests → provider response → NowOpen quote (priced by `promote_price`) → advertiser accepts → Paystack → booking confirmed → proof of deployment → completed. Provider enquiry inbox. Settlements ledger. Exchange-rate snapshots stored per quote.
+
+**Phase 5 — Marketplace experience.** Search by country, city, medium, budget and duration; map with exact-coordinate pins only; placement page with freshness, fee disclosure and creative specs; provider profile pages.
+
+**Phase 6 — AI.** Natural-language brief → structured filters → only real rows from the database → media plan priced by `promote_price`, with every unknown marked "needs confirmation". No invented audience figures.
+
+**Phase 7 — Testing and release.** RLS and isolation tests, pricing tests, duplicate ingestion tests, booking flow, deploy with `npx vercel --prod`, verify on the live bundle.
+
+## 7. What will not happen without explicit approval
+
+- No migration is applied to production (dev and production share one database).
+- No row in `advertisements` is archived or changed.
+- No provider is contacted, and no external site is scraped.
+- No commission is shown on any placement until an agreement row exists for its provider.
+
+---
+
+## 8. Decision log
+
+**2026-12-12 — Decision 1 answered: archive the 97 from public.** Done the same day on production:
+- Snapshot of all 97 rows before the change: `docs/promote-2.0/legacy-97-snapshot-2026-12-12.json`.
+- Each row moved `imported` → `archived` through `set_placement_lifecycle` (guarded: aborts unless exactly 97 unsourced, ownerless, imported rows match). 97 `audit_log` rows carry the reason. Nothing deleted; `status`, prices and every other column untouched.
+- Result: anonymous REST read of listed placements returns `[]`; `placement_trust` public rows 0; no saved media-plan lines referenced them (`ad_campaign_placements` = 0). Direct links to an old placement show "No longer offered" and are not indexed (existing `AdvertDetail` rule).
+- To reverse one: `select set_placement_lifecycle('<id>', 'imported', '<reason>');` as admin.
+- Copy fix on branch `promote-2.0` (not deployed): `MediumBrowser.tsx` no longer shows "Rates are derived from published Nigerian OOH rate cards" (shown only when placements exist, with no blanket rate-card claim), and the empty state invites media owners to list their sites. Typecheck clean, 338 Promote tests pass, checked in the browser on localhost:5192.
+
+Decisions 2–5 are still open.

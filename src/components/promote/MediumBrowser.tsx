@@ -202,16 +202,20 @@ export default function MediumBrowser({
         digital screens, broadcast, print and online.
       </p>
 
-      {/* Where the numbers come from — said beside the numbers. */}
-      <div className="mt-4 flex gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-gray-900/60">
-        <BadgeInfo size={18} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden />
-        <p className="text-sm text-gray-700 dark:text-gray-300">
-          <strong>Rates are derived from published Nigerian OOH rate cards</strong>, so every price is
-          indicative. Where a card price is struck through, the figure beside it is the discounted
-          rate. Availability and the final price for your dates are confirmed when you enquire —
-          outdoor is booked by the month and priced by site, season and duration.
-        </p>
-      </div>
+      {/* Where the numbers come from — said beside the numbers, and only when
+          there are numbers. Each card names its own price basis (trust.ts);
+          this note makes no blanket rate-card claim. Promote 2.0, 2026-12-12:
+          the 97 unsourced imports were archived, so an empty list is normal. */}
+      {adverts.length > 0 && (
+        <div className="mt-4 flex gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-gray-900/60">
+          <BadgeInfo size={18} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden />
+          <p className="text-sm text-gray-700 dark:text-gray-300">
+            Each price says where it comes from. Unless it is marked as a partner price, it is
+            indicative. Availability and the final price for your dates are confirmed by the media
+            owner before anything is booked.
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
         <SuggestInput
@@ -311,7 +315,16 @@ export default function MediumBrowser({
           {adverts.length === 0 ? (
             <>
               <p className="font-medium text-gray-900 dark:text-white">No placements are published yet.</p>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">New advertising inventory is added regularly — check back soon.</p>
+              <p className="mx-auto mt-1 max-w-md text-sm text-gray-600 dark:text-gray-400">
+                Placements appear here once a verified media owner lists them, with their own photos,
+                location and rates.
+              </p>
+              <Link
+                to="/dashboard?tab=adverts"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1 rounded-full border border-gray-300 px-4 text-sm font-semibold text-gray-800 hover:border-orange-500 hover:text-orange-700 dark:border-gray-600 dark:text-gray-200 dark:hover:text-orange-300"
+              >
+                Own advertising space? List it <ArrowRight size={14} aria-hidden />
+              </Link>
             </>
           ) : (
             <p className="text-gray-600 dark:text-gray-400">No placements match your filters.</p>
