@@ -6,6 +6,7 @@ import {
   categoryForIntent, classifyIntent, deliverableForIntent, needForIntent, routeFor,
   type CreateIntent,
 } from '../../lib/create/intent';
+import { searchBank } from '../../lib/create/templateBankSearch';
 import { NEEDS, needFromLegacy, type NeedSlug } from '../../lib/create/needs';
 import { parseQuery, searchCatalogue } from '../../lib/create/searchRank';
 import { SUBCATEGORIES } from '../../lib/create/catalogueTaxonomy';
@@ -44,7 +45,7 @@ import { CONCEPTS_ON } from '../../lib/create/flags';
  * row of them, two of which led to "cannot do yet", was clutter.
  */
 
-type Signal = { need: NeedSlug | ''; deliverable: string; n: number; stay?: boolean };
+type Signal = { need: NeedSlug | ''; deliverable: string; n: number; stay?: boolean; text?: string };
 
 /** The nearest need to point at when the words resolved to nothing exact. */
 function nearestNeed(intent: CreateIntent, offer: NeedSlug[]): NeedSlug | null {
@@ -74,15 +75,18 @@ export default function IntentComposer({
   const [brief, setBrief] = useState<CreativeBrief | null>(null);
   const [businessName, setBusinessName] = useState('');
 
-  const emit = (need: NeedSlug | '', deliverable: string, stay = false) => {
+  /* `text` is the request as typed: the Template Bank answers it first (lib/create/templateBankSearch.ts). */
+  const emit = (need: NeedSlug | '', deliverable: string, stay = false, text?: string) => {
     asked.current += 1;
-    onCategory?.({ need, deliverable, n: asked.current, stay });
+    onCategory?.({ need, deliverable, n: asked.current, stay, text });
   };
 
   const understand = (value: string) => {
     const trimmed = value.trim();
     if (!trimmed) return;
     const read = readBrief(trimmed, { businessName: businessName || undefined });
+    /* Ready-made designs answer the words even where no older design does. */
+    const inBank = searchBank(trimmed).designs.length > 0;
     setBrief(read);
     /*
      * A product the lexicon knows but the catalogue lacks (a pitch deck) is
@@ -94,8 +98,9 @@ export default function IntentComposer({
       const out = searchCatalogue(trimmed, [], new Map());
       if (out.status === 'not-in-catalogue') {
         const near = NEEDS.find((n) => n.deliverables.some((d) => d.slug === out.nearest))?.slug ?? null;
+        if (inBank) { setMiss(null); emit('', '', true, trimmed); return; }
         setMiss({ message: out.message, nearest: near && offer.includes(near) ? near : null });
-        emit('', '');
+        emit('', '', false, trimmed);
         return;
       }
     }
@@ -113,10 +118,12 @@ export default function IntentComposer({
       const thing = fromBrief && inNeed(fromBrief) ? fromBrief
         : read.scope.value === 'system' ? ''
         : deliverableForIntent(intent) ?? '';
-      emit(need, thing, true);
+      emit(need, thing, true, trimmed);
       return;
     }
     const route = routeFor(intent);
+    /* Something made elsewhere (a film, written copy) keeps its honest answer; related designs still show. */
+    if (inBank && route.action !== 'explain') { setMiss(null); emit('', '', true, trimmed); return; }
     setMiss({
       message: route.action === 'explain'
         ? route.cannotDo
@@ -124,7 +131,7 @@ export default function IntentComposer({
       nearest: nearestNeed(intent, offer),
     });
     /* Withdraws a view an earlier request opened, so it is not read as this answer. */
-    emit('', '');
+    emit('', '', false, trimmed);
   };
 
   const nearest = miss?.nearest ? NEEDS.find((n) => n.slug === miss.nearest) : undefined;

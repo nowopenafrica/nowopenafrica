@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Pencil, Search, Shuffle } from 'lucide-react';
+import { ArrowRight, Gem, Pencil, Search, Shuffle } from 'lucide-react';
 
 import TemplateSurface from '../studio/TemplateSurface';
 import TemplateCustomiser from './TemplateCustomiser';
@@ -19,6 +19,7 @@ import {
 } from '../../lib/design/taxonomy';
 import { ensureTypefacesReady } from '../../lib/design/typefaces';
 import { track } from '../../lib/telemetry';
+import { usePremium } from '../../lib/create/premiumLibrary';
 
 /**
  * The design library, on the PUBLIC Create page.
@@ -583,6 +584,7 @@ export function PreviewCard({
    * until measured, so nothing paints at the wrong size first.
    */
   const [scale, setScale] = useState(0);
+  const premium = usePremium();
 
   useEffect(() => {
     const node = box.current;
@@ -686,6 +688,11 @@ export function PreviewCard({
             </div>
           </div>
         ) : null}
+        {premium && (
+          <span data-testid="premium-badge" className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-gray-900/85 px-2 py-0.5 text-[10px] font-semibold text-amber-200 backdrop-blur">
+            <Gem size={10} aria-hidden="true" /> Premium{premium.short ? ` · ${premium.short}` : ''}
+          </span>
+        )}
       </div>
       {/*
         At a seventh of the page width there is room for a name and one more

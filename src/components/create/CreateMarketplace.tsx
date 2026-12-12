@@ -18,7 +18,10 @@ import ProductCarousel from './ProductCarousel';
 import TemplateCustomiser from './TemplateCustomiser';
 import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
-import TemplateBankSection from './TemplateBankSection';
+import TemplateBankSection, { type BankAsk } from './TemplateBankSection';
+import { Gem } from 'lucide-react';
+import { PremiumContext, premiumPrice } from '../../lib/create/premiumLibrary';
+import { useTemplateTiers } from '../../lib/create/tiers';
 import { CONCEPTS_ON } from '../../lib/create/flags';
 import { shownSubcategories } from '../../lib/create/catalogueTaxonomy';
 import { DESIGN_STYLES } from '../../lib/design/styles';
@@ -124,6 +127,12 @@ function fromLink(params: URLSearchParams, listed: DesignTemplate[]): { focus: F
   return { focus: legacy ? { need: legacy, deliverable: '', n: 1 } : none, servicesLane: false };
 }
 
+/** The words a tile or popular request stands for: the thing picked, else the need. */
+function askText(need: NeedSlug, deliverable: string): string {
+  const n = NEEDS.find((x) => x.slug === need);
+  return n?.deliverables.find((d) => d.slug === deliverable)?.name ?? n?.title ?? need;
+}
+
 export default function CreateMarketplace() {
   const [params, setParams] = useSearchParams();
 
@@ -155,6 +164,14 @@ export default function CreateMarketplace() {
    */
   const [focus, setFocus] = useState<Focus>(initial.focus);
   const [servicesLane, setServicesLane] = useState(initial.servicesLane);
+  /*
+   * What the visitor asked for, in words: the Template Bank answers it first
+   * (ready-made designs), and the Premium library's need view follows. A
+   * typed request carries its own words; a tile or popular request carries
+   * the name of the thing picked. A `?need=` arrival asks for that need.
+   */
+  const [ask, setAsk] = useState<BankAsk | null>(() => (initial.focus.need ? { text: askText(initial.focus.need, initial.focus.deliverable), n: 1, reveal: true } : null));
+  const ask_ = (text: string, reveal = false) => setAsk((prev) => ({ text, n: (prev?.n ?? 0) + 1, reveal }));
   const asked = useRef(initial.focus.n);
 
   /*
@@ -163,7 +180,8 @@ export default function CreateMarketplace() {
    * heading. Done a frame later, after ScrollToTop has had its turn, or an
    * old link's need would be scrolled to and then thrown back to the top.
    */
-  const reveal = useRef<'scroll' | 'focus' | null>(initial.focus.need ? 'scroll' : null);
+  /* An arrival on a need is answered by the ready-made designs, which bring themselves into view. */
+  const reveal = useRef<'scroll' | 'focus' | null>(null);
   /* The control that opened the need, so closing it can hand focus back. */
   const opener = useRef<HTMLElement | null>(null);
   const returnTo = useRef<NeedSlug | null>(null);
@@ -187,13 +205,18 @@ export default function CreateMarketplace() {
   };
 
   /** Opening (or re-asking for) a need from the tiles, Popular now or the request box. */
-  const open = (need: NeedSlug | '', deliverable = '', stay = false) => {
+  const open = (need: NeedSlug | '', deliverable = '', text?: string) => {
     if (need) {
       const active = document.activeElement;
       opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
-      /* A typed request shows its brief first; the designs open below it without pulling the page away. */
-      reveal.current = stay ? null : 'focus';
+      /*
+       * The ready-made designs answer first and scroll themselves into view;
+       * the Premium need view opens below them without pulling the page away.
+       */
+      reveal.current = null;
     }
+    if (text) ask_(text);
+    else if (need) ask_(askText(need, deliverable), true);
     const settled = settle(need, deliverable, listed);
     apply(need, deliverable);
     writeUrl(need, settled.deliverable, need === focus.need || !need);
@@ -225,7 +248,7 @@ export default function CreateMarketplace() {
     lastUrlNeed.current = urlNeed;
     const need = isNeed(urlNeed) ? urlNeed : '';
     if (need === focus.need) return;
-    if (need) reveal.current = 'scroll';
+    if (need) ask_(askText(need, urlItem)); else setAsk(null);
     apply(need, urlItem);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlNeed]);
@@ -270,6 +293,8 @@ export default function CreateMarketplace() {
   }, [focus.n, focus.need]);
 
   const openNeed = NEEDS.find((x) => x.slug === focus.need) ?? null;
+  const tiers = useTemplateTiers();
+  const premium = useMemo(() => premiumPrice(tiers), [tiers]);
 
   // The configurator is where "Order prints" lands: choose, price, order.
   const [configuring, setConfiguring] = useState<CatalogueItem | null>(null);
@@ -279,21 +304,15 @@ export default function CreateMarketplace() {
   return (
     <div className="space-y-8 sm:space-y-10">
       <IntentComposer
-        onCategory={(s) => (s.need ? open(s.need, s.deliverable, s.stay) : open(''))}
+        onCategory={(s) => {
+          if (s.need) { open(s.need, s.deliverable, s.text); return; }
+          open('');
+          if (s.text) ask_(s.text); else setAsk(null);
+        }}
         offer={tiles.map((t) => t.slug)}
       >
         <NeedTiles needs={tiles} active={focus.need} onPick={(need) => open(need)} />
       </IntentComposer>
-
-      <StudiosBand />
-
-      {CONCEPTS_ON ? (
-        <Suspense fallback={null}>
-          <EngineFeatured part="strip" onPick={(need, item) => open(need, item)} />
-        </Suspense>
-      ) : (
-        <ProductCarousel listed={listed} onOpen={setEditing} />
-      )}
 
       {popular.length > 0 && (
         <section data-create-section="popular" aria-label="Start from a request">
@@ -301,48 +320,82 @@ export default function CreateMarketplace() {
         </section>
       )}
 
-      {/* The studio's own designs, shown as drawn (lib/create/templateBank.ts). */}
-      <TemplateBankSection />
+      {/*
+        The ready-made designs (lib/create/templateBank.ts): the first answer
+        to any request, then the whole library by Creative Atlas family.
+      */}
+      <TemplateBankSection ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />
 
       {servicesLane && <ServicesLane onClose={() => setServicesLane(false)} />}
 
-      {openNeed && (
-        /*
-         * Keyed by need: a new need is a new view. Without it the gallery's
-         * search box and use filter carried over, so typing "menu" in Menus
-         * and then opening Social media said "Nothing matches" over a need
-         * holding eight designs.
-         */
-        <NeedView
-          key={openNeed.slug}
-          need={openNeed}
-          deliverable={focus.deliverable}
-          missing={focus.missing}
-          n={focus.n}
-          listed={listed}
-          onDeliverable={narrow}
-          onClose={close}
-          onOrderPrints={setConfiguring}
-        />
-      )}
+      {/*
+        The Premium library: the designs Create had before the Template Bank,
+        25 NOC each (lib/create/premiumLibrary.ts). Every card inside wears
+        the badge; the price is read from the database and is not payable yet.
+      */}
+      <PremiumContext.Provider value={premium}>
+        <section data-create-section="premium" aria-labelledby="premium-title" className="space-y-6 rounded-3xl border border-amber-200/70 bg-gradient-to-b from-amber-50/60 to-transparent p-4 sm:p-6 dark:border-amber-900/50 dark:from-amber-950/20">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-800 dark:text-amber-300">
+              <Gem size={12} aria-hidden="true" /> Premium library
+            </p>
+            <h2 id="premium-title" className="mt-1 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Premium designs</h2>
+            <p data-testid="premium-note" className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
+              Fully styled designs you can set in your brand colour and order as prints.
+              {premium.long
+                ? <> Each one is {premium.long} in NowOpen Credits{premium.onSale ? '.' : <> once buying opens; until then every design here is free to edit.</>}</>
+                : <> Prices in NowOpen Credits are shown once buying opens; until then every design here is free to edit.</>}
+            </p>
+          </div>
 
-      {/* Spec §10: featured collections, then browse by category. Below the
-          need view, so opening a need still lands right under its tile. */}
-      {CONCEPTS_ON ? (
-        <Suspense fallback={null}>
-          <EngineFeatured part="rows" onPick={(need, item) => open(need, item)} />
-        </Suspense>
-      ) : (
-        <CollectionStrip listed={listed} loading={loading} onEdit={setEditing} />
-      )}
+          {openNeed && (
+            /*
+             * Keyed by need: a new need is a new view. Without it the gallery's
+             * search box and use filter carried over, so typing "menu" in Menus
+             * and then opening Social media said "Nothing matches" over a need
+             * holding eight designs.
+             */
+            <NeedView
+              key={openNeed.slug}
+              need={openNeed}
+              deliverable={focus.deliverable}
+              missing={focus.missing}
+              n={focus.n}
+              listed={listed}
+              onDeliverable={narrow}
+              onClose={close}
+              onOrderPrints={setConfiguring}
+            />
+          )}
 
-      {CONCEPTS_ON ? (
-        <Suspense fallback={null}>
-          <EngineFeatured part="browse" onPick={(need, item) => open(need, item)} />
-        </Suspense>
-      ) : browsable && (
-        <CategoryBrowse listed={listed} loading={loading} error={incomplete ?? null} onEdit={setEditing} />
-      )}
+          {CONCEPTS_ON ? (
+            <Suspense fallback={null}>
+              <EngineFeatured part="strip" onPick={(need, item) => open(need, item)} />
+            </Suspense>
+          ) : (
+            <ProductCarousel listed={listed} onOpen={setEditing} />
+          )}
+
+          {/* Spec §10: featured collections, then browse by category. */}
+          {CONCEPTS_ON ? (
+            <Suspense fallback={null}>
+              <EngineFeatured part="rows" onPick={(need, item) => open(need, item)} />
+            </Suspense>
+          ) : (
+            <CollectionStrip listed={listed} loading={loading} onEdit={setEditing} />
+          )}
+
+          {CONCEPTS_ON ? (
+            <Suspense fallback={null}>
+              <EngineFeatured part="browse" onPick={(need, item) => open(need, item)} />
+            </Suspense>
+          ) : browsable && (
+            <CategoryBrowse listed={listed} loading={loading} error={incomplete ?? null} onEdit={setEditing} />
+          )}
+        </section>
+      </PremiumContext.Provider>
+
+      <StudiosBand />
 
       {/* Printivo keeps Order Tracking in the top navigation, and it belongs
           there: somebody returning to check an order is not browsing. We built

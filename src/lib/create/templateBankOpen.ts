@@ -35,7 +35,8 @@ export async function openBankDesign(
     if (!read.ok) return { ok: false, reason: read.reason };
     docs.push(read.doc);
   }
-  const names = ids.length === 2 ? ['Front', 'Back'] : ids.map((_, i) => `Page ${i + 1}`);
+  const names = design.pageNames?.length === ids.length ? design.pageNames
+    : ids.length === 2 ? ['Front', 'Back'] : ids.map((_, i) => `Page ${i + 1}`);
   /* Object ids are prefixed by page so the two sides of a card never share one. */
   const pages = docs.map((d, i) => ({
     ...d.pages[0],

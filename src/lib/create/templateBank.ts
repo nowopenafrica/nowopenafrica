@@ -70,6 +70,8 @@ export interface BankDesign {
   height: number;
   /** Two-sided or multi-panel pieces: the other boards of the same piece, in order. */
   sides?: string[];
+  /** Page names when they are not Front and Back (a tri-fold's Outside and Inside). */
+  pageNames?: string[];
 }
 
 export const bankPreview = (id: string) => templateBankUrl(`preview/${id}.webp`);

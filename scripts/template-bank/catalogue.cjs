@@ -19,17 +19,56 @@ const OUT = path.join(REPO, 'src/lib/create/templateBankData.ts');
 
 /* The canvas's piece names, as Creative Atlas types (src/lib/atlas/data). */
 const ATLAS = {
-  'IG post': 'instagram-post',
-  'YT thumbnail': 'youtube-thumbnail',
-  'Billboard': 'static-billboard',
-  'Lamppost': 'lamppost-banner',
-  'Card': 'business-card',
-  'Menu': 'restaurant-menu',
-  'Takeaway box': 'takeaway-packaging',
-  'Meal box': 'takeaway-packaging',
-  'Gift box': 'gift-box',
-  'Mailer box': 'mailer-box',
-  'Cake box': 'food-box',
+  // Batch 01-04 core set
+  'IG post': 'instagram-post', 'YT thumbnail': 'youtube-thumbnail', 'Billboard': 'static-billboard',
+  'Lamppost': 'lamppost-banner', 'Card': 'business-card', 'Menu': 'restaurant-menu',
+  'Takeaway box': 'takeaway-packaging', 'Meal box': 'takeaway-packaging', 'Gift box': 'gift-box',
+  'Mailer box': 'mailer-box', 'Cake box': 'food-box',
+  // Digital
+  'IG carousel': 'instagram-carousel', 'Social carousel': 'instagram-carousel', 'IG story': 'instagram-story',
+  'LinkedIn post': 'linkedin-post', 'YouTube thumbnail': 'youtube-thumbnail',
+  'YouTube channel art': 'youtube-channel-art', 'Channel art': 'youtube-channel-art', 'End screen': 'youtube-end-screen',
+  'Display ad': 'display-ad-set', 'Display set': 'display-ad-set', 'Social single + story': 'social-ad-creative',
+  'Email header': 'email-header', 'Email signature': 'email-signature', 'Newsletter': 'newsletter-template',
+  'Website hero': 'website-hero-banner', 'Web hero': 'website-hero-banner',
+  // Print and stationery
+  'Flyer A5': 'promotional-flyer', 'Poster A3': 'promotional-poster', 'Trifold A4': 'tri-fold-brochure',
+  'Letterhead A4': 'letterhead', 'Compliment slip': 'compliment-slip', 'Envelope DL': 'envelope',
+  'Invoice A4': 'invoice-template', 'Staff ID badge': 'id-card', 'Programme': 'event-programme',
+  'Magazine cover': 'magazine-layout', 'Book wrap': 'book-cover', 'Book spread': 'book-interior',
+  'Report': 'annual-report', 'Deck slide': 'pitch-deck', 'Title slide': 'presentation-template',
+  'Art print': 'art-print-poster', 'Sticker sheet': 'die-cut-sticker',
+  // Brand and packaging
+  'Brand identity sheet': 'brand-identity-system', 'Wrap pattern': 'brand-pattern',
+  'Pouch front': 'snack-packaging', 'Wrap label': 'product-label', 'Seal sticker': 'packaging-sticker',
+  'Cup wrap': 'takeaway-packaging', 'Carrier bag': 'shopping-bag',
+  // Signs and spaces
+  'Fascia': 'shopfront-sign', 'Blade sign': 'shopfront-sign', 'A-board': 'shopfront-sign',
+  'Window vinyl': 'window-graphics', 'Wayfinding': 'wayfinding-signage', 'Mural': 'mural-design',
+  'Roll-up 850\u00d72000': 'roll-up-banner', 'Bus shelter 6-sheet': 'bus-shelter-panel',
+  // Motion and video (each board is the key frame of the piece)
+  'Logo sting': 'logo-reveal', 'Kinetic type': 'animated-social-post', 'Countdown': 'animated-social-post',
+  'Animated story': 'animated-story', 'Animated banner': 'display-ad-animation', 'Lower third': 'lower-thirds',
+  'TVC storyboard': 'storyboard', 'AV script': 'corporate-document-templates', 'Call sheet': 'corporate-document-templates',
+  'Teaser sequence': 'film-trailer', 'Countdown teaser': 'film-trailer', 'Slate & titles': 'film-title-sequence',
+  'Opening title': 'film-title-sequence', 'Production slate': 'film-title-sequence', 'Chapter title': 'film-title-sequence',
+  'Episode title': 'programme-opener',
+  // Photo and art
+  'Photo collage': 'photo-based-artwork', 'Photo frame': 'photo-based-artwork', 'Before / after': 'photo-based-artwork',
+  'Mood board': 'concept-art',
+  // Interfaces
+  'App screen': 'mobile-app-ui', 'Sign-in': 'mobile-app-ui', 'Dashboard': 'dashboard-design',
+  'Checkout / booking': 'ecommerce-ui', 'System states': 'design-system', 'UI kit': 'design-system',
+  // Merchandise
+  'T-shirt': 'branded-tshirt', 'Cap': 'cap-graphics', 'Tote': 'tote-bag', 'Mug wrap': 'branded-gifts', 'Apron': 'uniform-design',
+  // Campaigns
+  'Key visual': 'campaign-key-visual', 'Adaptation sheet': 'campaign-adaptations', 'Creative brief': 'campaign-brand-system',
+  // 3D
+  'Render hero': '3d-product-render', 'Multi-angle sheet': '3d-product-render', 'Exploded view': '3d-product-render',
+  'Material board': 'product-mockup', 'Isometric scene': '3d-environment', '3D type poster': '3d-typography',
+  // Audio
+  'Cover art': 'podcast-cover-art', 'Episode card': 'podcast-episode-graphics', 'Guest announcement': 'podcast-episode-graphics',
+  'Audiogram': 'podcast-video-graphics', 'Show banner': 'podcast-youtube-graphics', 'Playlist sleeve': 'album-cover',
 };
 
 const args = process.argv.slice(2);
@@ -47,17 +86,33 @@ for (let i = 0; i < args.length; i += 2) {
     if (!board) throw new Error(`${r.file} is not on the canvas`);
     if (r.score < MIN_SCORE || r.problems.length) { refused.push(`${r.id} (${r.score})`); continue; }
     /* "Card · B · Black & brass luxury · front" / "IG post · E · Weekly deal (Mama Pot)" */
-    const sided = board.title.match(/^(.*?)\s+[\u2014\u00b7]\s+(front|back)$/);
-    const side = sided ? sided[2] : null;
-    const parts = (sided ? sided[1] : board.title).split(' \u00b7 ');
-    const [type, direction] = parts;
-
-    const rest = parts.slice(2).join(' · ');
+    /*
+     * Two-sided pieces: "Card · B · Black & brass luxury — front", and the
+     * tri-folds, "Trifold A4 · C · inside · Events & private hire (Ember & Yam)".
+     * The outside of a fold is its front.
+     */
+    let base = board.title;
+    let side = null;
+    const sided = base.match(/^(.*?)\s+[\u2014\u00b7]\s+(front|back)$/);
+    if (sided) { base = sided[1]; side = sided[2]; }
+    const folded = base.match(/\s\u00b7\s(inside|outside)(?=\s\u00b7\s|\s*\(|$)/);
+    if (folded) { base = base.replace(folded[0], ''); side = folded[1] === 'outside' ? 'front' : 'back'; }
+    const pageNames = folded ? ['Outside', 'Inside'] : undefined;
+    const parts = base.split(' \u00b7 ');
+    let [type, direction] = parts;
+    /* "Trifold A4 (Harbour & Hale)": no direction, no design name. */
+    const bare = parts.length === 1 && type.match(/^(.*?)\s*(\(.+\))$/);
+    if (bare) { type = bare[1]; direction = ''; parts.push(''); }
+    let rest = parts.slice(2).join(' · ');
+    /* Later batches: "Countdown · A (Ember & Yam)" names no design; the piece is its name. */
+    const short = parts.length === 2 && direction.match(/^([A-H])\s*(\(.+\))$/);
+    if (short) { direction = short[1]; rest = `${type} ${short[2]}`; }
+    if (bare) rest = `${type} ${bare[2]}`;
     const m = rest.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
     const atlasType = ATLAS[type];
     if (!atlasType) throw new Error(`No Atlas type for "${type}" (${r.file})`);
     designs.push({
-      id: r.id, side, title: board.title,
+      id: r.id, side, title: board.title, key: base, pageNames,
       name: (m ? m[1] : rest).trim(), brand: m ? m[2].trim() : null,
       direction, batch: pageTitle[board.page || first].replace(/^Batch\s+/, ''), atlasType,
       width: r.w, height: r.h,
@@ -70,13 +125,13 @@ const byKey = new Map();
 const out = [];
 for (const d of designs) {
   if (!d.side) { out.push(d); continue; }
-  const key = d.title.replace(/\s+[\u2014\u00b7]\s+(front|back)$/, '');
+  const key = d.key;
   if (!byKey.has(key)) byKey.set(key, {});
   byKey.get(key)[d.side] = d;
 }
 for (const [key, { front, back }] of byKey) {
   if (!front) { refused.push(`${key}: no front`); continue; }
-  out.push({ ...front, title: key, ...(back ? { sides: [back.id] } : {}) });
+  out.push({ ...front, title: key, ...(back ? { sides: [back.id], ...(front.pageNames ? { pageNames: front.pageNames } : {}) } : {}) });
 }
 
 /* Some card titles name no brand ("Card · A · Bold warm"); the card shows none rather than a guess. */
@@ -85,7 +140,7 @@ const rows = out
   .map((d) => {
     const row = {
       id: d.id, title: d.title, name: d.name, brand: d.brand ?? '', direction: d.direction, batch: d.batch,
-      atlasType: d.atlasType, width: d.width, height: d.height, ...(d.sides ? { sides: d.sides } : {}),
+      atlasType: d.atlasType, width: d.width, height: d.height, ...(d.sides ? { sides: d.sides } : {}), ...(d.pageNames ? { pageNames: d.pageNames } : {}),
     };
     return `  ${JSON.stringify(row)},`;
   });

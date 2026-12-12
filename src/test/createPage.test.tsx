@@ -106,10 +106,16 @@ describe('the Create page, top to bottom', () => {
      * four directions or more, so Browse by category now renders after them
      * (CategoryBrowse.test.tsx covers it with and without directions).
      */
+    /*
+     * 2026-12-12: the ready-made designs (Template Bank) come first, then the
+     * Premium library holding the earlier designs, then start from scratch.
+     * A request adds the bank's answer above the library and opens the need
+     * view inside the Premium library.
+     */
     const { container } = at('/media');
-    expect(sections(container)).toEqual(['request', 'studios', 'products', 'popular', 'collections', 'browse', 'footer']);
+    expect(sections(container)).toEqual(['request', 'popular', 'template-bank', 'premium', 'products', 'collections', 'browse', 'studios', 'footer']);
     fireEvent.click(tiles()[0]);
-    expect(sections(container)).toEqual(['request', 'studios', 'products', 'popular', 'need', 'collections', 'browse', 'footer']);
+    expect(sections(container)).toEqual(['request', 'popular', 'bank-results', 'template-bank', 'premium', 'need', 'products', 'collections', 'browse', 'studios', 'footer']);
   });
 
   it('carries none of the sections that moved to /media/services', () => {
@@ -373,26 +379,27 @@ const needView = (root: HTMLElement) => root.querySelector('[data-create-section
 const tile = (slug: string) => tiles().find((t) => t.getAttribute('data-need') === slug)!;
 
 describe('opening a need', () => {
-  it('scrolls the need view itself into view, title and chips first (I1)', async () => {
+  it('scrolls the ready-made answer into view, heading first (I1)', async () => {
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
     try {
       const { container } = at('/media');
       fireEvent.click(tiles()[0]);
-      await waitFor(() => expect(spy.mock.contexts).toContain(needView(container)));
+      await waitFor(() => expect(spy.mock.contexts).toContain(container.querySelector('#bank-results')));
+      // The need view opens in the Premium library below, without pulling the page there.
       expect(needView(container)?.id).toBe('create-need');
-      // Not the gallery further down, which left the title and chips above the fold.
+      expect(spy.mock.contexts).not.toContain(needView(container));
       expect(spy.mock.contexts).not.toContain(container.querySelector('#create-designs'));
     } finally {
       spy.mockRestore();
     }
   });
 
-  it('moves focus to the need heading, and closing hands it back to the tile (M5)', async () => {
+  it('moves focus to the answer\'s heading, and closing the need hands it back to the tile (M5)', async () => {
     const { container } = at('/media');
     const opener = tile(SHOWN[0].slug);
     opener.focus();
     fireEvent.click(opener);
-    await waitFor(() => expect(document.activeElement?.id).toBe('need-view-title'));
+    await waitFor(() => expect(document.activeElement?.id).toBe('bank-results-title'));
     fireEvent.click(within(needView(container)!).getByRole('button', { name: 'Close' }));
     expect(needView(container)).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(tile(SHOWN[0].slug)));

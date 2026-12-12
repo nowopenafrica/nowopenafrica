@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { typeBySlug } from '../atlas/atlas';
 import { readDocument } from '../studio/designDocument';
 import { assetUrl } from '../studio/designAssets';
-import { groupByType, interleaved } from './templateBankGroups';
+import { FAMILY_ORDER, groupByFamily, groupByType, interleaved, placeOf } from './templateBankGroups';
+import { brandIndustry, searchBank } from './templateBankSearch';
+import { premiumPrice } from './premiumLibrary';
+import { parseTierRows } from './tiers';
 import { templateBankUrl } from './templateBank';
 import { BANK_DESIGNS } from './templateBankData';
 import { openBankDesign } from './templateBankOpen';
@@ -28,7 +31,10 @@ describe('Template Bank catalogue', () => {
     expect(new Set(groups.map((g) => g.slug)).size).toBe(groups.length);
     const mixed = interleaved(BANK_DESIGNS);
     expect(new Set(mixed.map((d) => d.id))).toEqual(new Set(BANK_DESIGNS.map((d) => d.id)));
-    expect(new Set(mixed.slice(0, groups.length).map((d) => d.atlasType)).size).toBe(groups.length);
+    /* The first row shows the range: one design from each family in turn. */
+    const fams = groupByFamily(BANK_DESIGNS);
+    expect(new Set(mixed.slice(0, fams.length).map((d) => placeOf(d.atlasType).familyId)).size).toBe(fams.length);
+    expect(mixed[0].atlasType).toBe('instagram-post');
   });
 });
 
@@ -80,5 +86,66 @@ describe('opening a bank design', () => {
   it('says so plainly when a file cannot be loaded', async () => {
     const out = await openBankDesign(BANK_DESIGNS[0].id, async () => { throw new Error('offline'); });
     expect(out).toEqual({ ok: false, reason: 'Could not load that design. Check your connection and try again.' });
+  });
+});
+
+describe('searching the bank', () => {
+  const first = (q: string) => searchBank(q).designs[0]?.atlasType;
+
+  it('answers real requests with the right kind of design first', () => {
+    expect(first('menu for my restaurant')).toBe('restaurant-menu');
+    expect(first('business card')).toBe('business-card');
+    expect(first('flyer for a sale')).toBe('promotional-flyer');
+    expect(first('sign for the front of my shop')).toBe('shopfront-sign');
+    expect(first('podcast cover')).toBe('podcast-cover-art');
+    expect(first('billboard')).toBe('static-billboard');
+  });
+
+  it('matches whole words only: "sign" is not "signature"', () => {
+    const r = searchBank('sign for the front of my shop');
+    expect(r.types).not.toContain('email-signature');
+  });
+
+  it('puts the demo brand in the line of business asked about first', () => {
+    const r = searchBank('real estate listing post');
+    expect(r.industry).toBe('real-estate');
+    expect(brandIndustry(r.designs[0].brand)).toBe('real-estate');
+  });
+
+  it('finds nothing for nothing, and never returns a design twice', () => {
+    expect(searchBank(' ').designs).toEqual([]);
+    const ids = searchBank('instagram post').designs.map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('the library by family', () => {
+  it('shows families in the order small businesses ask for them, every design once', () => {
+    const fams = groupByFamily(BANK_DESIGNS);
+    const order = fams.map((f) => FAMILY_ORDER.indexOf(f.id));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(fams.reduce((n, f) => n + f.designs.length, 0)).toBe(BANK_DESIGNS.length);
+    expect(fams[0].id).toBe('digital');
+  });
+});
+
+describe('the Premium library price', () => {
+  const table = (cost: number, tier: 'free' | 'premium' = 'premium') => ({
+    byItem: parseTierRows([{ slug: 'create.template.premium-library', credit_cost: cost, enabled: false, metadata: { tier, engine_item: 'premium-library' } }]),
+    minorPerNoc: 5000,
+    currency: 'NGN',
+  });
+
+  it('reads the price from the database row, never a typed number', () => {
+    const p = premiumPrice(table(25));
+    expect(p.short).toBe('25 NOC');
+    expect(p.long).toMatch(/^25 NOC \(.*1,250/);
+    expect(p.onSale).toBe(false);
+  });
+
+  it('shows no price when the row cannot be read', () => {
+    expect(premiumPrice(null)).toEqual({ short: null, long: null, onSale: false });
+    expect(premiumPrice({ byItem: new Map(), minorPerNoc: 5000, currency: 'NGN' }).short).toBeNull();
   });
 });
