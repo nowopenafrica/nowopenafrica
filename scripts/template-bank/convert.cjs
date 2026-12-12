@@ -251,6 +251,8 @@ function analyse({ hide, skipTexts = [], skipShapes = [] }) {
       if (!['left', 'start', 'center', 'right', 'end'].includes(cs.textAlign)) { keep(`aligned ${cs.textAlign}`); continue; }
       const colour = solid(cs.color);
       if (!colour) continue;
+      /* Words the board hides (a motion board's later frames) are not part of the still. */
+      if (opacityOf(owner) < 0.01) continue;
       textIndex++;
       if (skipTexts.includes(textIndex)) { keep('did not match when re-drawn'); continue; }
       const size = parseFloat(cs.fontSize);
@@ -436,7 +438,12 @@ const TYPES = { '.html': 'text/html', '.woff2': 'font/woff2', '.webp': 'image/we
 (async () => {
   for (const d of ['preview', 'art', 'doc']) fs.mkdirSync(path.join(outDir, d), { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  const ctx = await browser.newContext({ javaScriptEnabled: false, deviceScaleFactor: 2, viewport: { width: 2000, height: 2000 } });
+  /*
+   * STILL=1: render motion boards as their designer's still, the
+   * prefers-reduced-motion frame every looping board in the handoff carries.
+   * Off by default so boards already published keep the frame they passed with.
+   */
+  const ctx = await browser.newContext({ javaScriptEnabled: false, deviceScaleFactor: 2, viewport: { width: 2000, height: 2000 }, ...(process.env.STILL === '1' ? { reducedMotion: 'reduce' } : {}) });
   /* One made-up origin serves the board, the re-draw, the app's fonts and the bank files. */
   let pageBody = '';
   await ctx.route('http://bank.local/**', async (route) => {
