@@ -1,6 +1,6 @@
 // Shared pieces for video templates: the clip fields every one of them has,
 // the four sizes, and text helpers used across layouts.
-import { type TemplateField, type SizeVariant, SIZE, font, footage, roundRect, wrap } from '../engine.ts';
+import { type TemplateField, type SizeVariant, SIZE, fitSize, font, footage, roundRect, sizeOf, text, wrap } from '../engine.ts';
 
 /** The clip, where to start it, and whether to keep its sound. */
 export const clipFields = (label = 'Your video clip'): TemplateField[] => [
@@ -142,3 +142,53 @@ export function clipTile(ctx: CanvasRenderingContext2D, clip: CanvasImageSource 
 
 /** Scale a box about its centre. */
 export const scaleBox = (b: Box, s: number): Box => ({ x: b.x + (b.w * (1 - s)) / 2, y: b.y + (b.h * (1 - s)) / 2, w: b.w * s, h: b.h * s });
+
+/**
+ * The customer's logo if they added one, otherwise their name set in bold.
+ * (x, y) is the anchor at the vertical centre; align says which edge x is.
+ */
+export function brandMark(
+  ctx: CanvasRenderingContext2D,
+  logo: CanvasImageSource | null | undefined,
+  name: string,
+  x: number,
+  y: number,
+  maxW: number,
+  maxH: number,
+  color: string,
+  align: 'left' | 'center' | 'right' = 'left',
+  alpha = 1,
+) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  if (logo) {
+    const [iw, ih] = sizeOf(logo);
+    const s = Math.min(maxW / iw, maxH / ih);
+    const w = iw * s;
+    const h = ih * s;
+    ctx.drawImage(logo, align === 'left' ? x : align === 'center' ? x - w / 2 : x - w, y - h / 2, w, h);
+  } else if (name) {
+    text(ctx, name, x, y, { size: fitSize(ctx, name, maxW, maxH * 0.8, 900), weight: 900, color, align });
+  }
+  ctx.restore();
+}
+
+/**
+ * Count a figure up to its value: "3,500" → "1,750" at p = 0.5. Prefixes and
+ * suffixes ("KSh 2.5M", "98%") are kept; text without a number is returned as is.
+ */
+export function countUp(value: string, p: number) {
+  const m = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(value.trim());
+  if (!m) return value;
+  const [, pre, num, post] = m;
+  const target = Number(num.replace(/,/g, ''));
+  const decimals = num.includes('.') ? num.split('.')[1].length : 0;
+  const now = target * Math.max(0, Math.min(1, p));
+  let out = now.toFixed(decimals);
+  if (num.includes(',')) out = Number(out).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return pre + out + post;
+}
+
+/** Lines of a longtext field, trimmed and without blanks. */
+export const lines = (s: string | undefined, max = 99) => (s ?? '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, max);

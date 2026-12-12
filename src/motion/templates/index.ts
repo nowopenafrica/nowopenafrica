@@ -28,6 +28,11 @@ import { splitScreen } from './splitScreen.ts';
 import { beforeAfter } from './beforeAfter.ts';
 import { pipVideo } from './pipVideo.ts';
 import { clipMontage } from './clipMontage.ts';
+import { companyProfile } from './companyProfile.ts';
+import { serviceShowcase } from './serviceShowcase.ts';
+import { impactStats } from './impactStats.ts';
+import { productCommercial } from './productCommercial.ts';
+import { hiringVideo } from './hiringVideo.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -58,6 +63,12 @@ export const TEMPLATES: MotionTemplate[] = [
   beforeAfter,
   pipVideo,
   clipMontage,
+  // Landscape business and brand videos.
+  companyProfile,
+  serviceShowcase,
+  impactStats,
+  productCommercial,
+  hiringVideo,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

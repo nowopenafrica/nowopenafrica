@@ -50,6 +50,24 @@ Five more video templates take two to four clips at once:
   - The montage uses it so each clip starts from its own beginning when its turn comes. A clip whose turn hasn't come waits paused on its first frame.
 - **Scrubbing:** while a clip is seeking it keeps showing its last frame, so scrubbing a multi-clip template doesn't flash the placeholder.
 
+### Landscape business and brand videos
+
+Five 16:9 templates (1920×1080, social landscape spec) for company and brand promotion on LinkedIn, Facebook, YouTube and in presentations. Each is built for an existing catalogue deliverable; no categories were added.
+
+| Template | Clips | Main deliverable | Lengths | What it does |
+|---|---|---|---|---|
+| Company Profile (`company-profile-video`) | 3 | Company Profile Video | 30 / 45 / 60 s | Three chapters, one per clip: opening title, "who we are", "what we do" (up to 4 items), then a logo end card. Chapters change with an accent-bar wipe. |
+| Service Showcase (`service-showcase-video`) | 1 | Service Introduction | 20 / 30 / 45 s | Up to five services listed beside the clip. Each opens in turn with its one-line description, then a call to action. |
+| Impact in Numbers (`impact-stats-video`) | 1 | Company Statistics Animation | 15 / 20 / 30 s | Up to four of the customer's figures count up over the clip, then a closing line and logo. |
+| Product Commercial (`product-commercial-video`) | 1 | Product Launch Video | 15 / 20 / 30 s | Widescreen bars, a serif product title, three features in turn, then a pack shot (product photo or framed clip), price and where to buy. |
+| We're Hiring (`hiring-video`) | 1 | Recruitment Campaign Animation | 15 / 20 / 30 s | Role, location and job type, up to three reasons to join, then how to apply and the closing date. |
+
+![Landscape business templates](business-templates-sheet.jpg)
+
+- **Figures are typed, not calculated.** `countUp()` animates whatever the customer enters ("3,500+", "KSh 2.5M", "98%"), keeping its prefix, suffix and separators. Text with no number is shown as typed.
+- **Logo or name.** `brandMark()` draws the uploaded logo, or the company name in bold when there is none.
+- Company Profile uses `clipTime`, so each chapter's clip starts from its own start point when its chapter begins.
+
 How the layouts differ by size:
 - **Vertical** keeps text and buttons out of the bottom ~420 px and the right ~120 px, where Reels and TikTok draw their own controls.
 - **Landscape** moves text beside the footage (promo panel, testimonial and app demo) instead of stacking it.

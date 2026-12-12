@@ -539,5 +539,111 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "photo.slideshows-and-montages.memories-video",
       "social.instagram.reels.reels-event-recap"
     ]
+  },
+  {
+    "id": "company-profile-video",
+    "name": "Company Profile",
+    "duration": 30,
+    "durations": [
+      30,
+      45,
+      60
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.corporate-communication.company-profile-video",
+      "corporate.corporate-communication.company-introduction",
+      "corporate.corporate-communication.corporate-overview",
+      "corporate.corporate-identity.brand-story-animation",
+      "social.linkedin.animated-business-promotion"
+    ]
+  },
+  {
+    "id": "service-showcase-video",
+    "name": "Service Showcase",
+    "duration": 20,
+    "durations": [
+      20,
+      30,
+      45
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.business-development-and-sales.service-introduction",
+      "corporate.business-development-and-sales.animated-service-catalogue",
+      "corporate.business-development-and-sales.business-pitch-video",
+      "social.linkedin.animated-business-promotion"
+    ]
+  },
+  {
+    "id": "impact-stats-video",
+    "name": "Impact in Numbers",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.business-development-and-sales.company-statistics-animation",
+      "corporate.corporate-communication.corporate-achievement-video",
+      "corporate.corporate-communication.corporate-milestone-announcement",
+      "social.linkedin.animated-business-promotion"
+    ]
+  },
+  {
+    "id": "product-commercial-video",
+    "name": "Product Commercial",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "product.product-advertising.product-launch-video",
+      "product.industry-specific-product-motion.consumer-goods-advertisement",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial",
+      "product.industry-specific-product-motion.beauty-product-commercial",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "social.youtube.youtube-promotional-advertisement"
+    ]
+  },
+  {
+    "id": "hiring-video",
+    "name": "We’re Hiring",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "corporate.corporate-communication.recruitment-campaign-animation",
+      "social.linkedin.animated-recruitment-post"
+    ]
   }
 ];
