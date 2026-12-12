@@ -47,9 +47,16 @@ function initials(name: string): string {
 export default function BusinessCard({
   business,
   now,
+  compact = false,
 }: {
   business: DiscoverBusiness;
   now?: Date;
+  /**
+   * The homepage size, matching the Ad Placements and Creative Services
+   * cards beside it (InfiniteSlider's grid): a short image strip, small type,
+   * tighter padding. Same facts, same actions; only the scale changes.
+   */
+  compact?: boolean;
 }) {
   const href = businessHref(business);
   const rating = business.rating ?? 0;
@@ -97,7 +104,7 @@ export default function BusinessCard({
         */}
       <Link
         to={href}
-        className="block aspect-[16/10] overflow-hidden shrink-0 bg-gray-50 dark:bg-gray-800/60"
+        className={`block ${compact ? 'h-24' : 'aspect-[16/10]'} overflow-hidden shrink-0 bg-gray-50 dark:bg-gray-800/60`}
         aria-hidden="true"
         tabIndex={-1}
       >
@@ -112,7 +119,7 @@ export default function BusinessCard({
              */
             alt={coverAltText(business.name, image)}
             className={logoOnly
-              ? 'w-full h-full object-contain p-5 motion-safe:transition motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]'
+              ? `w-full h-full object-contain ${compact ? 'p-3' : 'p-5'} motion-safe:transition motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]`
               : 'w-full h-full object-cover motion-safe:transition motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]'}
             /*
              * The card crops the same picture to a different shape again, so
@@ -135,12 +142,14 @@ export default function BusinessCard({
         )}
       </Link>
 
-      <div className="p-3 flex flex-col flex-1 min-w-0">
+      <div className={`${compact ? 'p-2.5' : 'p-3'} flex flex-col flex-1 min-w-0`}>
         <Link to={href} className="block min-w-0">
-          <p className="text-[11px] text-blue-600 dark:text-blue-400 font-medium truncate">
+          <p className={compact
+            ? 'text-[10px] text-blue-600 dark:text-blue-400 font-medium uppercase tracking-wide truncate'
+            : 'text-[11px] text-blue-600 dark:text-blue-400 font-medium truncate'}>
             {business.category || 'Business'}
           </p>
-          {alsoIn.length > 0 && (
+          {alsoIn.length > 0 && !compact && (
             <p className="text-[10px] text-gray-500 dark:text-gray-400 line-clamp-1">
               + {alsoIn.join(' · ')}
             </p>
@@ -148,24 +157,26 @@ export default function BusinessCard({
           {/* As the business writes its name, not forced to capitals: a page
               of shouted names read as a wall, and "DEE'S COLLECTION" is not
               how Dee's Collection spells itself. */}
-          <h3 className="font-bold text-gray-950 dark:text-white text-[14px] leading-snug tracking-[-0.005em] line-clamp-1 mt-0.5">
+          <h3 className={compact
+            ? 'font-semibold text-gray-900 dark:text-white text-xs leading-tight line-clamp-1 mt-0.5'
+            : 'font-bold text-gray-950 dark:text-white text-[14px] leading-snug tracking-[-0.005em] line-clamp-1 mt-0.5'}>
             {business.name}
             {verified && (
               <VerifiedBadge compact size={13} className="inline-block align-text-bottom ml-1" />
             )}
           </h3>
           {bio && (
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 line-clamp-2 mt-1" title={business.description ?? undefined}>
+            <p className={`${compact ? 'text-[10px] leading-snug' : 'text-[11px]'} text-gray-600 dark:text-gray-400 line-clamp-2 mt-1`} title={business.description ?? undefined}>
               {bio}
             </p>
           )}
         </Link>
 
-        <div className="mt-2">
+        <div className={compact ? 'mt-1.5' : 'mt-2'}>
           <OpenStateBadge business={business} now={now} compact />
         </div>
 
-        <div className="mt-2 space-y-1 text-[11px] text-gray-600 dark:text-gray-400 min-w-0">
+        <div className={`${compact ? 'mt-1.5 space-y-0.5 text-[10px]' : 'mt-2 space-y-1 text-[11px]'} text-gray-600 dark:text-gray-400 min-w-0`}>
           {business.location && (
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin size={12} className="shrink-0 text-gray-500 dark:text-gray-400" />
@@ -178,7 +189,7 @@ export default function BusinessCard({
               <span className="truncate">{business.phone}</span>
             </div>
           )}
-          {site && (
+          {site && !compact && (
             <div className="flex items-center gap-1.5 min-w-0">
               <Globe size={12} className="shrink-0 text-gray-500 dark:text-gray-400" />
               <span className="truncate">{site}</span>
@@ -188,7 +199,7 @@ export default function BusinessCard({
 
         {/* Rating and the two actions share one row, so the buttons cost the
             card a single line rather than a block of its height. */}
-        <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-700/60 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <div className={`${compact ? 'mt-auto pt-2' : 'mt-3 pt-2'} border-t border-gray-100 dark:border-gray-700/60 flex flex-wrap items-center gap-x-2 gap-y-1.5`}>
           {/* A business with no reviews has no rating — it does not have a
               rating of nought. Printing "0.0" next to a filled star tells a
               visitor this place was rated and rated badly, which is a worse

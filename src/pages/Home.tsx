@@ -28,7 +28,8 @@ const formatCount = (n: number) => n.toLocaleString('en-US');
  * one. The founder's call (2026-12-12): eight rows before "Show more".
  */
 const HOME_GRID_ROWS = 8;
-const gridColumns = (w: number) => (w >= 1536 ? 6 : w >= 1280 ? 5 : w >= 1024 ? 4 : w >= 640 ? 3 : 2);
+const gridColumns = (w: number) =>
+  (w >= 1800 ? 8 : w >= 1536 ? 7 : w >= 1280 ? 6 : w >= 1024 ? 5 : w >= 768 ? 4 : w >= 640 ? 3 : 2);
 
 function useGridPageSize(rows: number) {
   const [size, setSize] = useState(() =>
@@ -242,7 +243,9 @@ function HomeContent() {
           .eq('profile_state', 'published')
           .or('logo_url.not.is.null,image_url.not.is.null')
           .order('listing_score', { ascending: false })
-          .limit(30),
+          // 60, not 30: eight full rows at the widest grid is 64 cards, and
+          // the merged list was ~60, so the last row came up short.
+          .limit(60),
         supabase.from('media_services').select('*').order('created_at', { ascending: false }).limit(30),
       ]);
 

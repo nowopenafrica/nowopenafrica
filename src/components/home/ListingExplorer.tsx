@@ -205,8 +205,15 @@ export default function ListingExplorer({
 
   const [limit, setLimit] = useState(pageSize ?? Infinity);
 
-  // Same dense grid everywhere; the homepage shows a set number of full rows.
-  const gridClass = 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7';
+  /*
+   * The homepage (a paged grid) uses the same columns as the Ad Placements
+   * and Creative Services tabs (InfiniteSlider's grid) and compact cards, so
+   * all three tabs look like one set. Home's gridColumns() mirrors these
+   * breakpoints so its pages are whole rows. Other pages keep the larger card.
+   */
+  const gridClass = pageSize
+    ? 'grid gap-2 sm:gap-3 lg:gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8'
+    : 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7';
 
   // One shape for all three, so filtering and sorting are written once instead
   // of three times with three sets of field names.
@@ -551,7 +558,7 @@ export default function ListingExplorer({
               <div className={gridClass}>
                 {shown.map((r) => (
                   r.source
-                    ? <BusinessCard key={r.id} business={r.source} now={now} />
+                    ? <BusinessCard key={r.id} business={r.source} now={now} compact={Boolean(pageSize)} />
                     : null
                 ))}
               </div>
