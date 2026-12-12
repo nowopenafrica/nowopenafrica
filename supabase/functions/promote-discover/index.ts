@@ -15,7 +15,8 @@
  * is on the shared cloud addresses). Its public service is for human-operated
  * tools, so this function does not use it or any mirror to get round the ban.
  * Set the secret OVERPASS_URL to our own Overpass instance or a commercial
- * Overpass service we have an account with; until then each run returns
+ * Overpass service we have an account with (its key, if any, in OVERPASS_KEY,
+ * e.g. OVERPASS_URL=https://api.overspan.dev/api/interpreter); until then each run returns
  * "awaiting_endpoint" and records nothing.
  *
  * Nothing here is made public or offered for sale: promote_record_discovered
@@ -32,6 +33,8 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const AUTOMATION_SECRET = Deno.env.get("AUTOMATION_SECRET") ?? "";
 
 const OVERPASS = Deno.env.get("OVERPASS_URL") ?? "";
+/** Optional API key, sent as a Bearer header (e.g. Overspan) so it never sits in a URL or a log. */
+const OVERPASS_KEY = Deno.env.get("OVERPASS_KEY") ?? "";
 const ATTEMPTS = 2; // 2 areas x 2 x 25 s + pause stays under the edge time limit
 const RETRY_PAUSE_MS = 15_000;
 const UA = "NowOpenPromoteDiscover/1.0 (+https://www.nowopenafrica.com)";
@@ -129,7 +132,10 @@ async function fetchFrom(bbox: string): Promise<OsmElement[]> {
   try {
     const res = await fetch(OVERPASS, {
       method: "POST",
-      headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "User-Agent": UA, Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded",
+        ...(OVERPASS_KEY ? { Authorization: `Bearer ${OVERPASS_KEY}` } : {}),
+      },
       body: new URLSearchParams({ data: query }),
       signal: ctl.signal,
     });
