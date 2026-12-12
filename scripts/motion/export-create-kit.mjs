@@ -42,6 +42,7 @@ const deliverable = new Map(cat.deliverables.map((d) => [d.id, d]));
 const dl = (id) => { const d = deliverable.get(id); return { id, name: d?.name ?? id, path: d?.path ?? null }; };
 const GROUPS = [
   ['Animated (no footage)', (t) => !t.fields.some((f) => f.type === 'video')],
+  ['Industry advertising', (t) => /^(lifestyle|property|education\.education|faith\.other-religious-and-community-institutions\.fundraising|product\.industry-specific)/.test(t.deliverableId)],
   ['Business & brand', (t) => /^(corporate|product\.product-advertising|social\.youtube\.animated-end-screen|social\.linkedin\.animated-professional)/.test(t.deliverableId)],
   ['Multi-clip layouts', (t) => t.fields.filter((f) => f.type === 'video').length > 1],
   ['Social video', () => true],

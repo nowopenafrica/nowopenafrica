@@ -76,6 +76,27 @@ Ten templates for company and brand promotion on LinkedIn, Facebook, YouTube and
 - Company Profile and How It Works use `clipTime`, so each section's clip starts from its own start point when its turn comes.
 - The YouTube end screen only draws guide frames: YouTube sets the size of its own end-screen elements, so creators line them up in YouTube Studio. The spec note keeps end screens to the last 5–20 s; the template's lengths stay inside that.
 
+### Industry advertising
+
+Eight video ads, each for an existing catalogue deliverable in its industry, each with its own signature element so they don't look alike. Shared pieces live in `src/motion/templates/adKit.ts`: the text-safe area per size (vertical keeps clear of the top ~250 px, bottom ~420 px and right ~120 px), a call-to-action pill, a price tag, drawn line icons and an end card.
+
+| Template | Industry | Clips | Sizes | Signature |
+|---|---|---|---|---|
+| Restaurant & Food Delivery Ad (`restaurant-ad-video`) | Food & hospitality | 1 | 9:16, 4:5, 16:9 | Each dish with its price on a tag; hours and delivery with icons; end card rises from below. |
+| Property Showcase (`property-showcase-video`) | Real estate | 1 | 9:16, 4:5, 16:9 | Price tag, location pin, bedrooms / bathrooms / size strip, ticked features, agent card with photo. |
+| Salon & Beauty Services Ad (`salon-beauty-ad`) | Beauty | 1 | 9:16, 4:5, 1:1 | Serif price list card with dotted leaders writing in, offer ribbon, booking card. |
+| Car Dealer Ad (`car-dealer-ad`) | Automotive | 1 | 16:9, 9:16 | Speed lines carry in make and model; dashboard spec strip (year, mileage, gearbox, fuel); price and the dealer's own payment offer. |
+| Hotel & Travel Ad (`hotel-travel-ad`) | Travel & tourism | 3 | 16:9, 9:16 | Clips dissolve behind a postcard title; passport stamp with the rate; amenity icons picked from the words typed. |
+| School Admissions Ad (`school-admissions-ad`) | Education | 1 | 16:9, 1:1 | "Admissions open" ribbon, reasons on a ruled notebook card, open day calendar tile. |
+| Fundraising Campaign (`fundraising-campaign-ad`) | NGOs, churches, community | 1 | 4:5, 9:16, 16:9 | Progress bar filling to the amount raised against the goal, both typed by the organisation; how to give (e.g. M-Pesa paybill). |
+| Fashion Drop (`fashion-drop-ad`) | Fashion | 3 | 9:16, 4:5 | Hard cuts with a punch-in and flash, huge outlined word sliding behind the collection, price and size tags. |
+
+![Industry advertising templates](industry-templates-sheet.jpg)
+
+- **No made-up claims.** Prices, payment offers, rates, amounts raised and goals are shown exactly as typed. The progress bar is raised ÷ goal from the two typed numbers; nothing is estimated.
+- **Sizes follow the deliverables.** Each template's first size is one of its deliverable's specs; extra sizes use the platform specs already in the catalogue.
+- In the NowOpen Create kit these appear under the group **Industry advertising**.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.

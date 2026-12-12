@@ -757,5 +757,180 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "social.youtube.animated-end-screen",
       "corporate.corporate-identity.corporate-closing-sequence"
     ]
+  },
+  {
+    "id": "restaurant-ad-video",
+    "name": "Restaurant & Food Delivery Ad",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.restaurant-promotional-video",
+      "lifestyle.food-and-hospitality.food-delivery-advertisement",
+      "lifestyle.food-and-hospitality.hospitality-campaign"
+    ]
+  },
+  {
+    "id": "property-showcase-video",
+    "name": "Property Showcase",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "property.property-marketing.property-feature-showcase",
+      "property.property-marketing.property-promotional-video",
+      "property.property-marketing.property-launch-announcement",
+      "property.property-marketing.estate-promotional-animation"
+    ]
+  },
+  {
+    "id": "salon-beauty-ad",
+    "name": "Salon & Beauty Services Ad",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.beauty.salon-promotional-video",
+      "lifestyle.beauty.beauty-service-advertisement"
+    ]
+  },
+  {
+    "id": "car-dealer-ad",
+    "name": "Car Dealer Ad",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "product.industry-specific-product-motion.automobile-product-advertisement",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "hotel-travel-ad",
+    "name": "Hotel & Travel Ad",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.travel-and-tourism.hotel-showcase",
+      "lifestyle.food-and-hospitality.hotel-promotional-video",
+      "lifestyle.travel-and-tourism.destination-promotional-video",
+      "lifestyle.travel-and-tourism.travel-agency-promotion",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "school-admissions-ad",
+    "name": "School Admissions Ad",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "education.education.school-promotional-video",
+      "education.education.university-promotional-video",
+      "education.education.online-course-promotion"
+    ]
+  },
+  {
+    "id": "fundraising-campaign-ad",
+    "name": "Fundraising Campaign",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "faith.other-religious-and-community-institutions.fundraising-campaign",
+      "faith.other-religious-and-community-institutions.ngo-campaign-video",
+      "faith.other-religious-and-community-institutions.charity-campaign-animation",
+      "faith.other-religious-and-community-institutions.social-impact-campaign"
+    ]
+  },
+  {
+    "id": "fashion-drop-ad",
+    "name": "Fashion Drop",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.fashion.clothing-launch-announcement",
+      "lifestyle.fashion.fashion-campaign-video",
+      "lifestyle.fashion.fashion-product-showcase",
+      "product.industry-specific-product-motion.fashion-product-commercial"
+    ]
   }
 ];
