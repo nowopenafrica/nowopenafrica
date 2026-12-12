@@ -1,9 +1,12 @@
 import {
-  BadgePercent, CalendarHeart, CreditCard, FileImage, Package, Presentation,
-  Share2, Signpost, UtensilsCrossed, type LucideIcon,
+  BadgePercent, CalendarHeart, Clapperboard, CreditCard, FileImage, MonitorSmartphone, Package, Presentation,
+  Share2, Shirt, Signpost, UtensilsCrossed, type LucideIcon,
 } from 'lucide-react';
 
 import type { Need, NeedSlug } from '../../lib/create/needs';
+import type { BankTile } from '../../lib/create/templateBankTiles';
+
+const BANK_ICON: Record<string, LucideIcon> = { web: MonitorSmartphone, motion: Clapperboard, merch: Shirt };
 
 /** One quiet mark per need, so a row of nine reads at a glance. */
 const ICON: Record<NeedSlug, LucideIcon> = {
@@ -34,22 +37,28 @@ const ICON: Record<NeedSlug, LucideIcon> = {
  * than a broken one.
  */
 export default function NeedTiles({
-  needs, active, onPick,
-}: { needs: Need[]; active: NeedSlug | ''; onPick: (need: NeedSlug) => void }) {
-  if (needs.length === 0) return null;
+  needs, active, onPick, extra = [], activeExtra = '', onExtra,
+}: {
+  needs: Need[]; active: NeedSlug | ''; onPick: (need: NeedSlug) => void;
+  /** Ready-made-only kinds (templateBankTiles.ts), after the needs: twelve tiles fill four rows of three or three of four. */
+  extra?: BankTile[]; activeExtra?: string; onExtra?: (key: string) => void;
+}) {
+  if (needs.length === 0 && extra.length === 0) return null;
+  const items = [
+    ...needs.map((n) => ({ key: n.slug, title: n.title, blurb: n.blurb, Icon: ICON[n.slug], on: active === n.slug, pick: () => onPick(n.slug), testid: 'need-tile', data: { 'data-need': n.slug } })),
+    ...extra.map((t) => ({ key: `bank-${t.key}`, title: t.title, blurb: t.blurb, Icon: BANK_ICON[t.key] ?? Package, on: activeExtra === t.key, pick: () => onExtra?.(t.key), testid: 'bank-tile', data: { 'data-bank-tile': t.key } })),
+  ];
   return (
     <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4" aria-label="What do you need?">
-      {needs.map((n) => {
-        const Icon = ICON[n.slug];
-        const on = active === n.slug;
+      {items.map(({ key, title, blurb, Icon, on, pick, testid, data }) => {
         return (
-          <li key={n.slug} className="min-w-0">
+          <li key={key} className="min-w-0">
             <button
               type="button"
-              data-testid="need-tile"
-              data-need={n.slug}
+              data-testid={testid}
+              {...data}
               aria-pressed={on}
-              onClick={() => onPick(n.slug)}
+              onClick={pick}
               className={`group flex h-full w-full min-h-[72px] items-start gap-3 rounded-2xl border p-3.5 text-left transition sm:p-4 ${
                 on
                   ? 'border-green-500 bg-green-50 ring-1 ring-green-500 dark:bg-green-900/20'
@@ -65,8 +74,8 @@ export default function NeedTiles({
                 <Icon size={18} />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold leading-snug text-gray-900 dark:text-white">{n.title}</span>
-                <span className="mt-0.5 hidden text-xs leading-snug text-gray-500 dark:text-gray-400 sm:block">{n.blurb}</span>
+                <span className="block text-sm font-bold leading-snug text-gray-900 dark:text-white">{title}</span>
+                <span className="mt-0.5 hidden text-xs leading-snug text-gray-500 dark:text-gray-400 sm:block">{blurb}</span>
               </span>
             </button>
           </li>

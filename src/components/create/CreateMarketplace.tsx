@@ -19,6 +19,7 @@ import TemplateCustomiser from './TemplateCustomiser';
 import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
 import TemplateBankSection, { type BankAsk } from './TemplateBankSection';
+import { shownBankTiles } from '../../lib/create/templateBankTiles';
 import { Gem } from 'lucide-react';
 import { PremiumContext, premiumPrice } from '../../lib/create/premiumLibrary';
 import { useTemplateTiers } from '../../lib/create/tiers';
@@ -144,6 +145,8 @@ export default function CreateMarketplace() {
   const { templates, ready, incomplete } = useDesignCatalogue();
   const listed = useMemo(() => templates.filter(isListed), [templates]);
   const tiles = useMemo(() => shownNeeds(listed), [listed]);
+  /* Ready-made-only kinds after the needs (templateBankTiles.ts). */
+  const bankTiles = useMemo(() => shownBankTiles(), []);
   /*
    * Browse by category appears only once a product spans four directions
    * (shownSubcategories). None does today, so the tiles and need view above
@@ -311,7 +314,19 @@ export default function CreateMarketplace() {
         }}
         offer={tiles.map((t) => t.slug)}
       >
-        <NeedTiles needs={tiles} active={focus.need} onPick={(need) => open(need)} />
+        <NeedTiles
+          needs={tiles}
+          active={focus.need}
+          onPick={(need) => open(need)}
+          extra={bankTiles}
+          activeExtra={!focus.need && ask?.tile ? ask.tile : ''}
+          onExtra={(key) => {
+            const t = bankTiles.find((x) => x.key === key);
+            if (!t) return;
+            open('');
+            setAsk((prev) => ({ text: t.title, n: (prev?.n ?? 0) + 1, reveal: true, tile: key }));
+          }}
+        />
       </IntentComposer>
 
       {popular.length > 0 && (

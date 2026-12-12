@@ -5,6 +5,7 @@ import { readDocument } from '../studio/designDocument';
 import { assetUrl } from '../studio/designAssets';
 import { FAMILY_ORDER, groupByFamily, groupByType, interleaved, placeOf } from './templateBankGroups';
 import { brandIndustry, searchBank } from './templateBankSearch';
+import { bankTileDesigns, shownBankTiles } from './templateBankTiles';
 import { premiumPrice } from './premiumLibrary';
 import { parseTierRows } from './tiers';
 import { templateBankUrl } from './templateBank';
@@ -147,5 +148,18 @@ describe('the Premium library price', () => {
   it('shows no price when the row cannot be read', () => {
     expect(premiumPrice(null)).toEqual({ short: null, long: null, onSale: false });
     expect(premiumPrice({ byItem: new Map(), minorPerNoc: 5000, currency: 'NGN' }).short).toBeNull();
+  });
+});
+
+describe('the ready-made tiles under "What do you need?"', () => {
+  it('offers only tiles the bank can fill, each opening designs of its own kinds', () => {
+    const shown = shownBankTiles();
+    expect(shown.map((t) => t.key)).toEqual(['web', 'motion', 'merch']);
+    for (const t of shown) {
+      const list = bankTileDesigns(t.key);
+      expect(list.length, t.key).toBeGreaterThanOrEqual(6);
+      for (const d of list) expect(t.families.includes(placeOf(d.atlasType).familyId) || t.types.includes(d.atlasType), `${t.key}: ${d.id}`).toBe(true);
+    }
+    expect(bankTileDesigns('nope')).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { bankPreview, type BankDesign } from '../../lib/create/templateBank';
 import { BANK_DESIGNS } from '../../lib/create/templateBankData';
 import { groupByFamily, groupByType, interleaved, placeOf } from '../../lib/create/templateBankGroups';
 import { searchBank } from '../../lib/create/templateBankSearch';
+import { bankTileDesigns } from '../../lib/create/templateBankTiles';
 
 /**
  * The Template Bank on Create: the studio's own designs, each shown exactly
@@ -28,7 +29,7 @@ const FIRST = 12;
 const MORE = 24;
 
 /** `reveal`: bring the results into view and move focus to them (a tile or chip was tapped). */
-export interface BankAsk { text: string; n: number; reveal?: boolean }
+export interface BankAsk { text: string; n: number; reveal?: boolean; /** A bank tile (templateBankTiles.ts): its families, not a word search. */ tile?: string }
 
 export default function TemplateBankSection({
   designs = BANK_DESIGNS, ask = null, onClear,
@@ -41,14 +42,18 @@ export default function TemplateBankSection({
   if (designs.length === 0) return null;
   return (
     <div className="space-y-10">
-      {ask && <BankResults key={ask.n} designs={designs} text={ask.text} reveal={!!ask.reveal} onClear={onClear} />}
+      {ask && <BankResults key={ask.n} designs={designs} text={ask.text} tile={ask.tile} reveal={!!ask.reveal} onClear={onClear} />}
       <BankLibrary designs={designs} />
     </div>
   );
 }
 
-function BankResults({ designs, text, reveal, onClear }: { designs: readonly BankDesign[]; text: string; reveal: boolean; onClear?: () => void }) {
-  const found = useMemo(() => searchBank(text, designs), [text, designs]);
+function BankResults({ designs, text, tile, reveal, onClear }: { designs: readonly BankDesign[]; text: string; tile?: string; reveal: boolean; onClear?: () => void }) {
+  const found = useMemo(() => {
+    if (!tile) return searchBank(text, designs);
+    const list = bankTileDesigns(tile, designs);
+    return { designs: list, types: groupByType(list).map((g) => g.slug), industry: null };
+  }, [text, tile, designs]);
   const [type, setType] = useState('');
   const [shown, setShown] = useState(FIRST);
   const groups = useMemo(() => groupByType(found.designs), [found.designs]);
