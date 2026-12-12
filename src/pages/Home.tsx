@@ -408,7 +408,7 @@ function HomeContent() {
             {/* Fixed px-based fluid size (not rem) so this title is immune to
                 the site-wide mobile font-size reduction below — the video
                 banner headline stays exactly this size on every device. */}
-            <h1 className="text-[clamp(30px,4.4vw_+_14px,60px)] font-bold leading-[1.04] tracking-[-0.025em] text-balance">
+            <h1 className="text-[clamp(27px,3.6vw_+_12px,50px)] font-bold leading-[1.04] tracking-[-0.025em] text-balance">
               <span style={{ textShadow: '0 2px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.5)' }}>
                 <Editable slot="home.hero.heading" as="span">What are you looking for?</Editable>
               </span>
