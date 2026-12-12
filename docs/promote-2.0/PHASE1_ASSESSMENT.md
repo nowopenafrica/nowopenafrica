@@ -166,3 +166,34 @@ Decisions 2–5 are still open.
 - Awaiting provider access (unchanged, nothing faked): VacantBoards, Alternative Adverts, JCDecaux Africa need an agreement, a feed or export, and permission to list. When one agrees: add its media owner, link it, choose the connector, set the feed URL and `PROMOTE_FEED_*` secret (or upload its file), review the first run, then switch on the schedule.
 
 **Not in Phase 3 (moved):** owner form fields for taxonomy, coordinates and structured rates, and the admin agreement editor go with Phase 4 (quotes), where the provider portal is reworked.
+
+## 11. Phase 4 report (2026-12-12): quotes, booking, proof, settlements
+
+Live: migration 20261212160000_promote_quotes (ledger 293), commit 2ef5256, bundle index-DjNtGvzo.
+
+**Flow:** the advertiser (signed in) requests exact dates. The media owner confirms them with their price for those dates (media only, then printing and installation, and whether tax is included), or declines with a reason. NowOpen issues the quote under the owner's agreement in force: reseller adds the fee for the advertiser; referral charges the owner's price and deducts the fee from the payout. The quote is valid for 7 days, never past the day before the start date. The advertiser accepts and pays; the owner adds their own photos as proof (stock images are refused); then the booking completes.
+
+**Money:**
+- Figures are frozen when the quote is issued (trigger), and status only moves forward.
+- payment-checkout charges the accepted quote's own currency and amount exactly, and only for its signed-in requester.
+- initialize-transaction (which takes its userId from the request body) refuses quotes.
+- The webhook and verify-payment call promote_quote_mark_paid. It requires a server-priced paid intent whose amount and currency match the quote, and live money unless PAYMENTS_GRANT_TEST_CHARGES=1. Test charges are recorded as test only.
+- Each paid booking gets one settlement row (collected, commission, owed to provider). Payouts are recorded by an admin with a transfer reference.
+
+**Screens:**
+- "Request a quote" on owned placements; ownerless placements still send an enquiry.
+- /promote/quotes for the advertiser: accept, pay, cancel, see proof.
+- A quote inbox in the dashboard's Media owner tab.
+- "Type, map and costs" per owner placement (owner_set_placement_details).
+- Integration Centre tabs: Agreements and Quotes & settlements.
+
+**Other:**
+- Notifications go to both sides and to the admins when a confirmed quote has no agreement.
+- The daily expiry cron is nowopen-promote-expire-quotes.
+
+**Checks:** check-promote-quotes 11/11 (dry run and live). Sync 14/14, foundation 12/12, drift OK, typecheck clean. Vitest: 9653 run, 1 failure, the existing fetchAllBusinesses column test, which is unrelated.
+
+**Not done / needs the founder:**
+- No media owner has an agreement yet, so no quote can be issued until one is added in Agreements.
+- Production Paystack keys are still test keys, so no quote can actually become paid until live keys are set.
+- Payouts are manual.
