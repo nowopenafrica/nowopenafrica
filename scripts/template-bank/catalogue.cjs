@@ -63,8 +63,10 @@ const ATLAS = {
   'T-shirt': 'branded-tshirt', 'Cap': 'cap-graphics', 'Tote': 'tote-bag', 'Mug wrap': 'branded-gifts', 'Apron': 'uniform-design',
   // Campaigns
   'Key visual': 'campaign-key-visual', 'Adaptation sheet': 'campaign-adaptations', 'Creative brief': 'campaign-brand-system',
+  'Story ad': 'social-ad-creative', 'Outdoor teaser': 'outdoor-campaign',
   // 3D
   'Render hero': '3d-product-render', 'Multi-angle sheet': '3d-product-render', 'Exploded view': '3d-product-render',
+  'Turntable sheet': '3d-product-render', 'Knolling flat-lay': '3d-product-render',
   'Material board': 'product-mockup', 'Isometric scene': '3d-environment', '3D type poster': '3d-typography',
   // Audio
   'Cover art': 'podcast-cover-art', 'Episode card': 'podcast-episode-graphics', 'Guest announcement': 'podcast-episode-graphics',
