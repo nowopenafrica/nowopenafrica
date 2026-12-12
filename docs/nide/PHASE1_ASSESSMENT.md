@@ -1,0 +1,103 @@
+# NowOpen Intelligent Discovery Engine (NIDE) — Phase 1 assessment
+
+Written 2026-12-12 from worktree `nowopen-homepage` (branch `homepage-2.0`, 6b21003, three commits ahead of promote-2.0 696362e, not deployed). Live figures come from read-only queries against production on the same day.
+
+## 1. What exists today
+
+| Piece | Where | State |
+| --- | --- | --- |
+| Homepage hero | `src/pages/Home.tsx` (section at ~L350) | Fixed headline and CTAs (Visual Editor slots `home.hero.*`) over a background video. The text never changes with the slide. |
+| Slider | `src/components/HeroSlider.tsx` (297 lines) | Background playlist: up to 10 files listed from the `hero-videos` bucket plus `urlSlides`. Crossfade, prev/next, text-fade sync, embed timer of 12 s. No per-slide headline, CTA, logo, analytics, schedule, pause-when-hidden or reduced-motion support. |
+| Slide URL parser | `src/lib/heroSlides.ts` (+ tests) | Detects YouTube/Vimeo/direct files and builds muted, looping embed URLs. Its CSP comment is **stale**: `vercel.json` media-src now includes bare `https:`, so any https MP4 plays. frame-src already allows YouTube, Vimeo, TikTok, Instagram and Facebook. |
+| Hero settings | `src/lib/heroSettings.ts` → `site_settings` key `hero_banner` | Live value: `{bannerColor:#010033, videoEnabled:true, textSyncWithVideo:false}`, no URL slides. |
+| Admin control | `src/pages/AdminDashboard.tsx` ~L196, L621 | Upload or remove bucket videos, add URL slides, colour, on/off. No preview, scheduling, approval or analytics. |
+| Safe brand fetch | `supabase/functions/extract-page` + `_shared/discovery/safeUrl.ts` | One page per call, robots.txt honoured (unreadable counts as refused), SSRF guard (scheme, port allowlist, private/metadata hosts, manual redirect re-check), size and time caps, social platforms refused, staff only, audit-logged. **This is "Promote a brand from URL", steps 2–4, already built.** Known gap, documented in that code: no DNS re-resolution. |
+| AI layer | `supabase/functions/_shared/llm.ts` | Multi-provider (groq, openrouter, anthropic, openai, zen) with retry and usage tracking. Reuse it for draft copy. |
+| Scheduling | pg_cron (27 jobs) + edge functions | The proven pattern (Promote sync and discovery). Vercel is at **11 of 12** functions, so new server work goes into Supabase. |
+| Analytics | `analytics_events` + `track()` | **Forgeable**: anon INSERT `WITH CHECK (true)`, no rate limit. 319 events in the last 7 days (191 client_error, 88 business_viewed). Nothing may rank content on this table as it stands. |
+| Promote inventory | `advertisements`, `promote_quotes`, agreements, settlements | Quote-first booking works end to end. **0 public placements** (the legacy 97 were archived). Paystack is still on test keys. |
+
+## 2. What the engine could draw on today (live, 2026-12-12)
+
+| Source | Rows | Usable as an honest slide |
+| --- | --- | --- |
+| businesses | 14,842 | **12,919 images are Pexels stock** and 878 are Wikimedia. 9 claimed, 2 verified (platinum). |
+| business_products | 3,092 | 7 have an image. |
+| business_services | 23,011 | Text only. |
+| business_projects / updates / update media | 0 / 0 / 0 | Empty. |
+| Ad placements (public) | 0 | Empty until owners list inventory. |
+| Create Template Bank | 760 designs | Real NowOpen work. Usable for "Create anything" slides. |
+| Hero videos | bucket | Founder-curated, real. |
+
+**The central fact:** an engine left to choose on its own today would fill the homepage with stock photos of listings their owners have never confirmed. Under the house rules (stock covers must be labelled, unclaimed listings are compiled from public sources) that is exactly the "fake-alive" homepage the brief forbids. Six of the seven content families in the suggested mix are empty or near-empty.
+
+So NIDE has to be built to **degrade honestly**:
+- A family with nothing eligible gives its share to the families that do have content. It is never padded.
+- Business slides need authentic media: an owner upload, a claimed listing, or admin approval. Stock covers are never eligible as hero media.
+- The pool grows by itself as owners claim, upload, post updates and list placements. That growth is the real "autonomous" part.
+
+## 3. Proposed architecture (reuses what exists, nothing parallel)
+
+```
+SOURCES (businesses, products, Template Bank, advertisements, promote campaigns,
+         announcements, admin/URL promotions)
+   │  pg_cron every 30 min → homepage_refresh() (SQL, SECURITY DEFINER, idempotent)
+   ▼
+homepage_items       one row per candidate slide: source_kind, source_id, template,
+                     media (kind/url/poster/aspect), headline, body, cta, sponsored,
+                     status (draft|pending|approved|paused|expired|archived|rejected),
+                     starts_at/ends_at, pinned_position, score, score_reasons jsonb
+homepage_rules       site_settings key 'homepage_engine': mix %, caps, refresh interval,
+                     minimum quality, auto-select on/off, fallback list
+homepage_selection   the precomputed playlist (one current row + history): ordered item
+                     ids + why each was chosen. The homepage reads ONLY this, so it stays
+                     fast and works when the engine is down (falls back to today's hero).
+homepage_audit       reuse audit_log: selected / published / paused / expired, by whom or by cron
+homepage_stats       server-counted impressions/clicks via a rate-limited RPC, not analytics_events
+   ▲
+edge fn homepage-ingest   (one function, several actions)
+   • media: provider detection, YouTube/Vimeo oEmbed poster + dimensions, HEAD check of
+     direct files (type, size), all through safeUrl
+   • brand-from-url: calls extract-page logic → llm.ts drafts headline/body/CTA from the
+     extracted facts only (prompt forbids prices, offers, stats not in the source) → pending item
+```
+
+Scoring (in SQL, explainable, stored in `score_reasons`): media authenticity and quality, claimed/verified, profile completeness, freshness, campaign priority, editorial weight, exposure decay (frequency cap), category/country diversity penalty. Engagement joins in only once the stats are trustworthy. Sponsored items get a priority boost but must already pass eligibility, and they always carry a "Sponsored" label.
+
+## 4. Phase plan
+
+| Phase | Deliverable | Depends on |
+| --- | --- | --- |
+| 2 | Migration: homepage_items, selection, rules, RPCs, RLS (public reads the selection only; staff manage items), eligibility + scoring fn, check script | — |
+| 3 | `homepage-ingest` media action; heroSlides parser extended (TikTok/IG embeds, stale CSP note fixed); upload to bucket | 2 |
+| 4 | Brand-from-URL: extract-page reuse + llm draft, editable, always pending | 2, 3 |
+| 5 | pg_cron `homepage_refresh`, expiry sweep, mix redistribution, caps, audit | 2 |
+| 6 | New slider: per-slide templates (A–H), poster-first, lazy, pause on hidden/hover, swipe, keyboard, reduced motion, mute, progress | 2 |
+| 7 | `/admin/homepage`: overview, library, add promotion, automation settings, editorial actions, device preview | 2–6 |
+| 8 | Rate-limited impression/click RPC, per-slide stats, CTR. Learning loop off until there is enough real data | 6 |
+| 9 | verify, build, RLS checks, Browser checks at 375/768/1440 | all |
+| 10 | Bring the branch level with production, deploy, verify bundle | founder go |
+
+Later: businesses submit homepage promotions through Promote (a homepage slot becomes an `advertisements` row with `promote_quotes`), once Paystack goes live.
+
+## 5. Decisions for the founder
+
+1. **Stock photos.** Recommended: stock covers are never hero media. That leaves claimed or owner-uploaded listings, admin-approved promotions, the Template Bank and hero videos.
+2. **Autonomy line.** Recommended: the engine may choose, rotate and expire among approved items and verified owners' own media without asking. Anything from an external URL or written by AI is always pending until an admin approves it.
+3. **Empty mix families.** Recommended: their share goes to families that have content. The admin sees the target mix next to the actual mix.
+4. **Analytics.** Recommended: a separate rate-limited, server-counted homepage stats RPC. Close the `analytics_events` anon-insert hole before anything learns from it.
+5. **Branch.** Recommended: build on `homepage-2.0`, which already carries the redesigned page below the hero.
+
+## 6. Phase 2 — done 2026-12-12 (applied live, not committed)
+
+Founder approved the five defaults above.
+
+- Migration `supabase/migrations/20261212200000_homepage_engine.sql` APPLIED to production and recorded in the ledger (295 files = 295 rows). Additive only: tables `homepage_items`, `homepage_selections`; rules in `site_settings` key `homepage_engine` (defaults in `homepage_default_rules()`); 17 `homepage_*` functions.
+- Public read: `homepage_current()` (anon). It re-filters at read time, so a paused or ended item disappears without a rebuild. Internal fields (score, notes) are not returned.
+- Admin-only (raises 42501 for others, cron allowed): `homepage_save_item`, `homepage_set_status` (approve, reject, pause, resume, expire, archive; approve refuses ineligible items with the reason), `homepage_pin`, `homepage_save_rules` (mix must add up to 100), `homepage_discover`, `homepage_rescore`, `homepage_expire`, `homepage_build_selection`, `homepage_refresh(p_force)`.
+- Engine-created items are only claimed businesses, their published products, and owner-listed placements, all with non-stock https images. They are approved without review (decision 2). An admin edit sets `auto_managed=false`, after which the engine never overwrites the copy.
+- Selection: pinned items first, then each family up to its share, then the remaining slots by score, under caps on items per business, per category and sponsored share. Unchanged ids → no new selection (idempotent). Every published selection goes to `audit_log` (entity_type `homepage`).
+- Checks: `node scripts/check-homepage-engine.mjs [--dry-run]`, 8 groups (stock, guard, rules, items, discover, select, current, rls), all rolled back. Proved by three mutations (stock list, business cap, claimed rule), each caught by the right assertion.
+- Client: `src/lib/homepageEngine.ts` (+ tests), with `fetchHomepagePlaylist()`, which never throws and returns an empty playlist meaning "keep the existing hero", plus admin wrappers with plain-language errors.
+- Rolled-back preview on live data: 10 candidates (3 claimed businesses, 7 of their products) → a 3-slide playlist, because each business may appear once. Nothing was kept, and there are no rows live yet.
+- Not scheduled yet. Phase 5 adds pg_cron. `npm run verify`: 1 failure already on this branch (fetchAllBusinesses guard flags `last_verified_at` in the AI model registry, 221f2d3), not from this work.
