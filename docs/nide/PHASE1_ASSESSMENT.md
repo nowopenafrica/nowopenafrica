@@ -136,3 +136,16 @@ Not verified in a browser as an admin (the dev browser was not signed in, and th
 The admin page shows where the schedule stands: last run, a failed run, or a stalled job (no run for longer than the interval plus 10 minutes).
 
 Checks: `check-homepage-engine` now has 10 groups (adds schedule, schedule-rls). Mutating the due rule to always-true made `schedule: ran before it was due` fail, as it should. First live run 16:10 UTC: ok, 265 ms, 3 slides; the 16:15 tick was correctly skipped as not due.
+
+## 10. Phase 3: media link reading (2026-12-12, edge function DEPLOYED)
+
+`homepage-ingest` edge function (admins only, reads only, saves nothing), logic in `supabase/functions/_shared/homepageIngest.ts` (new file: no other function imports it, so the _shared redeploy trap does not apply yet).
+
+- YouTube: public oEmbed gives title and channel; the poster is the full-HD `maxresdefault` when a HEAD finds it, else `hqdefault` with a note. 401/403 = owner turned embedding off; 400/404 = private or gone. Aspect 16:9 unless oEmbed is portrait (Shorts).
+- Vimeo: oEmbed (`width=1280`) gives title, author, 1280px poster, size and duration.
+- Files: HEAD (one-byte ranged GET if HEAD is refused) for type and size; only JPEG/PNG/WebP/GIF/AVIF and MP4/WebM/MOV/OGG. Web pages are refused (Phase 4 handles brand pages). Notes for heavy files and .mov.
+- Safety: every hop re-checked with `checkFetchUrl` (redirects followed by hand, max 3), https only, DNS answers checked through `Deno.resolveDns` when available, 8s timeout per request, JSON capped at 200 KB.
+
+Admin "Add a slide": **Read link** fills the canonical media URL, poster (replacing only a poster it filled in itself), aspect, and `media_meta` (credit, source title, size, duration, source_url); "Use its title" copies the title into the headline only when pressed. **Capture a frame as the poster** grabs a frame about 1s in, in the browser, for video files whose server allows it (our storage does), and uploads it.
+
+Checks: 15 tests for the reader (shapes, refusals, SSRF, redirects, DNS, HEAD fallback); breaking the redirect re-check made the redirect test fail. Live: no auth = 401, non-admin = 403 "Admins only.", preflight 200. Real YouTube and Vimeo oEmbed answers were checked against the expected fields. Not tried end to end as an admin (no admin session in the dev browser).

@@ -220,6 +220,109 @@ export async function uploadHomepageMedia(file: File): Promise<{ url: string; ki
 }
 
 // ---------------------------------------------------------------------------
+// Reading a pasted link on the server (homepage-ingest edge function): oEmbed
+// for YouTube and Vimeo, a HEAD check for files, address checks on every hop.
+// ---------------------------------------------------------------------------
+
+export interface IngestAnswer {
+  ok: true;
+  media_kind: 'embed' | 'video' | 'image';
+  media_provider: 'youtube' | 'vimeo' | 'file';
+  media_url: string;
+  poster_url: string | null;
+  title: string | null;
+  credit: { author: string | null; author_url: string | null; provider: string } | null;
+  aspect: string | null;
+  width: number | null;
+  height: number | null;
+  duration_s: number | null;
+  content_type: string | null;
+  bytes: number | null;
+  notes: string[];
+}
+
+export async function readMediaLink(url: string): Promise<IngestAnswer | { ok: false; reason: string }> {
+  try {
+    const { data, error } = await supabase.functions.invoke('homepage-ingest', { body: { url } });
+    if (error) {
+      // A 403 body still says why; prefer it over the generic transport message.
+      const ctx = (error as { context?: Response }).context;
+      if (ctx && typeof ctx.json === 'function') {
+        try { const b = await ctx.json(); if (b && typeof b.reason === 'string') return { ok: false, reason: b.reason }; } catch { /* fall through */ }
+      }
+      return { ok: false, reason: error.message || 'Could not read that link.' };
+    }
+    if (data && data.ok === true) return data as IngestAnswer;
+    return { ok: false, reason: (data && typeof data.reason === 'string') ? data.reason : 'Could not read that link.' };
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** What to keep from a link reading in media_meta: credit, title and size. Never the notes. */
+export function metaFromIngest(a: IngestAnswer, sourceUrl: string): Record<string, unknown> {
+  const m: Record<string, unknown> = { source_url: sourceUrl };
+  if (a.credit) m.credit = a.credit;
+  if (a.title) m.source_title = a.title;
+  if (a.aspect) m.aspect = a.aspect;
+  if (a.width && a.height) { m.width = a.width; m.height = a.height; }
+  if (a.duration_s) m.duration_s = a.duration_s;
+  if (a.bytes) m.bytes = a.bytes;
+  if (a.content_type) m.content_type = a.content_type;
+  return m;
+}
+
+/** A credit line an admin can read: "Studio on Vimeo", "cdn.example.org". */
+export function creditLine(meta: Record<string, unknown> | null | undefined): string | null {
+  const c = meta && typeof meta.credit === 'object' && meta.credit ? meta.credit as { author?: unknown; provider?: unknown } : null;
+  if (!c || typeof c.provider !== 'string') return null;
+  return typeof c.author === 'string' && c.author ? `${c.author} on ${c.provider}` : c.provider;
+}
+
+/**
+ * Grab one frame of a video as a poster image, in the browser. Works for our
+ * own storage (it allows cross-origin reads); a server that does not will taint
+ * the canvas, and then the admin is asked to upload a poster instead.
+ */
+export function captureVideoFrame(src: string, atSeconds = 1, maxWidth = 1280): Promise<{ file: File; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    v.crossOrigin = 'anonymous';
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    const timer = window.setTimeout(() => done(new Error('The video took too long to load.')), 20000);
+    const done = (e: Error | null, out?: { file: File; width: number; height: number }) => {
+      window.clearTimeout(timer);
+      v.removeAttribute('src'); v.load();
+      if (e) reject(e); else resolve(out!);
+    };
+    v.addEventListener('error', () => done(new Error('The browser could not open that video.')), { once: true });
+    v.addEventListener('loadedmetadata', () => {
+      const t = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(atSeconds, v.duration / 3) : 0;
+      v.currentTime = t;
+    }, { once: true });
+    v.addEventListener('seeked', () => {
+      try {
+        const scale = Math.min(1, maxWidth / (v.videoWidth || maxWidth));
+        const w = Math.round((v.videoWidth || 1280) * scale);
+        const h = Math.round((v.videoHeight || 720) * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d')!.drawImage(v, 0, 0, w, h);
+        c.toBlob((blob) => {
+          if (!blob) { done(new Error('Could not make an image from that frame.')); return; }
+          done(null, { file: new File([blob], 'poster.webp', { type: 'image/webp' }), width: v.videoWidth, height: v.videoHeight });
+        }, 'image/webp', 0.85);
+      } catch {
+        done(new Error('That video\'s server does not allow capturing a frame. Upload a poster image instead.'));
+      }
+    }, { once: true });
+    v.src = src;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Link a slide to a business.
 // ---------------------------------------------------------------------------
 

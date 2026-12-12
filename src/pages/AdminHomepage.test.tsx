@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { HomepageItemRow, SelectionRow } from '../lib/homepageAdmin';
 
 const rpc = vi.fn();
+const invoke = vi.fn();
 let items: HomepageItemRow[] = [];
 let selection: SelectionRow | null = null;
 let runs: { id: number; ran_at: string; ok: boolean; result: null; error: string | null; duration_ms: number }[] = [];
@@ -21,7 +22,7 @@ function from(table: string) {
 }
 
 vi.mock('../lib/supabase', () => ({
-  supabase: { rpc: (...a: unknown[]) => rpc(...a), from: (t: string) => from(t) },
+  supabase: { rpc: (...a: unknown[]) => rpc(...a), from: (t: string) => from(t), functions: { invoke: (...a: unknown[]) => invoke(...a) } },
 }));
 vi.mock('../lib/seo', () => ({ applySeo: () => {} }));
 
@@ -48,6 +49,7 @@ const renderPage = () => render(<MemoryRouter><AdminHomepage /></MemoryRouter>);
 describe('/admin/homepage', () => {
   beforeEach(() => {
     rpc.mockReset();
+    invoke.mockReset();
     runs = [{ id: 1, ran_at: new Date(Date.now() - 4 * 60000).toISOString(), ok: true, result: null, error: null, duration_ms: 50 }];
     rpc.mockImplementation((fn: string) => Promise.resolve(fn === 'homepage_rules' ? { data: RULES, error: null } : { data: null, error: null }));
     items = [
@@ -119,13 +121,37 @@ describe('/admin/homepage', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /add a slide/i }));
     fireEvent.change(screen.getByLabelText(/^headline/i), { target: { value: 'Watch the launch' } });
+    invoke.mockResolvedValue({ data: {
+      ok: true, media_kind: 'embed', media_provider: 'youtube', media_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      poster_url: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg', title: 'Launch film',
+      credit: { author: 'NowOpen Africa', author_url: null, provider: 'YouTube' }, aspect: '16:9', width: 200, height: 113,
+      duration_s: null, content_type: null, bytes: null, notes: [],
+    }, error: null });
     fireEvent.change(screen.getByLabelText(/^image or video$/i), { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } });
-    expect(screen.getByText(/muted youtube embed/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /read link/i }));
+    expect(await screen.findByText(/muted youtube embed \(16:9\)/i)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('homepage-ingest', { body: { url: 'https://youtu.be/dQw4w9WgXcQ' } });
+    expect(screen.getByText(/Credit: NowOpen Africa on YouTube/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /use its title/i }));
+    expect(screen.getByLabelText(/^headline/i)).toHaveValue('Launch film');
+    fireEvent.change(screen.getByLabelText(/^headline/i), { target: { value: 'Watch the launch' } });
     fireEvent.click(screen.getByRole('button', { name: /save for review/i }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('homepage_save_item', { p: expect.objectContaining({
       headline: 'Watch the launch', media_kind: 'embed', media_provider: 'youtube', template: 'cinematic_video', origin: 'admin',
+      media_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', poster_url: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
+      source_url: 'https://youtu.be/dQw4w9WgXcQ',
+      media_meta: expect.objectContaining({ aspect: '16:9', source_title: 'Launch film', credit: expect.objectContaining({ provider: 'YouTube' }) }),
     }) }));
     expect(rpc).not.toHaveBeenCalledWith('homepage_set_status', expect.anything());
+  });
+
+  it('shows why a link was refused', async () => {
+    invoke.mockResolvedValue({ data: { ok: false, reason: 'The owner of this YouTube video does not allow it to be embedded on other sites.' }, error: null });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /add a slide/i }));
+    fireEvent.change(screen.getByLabelText(/^image or video$/i), { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } });
+    fireEvent.click(screen.getByRole('button', { name: /read link/i }));
+    expect(await screen.findByText(/does not allow it to be embedded/)).toBeInTheDocument();
   });
 
   it('will not save a mix that does not add up to 100', async () => {

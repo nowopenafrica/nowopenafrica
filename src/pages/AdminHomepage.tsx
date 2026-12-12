@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Pause, Play, Plus, RefreshCw, Upload, X } from 'lucide-react';
 
@@ -11,8 +11,9 @@ import {
   type HomepageStatus, type HomepageTemplate,
 } from '../lib/homepageEngine';
 import {
-  FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, countLibrary, describeSchedule, guessMedia, loadCurrentSelection,
-  loadEngineRuns, loadHomepageItems, searchBusinesses, toPreviewSlide, uploadHomepageMedia,
+  FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, captureVideoFrame, countLibrary, creditLine, describeSchedule,
+  guessMedia, loadCurrentSelection, loadEngineRuns, loadHomepageItems, metaFromIngest, readMediaLink, searchBusinesses,
+  toPreviewSlide, uploadHomepageMedia,
   type BusinessOption, type EngineRun, type HomepageItemRow, type SelectionRow,
 } from '../lib/homepageAdmin';
 
@@ -315,12 +316,16 @@ interface Draft {
   business: BusinessOption | null; business_id: string | null;
   sponsored: boolean; sponsor_label: string;
   starts_at: string; ends_at: string; priority: number; editorial_weight: number; aspect: string;
+  /** What reading the link found (credit, title, size); saved in media_meta. */
+  meta: Record<string, unknown>;
+  source_url: string;
 }
 
 const EMPTY_DRAFT: Draft = {
   family: 'editorial', template: 'image_banner', headline: '', body: '', media_url: '', media_kind: 'none', media_provider: null,
   poster_url: '', logo_url: '', cta_label: '', cta_url: '', location: '', category: '', business: null, business_id: null,
   sponsored: false, sponsor_label: '', starts_at: '', ends_at: '', priority: 0, editorial_weight: 0, aspect: '',
+  meta: {}, source_url: '',
 };
 
 const toLocal = (iso: string | null) => {
@@ -339,6 +344,8 @@ function draftFromRow(row: HomepageItemRow): Draft {
     sponsor_label: row.sponsor_label ?? '', starts_at: toLocal(row.starts_at), ends_at: toLocal(row.ends_at),
     priority: row.priority, editorial_weight: row.editorial_weight,
     aspect: row.media_meta && typeof row.media_meta.aspect === 'string' ? row.media_meta.aspect : '',
+    meta: row.media_meta ?? {},
+    source_url: row.media_meta && typeof row.media_meta.source_url === 'string' ? row.media_meta.source_url : '',
   };
 }
 
@@ -347,7 +354,7 @@ function draftAsRow(d: Draft): HomepageItemRow {
   return {
     id: d.id ?? 'draft', family: d.family, source_kind: 'manual', source_id: null, business_id: d.business_id,
     template: d.template, media_kind: d.media_url ? d.media_kind : 'none', media_url: d.media_url || null,
-    poster_url: d.poster_url || null, media_provider: d.media_provider, media_meta: d.aspect ? { aspect: d.aspect } : {},
+    poster_url: d.poster_url || null, media_provider: d.media_provider, media_meta: { ...d.meta, ...(d.aspect ? { aspect: d.aspect } : {}) },
     logo_url: d.logo_url || null, headline: d.headline || 'Your headline', body: d.body || null,
     cta_label: d.cta_label || null, cta_url: d.cta_url || null, category: d.category || null, location: d.location || null,
     sponsored: d.sponsored, sponsor_label: d.sponsor_label || null, origin: 'admin', status: 'pending', auto_managed: false,
@@ -355,6 +362,14 @@ function draftAsRow(d: Draft): HomepageItemRow {
     editorial_weight: d.editorial_weight, score: 0, score_reasons: {}, times_selected: 0, last_selected_at: null,
     review_note: null, created_at: '', updated_at: '',
   };
+}
+
+/** Same shapes the server names, for a captured frame. */
+function aspectGuess(w: number, h: number): string {
+  const r = w / h;
+  const known: [string, number][] = [['16:9', 16 / 9], ['9:16', 9 / 16], ['1:1', 1], ['4:5', 0.8], ['4:3', 4 / 3], ['3:4', 0.75]];
+  const best = known.reduce((a, b) => (Math.abs(r - b[1]) < Math.abs(r - a[1]) ? b : a));
+  return Math.abs(r - best[1]) / best[1] < 0.04 ? best[0] : '';
 }
 
 function MediaField({ title, value, onLink, onUpload, hint, accept }: {
@@ -388,16 +403,57 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
 
+  const [reading, setReading] = useState(false);
+  const [foundTitle, setFoundTitle] = useState<string | null>(null);
+  const [capturing, setCapturing] = useState(false);
+  const autoPoster = useRef<string | null>(null);
+
+  /** Ask the server what the link really is: poster, title, credit, size. */
+  const readLink = async () => {
+    const url = d.media_url.trim();
+    if (!url || reading) return;
+    setReading(true); setErr(null);
+    const a = await readMediaLink(url);
+    setReading(false);
+    if (!a.ok) { setD((p) => ({ ...p, media_kind: 'none' })); setMediaNote({ text: a.reason, bad: true }); return; }
+    setD((p) => ({
+      ...p, media_url: a.media_url, media_kind: a.media_kind, media_provider: a.media_provider,
+      // A poster the admin chose stays; one we filled in from the link is replaced by the better one.
+      poster_url: (!p.poster_url || p.poster_url === autoPoster.current ? a.poster_url : p.poster_url) || '',
+      aspect: a.aspect ?? p.aspect,
+      meta: metaFromIngest(a, url), source_url: url,
+      template: a.media_kind !== 'image' && p.template === 'image_banner' ? 'cinematic_video' : p.template,
+    }));
+    setFoundTitle(a.title);
+    const what = a.media_kind === 'embed' ? `Plays as a muted ${a.media_provider === 'youtube' ? 'YouTube' : 'Vimeo'} embed` : a.media_kind === 'video' ? 'A video file' : 'An image';
+    const extra = [a.duration_s ? `${Math.round(a.duration_s)}s` : null, a.aspect, a.bytes ? `${(a.bytes / 1048576).toFixed(1)} MB` : null].filter(Boolean).join(' · ');
+    setMediaNote({ text: [`${what}${extra ? ` (${extra})` : ''}.`, ...a.notes].join(' '), bad: false });
+  };
+
+  /** Make a poster from the video itself, then upload it like any poster. */
+  const captureFrame = async () => {
+    setCapturing(true); setErr(null);
+    try {
+      const { file, width, height } = await captureVideoFrame(d.media_url);
+      const { url } = await uploadHomepageMedia(file);
+      setD((p) => ({ ...p, poster_url: url, meta: { ...p.meta, width, height }, aspect: p.aspect || aspectGuess(width, height) }));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally { setCapturing(false); }
+  };
+
   const applyMediaLink = (url: string) => {
+    setFoundTitle(null);
+    setD((p) => ({ ...p, meta: {}, source_url: '' }));
     if (!url.trim()) { setD((p) => ({ ...p, media_url: '', media_kind: 'none', media_provider: null })); setMediaNote(null); return; }
     const g = guessMedia(url);
     if (!g.ok) { setD((p) => ({ ...p, media_url: url, media_kind: 'none' })); setMediaNote({ text: g.reason, bad: true }); return; }
     setD((p) => ({
       ...p, media_url: url.trim(), media_kind: g.media_kind, media_provider: g.media_provider,
-      poster_url: p.poster_url || g.poster_url || '',
+      poster_url: p.poster_url || (autoPoster.current = g.poster_url) || '',
       template: g.media_kind === 'video' || g.media_kind === 'embed' ? (p.template === 'image_banner' ? 'cinematic_video' : p.template) : p.template,
     }));
-    setMediaNote(g.note ? { text: g.note, bad: false } : { text: g.media_kind === 'embed' ? `Plays as a muted ${g.media_provider} embed.` : `Recognised as ${g.media_kind === 'video' ? 'a video file' : 'an image'}.`, bad: false });
+    setMediaNote({ text: 'Press "Read link" to fetch its poster, title and size.', bad: false });
   };
 
   const upload = async (which: 'media' | 'poster' | 'logo', file: File) => {
@@ -405,7 +461,7 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
     try {
       const { url, kind } = await uploadHomepageMedia(file);
       if (which === 'media') {
-        setD((p) => ({ ...p, media_url: url, media_kind: kind, media_provider: 'file', template: kind === 'video' && p.template === 'image_banner' ? 'cinematic_video' : p.template }));
+        setD((p) => ({ ...p, media_url: url, media_kind: kind, media_provider: 'file', meta: {}, source_url: '', template: kind === 'video' && p.template === 'image_banner' ? 'cinematic_video' : p.template }));
         setMediaNote({ text: kind === 'video' ? 'Uploaded. Add a poster image so the slide is not blank while it loads.' : 'Uploaded.', bad: false });
       } else if (which === 'poster') set('poster_url', url);
       else set('logo_url', url);
@@ -444,7 +500,9 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
       family: d.family, template: d.template, source_kind: d.business_id ? 'business' : 'manual',
       ...(d.business_id ? { source_id: d.business_id } : {}),
       business_id: d.business_id, media_kind: d.media_url ? d.media_kind : 'none', media_url: d.media_url || null,
-      poster_url: d.poster_url || null, media_provider: d.media_provider, media_meta: d.aspect ? { aspect: d.aspect } : {},
+      poster_url: d.poster_url || null, media_provider: d.media_provider,
+      media_meta: { ...d.meta, ...(d.aspect ? { aspect: d.aspect } : {}) },
+      ...(d.source_url ? { source_url: d.source_url } : {}),
       logo_url: d.logo_url || null, headline: d.headline.trim(), body: d.body.trim() || null,
       cta_label: d.cta_label.trim() || null, cta_url: d.cta_url.trim() || null, location: d.location.trim() || null,
       category: d.category.trim() || null, sponsored: d.sponsored, sponsor_label: d.sponsored ? d.sponsor_label.trim() : null,
@@ -513,10 +571,25 @@ function EditorTab({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (i
 
         <MediaField title="Image or video" value={d.media_url} onLink={applyMediaLink} onUpload={(f) => upload('media', f)} accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
           hint={uploading === 'media' ? 'Uploading…' : 'A direct image or video link, a YouTube or Vimeo link, or upload (images up to 5 MB, videos up to 40 MB). Stock photos are refused.'} />
+        {d.media_url && !d.media_url.includes('/storage/v1/object/public/') && (
+          <div className="-mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" className={btn} onClick={readLink} disabled={reading}>{reading ? 'Reading…' : 'Read link'}</button>
+            {foundTitle && foundTitle !== d.headline && (
+              <button type="button" className={btn} onClick={() => set('headline', foundTitle.slice(0, 120))}>Use its title: “{foundTitle.length > 40 ? `${foundTitle.slice(0, 40)}…` : foundTitle}”</button>
+            )}
+          </div>
+        )}
         {mediaNote && <p className={`-mt-2 text-xs ${mediaNote.bad ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'}`}>{mediaNote.text}</p>}
+        {creditLine(d.meta) && <p className="-mt-2 text-xs text-gray-600 dark:text-gray-400">Credit: {creditLine(d.meta)}. Kept with the slide so the maker is known.</p>}
         {(d.media_kind === 'video' || d.media_kind === 'embed') && (
           <MediaField title="Poster image (shown while the video loads)" value={d.poster_url} onLink={(v) => set('poster_url', v)} onUpload={(f) => upload('poster', f)} accept="image/jpeg,image/png,image/webp"
             hint={uploading === 'poster' ? 'Uploading…' : undefined} />
+        )}
+        {d.media_kind === 'video' && d.media_url && (
+          <div className="-mt-2 flex items-center gap-2">
+            <button type="button" className={btn} onClick={captureFrame} disabled={capturing}>{capturing ? 'Capturing…' : 'Capture a frame as the poster'}</button>
+            <span className="text-xs text-gray-500">Takes the picture at about 1 second in.</span>
+          </div>
         )}
         <MediaField title="Logo (optional)" value={d.logo_url} onLink={(v) => set('logo_url', v)} onUpload={(f) => upload('logo', f)} accept="image/jpeg,image/png,image/webp"
           hint={uploading === 'logo' ? 'Uploading…' : undefined} />

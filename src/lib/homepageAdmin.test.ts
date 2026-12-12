@@ -84,3 +84,18 @@ describe('describeSchedule', () => {
     expect(describeSchedule([], 30, true, now).text).toMatch(/has not run yet/);
   });
 });
+
+describe('link reading helpers', () => {
+  it('keeps credit, title and size but never the notes', async () => {
+    const { metaFromIngest, creditLine } = await import('./homepageAdmin');
+    const m = metaFromIngest({
+      ok: true, media_kind: 'embed', media_provider: 'vimeo', media_url: 'https://vimeo.com/1', poster_url: null, title: 'Reel',
+      credit: { author: 'Studio', author_url: null, provider: 'Vimeo' }, aspect: '16:9', width: 1280, height: 720, duration_s: 62,
+      content_type: null, bytes: null, notes: ['x'],
+    }, 'https://vimeo.com/1');
+    expect(m).toEqual({ source_url: 'https://vimeo.com/1', credit: { author: 'Studio', author_url: null, provider: 'Vimeo' }, source_title: 'Reel', aspect: '16:9', width: 1280, height: 720, duration_s: 62 });
+    expect(creditLine(m)).toBe('Studio on Vimeo');
+    expect(creditLine({ credit: { author: null, provider: 'cdn.example.org' } })).toBe('cdn.example.org');
+    expect(creditLine({})).toBeNull();
+  });
+});
