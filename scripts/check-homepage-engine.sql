@@ -142,6 +142,14 @@ BEGIN
          'discover: unclaimed or stock business promoted';
   INSERT INTO ids VALUES ('item_claimed', v_item);
 
+  -- A video file kept in an image field is shown as a video, not a broken picture.
+  INSERT INTO public.business_products (business_id, name, image_url, published)
+  VALUES (v_claimed, 'zz-homepage-check clip', 'https://example.org/clip.mp4?v=1', true);
+  PERFORM public.homepage_discover();
+  ASSERT (SELECT media_kind || '|' || template FROM public.homepage_items
+           WHERE source_kind = 'product' AND headline = 'zz-homepage-check clip') = 'video|cinematic_video',
+         'discover: a video file was labelled an image';
+
   -- An admin edit takes the copy out of the engine's hands.
   PERFORM pg_temp.act('authenticated', pg_temp.id('admin'));
   PERFORM public.homepage_save_item(jsonb_build_object('id', v_item, 'headline', 'zz-homepage-check edited'));

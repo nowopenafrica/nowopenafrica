@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { generateAdverts, generateBusinesses, generateMediaServices } from '../data/populateData';
@@ -7,6 +7,8 @@ import { useCacheBuster } from '../hooks/useCacheBuster';
 import { Editable, PageContentProvider, useEditableSeo } from '../components/editor/PageContent';
 import BrandMarquee from '../components/BrandMarquee';
 import HeroSlider from '../components/HeroSlider';
+import DiscoverySlides from '../components/home/DiscoverySlides';
+import { fetchHomepagePlaylist, type HomepageSlide } from '../lib/homepageEngine';
 import ListingExplorer from '../components/home/ListingExplorer';
 import HeroSearch from '../components/home/HeroSearch';
 import SendYourBusiness from '../components/home/SendYourBusiness';
@@ -104,6 +106,18 @@ function HomeContent() {
     return () => { alive = false; };
   }, []);
 
+  // The discovery engine's playlist (NIDE). One precomputed read; empty on any
+  // failure, and empty means the hero below is exactly the brand hero it always was.
+  const [engineSlides, setEngineSlides] = useState<HomepageSlide[]>([]);
+  const [brandActive, setBrandActive] = useState(true);
+  const onBrandActiveChange = useCallback((active: boolean) => setBrandActive(active), []);
+  useEffect(() => {
+    let alive = true;
+    fetchHomepagePlaylist().then((p) => { if (alive) setEngineSlides(p.slides); });
+    return () => { alive = false; };
+  }, []);
+  const hasEngine = engineSlides.length > 0;
+
   // Title and description are editable copy and must keep matching what
   // api/marketing serves crawlers — a test enforces that.
   useEditableSeo({
@@ -124,6 +138,9 @@ function HomeContent() {
   // Both at once would fight: the timer could hide the headline halfway
   // through a clip that the slider had just faded it in for.
   const sliderDrivesText = hero.videoEnabled && hero.textSyncWithVideo;
+  // With engine slides the brand slide is one turn of the rotation, so its
+  // headline shows for the whole turn instead of the free-running fade.
+  const brandTextVisible = hasEngine ? brandActive : textVisible;
 
   useEffect(() => {
     // A repeating fade is exactly what prefers-reduced-motion is for, and it
@@ -357,7 +374,9 @@ function HomeContent() {
         {hero.videoEnabled && (
           <HeroSlider
             overlayStyle={{ background: NOWOPEN_VIDEO_TINT }}
-            onTextVisibilityChange={sliderDrivesText ? setTextVisible : undefined}
+            onTextVisibilityChange={sliderDrivesText && !hasEngine ? setTextVisible : undefined}
+            paused={!brandActive}
+            hideControls={hasEngine}
           />
         )}
         <div
@@ -366,7 +385,7 @@ function HomeContent() {
              hero buttons covered the dots, the only phone control. */
           className="relative z-10 site-container h-full flex flex-col items-center justify-center gap-6 pb-[56px] sm:pb-0"
           style={{
-            opacity: textVisible ? 1 : 0,
+            opacity: brandTextVisible ? 1 : 0,
             // The CTAs fade with the copy, and unlike the copy they are
             // interactive — so opacity alone is not enough. A button at
             // opacity 0 is still clickable and still in the tab order, which
@@ -377,8 +396,8 @@ function HomeContent() {
             // applies only while hiding, so it disappears after the fade
             // finishes rather than snapping out at the start; showing has no
             // delay, so it reappears immediately and then fades up.
-            visibility: textVisible ? 'visible' : 'hidden',
-            transition: `opacity 2s ease-in-out, visibility 0s linear ${textVisible ? '0s' : '2s'}`,
+            visibility: brandTextVisible ? 'visible' : 'hidden',
+            transition: `opacity ${hasEngine ? '0.7s' : '2s'} ease-in-out, visibility 0s linear ${brandTextVisible ? '0s' : hasEngine ? '0.7s' : '2s'}`,
           }}
         >
           <div className="text-center space-y-5">
@@ -435,6 +454,8 @@ function HomeContent() {
             </p>
           ) : null}
         </div>
+        {/* Not mounted without engine slides: no controls, no timers, no change. */}
+        {hasEngine && <DiscoverySlides slides={engineSlides} onBrandActiveChange={onBrandActiveChange} />}
       </section>
 
       {/* The answer to the headline: search, and the four things people come

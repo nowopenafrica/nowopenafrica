@@ -20,9 +20,19 @@ interface HeroSliderProps {
    * visible text — the two were previously independent, so they collided.
    */
   onTextVisibilityChange?: (visible: boolean) => void;
+  /**
+   * Hold the playlist still: the clip pauses and nothing advances. Set by Home
+   * while one of the engine's slides covers the banner, so the background is
+   * not downloading and decoding video nobody can see.
+   */
+  paused?: boolean;
+  /** Leave the arrows and dots to the engine's controls, which also cover this banner. */
+  hideControls?: boolean;
 }
 
-export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: HeroSliderProps) {
+export default function HeroSlider({ overlayStyle, onTextVisibilityChange, paused = false, hideControls = false }: HeroSliderProps) {
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const [videos, setVideos] = useState<HeroSlide[]>([]);
   const [current, setCurrent] = useState(0);
   const [ready, setReady] = useState<Record<number, boolean>>({});
@@ -78,7 +88,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
       if (!vid) return;
       if (idx === current) {
         vid.currentTime = 0;
-        vid.play().catch(() => {});
+        if (!pausedRef.current) vid.play().catch(() => {});
       } else {
         vid.pause();
       }
@@ -94,14 +104,28 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
     // playback out of a YouTube iframe needs their IFrame API, and script-src
     // does not allow youtube.com, so that script would simply be blocked. A
     // timer is the honest alternative: the slide gets a fixed turn.
-    const slide = videos[current];
-    if (slide?.kind === 'embed' && videos.length > 1) {
-      const ms = EMBED_SLIDE_SECONDS * 1000;
-      if (notify.current) timers.push(setTimeout(() => { fadingOut.current = true; notify.current?.(false); }, Math.max(0, ms - TEXT_FADE_MS)));
-      timers.push(setTimeout(advance, ms));
-    }
     return () => timers.forEach(clearTimeout);
   }, [current, videos, advance]);
+
+  // The embed's fixed turn, held while paused (it restarts on resume: an
+  // iframe cannot tell us how far it got).
+  useEffect(() => {
+    const slide = videos[current];
+    if (paused || slide?.kind !== 'embed' || videos.length <= 1) return;
+    const ms = EMBED_SLIDE_SECONDS * 1000;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (notify.current) timers.push(setTimeout(() => { fadingOut.current = true; notify.current?.(false); }, Math.max(0, ms - TEXT_FADE_MS)));
+    timers.push(setTimeout(advance, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [current, videos, advance, paused]);
+
+  // Pause and resume the visible clip without rewinding it.
+  useEffect(() => {
+    const vid = videoRefs.current[current];
+    if (!vid) return;
+    if (paused) vid.pause();
+    else vid.play().catch(() => {});
+  }, [paused, current]);
 
   /**
    * Start hiding the text while the clip still has TEXT_FADE_MS left to run.
@@ -123,7 +147,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
 
   const onCanPlay = (idx: number) => {
     setReady(prev => ({ ...prev, [idx]: true }));
-    if (idx === current) {
+    if (idx === current && !pausedRef.current) {
       videoRefs.current[idx]?.play().catch(() => {});
     }
   };
@@ -230,7 +254,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
           z-20, not z-10: Home's full-height text layer is z-10 and comes later
           in the DOM, so at z-10 it swallowed every click on the arrows and dots
           whenever the headline was showing (found 2026-12-07). */}
-      {videos.length > 1 && (
+      {videos.length > 1 && !hideControls && (
         <>
           <button
             type="button"
@@ -271,7 +295,7 @@ export default function HeroSlider({ overlayStyle, onTextVisibilityChange }: Her
         * the NEXT dot's box: tapping dot 2 opened banner 3 (found 2026-12-07,
         * premium audit). Dots 44px apart is the honest price of 44px targets.
       */}
-      {videos.length > 1 && (
+      {videos.length > 1 && !hideControls && (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center">
           {videos.map((_, idx) => (
             <button

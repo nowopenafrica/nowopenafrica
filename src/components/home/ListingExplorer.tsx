@@ -558,7 +558,7 @@ export default function ListingExplorer({
               <div className={gridClass}>
                 {shown.map((r) => (
                   r.source
-                    ? <BusinessCard key={r.id} business={r.source} now={now} compact={Boolean(pageSize)} />
+                    ? <BusinessCard key={r.id} business={r.source} now={now} compact={Boolean(pageSize)} upperName />
                     : null
                 ))}
               </div>

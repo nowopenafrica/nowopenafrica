@@ -48,6 +48,7 @@ export default function BusinessCard({
   business,
   now,
   compact = false,
+  upperName = false,
 }: {
   business: DiscoverBusiness;
   now?: Date;
@@ -57,6 +58,8 @@ export default function BusinessCard({
    * tighter padding. Same facts, same actions; only the scale changes.
    */
   compact?: boolean;
+  /** Show the name in capitals. The homepage does (founder, 2026-12-12); other pages keep it as written. */
+  upperName?: boolean;
 }) {
   const href = businessHref(business);
   const rating = business.rating ?? 0;
@@ -154,12 +157,13 @@ export default function BusinessCard({
               + {alsoIn.join(' · ')}
             </p>
           )}
-          {/* As the business writes its name, not forced to capitals: a page
-              of shouted names read as a wall, and "DEE'S COLLECTION" is not
-              how Dee's Collection spells itself. */}
-          <h3 className={compact
+          {/* As the business writes its name, except where a page asks for
+              capitals (upperName): the homepage does, by the founder's call
+              on 2026-12-12. CSS only, so the stored name and what a screen
+              reader hears are unchanged. */}
+          <h3 className={`${compact
             ? 'font-semibold text-gray-900 dark:text-white text-xs leading-tight line-clamp-1 mt-0.5'
-            : 'font-bold text-gray-950 dark:text-white text-[14px] leading-snug tracking-[-0.005em] line-clamp-1 mt-0.5'}>
+            : 'font-bold text-gray-950 dark:text-white text-[14px] leading-snug tracking-[-0.005em] line-clamp-1 mt-0.5'}${upperName ? ' uppercase tracking-[0.01em]' : ''}`}>
             {business.name}
             {verified && (
               <VerifiedBadge compact size={13} className="inline-block align-text-bottom ml-1" />

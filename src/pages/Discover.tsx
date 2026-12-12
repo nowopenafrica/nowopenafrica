@@ -35,7 +35,9 @@ import {
  * a young directory advertises how little it has.
  */
 /** How many cards a rail shows before "See more". */
-const RAIL_PAGE = 8;
+// Twelve divides into whole rows at every width of the grid below (2, 3, 4, 6),
+// so a rail never ends on a ragged half row; "See more" adds 24, same reason.
+const RAIL_PAGE = 12;
 
 interface Rail {
   key: string;
@@ -434,7 +436,9 @@ export default function Discover() {
                     <p className="text-xs text-gray-500 dark:text-gray-400">{rail.blurb}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-3">
+                {/* The same rows as Create (CategoryBrowse) and the Promote
+                    browser: 2, 3, 4, then 6 across (founder, 2026-12-12). */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                   {rail.items.slice(0, shown).map((b) => (
                     <BusinessCard key={`${rail.key}-${b.id}`} business={b} now={now} />
                   ))}

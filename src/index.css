@@ -782,3 +782,16 @@
     font-size: 16px !important;
   }
 }
+
+/* Homepage hero rotation (DiscoverySlides): the active dot fills over the
+   slide's turn. Duration, delay and play state are set inline per slide. */
+@keyframes nideProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.nide-progress {
+  width: 0%;
+  animation-name: nideProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

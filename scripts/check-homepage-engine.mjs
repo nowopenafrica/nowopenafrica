@@ -16,15 +16,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const MIGRATION = 'supabase/migrations/20261212200000_homepage_engine.sql';
+// Applied in this order; --dry-run runs them all inside the rolled-back transaction.
+const MIGRATIONS = [
+  'supabase/migrations/20261212200000_homepage_engine.sql',
+  'supabase/migrations/20261212210000_homepage_discover_video.sql',
+];
 const CHECKS = 'scripts/check-homepage-engine.sql';
 const dry = process.argv.includes('--dry-run');
 
 let file = CHECKS;
 if (dry) {
-  const body = readFileSync(join(ROOT, MIGRATION), 'utf8')
+  const body = MIGRATIONS.map((f) => readFileSync(join(ROOT, f), 'utf8')
     .replace(/^BEGIN;\s*$/m, '')
-    .replace(/^COMMIT;\s*$/m, '');
+    .replace(/^COMMIT;\s*$/m, '')).join('\n');
   const checks = readFileSync(join(ROOT, CHECKS), 'utf8');
   const marker = '-- (--dry-run inserts the migration body here)';
   if (!checks.includes(marker)) throw new Error('dry-run marker missing from checks file');

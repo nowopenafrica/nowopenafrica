@@ -101,3 +101,15 @@ Founder approved the five defaults above.
 - Client: `src/lib/homepageEngine.ts` (+ tests), with `fetchHomepagePlaylist()`, which never throws and returns an empty playlist meaning "keep the existing hero", plus admin wrappers with plain-language errors.
 - Rolled-back preview on live data: 10 candidates (3 claimed businesses, 7 of their products) → a 3-slide playlist, because each business may appear once. Nothing was kept, and there are no rows live yet.
 - Not scheduled yet. Phase 5 adds pg_cron. `npm run verify`: 1 failure already on this branch (fetchAllBusinesses guard flags `last_verified_at` in the AI model registry, 221f2d3), not from this work.
+
+## 7. Phase 6 — slider built 2026-12-12 (not committed, not deployed)
+
+- `src/components/home/DiscoverySlides.tsx` layers the engine's playlist over the existing hero. Slide 1 is always NowOpen's own brand hero (headline, CTAs, background videos). Engine slides follow. With an empty playlist the component is not mounted, so the page is exactly the old hero.
+- Templates: split discovery (blurred backdrop plus a framed picture on the right from sm up), product showcase, full-bleed image, cinematic video (direct file, muted, plays to its end, capped at 20 s), YouTube/Vimeo embeds rebuilt as muted official embeds (12 s turn), and announcements on the brand gradient. Each slide carries a family label, logo, location, a "Sponsored · label" badge when paid, and one CTA (external links open in a new tab, `rel=sponsored` when paid).
+- Behaviour: the brand slide gets 12 s and images 7 s. Pauses on hover, keyboard focus, hidden tab and the pause button. Reduced motion means no autoplay until the visitor presses play. Arrow keys, swipe, 44px controls, dots with a progress fill (a counter above 7 slides), and a mute toggle on video slides. Screen-reader announcements only while paused. Only the active slide's media is mounted; images stay warm once shown; navy base while loading.
+- `HeroSlider` gained `paused` (no hidden video download while an engine slide shows) and `hideControls`.
+- `src/lib/homepageRotation.ts` (+ tests) holds the durations, swipe, wrap and media resolution. A video file stored as an "image" plays as video.
+- Bug found on real data and fixed: a product kept an .mp4 in image_url and showed as a broken picture. Migration `20261212210000_homepage_discover_video.sql` (function only) APPLIED, ledger 296, so discovery labels video files video/cinematic_video. The check script now dry-runs both migrations, and the new assertion failed against the unfixed live function before the fix.
+- Live data: one real `homepage_refresh(true)` was run (claimed owners only, as approved), and the playlist currently holds 3 slides. Production does not read it until deploy.
+- Verified in the Browser at 1765 px desktop, 768 tablet and 375 mobile: autoplay, hover pause, dot jump, arrow keys. Phone overlay darkened after a white-image contrast problem. A video slide was not seen playing (not in today's rotation).
+- `npm run verify`: only the existing fetchAllBusinesses failure. `npm run build` passes (its css-syntax-error warning was already there before this work).

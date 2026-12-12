@@ -40,7 +40,7 @@ export default function BrandMarquee({ brands }: BrandMarqueeProps) {
             <Store size={18} className="text-blue-600 dark:text-blue-400" />
           </span>
         )}
-        <span className="text-sm font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">
+        <span className="text-sm font-semibold uppercase tracking-[0.02em] text-gray-600 dark:text-gray-300 whitespace-nowrap">
           {brand.name}
         </span>
       </>
