@@ -38,7 +38,7 @@ export default function NeedTiles({
 }: { needs: Need[]; active: NeedSlug | ''; onPick: (need: NeedSlug) => void }) {
   if (needs.length === 0) return null;
   return (
-    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3" aria-label="What do you need?">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4" aria-label="What do you need?">
       {needs.map((n) => {
         const Icon = ICON[n.slug];
         const on = active === n.slug;
