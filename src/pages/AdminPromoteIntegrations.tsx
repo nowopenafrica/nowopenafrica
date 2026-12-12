@@ -5,6 +5,7 @@ import { ArrowLeft, Play, Plus, RefreshCw, Upload } from 'lucide-react';
 import { applySeo } from '../lib/seo';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AgreementsTab, QuotesTab } from '../components/promote/admin/PromoteDealsTabs';
+import DiscoveredSitesTab from '../components/promote/admin/DiscoveredSitesTab';
 import {
   KIND_LABEL, STATUS_LABEL, applyRun, createSource, describeCounts, discardRun, loadOwners, loadRunDetail, loadRuns,
   loadSources, parseUpload, runNow, runNowBlocker, stageUpload, updateSource, uploadBlocker,
@@ -26,9 +27,9 @@ import {
  * without a connector kind and a linked media owner (the database refuses).
  */
 
-type Tab = 'sources' | 'upload' | 'runs' | 'agreements' | 'quotes';
+type Tab = 'sources' | 'upload' | 'runs' | 'discovered' | 'agreements' | 'quotes';
 const TABS: [Tab, string][] = [
-  ['sources', 'Sources'], ['upload', 'Upload inventory'], ['runs', 'Sync runs'],
+  ['sources', 'Sources'], ['upload', 'Upload inventory'], ['runs', 'Sync runs'], ['discovered', 'Discovered sites'],
   ['agreements', 'Agreements'], ['quotes', 'Quotes & settlements'],
 ];
 
@@ -530,6 +531,7 @@ export default function AdminPromoteIntegrations() {
           : err ? null
           : tab === 'sources' ? <SourcesTab sources={sources} owners={owners} reload={reload} />
             : tab === 'upload' ? <UploadTab sources={sources} onStaged={(id) => { reload(); setOpenRun(id); setTab('runs'); }} />
+              : tab === 'discovered' ? <DiscoveredSitesTab onProspects={reload} />
               : tab === 'agreements' ? <AgreementsTab owners={owners} />
               : tab === 'quotes' ? <QuotesTab owners={owners} />
               : <RunsTab runs={runs} sources={sources} openRun={openRun} setOpenRun={setOpenRun} reload={reload} />}
