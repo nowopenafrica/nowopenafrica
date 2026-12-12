@@ -44,7 +44,8 @@ import {
  * Spec §4, and nothing else:
  *   1. the request bar — the box and the need tiles, then a slow strip of
  *      real designs (the founder's products carousel);
- *   2. Start from a request — real requests from the Creative Atlas, one tap each;
+ *   2. Start from scratch (the blank studios), then Start from a request —
+ *      real requests from the Creative Atlas, one tap each;
  *   3. the need view, once a tile, a chip or a request resolves — the things
  *      inside the need, the designs, and a slim made-for-you · prints lane;
  *   4. featured collections (spec §10, lib/create/collections.ts), then
@@ -329,6 +330,9 @@ export default function CreateMarketplace() {
         />
       </IntentComposer>
 
+      {/* Start from scratch sits above the requests (founder, 12-12). */}
+      <StudiosBand />
+
       {popular.length > 0 && (
         <section data-create-section="popular" aria-label="Start from a request">
           <PopularNow items={popular} active={focus} onPick={(p) => open(p.need, p.deliverable)} />
@@ -409,8 +413,6 @@ export default function CreateMarketplace() {
           )}
         </section>
       </PremiumContext.Provider>
-
-      <StudiosBand />
 
       {/* Printivo keeps Order Tracking in the top navigation, and it belongs
           there: somebody returning to check an order is not browsing. We built

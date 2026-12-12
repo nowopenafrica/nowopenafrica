@@ -113,9 +113,9 @@ describe('the Create page, top to bottom', () => {
      * view inside the Premium library.
      */
     const { container } = at('/media');
-    expect(sections(container)).toEqual(['request', 'popular', 'template-bank', 'premium', 'products', 'collections', 'browse', 'studios', 'footer']);
+    expect(sections(container)).toEqual(['request', 'studios', 'popular', 'template-bank', 'premium', 'products', 'collections', 'browse', 'footer']);
     fireEvent.click(tiles()[0]);
-    expect(sections(container)).toEqual(['request', 'popular', 'bank-results', 'template-bank', 'premium', 'need', 'products', 'collections', 'browse', 'studios', 'footer']);
+    expect(sections(container)).toEqual(['request', 'studios', 'popular', 'bank-results', 'template-bank', 'premium', 'need', 'products', 'collections', 'browse', 'footer']);
   });
 
   it('carries none of the sections that moved to /media/services', () => {
