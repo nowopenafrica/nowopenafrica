@@ -47,7 +47,8 @@ describe('pairings', () => {
   it('uses every face of the second batch somewhere, so none was added for show', () => {
     const used = new Set(ALL_PAIRINGS.flatMap((p) => [p.display, p.text, p.accent]));
     /* The two scripts are the customer's to choose in the editor: the engine sets labels in capitals, which a script cannot be. The fallback is borrowed from, not paired. */
-    const notPaired = new Set<TypefaceKey>(['handwritten', 'retro', 'universal', 'coolvetica']);
+    /* Archivo is there to draw the Template Bank's boards as designed, not to be paired by the engine. */
+    const notPaired = new Set<TypefaceKey>(['handwritten', 'retro', 'universal', 'coolvetica', 'archivo', 'expressive-text']);
     for (const t of TYPEFACES) if (!notPaired.has(t.key)) expect(used.has(t.key), t.key).toBe(true);
   });
 

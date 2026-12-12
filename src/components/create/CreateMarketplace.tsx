@@ -18,6 +18,7 @@ import ProductCarousel from './ProductCarousel';
 import TemplateCustomiser from './TemplateCustomiser';
 import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
+import TemplateBankSection from './TemplateBankSection';
 import { CONCEPTS_ON } from '../../lib/create/flags';
 import { shownSubcategories } from '../../lib/create/catalogueTaxonomy';
 import { DESIGN_STYLES } from '../../lib/design/styles';
@@ -299,6 +300,9 @@ export default function CreateMarketplace() {
           <PopularNow items={popular} active={focus} onPick={(p) => open(p.need, p.deliverable)} />
         </section>
       )}
+
+      {/* The studio's own designs, shown as drawn (lib/create/templateBank.ts). */}
+      <TemplateBankSection />
 
       {servicesLane && <ServicesLane onClose={() => setServicesLane(false)} />}
 

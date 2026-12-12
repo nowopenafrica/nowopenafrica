@@ -48,7 +48,7 @@ CHARS = list(dict.fromkeys(CHARS))
 def faces():
     text = open(SOURCE, encoding='utf-8').read()
     body = text[text.index('export const TYPEFACES'):]
-    for m in re.finditer(r"key: '([a-z]+)'.*?files: \{([^}]*)\}", body, re.S):
+    for m in re.finditer(r"key: '([a-z-]+)'.*?files: \{([^}]*)\}", body, re.S):
         for w, path in re.findall(r"(\d+): '([^']+)'", m.group(2)):
             yield m.group(1), int(w), path
 

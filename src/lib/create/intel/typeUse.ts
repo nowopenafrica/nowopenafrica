@@ -87,6 +87,9 @@ export const FACE_USE: Record<TypefaceKey, FaceUse> = {
   /* Added 2026-11-17. */
   gentle: job('text', 'either', true, false, true),
   clean: job('small', 'either', true, true, true),
+  /* Template Bank (2026-12-12): Archivo runs from 500 text to 900 display. */
+  archivo: job('text', 'either', true, true, true),
+  'expressive-text': job('text', 'either', true, true, false),
 };
 
 export const faceUse = (key: TypefaceKey): FaceUse => FACE_USE[key] ?? FACE_USE.sans;

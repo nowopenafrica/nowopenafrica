@@ -61,7 +61,7 @@ FAMILIES = [
     ('jost', 'jost', 'Jost[wght].ttf', {600: {}}),
     ('bodoni-moda', 'bodonimoda', 'BodoniModa[opsz,wght].ttf', {600: {'opsz': 96}}),
     ('zilla-slab', 'zillaslab', 'ZillaSlab-Bold.ttf', {700: None}),
-    ('cormorant-garamond', 'cormorantgaramond', 'CormorantGaramond[wght].ttf', {600: {}}),
+    ('cormorant-garamond', 'cormorantgaramond', 'CormorantGaramond[wght].ttf', {500: {}, 600: {}}),
     # Added 2026-11-16 (second batch), on the founder's instruction to stock the
     # library with the strongest open-source faces. The 600 KB budget now holds
     # only the faces a page loads eagerly (tier 'core' in typefaces.ts); these
@@ -69,7 +69,7 @@ FAMILIES = [
     #
     # A family whose weights are separate static files gives a dict instead of
     # one file name.
-    ('inter', 'inter', 'Inter[opsz,wght].ttf', {400: {'opsz': 14}, 700: {'opsz': 14}}),
+    ('inter', 'inter', 'Inter[opsz,wght].ttf', {400: {'opsz': 14}, 500: {'opsz': 14}, 600: {'opsz': 14}, 700: {'opsz': 14}}),
     ('unbounded', 'unbounded', 'Unbounded[wght].ttf', {700: {}}),
     ('anton', 'anton', 'Anton-Regular.ttf', {400: None}),
     ('oswald', 'oswald', 'Oswald[wght].ttf', {600: {}}),
@@ -82,7 +82,12 @@ FAMILIES = [
     ('caveat', 'caveat', 'Caveat[wght].ttf', {700: {}}),
     ('pacifico', 'pacifico', 'Pacifico-Regular.ttf', {400: None}),
     ('jetbrains-mono', 'jetbrainsmono', 'JetBrainsMono[wght].ttf', {500: {}}),
-    ('bricolage-grotesque', 'bricolagegrotesque', 'BricolageGrotesque[opsz,wdth,wght].ttf', {700: {'opsz': 96, 'wdth': 100}}),
+    ('bricolage-grotesque', 'bricolagegrotesque', 'BricolageGrotesque[opsz,wdth,wght].ttf', {700: {'opsz': 96, 'wdth': 100}, 800: {'opsz': 96, 'wdth': 100}}),
+    # Added 2026-12-12 for the Template Bank: the weights and italics its boards are set in
+    # (src/lib/create/templateBank.ts). Loaded only when a design uses them.
+    ('bricolage-grotesque-text', 'bricolagegrotesque', 'BricolageGrotesque[opsz,wdth,wght].ttf', {700: {'opsz': None, 'wdth': 100}, 800: {'opsz': None, 'wdth': 100}}),
+    ('cormorant-garamond-italic', 'cormorantgaramond', 'CormorantGaramond-Italic[wght].ttf', {500: {}, 600: {}}),
+    ('archivo', 'archivo', 'Archivo[wdth,wght].ttf', {500: {'wdth': 100}, 600: {'wdth': 100}, 700: {'wdth': 100}, 900: {'wdth': 100}}),
     ('abril-fatface', 'abrilfatface', 'AbrilFatface-Regular.ttf', {400: None}),
     ('big-shoulders', 'bigshoulders', 'BigShoulders[opsz,wght].ttf', {800: {'opsz': 72}}),
     ('syne', 'syne', 'Syne[wght].ttf', {700: {}}),
@@ -148,12 +153,22 @@ def build(src, out_dir, licence_dir, only=None):
             continue
         for weight, pins in weights.items():
             font = TTFont(os.path.join(src, file[weight] if isinstance(file, dict) else file))
+            # An axis pinned to None is KEPT: the file stays variable along it.
+            # Bricolage's optical size is kept so small type is drawn from the
+            # small-size masters, as Google serves it. Subsetting a partly
+            # instanced font fails in fontTools 4.66, so those subset first.
+            keep = pins is not None and any(v is None for v in pins.values())
+            if keep:
+                sub = subset.Subsetter(opts)
+                sub.populate(unicodes=UNICODES)
+                sub.subset(font)
             if pins is not None and 'fvar' in font:
-                axes = {'wght': weight, **pins}
-                font = instancer.instantiateVariableFont(font, axes, updateFontNames=True)
-            sub = subset.Subsetter(opts)
-            sub.populate(unicodes=UNICODES)
-            sub.subset(font)
+                axes = {'wght': weight, **{k: v for k, v in pins.items() if v is not None}}
+                font = instancer.instantiateVariableFont(font, axes, updateFontNames=not keep)
+            if not keep:
+                sub = subset.Subsetter(opts)
+                sub.populate(unicodes=UNICODES)
+                sub.subset(font)
             target = os.path.join(out_dir, f'{slug}-{weight}.{opts.flavor}')
             font.flavor = opts.flavor
             font.save(target)

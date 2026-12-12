@@ -37,7 +37,8 @@ describe('weights', () => {
    */
   it('offers only the weights the chosen face really has', () => {
     for (const face of TYPEFACES) {
-      expect(weightsFor(face.key), face.key).toEqual(face.weights);
+      /* The library's weights plus the Template Bank's, which are real files too. */
+      expect(weightsFor(face.key), face.key).toEqual([...new Set([...face.weights, ...(face.bankWeights ?? [])])].sort((a, b) => a - b));
     }
   });
 

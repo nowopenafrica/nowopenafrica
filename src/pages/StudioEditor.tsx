@@ -229,6 +229,22 @@ export default function StudioEditor() {
        * real editable document — the join that means none of the 47 layouts
        * had to be re-authored for this editor.
        */
+      /*
+       * A Template Bank design (`?bank=`): one of the founder's Claude Design
+       * boards, opened as drawn. Its words and plain boxes are editable; the
+       * rest is one locked artwork layer underneath. See lib/create/templateBank.ts.
+       */
+      const bank = params.get('bank');
+      if (bank) {
+        const { openBankDesign } = await import('../lib/create/templateBankOpen');
+        const opened = await openBankDesign(bank);
+        if (cancelled) return;
+        if (!opened.ok) { setProblem(opened.reason); setLoading(false); return; }
+        setDoc(opened.doc);
+        setLoading(false);
+        return;
+      }
+
       const key = params.get('template');
       /*
        * Looks in the bundle first and only then at the published uploads,

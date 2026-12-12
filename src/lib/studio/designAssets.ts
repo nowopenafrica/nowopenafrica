@@ -23,6 +23,8 @@
  * requires, and is the same bargain as every other image in the product.
  */
 
+import { templateBankUrl } from '../create/templateBank';
+
 export const STUDIO_BUCKET = 'business-images';
 
 /**
@@ -102,6 +104,8 @@ export function assetPath(
  * through, everything else is a bucket path — lives in one place.
  */
 export function assetUrl(assetId: string, publicUrlFor: (path: string) => string): string {
+  /* Template Bank artwork: a path in the bank, resolved like any other path. */
+  if (assetId.startsWith('bank:')) return templateBankUrl(assetId.slice(5));
   if (/^(https?:)?\/\//i.test(assetId) || assetId.startsWith('data:') || assetId.startsWith('blob:')) {
     return assetId;
   }

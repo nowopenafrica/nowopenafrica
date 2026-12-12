@@ -98,6 +98,12 @@ export interface TextObject extends DesignObjectBase {
   align?: 'left' | 'center' | 'right';
   upper?: boolean;
   colour?: string;
+  /**
+   * Set in italic. Additive (absent = upright, as every older document is).
+   * Added for the Template Bank, whose boards set pull quotes and dish names
+   * in Cormorant Garamond italic: dropping it would change the design.
+   */
+  italic?: boolean;
 }
 
 export interface ImageObject extends DesignObjectBase {
@@ -130,6 +136,15 @@ export interface ShapeObject extends DesignObjectBase {
   stroke?: string;
   strokeWidth?: number;
   radius?: number;
+  /**
+   * Corner radius as a fraction of the PAGE WIDTH, the unit text sizes use.
+   *
+   * `radius` is a percentage of the object's own box, which rounds a 300 x 50
+   * pill into an oval: CSS takes the percentage of each side separately. A
+   * radius imported from a real design is a length, so it is kept as one and
+   * wins over `radius` when both are set. Additive: older documents have none.
+   */
+  cornerRadius?: number;
   /** Polygon only: corners as fractions of the object's own box. */
   points?: [number, number][];
 }

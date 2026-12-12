@@ -81,7 +81,16 @@ export type TypefaceKey =
    * the one typeface that makes a design look like NowOpen was the one
    * typeface a user could not pick.
    */
-  | 'coolvetica';
+  | 'coolvetica'
+  /* Added 2026-12-12: the Template Bank's Mama Pot boards are set in Archivo. Extended tier. */
+  | 'archivo'
+  /*
+   * Added 2026-12-12: Bricolage Grotesque as Google serves it, with its
+   * optical-size axis, so 20 px type is drawn from the small-size masters.
+   * 'expressive' is the 96 pt cut, which the compose engine measures; it is
+   * left exactly as it was so no existing design moves.
+   */
+  | 'expressive-text';
 
 /** Retained name — designTemplates and every template still speak in FontKey. */
 export type FontKey = TypefaceKey;
@@ -137,6 +146,20 @@ export interface Typeface {
    * file lives makes the check true instead of conventional.
    */
   files: Record<number, string>;
+  /**
+   * Weights shipped for the Template Bank only (src/lib/create/templateBank.ts).
+   *
+   * The founder's boards set type at 500 and 600 where the library ships 400
+   * and 700, and drawing them at the nearest shipped weight would change the
+   * designs. These files are declared in index.css and listed in `files`, but
+   * are never warmed with a gallery and sit outside the page budgets:
+   * the browser fetches one when text is drawn in it, and an export that
+   * names the face awaits it. typefaces.test.ts holds them to a ceiling of
+   * their own.
+   */
+  bankWeights?: number[];
+  /** Italic files by weight, declared in index.css with font-style: italic. Bank only. */
+  italicFiles?: Record<number, string>;
   /**
    * 'latin-basic' marks a face that cannot draw the supported languages and
    * currencies (spec §12) even upstream. It is exempt from that list, and
@@ -280,16 +303,17 @@ export const TYPEFACES: Typeface[] = [
   },
   {
     key: 'oldstyle', label: 'Cormorant Garamond', family: 'Cormorant Garamond',
-    stack: `"Cormorant Garamond", ${COVER}, ${FALLBACK.serif}`, weights: [600], role: 'display',
+    stack: `"Cormorant Garamond", ${COVER}, ${FALLBACK.serif}`, weights: [600], bankWeights: [500], role: 'display',
     voice: 'Old-style book serif with a light touch. Heritage, bridal and quiet luxury headlines.',
-    licence: 'SIL OFL 1.1', files: { 600: '/fonts/studio/cormorant-garamond-600.woff2' },
+    licence: 'SIL OFL 1.1', files: { 500: '/fonts/studio/cormorant-garamond-500.woff2', 600: '/fonts/studio/cormorant-garamond-600.woff2' },
+    italicFiles: { 500: '/fonts/studio/cormorant-garamond-italic-500.woff2', 600: '/fonts/studio/cormorant-garamond-italic-600.woff2' },
     source: GOOGLE_FONTS('cormorantgaramond'), glyphFallback: true,
   },
   {
     key: 'neutral', label: 'Inter', family: 'Inter',
-    stack: `Inter, ${COVER}, ${FALLBACK.sans}`, weights: [400, 700], role: 'text',
+    stack: `Inter, ${COVER}, ${FALLBACK.sans}`, weights: [400, 700], bankWeights: [500, 600], role: 'text',
     voice: 'Neutral neo-grotesque with a tall x-height. Interfaces, tables, small print and any long text that must simply be read.',
-    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/inter-400.woff2', 700: '/fonts/studio/inter-700.woff2' },
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/inter-400.woff2', 500: '/fonts/studio/inter-500.woff2', 600: '/fonts/studio/inter-600.woff2', 700: '/fonts/studio/inter-700.woff2' },
     source: GOOGLE_FONTS('inter'), tier: 'extended', glyphFallback: true,
   },
   {
@@ -378,10 +402,26 @@ export const TYPEFACES: Typeface[] = [
   },
   {
     key: 'expressive', label: 'Bricolage Grotesque', family: 'Bricolage Grotesque',
-    stack: `"Bricolage Grotesque", ${COVER}, ${FALLBACK.sans}`, weights: [700], role: 'display',
+    stack: `"Bricolage Grotesque", ${COVER}, ${FALLBACK.sans}`, weights: [700], bankWeights: [800], role: 'display',
     voice: 'Grotesque with visible character. Studios, culture and brands that should not look like software.',
-    licence: 'SIL OFL 1.1', files: { 700: '/fonts/studio/bricolage-grotesque-700.woff2' },
+    licence: 'SIL OFL 1.1', files: { 700: '/fonts/studio/bricolage-grotesque-700.woff2', 800: '/fonts/studio/bricolage-grotesque-800.woff2' },
     source: GOOGLE_FONTS('bricolagegrotesque'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'expressive-text', label: 'Bricolage Grotesque Text', family: 'Bricolage Grotesque Text',
+    stack: `"Bricolage Grotesque Text", ${COVER}, ${FALLBACK.sans}`, weights: [700, 800], role: 'text',
+    voice: 'Bricolage drawn for its size: open and sturdy small, tight and characterful large. Menus and price lists.',
+    licence: 'SIL OFL 1.1',
+    files: { 700: '/fonts/studio/bricolage-grotesque-text-700.woff2', 800: '/fonts/studio/bricolage-grotesque-text-800.woff2' },
+    source: GOOGLE_FONTS('bricolagegrotesque'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'archivo', label: 'Archivo', family: 'Archivo',
+    stack: `Archivo, ${COVER}, ${FALLBACK.sans}`, weights: [700], bankWeights: [500, 600, 900], role: 'display',
+    voice: 'Sturdy grotesque from light text to black display. Loud food, retail and canteen brands.',
+    licence: 'SIL OFL 1.1',
+    files: { 500: '/fonts/studio/archivo-500.woff2', 600: '/fonts/studio/archivo-600.woff2', 700: '/fonts/studio/archivo-700.woff2', 900: '/fonts/studio/archivo-900.woff2' },
+    source: GOOGLE_FONTS('archivo'), tier: 'extended', glyphFallback: true,
   },
   {
     key: 'fatface', label: 'Abril Fatface', family: 'Abril Fatface',
@@ -457,8 +497,9 @@ export const FONT_STACKS: Record<TypefaceKey, string> = Object.fromEntries(
  */
 export function nearestWeight(key: TypefaceKey | undefined, want: number): number {
   const face = typefaceOf(key);
-  return face.weights.reduce((best, w) =>
-    Math.abs(w - want) < Math.abs(best - want) ? w : best, face.weights[0]);
+  const shipped = [...face.weights, ...(face.bankWeights ?? [])];
+  return shipped.reduce((best, w) =>
+    Math.abs(w - want) < Math.abs(best - want) ? w : best, shipped[0]);
 }
 
 /* ── Pairings ─────────────────────────────────────────────────────────────── */
@@ -539,8 +580,9 @@ export async function ensureTypefacesReady(keys?: TypefaceKey[]): Promise<void> 
    */
   const fallbackWeights = faces.some((f) => f.glyphFallback) ? typefaceOf(GLYPH_FALLBACK.source).weights : [];
   await Promise.all([
+    /* Named faces bring their bank weights too: an export must not bake a fallback. */
     ...faces.flatMap((face) =>
-      face.weights.map((w) =>
+      [...face.weights, ...(keys?.length ? face.bankWeights ?? [] : [])].map((w) =>
         // 100px because some engines cache per-size; a size no layout uses
         // still warms the face itself.
         document.fonts.load(`${w} 100px "${face.family}"`).catch(() => undefined),

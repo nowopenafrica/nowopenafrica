@@ -100,6 +100,33 @@ describe('every face is one we are allowed to ship', () => {
   });
 });
 
+describe('Template Bank weights', () => {
+  it('are real files, declared in index.css, and held to a ceiling of their own', () => {
+    /*
+     * The founder's boards (src/lib/create/templateBank.ts) are set at 500
+     * and 600 where the library ships 400 and 700. These weights are fetched
+     * only when a bank design draws text in them, so they sit outside the
+     * page budgets above; this keeps them from growing unnoticed.
+     */
+    let total = 0;
+    const size = (path: string) => statSync(`public${path}`).size;
+    for (const face of TYPEFACES) {
+      const extra = [
+        ...(face.bankWeights ?? []).map((w) => [w, face.files[w], 'normal'] as const),
+        ...Object.entries(face.italicFiles ?? {}).map(([w, f]) => [Number(w), f, 'italic'] as const),
+      ];
+      for (const [w, file, style] of extra) {
+        expect(file, `${face.key} ${w} ${style}`).toBeTruthy();
+        expect(size(file), file).toBeLessThan(70 * 1024);
+        total += size(file);
+        const declared = new RegExp(`font-family: '${face.family}';\\s*src: url\\('${file}'\\) format\\('woff2'\\);\\s*font-weight: ${w};\\s*font-style: ${style};`);
+        expect(css, `${file} declared`).toMatch(declared);
+      }
+    }
+    expect(total).toBeLessThan(400 * 1024);
+  });
+});
+
 describe('nothing breaks if a download fails', () => {
   it('ends every stack in a web-safe face of the same shape', () => {
     for (const face of TYPEFACES) {
@@ -128,7 +155,7 @@ describe('weights', () => {
   it('never asks for a weight we do not ship', () => {
     for (const face of TYPEFACES) {
       for (const want of [100, 300, 400, 500, 600, 700, 800, 900]) {
-        expect(face.weights, `${face.key} @ ${want}`).toContain(nearestWeight(face.key, want));
+        expect([...face.weights, ...(face.bankWeights ?? [])], `${face.key} @ ${want}`).toContain(nearestWeight(face.key, want));
       }
     }
   });

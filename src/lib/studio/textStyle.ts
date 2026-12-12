@@ -34,7 +34,11 @@ export const FONT_CHOICES: { key: FontKey; label: string; voice: string }[] =
     .map((face) => ({ key: face.key, label: face.label, voice: face.voice }));
 
 /** The weights a given face actually ships. */
-export const weightsFor = (font: FontKey | undefined): number[] => typefaceOf(font).weights;
+export const weightsFor = (font: FontKey | undefined): number[] => {
+  /* Bank weights are real files too; a Template Bank design set at 500 must find 500 offered. */
+  const face = typefaceOf(font);
+  return [...new Set([...face.weights, ...(face.bankWeights ?? [])])].sort((a, b) => a - b);
+};
 
 /** The nearest weight that face really has. */
 export const resolveWeight = (font: FontKey | undefined, want: number): number =>

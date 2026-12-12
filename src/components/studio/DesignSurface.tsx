@@ -205,6 +205,7 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
           lineHeight: t.lineHeight ?? 1.1,
           textAlign: t.align ?? 'left',
           textTransform: t.upper ? 'uppercase' : undefined,
+          fontStyle: t.italic ? 'italic' : undefined,
           /*
            * The real face, not a web-safe guess.
            *
@@ -245,7 +246,9 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
         style={{
           ...common,
           background: s.fill ?? accent,
-          borderRadius: s.shape === 'ellipse' ? '50%' : `${(s.radius ?? 0) * 100}%`,
+          borderRadius: s.shape === 'ellipse' ? '50%'
+            : s.cornerRadius ? `${s.cornerRadius * 100}cqw`
+            : `${(s.radius ?? 0) * 100}%`,
           border: s.stroke ? `${(s.strokeWidth ?? 0.002) * 100}cqw solid ${s.stroke}` : undefined,
           /*
             A polygon is a filled box with its corners cut away. Percentages

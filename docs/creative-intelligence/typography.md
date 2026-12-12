@@ -63,6 +63,8 @@
 | Pacifico (`retro`) | display | never | no | no | no | 3 | when used | Bold brush script. Cafes, beach, ice cream and nostalgia; one or two words, never capitals. |
 | JetBrains Mono (`technical`) | small | either | no | no | yes | any | when used | Clear monospace with a real lower case. Codes, references, prices in columns and small technical labels. |
 | Bricolage Grotesque (`expressive`) | display | either | no | yes | no | any | when used | Grotesque with visible character. Studios, culture and brands that should not look like software. |
+| Bricolage Grotesque Text (`expressive-text`) | text | either | yes | yes | no | any | when used | Bricolage drawn for its size: open and sturdy small, tight and characterful large. Menus and price lists. |
+| Archivo (`archivo`) | text | either | yes | yes | yes | any | when used | Sturdy grotesque from light text to black display. Loud food, retail and canteen brands. |
 | Abril Fatface (`fatface`) | display | either | no | no | no | 6 | when used | Very heavy high-contrast serif. Food, fashion and magazine-cover headlines of a few words. |
 | Big Shoulders (`industrial`) | display | either | no | yes | yes | any | when used | Tall industrial condensed sans. Sport, logistics, trades and numbers set very large. |
 | Syne (`artistic`) | display | either | no | yes | no | 5 | when used | Unusual wide sans from the art world. Galleries, festivals and fashion; short lines only. |
@@ -115,6 +117,8 @@ Customer designs use only faces we self-host with a recorded licence. NowOpen Cr
 | retro | Pacifico | accent | 400 | SIL OFL 1.1 |
 | technical | JetBrains Mono | accent | 500 | SIL OFL 1.1 |
 | expressive | Bricolage Grotesque | display | 700 | SIL OFL 1.1 |
+| expressive-text | Bricolage Grotesque Text | text | 700, 800 | SIL OFL 1.1 |
+| archivo | Archivo | display | 700 | SIL OFL 1.1 |
 | fatface | Abril Fatface | display | 400 | SIL OFL 1.1 |
 | industrial | Big Shoulders | display | 800 | SIL OFL 1.1 |
 | artistic | Syne | display | 700 | SIL OFL 1.1 |
