@@ -197,3 +197,9 @@ Live: migration 20261212160000_promote_quotes (ledger 293), commit 2ef5256, bund
 - No media owner has an agreement yet, so no quote can be issued until one is added in Agreements.
 - Production Paystack keys are still test keys, so no quote can actually become paid until live keys are set.
 - Payouts are manual.
+
+## 12. Hidden discovery (2026-12-12, commit 1483eea, live)
+- Founder chose "Build both, hidden". Nothing discovered is public or offered for sale.
+- Directory prospects: a weekly sweep (and a "Find prospects now" button) adds businesses in advertising and billboard categories to Sources as awaiting_access. The first run matched 0: the only candidates are categorised elsewhere or owned by admins.
+- OpenStreetMap sites: an admin-only table, refreshed weekly, credited "© OpenStreetMap contributors (ODbL)". An admin lists a site as an ownerless placement (enquiries and claims only) or dismisses it.
+- **Awaiting provider access:** the public Overpass server (overpass-api.de) permanently bans calls from Supabase's shared cloud addresses and asks automated users to run their own Overpass or use a commercial service. The connector is built; it needs the secret OVERPASS_URL pointing at one of those. Until then each run returns "awaiting_endpoint" and records nothing. Expected yield once connected: about 13 billboards (11 Lagos, 2 FCT) with almost no tags.
