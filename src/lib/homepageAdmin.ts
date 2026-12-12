@@ -95,6 +95,44 @@ export async function loadEngineRuns(): Promise<EngineRun[]> {
   return (data ?? []) as EngineRun[];
 }
 
+export interface ItemStats { views: number; clicks: number }
+
+/** Views and clicks per slide over the last 14 days, as counted by homepage_record_stats(). */
+export async function loadItemStats(days = 14, today = new Date()): Promise<Map<string, ItemStats>> {
+  const since = new Date(today.getTime() - (days - 1) * 86400_000).toISOString().slice(0, 10);
+  // One request returns at most 1000 rows, so read in pages until a short one.
+  const rows: { item_id: string; views: number; clicks: number }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from('homepage_item_stats')
+      .select('item_id, views, clicks')
+      .gte('day', since)
+      .order('item_id').order('day')
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...((data ?? []) as typeof rows));
+    if (!data || data.length < 1000) break;
+  }
+  return sumStats(rows);
+}
+
+export function sumStats(rows: { item_id: string; views: number; clicks: number }[]): Map<string, ItemStats> {
+  const out = new Map<string, ItemStats>();
+  for (const r of rows) {
+    const s = out.get(r.item_id) ?? { views: 0, clicks: 0 };
+    s.views += r.views; s.clicks += r.clicks;
+    out.set(r.item_id, s);
+  }
+  return out;
+}
+
+/** "120 views · 6 clicks · 5.0%"; the rate only once there are 50 views, as in the score. */
+export function statsLine(s: ItemStats | undefined): string {
+  if (!s || s.views === 0) return 'no views counted yet';
+  const base = `${s.views} view${s.views === 1 ? '' : 's'} · ${s.clicks} click${s.clicks === 1 ? '' : 's'}`;
+  return s.views >= 50 ? `${base} · ${((s.clicks / s.views) * 100).toFixed(1)}%` : base;
+}
+
 /** Plain words for where the schedule stands. */
 export function describeSchedule(runs: EngineRun[], refreshMinutes: number, autoSelect: boolean, now = Date.now()): { text: string; bad: boolean } {
   const last = runs[0];

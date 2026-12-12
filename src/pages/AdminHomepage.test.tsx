@@ -13,9 +13,10 @@ let runs: { id: number; ran_at: string; ok: boolean; result: null; error: string
 function from(table: string) {
   const result = table === 'homepage_items' ? { data: items, error: null }
     : table === 'homepage_engine_runs' ? { data: runs, error: null }
+    : table === 'homepage_item_stats' ? { data: [{ item_id: 'a', views: 60, clicks: 3 }], error: null }
     : { data: selection, error: null };
   const q: Record<string, unknown> = {};
-  for (const m of ['select', 'order', 'limit', 'eq', 'ilike']) q[m] = () => q;
+  for (const m of ['select', 'order', 'limit', 'eq', 'ilike', 'gte', 'range']) q[m] = () => q;
   q.maybeSingle = () => Promise.resolve(result);
   q.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => Promise.resolve(result).then(ok, bad);
   return q;
@@ -72,7 +73,7 @@ describe('/admin/homepage', () => {
   it('shows what is on the homepage, in order, with why', async () => {
     renderPage();
     expect(await screen.findByText("Dee's Collection")).toBeInTheDocument();
-    expect(screen.getByText(/Business · score 52 · family share/)).toBeInTheDocument();
+    expect(screen.getByText(/Business · score 52 · family share · 60 views · 3 clicks · 5\.0% \(14 days\)/)).toBeInTheDocument();
     expect(screen.getByText(/Product · score 40 · filled by score/)).toBeInTheDocument();
     expect(screen.getByText('2 aimed · 1 got')).toBeInTheDocument();
     expect(screen.getByText(/Scheduled every 30 minutes\. Last run 4 min ago/)).toBeInTheDocument();

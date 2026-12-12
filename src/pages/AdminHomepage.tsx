@@ -12,8 +12,8 @@ import {
 } from '../lib/homepageEngine';
 import {
   FAMILY_LABEL, ORIGIN_LABEL, SCORE_PART_LABEL, TEMPLATE_LABEL, captureVideoFrame, countLibrary, creditLine, describeSchedule,
-  guessMedia, loadCurrentSelection, loadEngineRuns, loadHomepageItems, metaFromIngest, readMediaLink, searchBusinesses,
-  toPreviewSlide, uploadHomepageMedia,
+  guessMedia, loadCurrentSelection, loadEngineRuns, loadHomepageItems, loadItemStats, metaFromIngest, readMediaLink,
+  searchBusinesses, statsLine, toPreviewSlide, uploadHomepageMedia, type ItemStats,
   type BusinessOption, type EngineRun, type HomepageItemRow, type SelectionRow,
 } from '../lib/homepageAdmin';
 
@@ -87,8 +87,9 @@ function Preview({ row }: { row: HomepageItemRow }) {
 
 /* ── On the homepage now ───────────────────────────────────────────────── */
 
-function NowTab({ selection, items, rules, runs, onRefresh, refreshing }: {
+function NowTab({ selection, items, rules, runs, stats, onRefresh, refreshing }: {
   selection: SelectionRow | null; items: HomepageItemRow[]; rules: HomepageRules | null; runs: EngineRun[];
+  stats: Map<string, ItemStats>;
   onRefresh: () => void; refreshing: boolean;
 }) {
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
@@ -131,7 +132,7 @@ function NowTab({ selection, items, rules, runs, onRefresh, refreshing }: {
                   <p className="truncate font-semibold text-gray-900 dark:text-white">{row?.headline ?? 'Removed item'}</p>
                   <p className="text-xs text-gray-600 dark:text-gray-400">
                     {FAMILY_LABEL[e.family]} · score {Math.round(e.score)} · {e.pinned ? `pinned to place ${e.pinned}` : e.why}
-                    {row?.sponsored && ' · sponsored'}
+                    {row?.sponsored && ' · sponsored'} · {statsLine(stats.get(e.item_id))} (14 days)
                   </p>
                 </div>
                 {row && <button className={btn} onClick={() => setOpen(open === row.id ? null : row.id)}>{open === row.id ? 'Hide' : 'Preview'}</button>}
@@ -174,8 +175,8 @@ function matches(i: HomepageItemRow, f: Filter) {
   }
 }
 
-function LibraryTab({ items, rules, reload, onEdit }: {
-  items: HomepageItemRow[]; rules: HomepageRules | null; reload: () => void; onEdit: (row: HomepageItemRow) => void;
+function LibraryTab({ items, rules, stats, reload, onEdit }: {
+  items: HomepageItemRow[]; rules: HomepageRules | null; stats: Map<string, ItemStats>; reload: () => void; onEdit: (row: HomepageItemRow) => void;
 }) {
   const [filter, setFilter] = useState<Filter>(() => (items.some((i) => i.status === 'pending') ? 'pending' : 'all'));
   const [q, setQ] = useState('');
@@ -240,7 +241,7 @@ function LibraryTab({ items, rules, reload, onEdit }: {
                       {reason && row.status === 'approved' && <Pill tone="red">Blocked</Pill>}
                       {row.pinned_position && <Pill tone="blue">Pinned {row.pinned_position + 1}</Pill>}
                       {row.sponsored && <Pill tone="amber">{row.sponsor_label || 'Sponsored'}</Pill>}
-                      <span>{FAMILY_LABEL[row.family]} · {TEMPLATE_LABEL[row.template]} · score {Math.round(row.score)} · shown {row.times_selected}× · {ORIGIN_LABEL[row.origin]}</span>
+                      <span>{FAMILY_LABEL[row.family]} · {TEMPLATE_LABEL[row.template]} · score {Math.round(row.score)} · in {row.times_selected} playlists · {statsLine(stats.get(row.id))} · {ORIGIN_LABEL[row.origin]}</span>
                     </div>
                     {reason && <p className="mt-1 text-xs font-semibold text-red-700 dark:text-red-300">{reason}</p>}
                   </div>
@@ -275,6 +276,9 @@ function LibraryTab({ items, rules, reload, onEdit }: {
                           <ul className="mt-1 space-y-0.5 text-[13px] text-gray-700 dark:text-gray-300">
                             {parts.map(([k, v]) => <li key={k} className="flex justify-between gap-3"><span>{SCORE_PART_LABEL[k] ?? k}</span><span className="tabular-nums">{v > 0 ? '+' : ''}{Math.round(v * 10) / 10}</span></li>)}
                           </ul>
+                          {typeof row.score_reasons?.engagement === 'string' && (
+                            <p className="mt-1 text-xs text-gray-500">Engagement: {row.score_reasons.engagement}</p>
+                          )}
                         </div>
                       )}
                       {row.status === 'approved' && (
@@ -709,6 +713,7 @@ export default function AdminHomepage() {
   const [selection, setSelection] = useState<SelectionRow | null>(null);
   const [rules, setRules] = useState<HomepageRules | null>(null);
   const [runs, setRuns] = useState<EngineRun[]>([]);
+  const [stats, setStats] = useState<Map<string, ItemStats>>(new Map());
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -720,9 +725,9 @@ export default function AdminHomepage() {
   const reload = useCallback(() => {
     setErr(null);
     const say = (m: string) => (/permission denied|Admins only|Only admins/i.test(m) ? 'Homepage Intelligence is for NowOpen admins.' : m);
-    Promise.all([loadHomepageItems(), loadCurrentSelection(), loadHomepageRules(), loadEngineRuns()])
-      .then(([i, s, r, runRows]) => {
-        setItems(i); setSelection(s); setRuns(runRows);
+    Promise.all([loadHomepageItems(), loadCurrentSelection(), loadHomepageRules(), loadEngineRuns(), loadItemStats()])
+      .then(([i, s, r, runRows, st]) => {
+        setItems(i); setSelection(s); setRuns(runRows); setStats(st);
         if (r.ok) setRules(r.data); else setErr(say(r.error));
       })
       .catch((e) => setErr(say(e instanceof Error ? e.message : String(e))))
@@ -794,8 +799,8 @@ export default function AdminHomepage() {
         {err && <p className="mb-3 text-sm text-red-700 dark:text-red-300">Could not load: {err}</p>}
         {!loaded ? <p className="text-sm text-gray-500">Loading…</p>
           : err ? null
-          : tab === 'now' ? <NowTab selection={selection} items={items} rules={rules} runs={runs} onRefresh={refresh} refreshing={refreshing} />
-            : tab === 'library' ? <LibraryTab items={items} rules={rules} reload={reload} onEdit={openEditor} />
+          : tab === 'now' ? <NowTab selection={selection} items={items} rules={rules} runs={runs} stats={stats} onRefresh={refresh} refreshing={refreshing} />
+            : tab === 'library' ? <LibraryTab items={items} rules={rules} stats={stats} reload={reload} onEdit={openEditor} />
               : tab === 'editor' ? <EditorTab initial={draft} onCancel={() => setTab('library')} onSaved={() => { reload(); setDraft(EMPTY_DRAFT); setTab('library'); }} />
                 : rules ? <RulesTab rules={rules} onSaved={setRules} /> : null}
       </div>

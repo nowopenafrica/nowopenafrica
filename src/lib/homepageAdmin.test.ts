@@ -99,3 +99,14 @@ describe('link reading helpers', () => {
     expect(creditLine({})).toBeNull();
   });
 });
+
+describe('slide stats on the admin page', () => {
+  it('adds up days and only shows a rate from 50 views', async () => {
+    const { sumStats, statsLine } = await import('./homepageAdmin');
+    const m = sumStats([{ item_id: 'a', views: 30, clicks: 1 }, { item_id: 'a', views: 30, clicks: 2 }, { item_id: 'b', views: 1, clicks: 0 }]);
+    expect(m.get('a')).toEqual({ views: 60, clicks: 3 });
+    expect(statsLine(m.get('a'))).toBe('60 views · 3 clicks · 5.0%');
+    expect(statsLine(m.get('b'))).toBe('1 view · 0 clicks');
+    expect(statsLine(undefined)).toBe('no views counted yet');
+  });
+});

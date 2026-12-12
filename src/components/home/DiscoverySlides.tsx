@@ -6,6 +6,7 @@ import {
   slideDurationMs, wrapIndex, swipeDirection, resolveMedia, FAMILY_EYEBROW, type ResolvedMedia,
 } from '../../lib/homepageRotation';
 import { NOWOPEN_GRADIENT } from '../../lib/brand';
+import { VIEW_AFTER_MS, recordSlideClick, recordSlideView } from '../../lib/homepageStats';
 
 // The engine's slides, layered over the existing hero (NIDE Phase 6).
 //
@@ -86,6 +87,14 @@ export default function DiscoverySlides({ slides, onBrandActiveChange }: Props) 
   );
 
   useEffect(() => { onBrandActiveChange(index === 0); }, [index, onBrandActiveChange]);
+
+  // A view is a slide on screen for 1.5s with the tab visible (Phase 8 stats).
+  const activeId = active?.id ?? null;
+  useEffect(() => {
+    if (!activeId || pageHidden) return;
+    const t = window.setTimeout(() => recordSlideView(activeId), VIEW_AFTER_MS);
+    return () => window.clearTimeout(t);
+  }, [activeId, pageHidden]);
 
   // The playlist can shrink under us (a refetch); never point past its end.
   useEffect(() => { if (index >= total) setIndex(0); }, [index, total]);
@@ -178,6 +187,7 @@ export default function DiscoverySlides({ slides, onBrandActiveChange }: Props) 
               videoRef={isActive ? videoRef : undefined}
               onVideoDuration={(secs) => setVideoSecs((m) => (m[s.id] === secs ? m : { ...m, [s.id]: secs }))}
               onVideoEnded={() => { if (!paused) go(index + 1); }}
+              onCta={() => recordSlideClick(s.id)}
             />
           );
         })}
@@ -280,9 +290,11 @@ interface SlideViewProps {
   videoRef?: React.MutableRefObject<HTMLVideoElement | null>;
   onVideoDuration: (secs: number) => void;
   onVideoEnded: () => void;
+  /** Called when the slide's button is pressed. The admin preview leaves it out, so previews count nothing. */
+  onCta?: () => void;
 }
 
-export function SlideView({ slide, active, mountMedia, position, total, muted, videoRef, onVideoDuration, onVideoEnded }: SlideViewProps) {
+export function SlideView({ slide, active, mountMedia, position, total, muted, videoRef, onVideoDuration, onVideoEnded, onCta }: SlideViewProps) {
   const media = resolveMedia(slide);
   const split = slide.template === 'split_discovery' || slide.template === 'product_showcase';
   const announcement = slide.template === 'announcement' || media.kind === 'none';
@@ -361,7 +373,7 @@ export function SlideView({ slide, active, mountMedia, position, total, muted, v
 
           <div className={`mt-3 sm:mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 ${centred ? 'justify-center' : ''}`}>
             {slide.ctaUrl && slide.ctaLabel && (
-              <SlideLink href={slide.ctaUrl} sponsored={slide.sponsored} tabbable={active}
+              <SlideLink href={slide.ctaUrl} sponsored={slide.sponsored} tabbable={active} onClick={onCta}
                 className="inline-flex items-center gap-2 px-5 min-h-[44px] bg-white text-gray-900 font-semibold rounded-lg hover:bg-gray-100 transition shadow-lg">
                 {slide.ctaLabel} <ArrowRight size={18} />
               </SlideLink>
@@ -378,13 +390,13 @@ export function SlideView({ slide, active, mountMedia, position, total, muted, v
   );
 }
 
-function SlideLink({ href, sponsored, tabbable, className, children }: {
-  href: string; sponsored: boolean; tabbable: boolean; className: string; children: React.ReactNode;
+function SlideLink({ href, sponsored, tabbable, className, children, onClick }: {
+  href: string; sponsored: boolean; tabbable: boolean; className: string; children: React.ReactNode; onClick?: () => void;
 }) {
   const tabIndex = tabbable ? undefined : -1;
-  if (href.startsWith('/')) return <Link to={href} className={className} tabIndex={tabIndex}>{children}</Link>;
+  if (href.startsWith('/')) return <Link to={href} className={className} tabIndex={tabIndex} onClick={onClick}>{children}</Link>;
   return (
-    <a href={href} className={className} tabIndex={tabIndex} target="_blank"
+    <a href={href} className={className} tabIndex={tabIndex} target="_blank" onClick={onClick}
        rel={`noopener noreferrer${sponsored ? ' sponsored' : ''}`}>
       {children}
     </a>

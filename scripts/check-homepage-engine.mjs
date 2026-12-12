@@ -21,6 +21,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261212200000_homepage_engine.sql',
   'supabase/migrations/20261212210000_homepage_discover_video.sql',
   'supabase/migrations/20261212220000_homepage_schedule.sql',
+  'supabase/migrations/20261212230000_homepage_stats.sql',
 ];
 const CHECKS = 'scripts/check-homepage-engine.sql';
 const dry = process.argv.includes('--dry-run');

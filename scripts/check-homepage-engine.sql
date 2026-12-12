@@ -1,4 +1,4 @@
--- Behaviour checks for the homepage engine migrations (20261212200000, 210000, 220000).
+-- Behaviour checks for the homepage engine migrations (20261212200000, 210000, 220000, 230000).
 -- ONE transaction that ALWAYS rolls back. Throwaway rows are named
 -- "zz-homepage-check". Run through scripts/check-homepage-engine.mjs.
 
@@ -276,6 +276,97 @@ DO $$
 BEGIN
   ASSERT (SELECT n FROM runs_seen_as_user) = 0, 'schedule: a non-admin reads the run log';
   PERFORM pg_temp.ok('schedule-rls');
+END $$;
+
+-- 10. Stats (20261212230000): counted once per visitor per day, clicks need a
+--     view, crawlers / staff / unidentified callers / unapproved slides count
+--     nothing, one address is capped, and engagement enters the score.
+DO $$
+DECLARE s1 uuid; n int; refused boolean := false; v_salt text; v_hash text; r jsonb;
+  hdr text := '{"x-forwarded-for":"203.0.113.9, 10.0.0.1","user-agent":"Mozilla/5.0 (Linux; Android 14)"}';
+BEGIN
+  ASSERT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'nowopen-homepage-stat-prune' AND active), 'stats: prune job missing';
+  PERFORM pg_temp.act('authenticated', pg_temp.id('admin'));
+  s1 := public.homepage_save_item(jsonb_build_object('family', 'announcement', 'template', 'announcement',
+          'headline', 'zz-homepage-check stats', 'media_kind', 'none'));
+  PERFORM public.homepage_set_status(s1, 'approve', 'zz-homepage-check');
+
+  PERFORM pg_temp.act('anon');
+  PERFORM set_config('request.headers', hdr, false);
+  n := public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'click')), 'visitor-1');
+  ASSERT n = 0, 'stats: click counted without a view';
+  n := public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view'), jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-1');
+  ASSERT n = 1, 'stats: duplicate view in one call counted twice (' || n || ')';
+  n := public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-1');
+  ASSERT n = 0, 'stats: same visitor counted twice in a day';
+  n := public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'click')), 'visitor-1');
+  ASSERT n = 1, 'stats: click after view not counted';
+  n := public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view'), jsonb_build_object('id', 'not-a-uuid', 'kind', 'view'), jsonb_build_object('id', s1, 'kind', 'like')), 'visitor-2');
+  ASSERT n = 1, 'stats: second visitor, or junk handling, wrong (' || n || ')';
+  ASSERT (SELECT views FROM public.homepage_item_stats WHERE item_id = s1) = 2
+     AND (SELECT clicks FROM public.homepage_item_stats WHERE item_id = s1) = 1, 'stats: totals wrong';
+  ASSERT NOT EXISTS (SELECT 1 FROM public.homepage_stat_seen WHERE subject LIKE '%203.0.113%' OR addr_hash LIKE '%203.0.113%'), 'stats: raw address stored';
+
+  PERFORM set_config('request.headers', '{"x-forwarded-for":"203.0.113.9","user-agent":"Googlebot/2.1"}', false);
+  ASSERT public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-3') = 0, 'stats: crawler counted';
+  PERFORM set_config('request.headers', '{"user-agent":"Mozilla/5.0"}', false);
+  ASSERT public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-3') = 0, 'stats: caller without an address counted';
+  PERFORM set_config('request.headers', hdr, false);
+  BEGIN
+    PERFORM public.homepage_record_stats((SELECT jsonb_agg(jsonb_build_object('id', s1, 'kind', 'view')) FROM generate_series(1, 21)), 'visitor-3');
+  EXCEPTION WHEN invalid_parameter_value THEN refused := true; END;
+  ASSERT refused, 'stats: more than 20 events accepted';
+
+  -- One address is capped at 300 counts a day, whatever token it sends.
+  PERFORM pg_temp.act('service_role');
+  SELECT value INTO v_salt FROM public.private_config WHERE key = 'rate_limit_salt';
+  v_hash := encode(extensions.digest('203.0.113.9' || '|' || v_salt || '|' || ((now() AT TIME ZONE 'utc')::date)::text, 'sha256'), 'hex');
+  INSERT INTO public.homepage_stat_seen (day, subject, addr_hash, item_id, kind)
+  SELECT (now() AT TIME ZONE 'utc')::date, 'zz-filler-' || g, v_hash, gen_random_uuid(), 'view' FROM generate_series(1, 300) g;
+  PERFORM pg_temp.act('anon');
+  ASSERT public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-4') = 0, 'stats: address cap not applied';
+
+  -- Staff browsing does not count.
+  PERFORM set_config('request.headers', '{"x-forwarded-for":"198.51.100.7","user-agent":"Mozilla/5.0"}', false);
+  PERFORM pg_temp.act('authenticated', pg_temp.id('admin'));
+  ASSERT public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-5') = 0, 'stats: staff view counted';
+
+  -- A paused slide stops counting.
+  PERFORM public.homepage_set_status(s1, 'pause', 'zz-homepage-check');
+  PERFORM pg_temp.act('anon');
+  ASSERT public.homepage_record_stats(jsonb_build_array(jsonb_build_object('id', s1, 'kind', 'view')), 'visitor-6') = 0, 'stats: paused slide counted';
+
+  -- Engagement in the score: nothing below 50 views, full marks at 5% click-through.
+  PERFORM pg_temp.act('service_role');
+  r := public.homepage_compute_score((SELECT i FROM public.homepage_items i WHERE id = s1), NULL);
+  ASSERT r -> 'reasons' ->> 'engagement' = 'not enough views yet (2 of 50)', 'stats: low-view engagement wrong: ' || (r -> 'reasons')::text;
+  UPDATE public.homepage_item_stats SET views = 200, clicks = 10 WHERE item_id = s1;
+  r := public.homepage_compute_score((SELECT i FROM public.homepage_items i WHERE id = s1), NULL);
+  ASSERT (r -> 'reasons' ->> 'engagement')::numeric = 1, 'stats: 5% did not earn full engagement: ' || (r -> 'reasons')::text;
+  ASSERT (public.homepage_rules() -> 'weights' ->> 'engagement')::numeric = 10, 'stats: engagement weight missing';
+  PERFORM set_config('request.headers', '', false);
+  INSERT INTO ids VALUES ('s1', s1);
+  PERFORM pg_temp.ok('stats');
+END $$;
+
+SELECT pg_temp.act('authenticated', pg_temp.id('user'));
+SET LOCAL ROLE authenticated;
+CREATE TEMP TABLE stats_seen_as_user AS SELECT (SELECT count(*) FROM public.homepage_item_stats) AS n;
+RESET ROLE;
+SELECT pg_temp.act('anon');
+SET LOCAL ROLE anon;
+DO $$
+DECLARE denied boolean := false;
+BEGIN
+  BEGIN PERFORM 1 FROM public.homepage_stat_seen LIMIT 1; EXCEPTION WHEN insufficient_privilege THEN denied := true; END;
+  PERFORM set_config('chk.seen_denied', denied::text, false);
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+  ASSERT (SELECT n FROM stats_seen_as_user) = 0, 'stats: a non-admin reads slide stats';
+  ASSERT current_setting('chk.seen_denied') = 'true', 'stats: anon can read the seen table';
+  PERFORM pg_temp.ok('stats-rls');
 END $$;
 
 SELECT string_agg(name, ', ') AS checks_passed, count(*) AS n_passed

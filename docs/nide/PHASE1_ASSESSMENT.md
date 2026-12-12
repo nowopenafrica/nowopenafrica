@@ -149,3 +149,14 @@ Checks: `check-homepage-engine` now has 10 groups (adds schedule, schedule-rls).
 Admin "Add a slide": **Read link** fills the canonical media URL, poster (replacing only a poster it filled in itself), aspect, and `media_meta` (credit, source title, size, duration, source_url); "Use its title" copies the title into the headline only when pressed. **Capture a frame as the poster** grabs a frame about 1s in, in the browser, for video files whose server allows it (our storage does), and uploads it.
 
 Checks: 15 tests for the reader (shapes, refusals, SSRF, redirects, DNS, HEAD fallback); breaking the redirect re-check made the redirect test fail. Live: no auth = 401, non-admin = 403 "Admins only.", preflight 200. Real YouTube and Vimeo oEmbed answers were checked against the expected fields. Not tried end to end as an admin (no admin session in the dev browser).
+
+## 11. Phase 8: slide views and clicks (2026-12-12, migration APPLIED live, ledger 298; front end not yet deployed)
+
+`20261212230000_homepage_stats.sql`:
+- `homepage_item_stats` (slide, day, views, clicks; staff read only) and `homepage_stat_seen` (no policies; who was counted today, pruned nightly by cron `nowopen-homepage-stat-prune`, kept 2 days).
+- `homepage_record_stats(events, visitor)` for anon: max 20 events a call; counts each visitor once per slide per kind per day (visitor = salted sha256 of x-forwarded-for + browser token + day; nothing raw stored); clicks only after a view; only approved slides; crawlers, staff and callers without an address count nothing; one address at most 300 counts a day.
+- Score gains `engagement` (weight 10): 14-day click-through, full at 5%, nothing below 50 views (the reason says "not enough views yet (n of 50)").
+
+Front end: the slider reports a view after 1.5s on screen with the tab visible, and a click (with its view first) when the button is pressed; batches of up to 20, sent after 8s or when the tab is hidden; failures are silent. The admin preview counts nothing. Admin page shows "views · clicks · rate" (14 days) on the playlist and library, rate only from 50 views.
+
+Checks: 12 groups in check-homepage-engine (adds stats, stats-rls); removing the click-needs-view rule failed `stats: click counted without a view`. Live: anon call with an unknown id returned 0; anon cannot read the stats table. The admin stats read pages at 1000 rows (the repo's row-cap guard caught a 5000 limit).
