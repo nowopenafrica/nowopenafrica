@@ -75,7 +75,10 @@ describe('the empty state is only used when the directory is truly empty', () =>
     expect(explorer).not.toContain('IndustryDirectory');
 
     const home = readFileSync('src/pages/Home.tsx', 'utf8');
-    expect(home).toContain('The directory is being built');
+    // 2026-12-12: the story is now said once, as the listings heading's own
+    // line, and the second industry grid is gone from the page.
+    expect(home).toMatch(/Listings start from public information/);
+    expect(home).not.toContain('INDUSTRIES.slice(');
     expect(home).not.toContain('Not a directory. An operating system.');
     // The form is what the section exists to produce, so it must not get lost
     // in a future edit to the copy around it.

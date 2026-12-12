@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Shield, MessageSquare, Search, Palette, Layers } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { INDUSTRIES } from '../data/industrySystems';
 import { generateAdverts, generateBusinesses, generateMediaServices } from '../data/populateData';
 import { Advertisement, Business, MediaService } from '../types';
 import { useCacheBuster } from '../hooks/useCacheBuster';
@@ -12,18 +10,40 @@ import HeroSlider from '../components/HeroSlider';
 import ListingExplorer from '../components/home/ListingExplorer';
 import HeroSearch from '../components/home/HeroSearch';
 import SendYourBusiness from '../components/home/SendYourBusiness';
+import MakeAndPromote from '../components/home/MakeAndPromote';
+import OwnerBand from '../components/home/OwnerBand';
+import IndustryExamples from '../components/discover/LazyIndustryExamples';
 import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } from '../lib/heroSettings';
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
-import { buttonClasses, cardClasses } from '../components/ui';
-import { NOWOPEN_GRADIENT, NOWOPEN_VIDEO_TINT } from '../lib/brand';
+import { NOWOPEN_VIDEO_TINT } from '../lib/brand';
 
 /** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
 const formatCount = (n: number) => n.toLocaleString('en-US');
 
+/*
+ * Columns the business grid shows at each width (ListingExplorer's grid
+ * classes), so the first page is always whole rows and never a ragged last
+ * one. The founder's call (2026-12-12): eight rows before "Show more".
+ */
+const HOME_GRID_ROWS = 8;
+const gridColumns = (w: number) => (w >= 1536 ? 6 : w >= 1280 ? 5 : w >= 1024 ? 4 : w >= 640 ? 3 : 2);
+
+function useGridPageSize(rows: number) {
+  const [size, setSize] = useState(() =>
+    (typeof window === 'undefined' ? 4 : gridColumns(window.innerWidth)) * rows);
+  useEffect(() => {
+    const onResize = () => setSize(gridColumns(window.innerWidth) * rows);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [rows]);
+  return size;
+}
+
 function HomeContent() {
   const { cacheKey } = useCacheBuster();
+  const pageSize = useGridPageSize(HOME_GRID_ROWS);
   const [adverts, setAdverts] = useState<Advertisement[]>([]);
   /*
    * What the hero search box holds, so the cards below can narrow as somebody
@@ -294,53 +314,15 @@ function HomeContent() {
 
 
 
-  // Full class strings (not template-built) so Tailwind's compiler sees them
   /*
-   * Every card states something the product does today.
-   *
-   * 2026-12-07: the four cards were "Claimed by the owner — a listing only goes
-   * live once the person who runs the business has claimed it", "Instant
-   * Booking", "Targeted Reach … precision targeting" and "Performance Tracking
-   * … real-time comprehensive analytics dashboards". The first was contradicted
-   * by the grid above it (most listings come from public sources and are
-   * unclaimed); the other three described features that are enquiry-based or
-   * not built. New slot keys, so no Visual Editor override of the old wording
-   * can resurrect it (page_content had no home rows when this was written).
+   * 2026-12-12 homepage rebuild. The four "Why businesses choose NowOpen"
+   * cards, the stats band, the second industry grid and the "Ready to Grow"
+   * band are gone. Their true content now lives where it does work: the
+   * claim rule under the directory heading, Create and Promote in
+   * MakeAndPromote, and the owner offer in OwnerBand. Removed wording must
+   * not come back: see the 2026-12-07 notes in git history for why the old
+   * feature claims were withdrawn.
    */
-  const features = [
-    {
-      key: 'claim',
-      icon: Shield,
-      title: 'Claimed listings are marked',
-      description: 'Owners claim their listing to manage it, and a claimed profile says so. You can see who stands behind each one.',
-      iconBg: 'bg-blue-100 dark:bg-blue-900/30',
-      iconText: 'text-blue-600 dark:text-blue-400',
-    },
-    {
-      key: 'found',
-      icon: Search,
-      title: 'Found where people look',
-      description: 'Your profile shows up in search, Open now and Near me when customers look for what you do.',
-      iconBg: 'bg-purple-100 dark:bg-purple-900/30',
-      iconText: 'text-purple-600 dark:text-purple-400',
-    },
-    {
-      key: 'enquire',
-      icon: MessageSquare,
-      title: 'Enquire in one step',
-      description: 'Ask about an ad placement or a creative service straight from its page. The team replies to you directly.',
-      iconBg: 'bg-green-100 dark:bg-green-900/30',
-      iconText: 'text-green-600 dark:text-green-400',
-    },
-    {
-      key: 'create',
-      icon: Palette,
-      title: 'Design it yourself',
-      description: 'Make flyers, social posts and adverts for your business in Create, using your own brand.',
-      iconBg: 'bg-orange-100 dark:bg-orange-900/30',
-      iconText: 'text-orange-600 dark:text-orange-400',
-    },
-  ];
 
   // Sample rows (generateBusinesses) carry no owner, so they never qualify.
   const claimedBrands = businesses.filter((b) => isClaimed(b as unknown as Parameters<typeof isClaimed>[0]));
@@ -396,28 +378,32 @@ function HomeContent() {
             transition: `opacity 2s ease-in-out, visibility 0s linear ${textVisible ? '0s' : '2s'}`,
           }}
         >
-          <div className="text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}>
-              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-              <Editable slot="home.hero.badge" as="span">Built for Africa's 100M+ businesses</Editable>
-            </div>
+          <div className="text-center space-y-5">
+            {/* The "Built for Africa's 100M+ businesses" pill is gone: an
+                unsourced number in an eyebrow above the headline. The real
+                count now sits under the buttons, where it is evidence. */}
 
             {/* Fixed px-based fluid size (not rem) so this title is immune to
                 the site-wide mobile font-size reduction below — the video
                 banner headline stays exactly this size on every device. */}
-            <h1 className="text-[clamp(28px,4vw_+_15px,41.6px)] font-bold leading-tight">
+            <h1 className="text-[clamp(30px,4.4vw_+_14px,60px)] font-bold leading-[1.04] tracking-[-0.025em] text-balance">
               <span style={{ textShadow: '0 2px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.5)' }}>
                 <Editable slot="home.hero.heading" as="span">What are you looking for?</Editable>
               </span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-400">
+              {/* Solid, not gradient-clipped text: emphasis from colour and
+                  weight, and it keeps its shadow over bright video frames. */}
+              <span className="block text-amber-300" style={{ textShadow: '0 2px 14px rgba(0,0,0,0.55)' }}>
                 <Editable slot="home.hero.heading.accent" as="span">Africa is NowOpen.</Editable>
               </span>
             </h1>
 
             {/* max-w-3xl, not 2xl: the fifth phrase pushes "AI." onto a line of
                 its own at common desktop widths. */}
-            <p className="text-base md:text-lg text-blue-100 max-w-3xl mx-auto" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
-              <Editable slot="home.hero.lead" as="span">Discover customers. Find businesses. Advertise everywhere. Create anything. Grow with AI.</Editable>
+            {/* Three verbs for the three things in the header (Discover,
+                Create, Promote), instead of five slogans. New slot key so an
+                old override of the five cannot come back. */}
+            <p className="text-base md:text-xl text-white/90 max-w-2xl mx-auto" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
+              <Editable slot="home.hero.lead.v2" as="span">Find businesses. Design what you need. Get seen.</Editable>
             </p>
           </div>
 
@@ -440,6 +426,11 @@ function HomeContent() {
               Add your business
             </Editable>
           </div>
+          {counts.businesses ? (
+            <p className="text-sm text-white/80 tabular-nums" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}>
+              {formatCount(counts.businesses)} businesses listed so far
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -474,222 +465,24 @@ function HomeContent() {
         onRetry={() => setReloadNonce((n) => n + 1)}
         externalQuery={heroFilter.term}
         externalLocation={heroFilter.place}
+        hideSearch
+        pageSize={pageSize}
+        totalCount={counts.businesses}
+        heading={(
+          <div>
+            <h2 id="explorer-heading" className="text-xl sm:text-2xl font-bold tracking-[-0.015em] text-gray-950 dark:text-white">
+              <Editable slot="home.directory.heading.v2" as="span">On NowOpen now</Editable>
+            </h2>
+            {/* The claim rule, said once and where the cards are. It replaces
+                the "directory is being built" section further down, which
+                repeated it beside a second industry grid. */}
+            <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400 max-w-[64ch]">
+              Listings start from public information. Owners claim theirs to manage it, and claimed profiles are
+              marked. We never invent businesses, ratings or reviews.
+            </p>
+          </div>
+        )}
       />
-
-      {/* The directory, honestly.
-          This section used to open with "Not a directory. An operating
-          system." — a positioning line aimed at investors, on the page where a
-          customer is deciding whether to trust the place. It now says what is
-          actually true about the directory, states the real count, and keeps
-          the industry grid as the evidence behind the claim. */}
-      <section className="pt-16 pb-10 bg-white dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-800">
-        <div className="site-container">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-semibold">
-              <Layers size={14} /> <Editable slot="home.directory.badge" as="span">The directory is being built</Editable>
-            </span>
-            <h2 className="mt-4 text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              <Editable slot="home.directory.heading" as="span">Real businesses, added one at a time</Editable>
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
-              {/* Three states, not two. `null` means the count has not loaded —
-                  rendering "no businesses are listed" during that moment would
-                  be a false statement shown on every cold start. */}
-              {/* 2026-12-07: this said every listed business "was claimed by
-                  the person who runs it" and "if a name is on NowOpen, you can
-                  reach it". Neither is true: most listings are compiled from
-                  public sources, and many carry no phone number. It now says
-                  how the directory is actually built. */}
-              {counts.businesses
-                ? `${formatCount(counts.businesses)} ${counts.businesses === 1 ? 'business is' : 'businesses are'} listed so far. `
-                : ''}
-              Listings start from public information, and owners claim theirs to manage it. Claimed profiles are marked,
-              and we never invent businesses, ratings or reviews.
-            </p>
-            <p className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
-              <Editable slot="home.directory.body" as="span">
-                Each industry below gets a purpose-built profile — property portals, restaurant menus, repair queues,
-                booking engines — rather than one generic template.
-              </Editable>
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {INDUSTRIES.slice(0, 14).map((ind) => {
-              const Icon = ind.icon;
-              return (
-                <Link
-                  key={ind.slug}
-                  to="/platform"
-                  className="group flex flex-col items-center gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition"
-                >
-                  {/* One quiet treatment for all fourteen, not fourteen
-                      gradients.
-
-                      Each industry carries its own `accent`, and rendering all
-                      of them at once turned an evidence grid into a colour
-                      chart: fourteen competing gradients, none of which mean
-                      anything to a visitor, all of them louder than the names
-                      underneath — which are the part that actually says what
-                      NowOpen covers.
-
-                      The accent is not lost, only held back: it arrives on
-                      hover, where it marks the one thing being pointed at. */}
-                  <span className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center transition-colors group-hover:bg-blue-50 dark:group-hover:bg-blue-900/30">
-                    <Icon
-                      size={19}
-                      strokeWidth={1.75}
-                      className="text-gray-500 dark:text-gray-400 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400"
-                    />
-                  </span>
-                  <span className="text-[11px] sm:text-xs font-semibold text-gray-800 dark:text-gray-100 leading-tight">{ind.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* The action this section should produce. It is a form rather than a
-              link to one, because the point is that the owner does not have to
-              go anywhere or fill anything in about themselves. */}
-          <SendYourBusiness fallbackSource="homepage" className="mt-10 max-w-3xl mx-auto" />
-
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Editable
-              slot="home.directory.cta.primary"
-              to="/waitlist"
-              after={<ArrowRight size={18} />}
-              className={buttonClasses({ variant: 'secondary', className: 'px-6' })}
-            >
-              Join the waitlist
-            </Editable>
-            <Editable
-              slot="home.directory.cta.secondary"
-              to="/platform"
-              className={buttonClasses({ variant: 'secondary', className: 'px-6' })}
-            >
-              Explore the platform
-            </Editable>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats band */}
-      <section className="pt-2 pb-16 bg-white dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800" aria-label="NowOpen Africa at a glance">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-gray-200 dark:divide-gray-800 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 overflow-hidden">
-            {/* Real numbers only.
-                "30+", "20+", "3-in-1" and "AI" were three vague claims and one
-                that is not a statistic at all. These are counted: the industry
-                total comes from the config that drives the industry pages, and
-                the rest are exact COUNT queries. A tile whose count is unknown
-                or zero is dropped rather than shown as "0" or rounded up —
-                which is the same rule the Trust Panel follows, and it means the
-                band strengthens on its own as the platform fills. */}
-            {[
-              // Three counted tiles, then AI. The grid is four columns, so
-              // dropping empty counts left a visible gap; capping the counted
-              // ones at three keeps the row complete now and still complete
-              // once ad placements exist. AI is a property of the product
-              // rather than a metric, so it needs no count to be true.
-              ...([
-                { value: String(INDUSTRIES.length), label: 'Industry systems' },
-                { value: counts.businesses ? formatCount(counts.businesses) : null, label: 'Businesses listed' },
-                { value: counts.media ? formatCount(counts.media) : null, label: 'Creative services' },
-                { value: counts.adverts ? formatCount(counts.adverts) : null, label: 'Ad placements' },
-              ].filter((t): t is { value: string; label: string } => Boolean(t.value)).slice(0, 3)),
-              { value: 'AI', label: 'Built in' },
-            ].map((s) => (
-              <div key={s.label} className="px-3 py-5 text-center">
-                <div className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">{s.value}</div>
-                <div className="mt-1 text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-16 bg-gray-50 dark:bg-gray-900">
-        <div className="site-container">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              <Editable slot="home.features.heading" as="span">Why businesses choose NowOpen</Editable>
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
-              <Editable slot="home.features.sub" as="span">Everything you need to get discovered, book, sell and grow — in one trusted platform.</Editable>
-            </p>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
-            {features.map((feature) => (
-              <div key={feature.key} className={cardClasses({ className: 'text-center' })}>
-                <div className={`w-12 h-12 mx-auto mb-4 ${feature.iconBg} rounded-full flex items-center justify-center`}>
-                  <feature.icon size={24} className={feature.iconText} />
-                </div>
-                <h3 className="text-base lg:text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  <Editable slot={`home.feature.${feature.key}.title`} as="span">{feature.title}</Editable>
-                </h3>
-                <p className="text-xs lg:text-sm text-gray-600 dark:text-gray-400">
-                  <Editable slot={`home.feature.${feature.key}.body`} as="span">{feature.description}</Editable>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-
-
-
-      {/* CTA Section */}
-      <section className="py-16 text-white" style={{ background: NOWOPEN_GRADIENT }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-xl sm:text-3xl md:text-4xl font-bold mb-4">
-            <Editable slot="home.cta.heading" as="span">Ready to Grow Your Business?</Editable>
-          </h2>
-          {/* This read "Join thousands of African businesses already in line
-              for launch". The waitlist table has zero rows, so it was simply
-              untrue — and an invented number on the most-visited page
-              contradicts the standard the rest of the product holds itself to.
-              Replaced with what is actually on offer, which needs no count. */}
-          {/* 2026-12-07: promised founding members "a verified badge". The
-              badge is earned through verification (lib/addBusiness.ts says
-              so), so it cannot be a perk; priority review is what we can
-              actually give. New slot key for the same reason as the features. */}
-          <p className="text-lg mb-8 text-blue-100">
-            <Editable slot="home.cta.body.v2" as="span">
-              Invite-only early access. Founding members keep launch pricing for
-              twelve months and get their verification reviewed first.
-            </Editable>
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Editable
-              slot="home.cta.primary"
-              to="/waitlist"
-              after={<ArrowRight size={20} />}
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition shadow-lg hover:shadow-xl"
-            >
-              Africa is NowOpen
-            </Editable>
-            <Editable
-              slot="home.cta.secondary"
-              to="/pricing"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-white/30 text-white font-semibold rounded-lg hover:bg-white/10 transition backdrop-blur-sm"
-            >
-              View Pricing
-            </Editable>
-          </div>
-          <p className="mt-6 text-sm text-blue-200">
-            Registering a business?{' '}
-            <Link to="/add-business" className="inline-flex items-center min-h-[44px] underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded">
-              Add your business
-            </Link>
-          </p>
-        </div>
-      </section>
-
-
-
 
       {/* Businesses on NowOpen — claimed profiles only.
           2026-12-07: this strip was titled "Some of the amazing businesses and
@@ -697,25 +490,51 @@ function HomeContent() {
           so CNN, UBA, Martell and Cold Stone Creamery appeared as if they had
           joined. They are unclaimed listings compiled from public sources.
           Only a business whose owner has claimed it is shown now, and the
-          section disappears when there are none. */}
+          section disappears when there are none. Moved up 2026-12-12: it is
+          evidence for the directory, so it sits beside it. */}
       {claimedBrands.length > 0 && (
-      <section aria-label="Businesses that run their own NowOpen profile" className="py-14 bg-gray-50 dark:bg-gray-900">
+      <section aria-label="Businesses that run their own NowOpen profile" className="pb-12 pt-2 bg-gray-50 dark:bg-gray-900">
         <div className="site-container">
-          <p className="text-center text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-8">
-            <Editable slot="home.brands.label.v2" as="span">
-              Businesses running their own NowOpen profile
-            </Editable>
-          </p>
-          <BrandMarquee
-            brands={claimedBrands.map(b => ({
-              name: b.name,
-              logo: (b as any).logo_url,
-              href: (b as any).username ? `/${(b as any).username}` : `/businesses/${b.id}`,
-            }))}
-          />
+          <div className="rounded-2xl bg-white dark:bg-gray-800/70 px-4 py-5 sm:px-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+            <p className="text-center text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+              <Editable slot="home.brands.label.v2" as="span">
+                Businesses running their own NowOpen profile
+              </Editable>
+            </p>
+            <BrandMarquee
+              brands={claimedBrands.map((b) => {
+                const row = b as Business & { logo_url?: string | null; username?: string | null };
+                return {
+                  name: row.name,
+                  logo: row.logo_url ?? undefined,
+                  href: row.username ? `/${row.username}` : `/businesses/${row.id}`,
+                };
+              })}
+            />
+          </div>
         </div>
       </section>
       )}
+
+      <MakeAndPromote />
+
+      {/* What a profile becomes, per industry. Clearly labelled examples, not
+          listings (lib/industryExamples); loaded only as it nears the screen. */}
+      <section aria-label="Industry profile examples" className="py-14 sm:py-20 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
+        <div className="site-container">
+          <IndustryExamples label="businesses" />
+        </div>
+      </section>
+
+      <OwnerBand
+        listedCount={counts.businesses}
+        form={(
+          <SendYourBusiness
+            fallbackSource="homepage"
+            className="shadow-[0_24px_60px_-20px_rgba(2,6,23,0.55)] !border-transparent"
+          />
+        )}
+      />
     </div>
   );
 }

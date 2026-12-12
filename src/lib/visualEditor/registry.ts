@@ -112,28 +112,21 @@ const HOME: SlotDef[] = [
   { id: 'home.seo.title', page: 'home', label: 'Search-result title', kind: 'text', maxLength: 70,
     note: 'Shown in Google results and the browser tab. Canonical URL and indexing are not editable.' },
   { id: 'home.seo.description', page: 'home', label: 'Search-result description', kind: 'text', maxLength: 160 },
-  { id: 'home.hero.badge', page: 'home', label: 'Hero badge', kind: 'text', maxLength: 40 },
+  // 2026-12-12 rebuild: the badge, directory section, feature cards and the
+  // gradient CTA band were removed, so their slots are gone with them (any
+  // stored override for them is dropped, never shown).
   { id: 'home.hero.heading', page: 'home', label: 'Hero headline', kind: 'text', maxLength: 60, alignable: true },
   { id: 'home.hero.heading.accent', page: 'home', label: 'Hero accent line', kind: 'text', maxLength: 40, alignable: true },
-  { id: 'home.hero.lead', page: 'home', label: 'Hero paragraph', kind: 'text', maxLength: 200, alignable: true },
+  { id: 'home.hero.lead.v2', page: 'home', label: 'Hero paragraph', kind: 'text', maxLength: 120, alignable: true },
   { id: 'home.hero.cta.primary', page: 'home', label: 'Hero primary button', kind: 'link', maxLength: 24, hideable: true },
   { id: 'home.hero.cta.secondary', page: 'home', label: 'Hero second button', kind: 'link', maxLength: 24, hideable: true },
-  { id: 'home.directory.badge', page: 'home', label: 'Directory badge', kind: 'text', maxLength: 40 },
-  { id: 'home.directory.heading', page: 'home', label: 'Directory heading', kind: 'text', maxLength: 60 },
-  { id: 'home.directory.body', page: 'home', label: 'Directory paragraph', kind: 'text', maxLength: 240 },
-  { id: 'home.directory.cta.primary', page: 'home', label: 'Directory primary button', kind: 'link', maxLength: 24, hideable: true },
-  { id: 'home.directory.cta.secondary', page: 'home', label: 'Directory second button', kind: 'link', maxLength: 24, hideable: true },
-  { id: 'home.features.heading', page: 'home', label: 'Features heading', kind: 'text', maxLength: 60 },
-  { id: 'home.features.sub', page: 'home', label: 'Features subheading', kind: 'text', maxLength: 160, alignable: true },
-  ...(['claim', 'found', 'enquire', 'create'] as const).flatMap((k): SlotDef[] => [
-    { id: `home.feature.${k}.title`, page: 'home', label: `Feature ${k} — title`, kind: 'text', maxLength: 40 },
-    { id: `home.feature.${k}.body`, page: 'home', label: `Feature ${k} — text`, kind: 'text', maxLength: 200 },
-  ]),
-  { id: 'home.cta.heading', page: 'home', label: 'Bottom CTA heading', kind: 'text', maxLength: 60, alignable: true },
-  { id: 'home.cta.body.v2', page: 'home', label: 'Bottom CTA paragraph', kind: 'text', maxLength: 240, alignable: true },
-  { id: 'home.cta.primary', page: 'home', label: 'Bottom CTA primary button', kind: 'link', maxLength: 24 },
-  { id: 'home.cta.secondary', page: 'home', label: 'Bottom CTA second button', kind: 'link', maxLength: 24 },
+  { id: 'home.directory.heading.v2', page: 'home', label: 'Listings heading', kind: 'text', maxLength: 40 },
   { id: 'home.brands.label.v2', page: 'home', label: 'Claimed businesses row label', kind: 'text', maxLength: 100, alignable: true },
+  { id: 'home.make.heading', page: 'home', label: 'Create & Promote heading', kind: 'text', maxLength: 60 },
+  { id: 'home.make.sub', page: 'home', label: 'Create & Promote paragraph', kind: 'text', maxLength: 200 },
+  { id: 'home.owner.heading', page: 'home', label: 'Owner band heading', kind: 'text', maxLength: 70 },
+  { id: 'home.owner.sub', page: 'home', label: 'Owner band paragraph', kind: 'text', maxLength: 200 },
+  { id: 'home.cta.body.v2', page: 'home', label: 'Founding members line', kind: 'text', maxLength: 240 },
 ];
 
 /** Contact — the pitch copy. The channels themselves (email/phone/location) are facts, not copy. */

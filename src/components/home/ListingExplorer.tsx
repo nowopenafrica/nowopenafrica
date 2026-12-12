@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { showsVerifiedBadge } from '../../lib/trustClaims';
 import { Button, ButtonLink } from '../ui';
 import { Link, useNavigate } from 'react-router-dom';
@@ -118,6 +118,10 @@ export default function ListingExplorer({
   loading = false,
   externalQuery,
   externalLocation,
+  hideSearch = false,
+  pageSize,
+  heading,
+  totalCount,
 }: {
   businesses: Business[];
   adverts: Advertisement[];
@@ -152,6 +156,26 @@ export default function ListingExplorer({
    */
   externalQuery?: string;
   externalLocation?: string;
+  /**
+   * The homepage's hero box already drives the filter (externalQuery), so a
+   * second search field here was a second control doing the same job. When
+   * set, the filter row loses its box and its Filter toggle; the chips, the
+   * type tabs and the sort stay.
+   */
+  hideSearch?: boolean;
+  /**
+   * Cards shown before "Show more". The homepage used to render every loaded
+   * card (~80): 7,500px of page, with everything else NowOpen does buried
+   * under it. Unset shows everything, as before.
+   */
+  pageSize?: number;
+  /**
+   * A visible heading for the row. It must carry id="explorer-heading": it
+   * replaces the screen-reader-only heading the section is labelled by.
+   */
+  heading?: ReactNode;
+  /** The whole directory's size, for the "See all" link. Never a guess. */
+  totalCount?: number | null;
 }) {
   const navigate = useNavigate();
   const [type, setType] = useState<ListingType>('businesses');
@@ -163,6 +187,26 @@ export default function ListingExplorer({
   const chipRail = useRef<HTMLDivElement>(null);
 
   const active = TYPES.find(t => t.key === type)!;
+
+  /*
+   * A tab is offered only when there is something behind it, or when its
+   * read failed (then the tab carries the retry). The Ad Placements tab sat
+   * empty on the homepage while Promote rebuilds from real owners: a door to
+   * an empty room on the busiest page. Promote has its own section below.
+   * While loading, every tab stays so the row does not jump.
+   */
+  const typeCounts: Record<ListingType, number> = {
+    businesses: businesses.length,
+    adverts: adverts.length,
+    media: mediaServices.length,
+  };
+  const shownTypes = TYPES.filter(t =>
+    t.key === 'businesses' || loading || typeCounts[t.key] > 0 || Boolean(loadFailed?.[t.key]));
+
+  const [limit, setLimit] = useState(pageSize ?? Infinity);
+
+  // Same dense grid everywhere; the homepage shows a set number of full rows.
+  const gridClass = 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7';
 
   // One shape for all three, so filtering and sorting are written once instead
   // of three times with three sets of field names.
@@ -312,6 +356,11 @@ export default function ListingExplorer({
     return out;
   }, [shuffledRows, rows, query, category, location, sort, type]);
 
+  // A new filter starts from the first page again, not from wherever "Show
+  // more" had reached on the previous one.
+  useEffect(() => { setLimit(pageSize ?? Infinity); }, [pageSize, type, query, category, location, sort]);
+  const shown = useMemo(() => visible.slice(0, limit), [visible, limit]);
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
@@ -331,10 +380,14 @@ export default function ListingExplorer({
     <section aria-labelledby="explorer-heading" className="py-8 bg-gray-50 dark:bg-gray-900">
       <div className="site-container">
 
-        <h2 id="explorer-heading" className="sr-only">Browse businesses, ad placements and creative services</h2>
+        {!heading && (
+          <h2 id="explorer-heading" className="sr-only">Browse businesses, ad placements and creative services</h2>
+        )}
 
         {/* Row 1 — filter, search, type, sort */}
         <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
+          {heading && <div className="mr-auto min-w-0 pr-2">{heading}</div>}
+          {!hideSearch && (<>
           <button
             type="button"
             onClick={() => setShowFilters(v => !v)}
@@ -376,10 +429,12 @@ export default function ListingExplorer({
               </button>
             )}
           </div>
+          </>)}
 
           {/* Type toggle. Real tabs: the grid below is its panel. */}
+          {shownTypes.length > 1 && (
           <div role="tablist" aria-label="Listing type" className="inline-flex rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-            {TYPES.map((t, i) => {
+            {shownTypes.map((t, i) => {
               const on = type === t.key;
               return (
                 <button
@@ -394,7 +449,7 @@ export default function ListingExplorer({
                   onKeyDown={e => {
                     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
                     e.preventDefault();
-                    const next = TYPES[(i + (e.key === 'ArrowRight' ? 1 : TYPES.length - 1)) % TYPES.length];
+                    const next = shownTypes[(i + (e.key === 'ArrowRight' ? 1 : shownTypes.length - 1)) % shownTypes.length];
                     setType(next.key);
                     setCategory('all');
                     document.getElementById(`explorer-tab-${next.key}`)?.focus();
@@ -410,19 +465,23 @@ export default function ListingExplorer({
               );
             })}
           </div>
+          )}
 
           <label htmlFor="explorer-sort" className="sr-only">Sort</label>
           <select
             id="explorer-sort"
             value={sort}
             onChange={e => setSort(e.target.value as SortKey)}
-            className="min-h-[44px] px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            /* With a page heading (the homepage) a phone gets the chips and
+               the cards; a sort control on a line of its own cost a row of
+               the first screen for little use. */
+            className={`${heading ? 'hidden sm:block ' : ''}min-h-[44px] px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500`}
           >
             {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </form>
 
-        {showFilters && (
+        {showFilters && !hideSearch && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -489,24 +548,24 @@ export default function ListingExplorer({
               /* Businesses get the full card — real open state from opening
                  hours, the details people read to choose, and Keep, so the
                  relationship can start on the page most visitors land on. */
-              <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7">
-                {visible.map((r) => (
+              <div className={gridClass}>
+                {shown.map((r) => (
                   r.source
                     ? <BusinessCard key={r.id} business={r.source} now={now} />
                     : null
                 ))}
               </div>
             ) : (
-              <InfiniteSlider cards={visible} linkBase={type} layout="grid" />
+              <InfiniteSlider cards={shown} linkBase={type} layout="grid" />
             )
           ) : loading ? (
             <div
-              className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7"
+              className={gridClass}
               role="status"
               aria-live="polite"
             >
               <span className="sr-only">Loading {active.label.toLowerCase()}…</span>
-              {Array.from({ length: 10 }).map((_, i) => (
+              {Array.from({ length: Math.min(pageSize ?? 10, 10) }).map((_, i) => (
                 <div
                   key={i}
                   aria-hidden="true"
@@ -609,7 +668,22 @@ export default function ListingExplorer({
             own surface. And only when there ARE listings — with none, the
             empty state above and the directory section below already speak.
           */}
-          {type === 'businesses' && (
+          {shown.length < visible.length && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setLimit(l => l + (pageSize ?? visible.length))}
+                className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-semibold text-gray-800 dark:text-gray-100 hover:border-gray-900 dark:hover:border-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                Show more
+                <span className="tabular-nums text-gray-500 dark:text-gray-400">{visible.length - shown.length}</span>
+              </button>
+            </div>
+          )}
+
+          {/* With a page size the host page places the industry examples
+              itself (the homepage gives them their own section). */}
+          {type === 'businesses' && !pageSize && (
             <IndustryExamples label="businesses" />
           )}
 
@@ -618,13 +692,16 @@ export default function ListingExplorer({
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <p className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-            {loading && rows.length === 0 ? ' ' : <>Showing {visible.length} of {rows.length}</>}
+            {loading && rows.length === 0 ? ' ' : <>Showing {shown.length} of {visible.length === rows.length ? rows.length : `${visible.length} matching`}</>}
           </p>
           <a
             href={active.viewAll}
             className="inline-flex items-center min-h-[44px] gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700"
           >
-            View all {active.label.toLowerCase()} <ChevronRight size={16} />
+            {type === 'businesses' && totalCount
+              ? <>See all {totalCount.toLocaleString('en-US')} businesses</>
+              : <>View all {active.label.toLowerCase()}</>}
+            <ChevronRight size={16} />
           </a>
         </div>
       </div>

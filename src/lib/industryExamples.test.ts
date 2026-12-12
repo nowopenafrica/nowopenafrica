@@ -284,7 +284,11 @@ describe('it appears where the thin grid actually is', () => {
     // again, which is exactly the failure this block exists to prevent.
     expect(explorer).not.toMatch(/length > 0 && \w+\.length < 6/);
     expect(discover).not.toMatch(/length > 0 && \w+\.length < 6/);
-    expect(explorer).toMatch(/type === 'businesses' && \(\s*<IndustryExamples/);
+    expect(explorer).toMatch(/type === 'businesses' && !pageSize && \(\s*<IndustryExamples/);
+    // The homepage pages its grid and gives the examples their own section,
+    // unconditionally, so an empty directory still shows them there.
+    const home = readFileSync('src/pages/Home.tsx', 'utf8');
+    expect(home).toMatch(/<IndustryExamples label="businesses" \/>/);
     expect(discover).toMatch(/<IndustryExamples/);
     // The live directory grid, on the other hand, stays behind its thin-grid
     // gate so a full directory is not padded with the example layout.

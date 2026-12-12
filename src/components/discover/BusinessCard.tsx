@@ -56,6 +56,12 @@ export default function BusinessCard({
   const reviews = business.review_count ?? 0;
   const image = business.image_url || business.logo_url;
   const imageFallback = business.image_url && business.logo_url ? business.logo_url : null;
+  /*
+   * A logo is not a cover photo. Cropped to fill a wide frame it lost its
+   * edges ("YA" for YemzoArts, half a wordmark) on most homepage cards. With
+   * no cover, the logo is shown whole on a quiet panel instead.
+   */
+  const logoOnly = !business.image_url && Boolean(business.logo_url);
   const directions = directionsHref(business);
   const alsoIn = secondaryCategories(business);
   /*
@@ -91,7 +97,7 @@ export default function BusinessCard({
         */}
       <Link
         to={href}
-        className="block h-24 overflow-hidden shrink-0"
+        className="block aspect-[16/10] overflow-hidden shrink-0 bg-gray-50 dark:bg-gray-800/60"
         aria-hidden="true"
         tabIndex={-1}
       >
@@ -105,13 +111,15 @@ export default function BusinessCard({
              * shows it. See lib/stockImage.ts.
              */
             alt={coverAltText(business.name, image)}
-            className="w-full h-full object-cover motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105"
+            className={logoOnly
+              ? 'w-full h-full object-contain p-5 motion-safe:transition motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]'
+              : 'w-full h-full object-cover motion-safe:transition motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]'}
             /*
              * The card crops the same picture to a different shape again, so
              * it has to honour the owner's focal point too — otherwise a
              * cover positioned correctly on the profile is wrong here.
              */
-            style={{ objectPosition: focalToCss(
+            style={logoOnly ? undefined : { objectPosition: focalToCss(
               (business as { cover_focal_x?: number | null }).cover_focal_x,
               (business as { cover_focal_y?: number | null }).cover_focal_y,
             ) }}
@@ -137,7 +145,10 @@ export default function BusinessCard({
               + {alsoIn.join(' · ')}
             </p>
           )}
-          <h3 className="font-bold text-gray-900 dark:text-white text-[13px] uppercase truncate mt-0.5">
+          {/* As the business writes its name, not forced to capitals: a page
+              of shouted names read as a wall, and "DEE'S COLLECTION" is not
+              how Dee's Collection spells itself. */}
+          <h3 className="font-bold text-gray-950 dark:text-white text-[14px] leading-snug tracking-[-0.005em] line-clamp-1 mt-0.5">
             {business.name}
             {verified && (
               <VerifiedBadge compact size={13} className="inline-block align-text-bottom ml-1" />
@@ -194,9 +205,8 @@ export default function BusinessCard({
                   <span className="text-[10px] text-gray-400">({reviews})</span>
                 )}
               </>
-            ) : (
-              <span className="text-[10px] text-gray-400">No reviews yet</span>
-            )}
+            ) : null /* No rating, no line: "No reviews yet" on nearly every
+                        card was noise, and the profile page says it. */}
           </span>
 
           <div className="flex items-center gap-1.5 ml-auto shrink-0">
