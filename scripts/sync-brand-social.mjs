@@ -18,7 +18,7 @@ import { join } from 'node:path';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Both files are import-free, so a verbatim copy runs unchanged under Deno.
 // brandAutopilot.ts is the AI-drafting rules shared with brand-social-generate.
-const FILES = ['brandSocial.ts', 'brandAutopilot.ts', 'brandPublish.ts', 'brandMonitor.ts'];
+const FILES = ['brandSocial.ts', 'brandAutopilot.ts', 'brandPublish.ts', 'brandMonitor.ts', 'brandPlanner.ts'];
 
 const banner = (name) => `/*
  * GENERATED FILE — DO NOT EDIT.
