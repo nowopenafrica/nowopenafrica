@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 import {
-  CONTACT_STATUS_LABEL, EVENT_LABEL, MESSAGE_STATUS_LABEL, loadBusinesses, loadTimeline,
+  CONTACT_STATUS_LABEL, EVENT_LABEL, MESSAGE_STATUS_LABEL, WA_STATUS_LABEL, loadBusinesses, loadTimeline,
   type BusinessFilters, type BusinessRow, type Timeline,
 } from '../../../lib/activation/api';
 import { STOP_REASONS } from '../../../../supabase/functions/_shared/activation';
@@ -59,8 +59,11 @@ export default function GrowthBusinesses() {
             <option value="">Any</option>
             <option value="email">Sourced email</option>
             <option value="phone">Phone</option>
-            <option value="whatsapp">WhatsApp</option>
+            <option value="whatsapp">WhatsApp number</option>
+            <option value="whatsapp_eligible">WhatsApp: can message (opted in or wrote in 24 h)</option>
+            <option value="sms">Phone with a source (SMS)</option>
             <option value="instagram">Instagram</option>
+            <option value="social">Any social profile</option>
             <option value="none">No contact</option>
           </select>
         </label>
@@ -102,7 +105,9 @@ export default function GrowthBusinesses() {
                     </td>
                     <td className="px-3 py-2 text-gray-800 dark:text-gray-200">{CONTACT_STATUS_LABEL[r.contact_status]}</td>
                     <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">
-                      {[r.email && 'Email', r.has_phone && 'Phone', r.has_whatsapp && 'WhatsApp', r.has_instagram && 'Instagram', r.has_website && 'Website'].filter(Boolean).join(', ') || 'None'}
+                      {[r.email && 'Email', r.owner_email && !r.email && 'Owner email', r.has_sms && 'SMS', r.has_phone && !r.has_sms && 'Phone',
+                        r.has_whatsapp && `WhatsApp (${WA_STATUS_LABEL[r.wa_status].toLowerCase()})`,
+                        r.has_social && 'Social', r.has_website && 'Website'].filter(Boolean).join(', ') || 'None'}
                     </td>
                     <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">
                       {r.last_message ? <>{MESSAGE_STATUS_LABEL[r.last_message.status] ?? r.last_message.status}<br />{fmt(r.last_message.at)}</> : 'Never contacted'}
@@ -134,7 +139,10 @@ export default function GrowthBusinesses() {
 function nextAction(r: BusinessRow): string {
   switch (r.contact_status) {
     case 'ready': return 'Can join a campaign';
-    case 'unverified': return r.has_instagram ? 'Introduce by Instagram (sent by a person)' : 'Find a sourced email';
+    case 'unverified':
+      if (r.wa_status === 'opted_in' || r.wa_status === 'window') return 'Can join a WhatsApp campaign';
+      if (r.has_sms) return 'Can join an SMS campaign';
+      return r.has_social ? 'Introduce on social (sent by a person)' : 'Find a sourced email';
     case 'missing': return 'Find any contact';
     case 'suppressed': return 'Do not contact';
     case 'claimed': return 'Help with onboarding';

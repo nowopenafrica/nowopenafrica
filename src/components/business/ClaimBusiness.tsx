@@ -9,6 +9,7 @@ import { claimMessage, waChatLink } from '../../lib/waLink';
 import { socialEntries } from '../../lib/businessProfile';
 import AuthModal from '../auth/AuthModal';
 import type { Business } from '../../types';
+import { OFFICIAL_WHATSAPP, WHATSAPP_OPT_IN_TEXT } from '../../../supabase/functions/_shared/activation';
 
 /**
  * "Is this your business?"
@@ -170,6 +171,15 @@ export default function ClaimBusiness({ business, autoOpen = false }: { business
                 ? 'Your last claim was not approved. You can try again with more detail.'
                 : 'Claim it to manage your page, reply to customers and post offers.'}
             </p>
+            {/* Opting in on WhatsApp: the pre-written text is the phrase the inbox records as consent. */}
+            <a
+              href={`https://wa.me/${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(`${WHATSAPP_OPT_IN_TEXT} (${business.name})`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block text-[11px] font-semibold text-green-800 dark:text-green-400 underline"
+            >
+              Prefer WhatsApp? Get updates from NowOpen there
+            </a>
           </div>
         </div>
         {user ? (

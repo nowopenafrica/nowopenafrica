@@ -27,6 +27,7 @@ import MediaForm from '../components/dashboard/MediaForm';
 import MediaList from '../components/dashboard/MediaList';
 import MediaOwnerTab, { type MemberBusiness } from '../components/dashboard/MediaOwnerTab';
 import BusinessClockCard from '../components/dashboard/BusinessClockCard';
+import WhatsAppUpdatesCard from '../components/dashboard/WhatsAppUpdatesCard';
 import BusinessTimeline from '../components/BusinessTimeline';
 import { loadClockConfig, getBusinessHealth } from '../lib/businessStatus';
 import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
@@ -655,6 +656,10 @@ export default function Dashboard() {
                     onSelectBusiness={setClockBusinessId}
                     profilePercent={primaryCompleteness?.percent}
                   />
+                  {/* The owner's own WhatsApp opt-in (owner-checked in the database). */}
+                  {(primaryBusiness as { claim_status?: string }).claim_status === 'claimed' && (
+                    <WhatsAppUpdatesCard businessId={String(primaryBusiness.id)} location={primaryBusiness.location} />
+                  )}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 p-5">
                       <BusinessTimeline business={primaryBusiness} config={loadClockConfig(primaryBusiness)} />

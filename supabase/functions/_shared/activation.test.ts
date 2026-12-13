@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  DEFAULT_STEPS, TEMPLATE_KEYS, categoryPhrase, cityOf, cleanName, isStopRequest, renderEmail, validateSteps,
+  DEFAULT_OWNER_STEPS, DEFAULT_STEPS, TEMPLATE_KEYS, WHATSAPP_ALL_STEPS, WHATSAPP_OPT_IN_TEXT, categoryPhrase, cityOf,
+  cleanName, countryCodeFor, effectiveTemplate, isStopRequest, renderEmail, renderShort, validateSteps,
+  whatsappOptInLink, whatsappTemplateParams,
 } from './activation';
 import { mapResendEvent, signSvix, verifySvix } from './resendWebhook';
 
@@ -130,5 +132,69 @@ describe('Resend webhook', () => {
     expect(mapResendEvent({ type: 'email.delivery_delayed', data: { email_id: 'a' } })).toBeNull();
     expect(mapResendEvent({ type: 'email.delivered', data: {} })).toBeNull();
     expect(mapResendEvent(null)).toBeNull();
+  });
+});
+
+describe('owners and channels', () => {
+  it('never sends "Claim your business" to an owner: a claimed business gets the owner version', () => {
+    expect(effectiveTemplate('introduction', true)).toBe('owner_welcome');
+    expect(effectiveTemplate('final', true)).toBe('owner_update');
+    expect(effectiveTemplate('introduction', false)).toBe('introduction');
+    for (const t of TEMPLATE_KEYS) {
+      const m = renderEmail(t, { ...ctx, claimed: true });
+      expect(m.text).not.toContain('Claim your business');
+      expect(m.text).toContain('you manage');
+      expect(m.text).toContain('/dashboard');
+    }
+  });
+
+  it('accepts each default sequence for its audience and refuses mismatches', () => {
+    expect(validateSteps(DEFAULT_STEPS, 'unclaimed').ok).toBe(true);
+    expect(validateSteps(DEFAULT_STEPS, 'all').ok).toBe(true);
+    expect(validateSteps(DEFAULT_OWNER_STEPS, 'claimed').ok).toBe(true);
+    expect(validateSteps(WHATSAPP_ALL_STEPS, 'all').ok).toBe(true);
+    expect(validateSteps(DEFAULT_OWNER_STEPS, 'unclaimed').ok).toBe(false);
+    expect(validateSteps(DEFAULT_STEPS, 'claimed').ok).toBe(false);
+    expect(validateSteps([{ day: 0, template: 'introduction', channels: ['inapp'] }], 'unclaimed').ok).toBe(false);
+    expect(validateSteps([{ day: 0, template: 'introduction', channels: [] }], 'unclaimed').ok).toBe(false);
+    expect(validateSteps([{ day: 0, template: 'introduction', channels: ['fax'] }], 'all').ok).toBe(false);
+  });
+
+  it('keeps an SMS to two segments or fewer, with the claim link and a way to stop', () => {
+    for (const t of TEMPLATE_KEYS) {
+      for (const claimed of [false, true]) {
+        const m = renderShort(t, 'sms', { ...ctx, claimed, businessName: 'A Very Long Business Name That Goes On And On Limited' });
+        expect(m.text.length).toBeLessThanOrEqual(306);
+        expect(m.text).toContain('Stop: https://www.nowopenafrica.com/unsubscribe?t=');
+      }
+    }
+    expect(renderShort('introduction', 'sms', ctx).text).toContain('/claim?ref=');
+  });
+
+  it('WhatsApp and social messages say how to stop; in-app links stay on the site', () => {
+    expect(renderShort('reminder', 'whatsapp', ctx).text).toContain('Reply STOP');
+    expect(renderShort('reminder', 'social', ctx).text).toContain('we will not message you again');
+    const inapp = renderShort('owner_profile', 'inapp', { ...ctx, claimed: true });
+    expect(inapp.link).toBe('/dashboard');
+    expect(inapp.title).toContain("Ada's Kitchen");
+  });
+
+  it('every email offers the WhatsApp opt-in link, and the link pre-types the exact opt-in sentence', () => {
+    expect(renderEmail('introduction', ctx).text).toContain(whatsappOptInLink());
+    expect(decodeURIComponent(whatsappOptInLink().split('text=')[1])).toBe(WHATSAPP_OPT_IN_TEXT);
+    // The database opts a person in on this phrase (20261213030000): keep them in step.
+    expect(WHATSAPP_OPT_IN_TEXT.toLowerCase()).toContain('send me updates about my business on whatsapp');
+  });
+
+  it('fills the WhatsApp template with the name and the right link', () => {
+    expect(whatsappTemplateParams('introduction', ctx)[1]).toContain('/claim?ref=');
+    expect(whatsappTemplateParams('introduction', { ...ctx, claimed: true })[1]).toBe('https://www.nowopenafrica.com/dashboard');
+  });
+
+  it('finds a country code from the location and never guesses', () => {
+    expect(countryCodeFor('Ikeja, Lagos')).toBe('234');
+    expect(countryCodeFor('Nairobi, Kenya')).toBe('254');
+    expect(countryCodeFor('Somewhere')).toBeNull();
+    expect(countryCodeFor(null)).toBeNull();
   });
 });
