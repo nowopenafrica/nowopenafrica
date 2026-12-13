@@ -108,8 +108,8 @@ export const FORMATS_BY_CHANNEL: Record<string, PostFormat[]> = {
 };
 
 /** The OAuth account a direct channel publishes with. */
-export function providerForChannel(channel: string): 'x' | 'linkedin' | 'tiktok' | 'youtube' | null {
-  if (channel === 'x' || channel === 'tiktok' || channel === 'youtube') return channel;
+export function providerForChannel(channel: string): 'x' | 'linkedin' | 'tiktok' | 'youtube' | 'threads' | null {
+  if (channel === 'x' || channel === 'tiktok' || channel === 'youtube' || channel === 'threads') return channel;
   if (channel === 'linkedin_company' || channel === 'linkedin_profile') return 'linkedin';
   return null;
 }

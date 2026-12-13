@@ -61,4 +61,31 @@ describe('social provider OAuth contract', () => {
     const uploadCall = social.slice(social.indexOf('const up = await fetch(uploadUrl'));
     expect(uploadCall.slice(0, 400)).toContain('Authorization');
   });
+
+  describe('Threads (NowOpen brand account)', () => {
+    const authFn = readFileSync(resolve(__dirname, '../../supabase/functions/social-auth/index.ts'), 'utf-8');
+    const publisher = readFileSync(resolve(__dirname, '../../supabase/functions/brand-social-publish/index.ts'), 'utf-8');
+    const block = (name: string) => social.slice(social.indexOf(`function ${name}`), social.indexOf('\n}\n', social.indexOf(`function ${name}`)));
+
+    it('asks Threads for read and publish scopes', () => {
+      const url = block('threadsAuthorizeUrl');
+      expect(url).toContain('https://threads.net/oauth/authorize');
+      expect(url).toContain('threads_basic');
+      expect(url).toContain('threads_content_publish');
+    });
+    it('swaps the 1-hour code token for a 60-day token before storing it', () => {
+      expect(block('threadsExchangeCode')).toContain('th_exchange_token');
+    });
+    it('refreshes with th_refresh_token', () => {
+      expect(block('threadsRefresh')).toContain('th_refresh_token');
+    });
+    it('is a brand provider in social-auth and names its secrets', () => {
+      expect(/const BRAND_PROVIDERS = \[[^\]]*"threads"/.test(authFn)).toBe(true);
+      expect(authFn).toContain('THREADS_APP_ID');
+      expect(authFn).toContain('THREADS_APP_SECRET');
+    });
+    it('the publisher takes the Threads token from the connection', () => {
+      expect(publisher).toContain('brandToken("threads")');
+    });
+  });
 });

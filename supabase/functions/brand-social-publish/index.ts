@@ -260,8 +260,25 @@ async function publishInstagram(igId: string, format: PostFormat, caption: strin
   return { ok: true, post: { externalId: id, url: v.ok ? v.body?.permalink ?? null : null, verified: v.ok } };
 }
 
+/**
+ * The Threads account to post with: the OAuth connection (Admin > Brand social >
+ * Connections) when there is one, else the older THREADS_ACCESS_TOKEN /
+ * THREADS_USER_ID secrets.
+ */
+async function threadsAuth(): Promise<{ token: string; userId: string } | { error: string }> {
+  const { data: c, error } = await db.from("brand_social_connections").select("provider").eq("provider", "threads").maybeSingle();
+  if (!error && c) {
+    const t = await brandToken("threads");
+    return "error" in t ? t : { token: t.token, userId: t.accountId };
+  }
+  if (THREADS_TOKEN && THREADS_USER_ID) return { token: THREADS_TOKEN, userId: THREADS_USER_ID };
+  return { error: "RECONNECT: Threads is not connected. Connect it in Admin > Brand social > Channels." };
+}
+
 async function publishThreads(format: PostFormat, text: string, media: string[], pending: string | null): Promise<Outcome> {
-  if (!THREADS_TOKEN || !THREADS_USER_ID) return { ok: false, error: "Threads is not connected (THREADS_ACCESS_TOKEN / THREADS_USER_ID unset).", cls: "auth" };
+  const auth = await threadsAuth();
+  if ("error" in auth) return { ok: false, error: auth.error, cls: "auth" };
+  const THREADS_TOKEN = auth.token, THREADS_USER_ID = auth.userId;
   let container = pending;
   if (!container) {
     const one = (url: string | undefined, carouselItem: boolean): Record<string, string> => {
@@ -295,7 +312,7 @@ async function publishThreads(format: PostFormat, text: string, media: string[],
   return { ok: true, post: { externalId: id, url: v.ok ? v.body?.permalink ?? null : null, verified: v.ok } };
 }
 
-// ── OAuth channels: X, LinkedIn, TikTok, YouTube ─────────────────────────────
+// ── OAuth channels: X, LinkedIn, TikTok, YouTube, Threads ─────────────────────────
 
 /** Decrypted, refreshed-if-needed token for a brand connection. */
 async function brandToken(provider: string): Promise<{ token: string; accountId: string } | { error: string }> {
@@ -304,7 +321,9 @@ async function brandToken(provider: string): Promise<{ token: string; accountId:
   try {
     let token = (await decryptToken(c.access_token)) ?? "";
     const expires = c.token_expires_at ? new Date(c.token_expires_at).getTime() : null;
-    if (expires && expires - Date.now() < 5 * 60_000) {
+    // Threads tokens can only be refreshed while still valid, so renew a week early.
+    const lead = provider === "threads" ? 7 * 86_400_000 : 5 * 60_000;
+    if (expires && expires - Date.now() < lead) {
       const refreshToken = (await decryptToken(c.refresh_token)) ?? undefined;
       const fresh = await providerFor(provider).refresh({ accessToken: token, refreshToken, expiresAt: new Date(expires) });
       token = fresh.accessToken;
@@ -506,8 +525,10 @@ async function recentPosts(ch: any, sinceSec: number): Promise<{ id: string; tex
     return (r.body?.data ?? []).filter((p: any) => new Date(p.timestamp).getTime() / 1000 >= sinceSec)
       .map((p: any) => ({ id: p.id, text: p.caption ?? "", url: p.permalink ?? null, at: p.timestamp }));
   }
-  if (ch.id === "threads" && THREADS_TOKEN && THREADS_USER_ID) {
-    const r = await graph("GET", `/${THREADS_USER_ID}/threads`, THREADS_TOKEN, { fields: "id,text,permalink,timestamp", limit: "25" }, THREADS_GRAPH);
+  if (ch.id === "threads") {
+    const auth = await threadsAuth();
+    if ("error" in auth) return null;
+    const r = await graph("GET", `/${auth.userId}/threads`, auth.token, { fields: "id,text,permalink,timestamp", limit: "25" }, THREADS_GRAPH);
     if (!r.ok) return null;
     return (r.body?.data ?? []).filter((p: any) => new Date(p.timestamp).getTime() / 1000 >= sinceSec)
       .map((p: any) => ({ id: p.id, text: p.text ?? "", url: p.permalink ?? null, at: p.timestamp }));
@@ -754,10 +775,10 @@ async function status() {
       canPostInstagram: scopes.includes("instagram_content_publish"),
     };
   }
-  token.canPostThreads = Boolean(THREADS_TOKEN && THREADS_USER_ID);
   // OAuth connections: metadata only, never a token.
   const { data: conns } = await db.from("brand_social_connections")
     .select("provider, account_name, token_expires_at, connected_at, refreshed_at, last_error");
+  token.canPostThreads = Boolean(THREADS_TOKEN && THREADS_USER_ID) || (conns ?? []).some((c: any) => c.provider === "threads");
   token.connections = conns ?? [];
   return json({ ok: true, settings: s, channels: chRows, token });
 }

@@ -123,6 +123,7 @@ describe('formatProblem', () => {
     expect(providerForChannel('linkedin_company')).toBe('linkedin');
     expect(providerForChannel('linkedin_profile')).toBe('linkedin');
     expect(providerForChannel('youtube')).toBe('youtube');
+    expect(providerForChannel('threads')).toBe('threads');
     expect(providerForChannel('facebook')).toBeNull();
   });
   it('refuses links that are not media files', () => {

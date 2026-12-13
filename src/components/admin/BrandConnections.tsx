@@ -8,7 +8,7 @@ import { brandAuthorizeUrl, fetchCapabilities, openConnectPopup, type BrandCapab
 import ConfirmDialog from '../ConfirmDialog';
 
 /**
- * NowOpen Africa's own X, LinkedIn, TikTok and YouTube accounts.
+ * NowOpen Africa's own X, LinkedIn, TikTok, YouTube and Threads accounts.
  *
  * Connect signs the admin in on the platform through social-auth's brand mode;
  * tokens are stored encrypted on the server and never reach this screen. A
@@ -24,6 +24,7 @@ const PROVIDERS: { id: string; label: string; channels: string[]; note: string }
   { id: 'linkedin', label: 'LinkedIn', channels: ['linkedin_profile', 'linkedin_company'], note: 'Text and image posts. The company page also needs LinkedIn’s Community Management approval.' },
   { id: 'tiktok', label: 'TikTok', channels: ['tiktok'], note: 'Videos. Until TikTok audits the app, posts are visible only to the account.' },
   { id: 'youtube', label: 'YouTube', channels: ['youtube'], note: 'Shorts and videos. Until Google verifies the app, uploads stay private.' },
+  { id: 'threads', label: 'Threads', channels: ['threads'], note: 'Text, image, video and carousel posts. Sign in as @nowopenafrica; the account must accept the app’s Threads tester invite first.' },
 ];
 
 const btn = 'inline-flex items-center justify-center gap-2 rounded-lg px-3 min-h-[44px] text-sm font-semibold transition disabled:opacity-50';
