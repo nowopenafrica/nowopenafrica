@@ -123,4 +123,46 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 
+-- 6. Admin actions on a variant: non-admin refused; retry/reschedule/cancel work and are logged.
+UPDATE public.brand_social_variants SET dispatch_status = 'missed', attempts = 3, last_error = 'MISSED: zz' WHERE id = (SELECT id FROM ids WHERE k='variant');
+SELECT pg_temp.act('authenticated', (SELECT id FROM ids WHERE k='user'));
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.brand_social_variant_action((SELECT id FROM ids WHERE k='variant'), 'retry');
+    RAISE EXCEPTION 'FAIL non-admin could retry';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+  END;
+  PERFORM pg_temp.ok('variant action non-admin refused');
+END $$;
+RESET ROLE;
+SELECT pg_temp.act('authenticated', (SELECT id FROM ids WHERE k='admin'));
+SET LOCAL ROLE authenticated;
+DO $$ DECLARE r record; BEGIN
+  PERFORM public.brand_social_variant_action((SELECT id FROM ids WHERE k='variant'), 'retry');
+  SELECT dispatch_status, attempts, last_error, planned_at INTO r FROM public.brand_social_variants WHERE id = (SELECT id FROM ids WHERE k='variant');
+  IF r.dispatch_status <> 'pending' OR r.attempts <> 0 OR r.last_error IS NOT NULL OR r.planned_at < now() - interval '1 minute' THEN
+    RAISE EXCEPTION 'FAIL retry did not reset the version: %', row_to_json(r);
+  END IF;
+  BEGIN
+    PERFORM public.brand_social_variant_action((SELECT id FROM ids WHERE k='variant'), 'reschedule', now() - interval '1 day');
+    RAISE EXCEPTION 'FAIL reschedule into the past accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+  END;
+  PERFORM public.brand_social_variant_action((SELECT id FROM ids WHERE k='variant'), 'reschedule', '2030-01-01T07:30:00Z');
+  IF (SELECT planned_at FROM public.brand_social_variants WHERE id = (SELECT id FROM ids WHERE k='variant')) <> '2030-01-01T07:30:00Z'::timestamptz THEN
+    RAISE EXCEPTION 'FAIL reschedule time not stored';
+  END IF;
+  PERFORM public.brand_social_variant_action((SELECT id FROM ids WHERE k='variant'), 'cancel');
+  SELECT dispatch_status, next_attempt_at, last_error INTO r FROM public.brand_social_variants WHERE id = (SELECT id FROM ids WHERE k='variant');
+  IF r.dispatch_status <> 'failed' OR r.next_attempt_at IS NOT NULL OR r.last_error NOT LIKE 'Cancelled by%' THEN
+    RAISE EXCEPTION 'FAIL cancel: %', row_to_json(r);
+  END IF;
+  IF (SELECT count(*) FROM public.brand_social_attempts WHERE variant_id = (SELECT id FROM ids WHERE k='variant') AND trigger LIKE 'admin:%') <> 3 THEN
+    RAISE EXCEPTION 'FAIL admin actions not logged';
+  END IF;
+  PERFORM pg_temp.ok('variant actions retry/reschedule/cancel');
+END $$;
+RESET ROLE;
+
 SELECT current_setting('chk.passed') AS passed;
