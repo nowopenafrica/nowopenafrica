@@ -144,12 +144,13 @@ export default function MediaEngineOverview() {
                     <td className="px-3 py-2">
                       {typeof cov === 'number' ? (
                         <span className="inline-flex items-center gap-2">
-                          <span className="inline-block h-2 w-24 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                          <span aria-hidden="true" className="relative inline-block h-2 w-24 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                             <span className={`block h-full ${cov < settings.reserve_alert_days ? 'bg-amber-500' : 'bg-green-500'}`} style={{ width: `${Math.min(100, (cov / 90) * 100)}%` }} />
+                            <span className="absolute top-0 h-full w-0.5 bg-gray-900 dark:bg-white" style={{ left: `${Math.min(100, (settings.reserve_alert_days / 90) * 100)}%` }} />
                           </span>
-                          {cov} / 90
+                          <span>{cov} of 90 days filled{cov < settings.reserve_alert_days ? `, under the ${settings.reserve_alert_days}-day reserve` : ''}</span>
                         </span>
-                      ) : '–'}
+                      ) : cloud ? 'No times switched on' : '–'}
                     </td>
                   </tr>
                 );

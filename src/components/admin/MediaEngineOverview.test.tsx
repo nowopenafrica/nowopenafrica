@@ -56,6 +56,19 @@ describe('MediaEngineOverview', () => {
     state.settings = saved;
   });
 
+  it('marks a channel whose filled days are under the reserve', async () => {
+    const saved = state.settings;
+    state.settings = { ...saved, planner_last_result: { coverage: { facebook: 10 } } };
+    render(<MediaEngineOverview />);
+    expect(await screen.findByText(/10 of 90 days filled, under the 14-day reserve/i)).toBeTruthy();
+    state.settings = saved;
+  });
+
+  it('says when a cloud channel has no times switched on', async () => {
+    render(<MediaEngineOverview />);
+    expect(await screen.findByText(/no times switched on/i)).toBeTruthy();
+  });
+
   it('shows who stopped it and offers to resume', async () => {
     state.settings = { ...state.settings, direct_publish_enabled: false, stopped_at: '2026-12-13T10:00:00Z', stop_reason: 'Checking captions' };
     render(<MediaEngineOverview />);
