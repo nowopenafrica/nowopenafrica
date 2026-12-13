@@ -5,6 +5,7 @@ import {
   loadWhatsAppOptIn, whatsAppOptIn, whatsAppOptOut, type WhatsAppOptIn,
 } from '../../lib/activation/api';
 import { countryCodeFor, whatsappOptInLink } from '../../../supabase/functions/_shared/activation';
+import { OFFICIAL_WHATSAPP_DISPLAY } from '../../lib/officialContact';
 import { normalizePhone } from '../../../supabase/functions/_shared/whatsappBulk';
 
 /**
@@ -82,7 +83,7 @@ export default function WhatsAppUpdatesCard({ businessId, location }: { business
       ) : (
         <>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Get updates about your business from NowOpen's official WhatsApp (+234 704 676 4907): new enquiries, tips for your
+            Get updates about your business from NowOpen's official WhatsApp ({OFFICIAL_WHATSAPP_DISPLAY}): new enquiries, tips for your
             profile and things you can do on NowOpen. Nothing is sent until you agree, and you can stop at any time.
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-2">

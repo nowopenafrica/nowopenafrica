@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import InstallApp from '../InstallApp';
 import SocialLinks from '../SocialLinks';
 import { useT } from '../../contexts/I18nContext';
+import { OFFICIAL_WHATSAPP_DISPLAY, officialWhatsAppLink } from '../../lib/officialContact';
 
 // Compact by design.
 //
@@ -108,6 +109,11 @@ export default function Footer() {
               <a href="tel:+2347081547726" className="flex items-center min-h-[32px] gap-2 hover:text-white transition">
                 <Phone size={13} className="flex-shrink-0" />
                 <span>+234 (708) 154-7726</span>
+              </a>
+              <a href={officialWhatsAppLink('Hi NowOpen')} target="_blank" rel="noopener noreferrer"
+                className="flex items-center min-h-[32px] gap-2 hover:text-white transition">
+                <MessageCircle size={13} className="flex-shrink-0" />
+                <span>WhatsApp {OFFICIAL_WHATSAPP_DISPLAY}</span>
               </a>
               <p className="flex items-start gap-2 text-gray-400 pt-1.5">
                 <MapPin size={13} className="mt-0.5 flex-shrink-0" />

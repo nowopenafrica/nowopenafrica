@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, MessageCircle } from 'lucide-react';
 import SocialLinks from '../components/SocialLinks';
 import { Editable, PageContentProvider, useEditableSeo } from '../components/editor/PageContent';
+import { OFFICIAL_WHATSAPP_DISPLAY, officialWhatsAppLink } from '../lib/officialContact';
 
 const SUPPORT_EMAIL = 'hello@nowopenafrica.com';
 
 const channels = [
   { icon: Mail, label: 'Email', value: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
   { icon: Phone, label: 'Phone', value: '+234 (708) 154-7726', href: 'tel:+2347081547726' },
+  { icon: MessageCircle, label: 'WhatsApp (official)', value: OFFICIAL_WHATSAPP_DISPLAY, href: officialWhatsAppLink('Hi NowOpen') },
   { icon: MapPin, label: 'Location', value: 'Lagos, Nigeria · Serving 20+ African markets' },
   { icon: Clock, label: 'Response time', value: 'Within 1–2 business days' },
 ];

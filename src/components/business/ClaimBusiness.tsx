@@ -29,7 +29,8 @@ import { OFFICIAL_WHATSAPP, WHATSAPP_OPT_IN_TEXT } from '../../../supabase/funct
  * a dead "Message us" reads as a broken channel, which is worse than an
  * absent one.
  */
-const PLATFORM_WHATSAPP: string = import.meta.env.VITE_NOWOPEN_WHATSAPP_NUMBER ?? '';
+// The official number (+234 704 676 4907); one source for the platform.
+const PLATFORM_WHATSAPP: string = OFFICIAL_WHATSAPP;
 
 export default function ClaimBusiness({ business, autoOpen = false }: { business: Business; autoOpen?: boolean }) {
   const { user, loading: authLoading } = useAuth();
