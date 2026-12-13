@@ -165,4 +165,61 @@ DO $$ DECLARE r record; BEGIN
 END $$;
 RESET ROLE;
 
+-- 7. Slots (20261213120000): unique per channel+time; non-admin cannot read; seeded switched off.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM public.brand_social_slots WHERE active AND time_lagos IN ('01:00','03:00')) THEN
+    RAISE EXCEPTION 'FAIL seeded slots must start switched off';
+  END IF;
+  BEGIN
+    INSERT INTO public.brand_social_slots (channel, time_lagos, formats) VALUES ('facebook', '01:00', '{post}');
+    RAISE EXCEPTION 'FAIL duplicate slot accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.brand_social_slots (channel, time_lagos, formats) VALUES ('facebook', '25:00', '{post}');
+    RAISE EXCEPTION 'FAIL bad time accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  PERFORM pg_temp.ok('slots unique and time checked');
+END $$;
+SELECT pg_temp.act('authenticated', (SELECT id FROM ids WHERE k='user'));
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.brand_social_slots) <> 0 THEN RAISE EXCEPTION 'FAIL non-admin can read slots'; END IF;
+  BEGIN
+    PERFORM public.brand_social_recycle('facebook', 1, 30);
+    RAISE EXCEPTION 'FAIL authenticated can recycle';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM pg_temp.ok('slots and recycle refused to non-admin');
+END $$;
+RESET ROLE;
+
+-- 8. Recycle: a sent evergreen post from 40 days ago is copied once, approved, pending, no time.
+SELECT pg_temp.act('service_role');
+INSERT INTO ids SELECT 'old', gen_random_uuid();
+INSERT INTO public.brand_social_content (id, code, pillar, audience, objective, caption, status, approved_by, approved_at, planned_at, evergreen)
+SELECT (SELECT id FROM ids WHERE k='old'), 'zz-media-check-old', 'education', 'owners', 'engagement', 'zz media check evergreen', 'approved',
+       (SELECT id FROM ids WHERE k='admin'), now() - interval '41 days', now() - interval '40 days', true;
+SELECT set_config('brand_social.trusted', 'on', true);
+INSERT INTO public.brand_social_variants (content_id, channel, caption, format, dispatch_status, published_at)
+SELECT (SELECT id FROM ids WHERE k='old'), 'facebook', 'zz media check evergreen', 'post', 'sent', now() - interval '40 days';
+SELECT set_config('brand_social.trusted', 'off', true);
+DO $$ DECLARE n int; c record; BEGIN
+  -- Only our row is old enough among rows named zz; count copies of it alone.
+  PERFORM public.brand_social_recycle('facebook', 500, 30);
+  SELECT * INTO c FROM public.brand_social_content WHERE recycled_from = (SELECT id FROM ids WHERE k='old');
+  IF c.id IS NULL THEN RAISE EXCEPTION 'FAIL evergreen post not recycled'; END IF;
+  IF c.status <> 'approved' OR c.code <> 'zz-media-check-old-R1' OR c.approved_by IS DISTINCT FROM (SELECT id FROM ids WHERE k='admin') OR c.planned_at IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL recycled copy wrong: %', row_to_json(c);
+  END IF;
+  IF (SELECT count(*) FROM public.brand_social_variants v WHERE v.content_id = c.id AND v.channel = 'facebook' AND v.dispatch_status = 'pending' AND v.planned_at IS NULL) <> 1 THEN
+    RAISE EXCEPTION 'FAIL recycled variant not pending on facebook only';
+  END IF;
+  PERFORM public.brand_social_recycle('facebook', 500, 30);
+  SELECT count(*) INTO n FROM public.brand_social_content WHERE recycled_from = (SELECT id FROM ids WHERE k='old');
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL recycled twice while a copy waits (% copies)', n; END IF;
+  PERFORM pg_temp.ok('recycle copies once');
+END $$;
+
 SELECT current_setting('chk.passed') AS passed;

@@ -256,3 +256,7 @@ verify_jwt = false
 [functions.brand-social-monitor]
 enabled = true
 verify_jwt = false
+
+[functions.brand-social-planner]
+enabled = true
+verify_jwt = false
