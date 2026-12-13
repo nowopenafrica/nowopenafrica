@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backoffMinutes, classifyGraphError, facebookRequest, formatProblem, formatsFor, isDue, looksLikeOurPost, MAX_PUBLISH_ATTEMPTS, providerForChannel, type DueInput } from './brandPublish';
+import { backoffMinutes, isStaleSending, missedAction, settleStale, STALE_SENDING_MINUTES, classifyGraphError, facebookRequest, formatProblem, formatsFor, isDue, looksLikeOurPost, MAX_PUBLISH_ATTEMPTS, providerForChannel, type DueInput } from './brandPublish';
 
 const now = new Date('2026-11-15T12:05:00Z');
 const base: DueInput = {
@@ -138,5 +138,39 @@ describe('looksLikeOurPost', () => {
   it('does not confuse a different post on the same theme', () => {
     expect(looksLikeOurPost(ours, 'Looking for something close by? Tap Use my location on NowOpen Africa. #NowOpenAfrica')).toBe(false);
     expect(looksLikeOurPost(ours, '')).toBe(false);
+  });
+});
+
+describe('missedAction', () => {
+  const at = new Date('2026-12-13T12:00:00Z');
+  it('re-plans an evergreen post with no expiry', () => {
+    expect(missedAction({ evergreen: true, expiresAt: null, now: at })).toBe('replan');
+  });
+  it('re-plans an evergreen post that has not expired yet', () => {
+    expect(missedAction({ evergreen: true, expiresAt: '2027-01-01T00:00:00Z', now: at })).toBe('replan');
+  });
+  it('marks an expired evergreen post as missed', () => {
+    expect(missedAction({ evergreen: true, expiresAt: '2026-12-01T00:00:00Z', now: at })).toBe('missed');
+  });
+  it('marks a dated (non-evergreen) post as missed', () => {
+    expect(missedAction({ evergreen: false, expiresAt: null, now: at })).toBe('missed');
+  });
+});
+
+describe('stale sending', () => {
+  const at = new Date('2026-12-13T12:00:00Z');
+  it('treats a claim older than 15 minutes as stale', () => {
+    expect(STALE_SENDING_MINUTES).toBe(15);
+    expect(isStaleSending('2026-12-13T11:44:00Z', at)).toBe(true);
+  });
+  it('leaves a recent claim alone', () => {
+    expect(isStaleSending('2026-12-13T11:55:00Z', at)).toBe(false);
+  });
+  it('stale sending becomes UNCERTAIN, not pending', () => {
+    const s = settleStale();
+    expect(s.dispatchStatus).toBe('failed');
+    expect(s.lastError.startsWith('UNCERTAIN')).toBe(true);
+    expect(s.nextAttemptAt).toBeNull();
+    expect(isDue({ ...base, dispatchStatus: s.dispatchStatus, lastError: s.lastError, nextAttemptAt: s.nextAttemptAt, attempts: 1 })).toEqual({ due: false, reason: 'uncertain' });
   });
 });
