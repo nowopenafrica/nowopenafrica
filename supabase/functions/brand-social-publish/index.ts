@@ -14,8 +14,15 @@
 //
 // Safety, in the order a post meets it:
 //   * Only content that is 'approved' with approved_by set, re-read here from
-//     the database. Planned time must have passed, but by no more than the
-//     grace window: a stale post is left for a person, never posted late.
+//     the database. Planned time (the channel's own planned_at, else the post's)
+//     must have passed, but by no more than the grace window. A post that is
+//     later than that is never posted late: evergreen posts go back to the
+//     planner, dated ones become 'missed' for a person (Admin > Failed).
+//   * The emergency stop is re-read before every claim, so pressing it mid-run
+//     stops the rest of the batch.
+//   * Every claimed attempt is written to brand_social_attempts.
+//   * A claim left 'sending' for 15 minutes (the run died mid-post) becomes
+//     UNCERTAIN, never pending: it may have reached the network.
 //   * The shared checks run again; a blocked post is refused.
 //   * The daily per-channel ceiling counts what went out and what the team
 //     entered from Zoho by hand.
@@ -33,8 +40,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CHANNEL_RULES, checkVariant, isBlocked, lagosDay, mediaKind, trackedUrl, type ChannelId } from "../_shared/brandSocial.ts";
 import {
-  backoffMinutes, classifyGraphError, facebookRequest, formatProblem, isDue, looksLikeOurPost, MAX_PUBLISH_ATTEMPTS, PUBLISH_BATCH,
-  type PostFormat,
+  backoffMinutes, classifyGraphError, facebookRequest, formatProblem, isDue, looksLikeOurPost, MAX_PUBLISH_ATTEMPTS, missedAction, PUBLISH_BATCH,
+  settleStale, STALE_SENDING_MINUTES, type PostFormat,
 } from "../_shared/brandPublish.ts";
 import { providerFor } from "../_shared/social.ts";
 import { decryptToken, encryptToken } from "../_shared/tokenCrypto.ts";
@@ -55,6 +62,9 @@ const THREADS_TOKEN = Deno.env.get("THREADS_ACCESS_TOKEN") ?? "";
 const THREADS_USER_ID = Deno.env.get("THREADS_USER_ID") ?? "";
 const GRAPH_TIMEOUT_MS = 25_000;
 const UNCERTAIN_SETTLE_MINUTES = 30;
+
+const HEARTBEAT_URL = Deno.env.get("HEARTBEAT_URL") ?? "";
+const MISSED_PER_TICK = 100;
 
 const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
@@ -481,36 +491,108 @@ function hookOrFirstLine(caption: string): string {
 
 // ── A run ────────────────────────────────────────────────────────────────────
 
+/** Recent posts on a channel, for matching an uncertain attempt. Null = this channel has no lookup. */
+async function recentPosts(ch: any, sinceSec: number): Promise<{ id: string; text: string; url: string | null; at: string }[] | null> {
+  if (ch.id === "facebook" && ch.external_account_id) {
+    const tok = await pageToken(ch.external_account_id);
+    if (typeof tok !== "string") return null;
+    const r = await graph("GET", `/${ch.external_account_id}/posts`, tok, { fields: "id,message,permalink_url,created_time", since: String(sinceSec), limit: "50" });
+    if (!r.ok) return null;
+    return (r.body?.data ?? []).map((p: any) => ({ id: p.id, text: p.message ?? "", url: p.permalink_url ?? null, at: p.created_time }));
+  }
+  if (ch.id === "instagram" && ch.external_account_id && META_TOKEN) {
+    const r = await graph("GET", `/${ch.external_account_id}/media`, META_TOKEN, { fields: "id,caption,permalink,timestamp", limit: "25" });
+    if (!r.ok) return null;
+    return (r.body?.data ?? []).filter((p: any) => new Date(p.timestamp).getTime() / 1000 >= sinceSec)
+      .map((p: any) => ({ id: p.id, text: p.caption ?? "", url: p.permalink ?? null, at: p.timestamp }));
+  }
+  if (ch.id === "threads" && THREADS_TOKEN && THREADS_USER_ID) {
+    const r = await graph("GET", `/${THREADS_USER_ID}/threads`, THREADS_TOKEN, { fields: "id,text,permalink,timestamp", limit: "25" }, THREADS_GRAPH);
+    if (!r.ok) return null;
+    return (r.body?.data ?? []).filter((p: any) => new Date(p.timestamp).getTime() / 1000 >= sinceSec)
+      .map((p: any) => ({ id: p.id, text: p.text ?? "", url: p.permalink ?? null, at: p.timestamp }));
+  }
+  return null;
+}
+
 async function settleUncertain(channels: Map<string, any>) {
   const { data: stuck } = await db.from("brand_social_variants")
-    .select("id, channel, caption, updated_at, attempts")
+    .select("id, channel, caption, format, updated_at, attempts")
     .like("last_error", "UNCERTAIN%").neq("dispatch_status", "sent").limit(20);
   const out: any[] = [];
   for (const v of stuck ?? []) {
     const ch = channels.get(v.channel);
-    if (!ch || ch.id !== "facebook" || !ch.external_account_id) continue;
-    const tok = await pageToken(ch.external_account_id);
-    if (typeof tok !== "string") continue;
+    if (!ch) continue;
     const since = Math.floor(new Date(v.updated_at).getTime() / 1000) - 600;
-    const r = await graph("GET", `/${ch.external_account_id}/posts`, tok, { fields: "id,message,permalink_url,created_time", since: String(since), limit: "50" });
-    if (!r.ok) continue;
-    const found = (r.body?.data ?? []).find((p: any) => p.message && looksLikeOurPost(v.caption, p.message));
+    const posts = await recentPosts(ch, since);
+    if (posts === null) continue; // no lookup for this channel: a person decides in Admin > Failed
+    // Stories carry no caption: they cannot be matched, so a person decides.
+    const found = v.format === "story" ? null : posts.find((p) => p.text && looksLikeOurPost(v.caption, p.text));
     if (found) {
       await db.from("brand_social_variants").update({
-        dispatch_status: "sent", sent_at: found.created_time, published_at: found.created_time, external_post_id: found.id,
-        published_url: found.permalink_url ?? null, verified_at: new Date().toISOString(), last_error: null, next_attempt_at: null,
+        dispatch_status: "sent", sent_at: found.at, published_at: found.at, external_post_id: found.id,
+        published_url: found.url, verified_at: new Date().toISOString(), last_error: null, next_attempt_at: null,
       }).eq("id", v.id);
-      out.push({ id: v.id, settled: "found on the Page" });
-    } else if (Date.now() - new Date(v.updated_at).getTime() > UNCERTAIN_SETTLE_MINUTES * 60_000) {
+      await db.from("brand_social_attempts").insert({ variant_id: v.id, channel: v.channel, route: ch.publish_route, trigger: "settle", finished_at: new Date().toISOString(), outcome: "sent", external_post_id: found.id, error: "Found on the channel after an uncertain attempt." });
+      out.push({ id: v.id, settled: "found on the channel" });
+    } else if (v.format !== "story" && Date.now() - new Date(v.updated_at).getTime() > UNCERTAIN_SETTLE_MINUTES * 60_000) {
       // Not there after half an hour: it did not post. Allow another attempt.
       await db.from("brand_social_variants").update({
-        dispatch_status: "failed", last_error: "Not found on the Page after an uncertain attempt; will try again.",
+        dispatch_status: "failed", last_error: "Not found on the channel after an uncertain attempt; will try again.",
         next_attempt_at: new Date().toISOString(),
       }).eq("id", v.id);
-      out.push({ id: v.id, settled: "not on the Page, retry allowed" });
+      out.push({ id: v.id, settled: "not on the channel, retry allowed" });
     }
   }
   return out;
+}
+
+/** A tick that died mid-publish leaves 'sending' behind. It may have posted, so it becomes UNCERTAIN. */
+async function sweepStale(): Promise<number> {
+  const cutoff = new Date(Date.now() - STALE_SENDING_MINUTES * 60_000).toISOString();
+  const s = settleStale();
+  const { data, error } = await db.from("brand_social_variants")
+    .update({ dispatch_status: s.dispatchStatus, last_error: s.lastError, next_attempt_at: s.nextAttemptAt })
+    .eq("dispatch_status", "sending").lt("updated_at", cutoff).select("id");
+  if (error) console.error("stale sweep:", error.message);
+  return data?.length ?? 0;
+}
+
+/** Posts whose time passed while nothing could publish them: evergreen back to the planner, the rest parked as missed. */
+async function sweepMissed(channelIds: string[], graceMinutes: number, now: Date): Promise<{ replanned: number; missed: number }> {
+  const { data, error } = await db.rpc("brand_social_overdue", { p_now: now.toISOString(), p_grace_minutes: graceMinutes, p_channels: channelIds, p_limit: MISSED_PER_TICK });
+  if (error) { console.error("missed sweep:", error.message); return { replanned: 0, missed: 0 }; }
+  let replanned = 0, missed = 0;
+  for (const v of (data ?? []) as any[]) {
+    const c = v.brand_social_content;
+    const action = missedAction({ evergreen: Boolean(c.evergreen), expiresAt: c.expires_at ?? null, now });
+    const patch = action === "replan"
+      ? { planned_at: null, dispatch_status: "pending", next_attempt_at: null, last_error: `MISSED: its time (${v.effective_planned_at}) passed; waiting for the planner to give it a new slot.` }
+      : { dispatch_status: "missed", next_attempt_at: null, last_error: `MISSED: its time (${v.effective_planned_at}) passed while it could not be published.` };
+    const { error: ue } = await db.from("brand_social_variants").update(patch).eq("id", v.id).eq("dispatch_status", v.dispatch_status);
+    if (ue) { console.error("missed update:", ue.message); continue; }
+    if (action === "replan") replanned++; else missed++;
+  }
+  return { replanned, missed };
+}
+
+async function publishingStillOn(): Promise<boolean> {
+  const { data } = await db.from("brand_social_settings").select("direct_publish_enabled").eq("id", true).maybeSingle();
+  return Boolean(data?.direct_publish_enabled);
+}
+
+async function startAttempt(v: any, ch: any, trigger: string): Promise<number | null> {
+  const { data, error } = await db.from("brand_social_attempts")
+    .insert({ variant_id: v.id, channel: v.channel, route: ch?.publish_route ?? "unknown", trigger }).select("id").single();
+  if (error) console.error("attempt log:", error.message);
+  return data?.id ?? null;
+}
+
+async function finishAttempt(id: number | null, outcome: string, error: string | null = null, externalId: string | null = null) {
+  if (id === null) return;
+  const { error: e } = await db.from("brand_social_attempts")
+    .update({ finished_at: new Date().toISOString(), outcome, error: error?.slice(0, 1000) ?? null, external_post_id: externalId }).eq("id", id);
+  if (e) console.error("attempt log:", e.message);
 }
 
 async function run(trigger: "tick" | "run" | "publish_now", contentId: string | null = null) {
@@ -523,37 +605,50 @@ async function run(trigger: "tick" | "run" | "publish_now", contentId: string | 
   const channels = new Map((chRows ?? []).map((c: any) => [c.id, c]));
   if (!channels.size) return json({ ok: true, skipped: "No channel is set to publish directly." });
 
+  const stale = await sweepStale();
   const settled = await settleUncertain(channels);
 
   const now = new Date();
-  const graceStart = new Date(now.getTime() - settings.direct_publish_grace_minutes * 60_000).toISOString();
-  let q = db.from("brand_social_variants")
-    .select("*, brand_social_content!inner(id, code, status, approved_by, planned_at, media_url, media_urls, destination_url, campaign_id)")
-    .in("channel", [...channels.keys()])
-    .in("dispatch_status", ["pending", "failed"])
-    .in("brand_social_content.status", ["approved", "sent"])
-    .not("brand_social_content.approved_by", "is", null);
-  // "Publish now" ignores the planned time, never the approval.
-  q = contentId
-    ? q.eq("content_id", contentId)
-    : q.lte("brand_social_content.planned_at", now.toISOString()).gte("brand_social_content.planned_at", graceStart);
-  const { data: cands, error: qe } = await q.limit(50);
-  if (qe) return json({ ok: false, error: qe.message }, 500);
+  const swept = contentId ? { replanned: 0, missed: 0 } : await sweepMissed([...channels.keys()], settings.direct_publish_grace_minutes, now);
 
-  const due = (cands ?? []).filter((v: any) => isDue({
-    plannedAt: contentId ? now.toISOString() : v.brand_social_content.planned_at, now, graceMinutes: settings.direct_publish_grace_minutes,
+  let cands: any[] = [];
+  if (contentId) {
+    // "Publish now" ignores the planned time, never the approval.
+    const { data, error: qe } = await db.from("brand_social_variants")
+      .select("*, brand_social_content!inner(id, code, status, approved_by, planned_at, media_url, media_urls, destination_url, campaign_id)")
+      .in("channel", [...channels.keys()])
+      .in("dispatch_status", ["pending", "failed"])
+      .in("brand_social_content.status", ["approved", "sent"])
+      .not("brand_social_content.approved_by", "is", null)
+      .eq("content_id", contentId).limit(50);
+    if (qe) return json({ ok: false, error: qe.message }, 500);
+    cands = data ?? [];
+  } else {
+    // Each channel's own time (variant planned_at) wins over the post's.
+    const { data, error: qe } = await db.rpc("brand_social_due_candidates", {
+      p_now: now.toISOString(), p_grace_minutes: settings.direct_publish_grace_minutes, p_channels: [...channels.keys()], p_limit: 50,
+    });
+    if (qe) return json({ ok: false, error: qe.message }, 500);
+    cands = (data ?? []) as any[];
+  }
+
+  const due = cands.filter((v: any) => isDue({
+    plannedAt: contentId ? now.toISOString() : (v.effective_planned_at ?? v.brand_social_content.planned_at), now, graceMinutes: settings.direct_publish_grace_minutes,
     contentStatus: v.brand_social_content.status, approvedBy: v.brand_social_content.approved_by,
     dispatchStatus: v.dispatch_status, attempts: v.attempts, nextAttemptAt: v.next_attempt_at, lastError: v.last_error,
   }).due).slice(0, PUBLISH_BATCH);
 
   const results: any[] = [];
+  let stoppedMidRun = false;
   for (const v of due) {
     const c = v.brand_social_content;
     const ch = channels.get(v.channel);
-    const fail = async (msg: string, retry: boolean) => {
+    let attemptId: number | null = null;
+    const fail = async (msg: string, retry: boolean, outcome = retry ? "retry" : "failed") => {
       const nextAttempt = retry && v.attempts + 1 < MAX_PUBLISH_ATTEMPTS
         ? new Date(Date.now() + backoffMinutes(v.attempts + 1) * 60_000).toISOString() : null;
       await db.from("brand_social_variants").update({ dispatch_status: "failed", last_error: msg, next_attempt_at: nextAttempt }).eq("id", v.id);
+      if (attemptId !== null) await finishAttempt(attemptId, outcome, msg);
       results.push({ code: c.code, channel: v.channel, ok: false, error: msg, retry_at: nextAttempt });
     };
 
@@ -578,6 +673,9 @@ async function run(trigger: "tick" | "run" | "publish_now", contentId: string | 
       continue;
     }
 
+    // The emergency stop can be pressed while a run is going: check before every claim.
+    if (!(await publishingStillOn())) { stoppedMidRun = true; break; }
+
     // Claim. If another run got here first, this matches nothing and we move on.
     // Finishing a container that was still processing is not a new attempt.
     const { data: claimed } = await db.from("brand_social_variants")
@@ -585,6 +683,7 @@ async function run(trigger: "tick" | "run" | "publish_now", contentId: string | 
       .eq("id", v.id).eq("dispatch_status", v.dispatch_status).eq("attempts", v.attempts)
       .select("id").maybeSingle();
     if (!claimed) continue;
+    attemptId = await startAttempt(v, ch, trigger);
 
     let slug = "always-on";
     if (c.campaign_id) {
@@ -603,6 +702,7 @@ async function run(trigger: "tick" | "run" | "publish_now", contentId: string | 
         external_post_id: outcome.post.externalId, published_url: outcome.post.url,
         verified_at: outcome.post.verified ? at : null, next_attempt_at: null, pending_container_id: null,
       }).eq("id", v.id);
+      await finishAttempt(attemptId, "sent", null, outcome.post.externalId);
       results.push({ code: c.code, channel: v.channel, ok: true, url: outcome.post.url, verified: outcome.post.verified });
 
       // The post as a whole is done once every channel is.
@@ -616,17 +716,24 @@ async function run(trigger: "tick" | "run" | "publish_now", contentId: string | 
         dispatch_status: "failed", last_error: outcome.error, pending_container_id: (outcome as any).processing,
         next_attempt_at: new Date(Date.now() + 2 * 60_000).toISOString(),
       }).eq("id", v.id);
+      await finishAttempt(attemptId, "processing", outcome.error);
       results.push({ code: c.code, channel: v.channel, ok: false, processing: true, error: outcome.error });
     } else if (outcome.cls === "uncertain") {
       await db.from("brand_social_variants").update({ dispatch_status: "failed", last_error: outcome.error, next_attempt_at: null }).eq("id", v.id);
+      await finishAttempt(attemptId, "uncertain", outcome.error);
       results.push({ code: c.code, channel: v.channel, ok: false, error: outcome.error });
     } else {
-      await fail(outcome.cls === "auth" ? `RECONNECT: ${outcome.error}` : outcome.error, outcome.cls === "retry");
+      await fail(outcome.cls === "auth" ? `RECONNECT: ${outcome.error}` : outcome.error, outcome.cls === "retry",
+        outcome.cls === "auth" ? "auth" : outcome.cls === "retry" ? "retry" : "failed");
     }
   }
 
-  const summary = { at: now.toISOString(), trigger, considered: cands?.length ?? 0, due: due.length, settled, results };
+  const summary = {
+    at: now.toISOString(), trigger, considered: cands.length, due: due.length, settled, results,
+    stale, missed: swept.missed, replanned: swept.replanned, stoppedMidRun,
+  };
   await db.from("brand_social_settings").update({ direct_publish_last_tick: now.toISOString(), direct_publish_last_result: summary }).eq("id", true);
+
   return json({ ok: true, ...summary });
 }
 
@@ -676,7 +783,13 @@ Deno.serve(async (req) => {
   const key = req.headers.get("x-automation-key") ?? "";
   if (key) {
     if (!AUTOMATION_SECRET || !sameSecret(key, AUTOMATION_SECRET)) return json({ error: "Forbidden." }, 403);
-    if (!body?.action || body.action === "tick") return await run("tick");
+    if (!body?.action || body.action === "tick") {
+      const r = await run("tick");
+      // Outside watchdog: pinged on every tick, stopped or not. If the pings stop,
+      // healthchecks.io emails the founder: the only alarm that works when Supabase itself is down.
+      if (HEARTBEAT_URL) { try { await fetch(HEARTBEAT_URL, { signal: AbortSignal.timeout(5000) }); } catch { /* silence is the signal */ } }
+      return r;
+    }
     if (body.action === "status") return await status();
     if (body.action === "test") return await test();
     return json({ error: "Unknown action." }, 400);

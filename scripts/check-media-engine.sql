@@ -66,6 +66,17 @@ DO $$ BEGIN
   PERFORM pg_temp.ok('overdue past grace');
 END $$;
 
+-- 2b. A variant handed back to the planner (MISSED marker) is not swept again.
+UPDATE public.brand_social_variants SET last_error = 'MISSED: waiting for the planner' WHERE id = (SELECT id FROM ids WHERE k='variant');
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM public.brand_social_overdue(now(), 120, array['facebook'], 500) r
+             WHERE (r->>'id')::uuid = (SELECT id FROM ids WHERE k='variant')) THEN
+    RAISE EXCEPTION 'FAIL overdue returned a variant already handed to the planner';
+  END IF;
+  PERFORM pg_temp.ok('replanned not swept again');
+END $$;
+UPDATE public.brand_social_variants SET last_error = NULL WHERE id = (SELECT id FROM ids WHERE k='variant');
+
 -- 3. 'missed' is an allowed status.
 UPDATE public.brand_social_variants SET dispatch_status = 'missed' WHERE id = (SELECT id FROM ids WHERE k='variant');
 SELECT pg_temp.ok('missed status allowed');
