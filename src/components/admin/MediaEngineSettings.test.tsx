@@ -60,6 +60,11 @@ describe('MediaEngineSettings', () => {
     }) }));
   });
 
+  it('says the daily target does not itself change how many posts go out', async () => {
+    render(<MediaEngineSettings />);
+    expect(await screen.findByText(/the times switched on below decide how many posts go out/i)).toBeTruthy();
+  });
+
   it('switches a time on', async () => {
     render(<MediaEngineSettings />);
     fireEvent.click(await screen.findByRole('checkbox', { name: /facebook 13:00/i }));

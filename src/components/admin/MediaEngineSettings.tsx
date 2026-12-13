@@ -125,6 +125,7 @@ export default function MediaEngineSettings() {
           <div>
             <label className={labelCls} htmlFor="me-target">Units a day</label>
             <input id="me-target" type="number" min={0} max={50} className={input} value={target} onChange={(e) => setTarget(Number(e.target.value))} />
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">A target to plan against. The times switched on below decide how many posts go out.</p>
           </div>
           <div>
             <label className={labelCls} htmlFor="me-recycle">Recycle after (days)</label>
