@@ -1,0 +1,115 @@
+-- Behaviour checks for the media engine migrations (20261213100000+).
+-- Meant to run inside ONE transaction that ALWAYS rolls back:
+--   BEGIN; [migration body for a dry run]; <this file>; ROLLBACK;
+-- Throwaway rows are named "zz-media-check".
+
+SELECT set_config('chk.passed', '', false);
+
+CREATE FUNCTION pg_temp.ok(p_name text) RETURNS void LANGUAGE plpgsql AS $f$
+BEGIN
+  PERFORM set_config('chk.passed', current_setting('chk.passed', true) || p_name || ',', false);
+  RAISE NOTICE 'ok: %', p_name;
+END;
+$f$;
+
+CREATE FUNCTION pg_temp.act(p_role text, p_uid uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$
+  SELECT set_config('request.jwt.claim.role', p_role, false),
+         set_config('request.jwt.claim.sub', coalesce(p_uid::text, ''), false),
+         set_config('request.jwt.claims', json_build_object('role', p_role, 'sub', p_uid)::text, false);
+$f$;
+
+CREATE FUNCTION pg_temp.mk_user(p_label text, p_admin boolean) RETURNS uuid LANGUAGE plpgsql AS $f$
+DECLARE v uuid := gen_random_uuid(); e text := 'zz-media-check-' || p_label || '-' || substr(md5(random()::text), 1, 6) || '@example.invalid';
+BEGIN
+  INSERT INTO auth.users (id, aud, role, email, created_at, updated_at) VALUES (v, 'authenticated', 'authenticated', e, now(), now());
+  INSERT INTO public.users (id, email, role) VALUES (v, e, 'business') ON CONFLICT (id) DO NOTHING;
+  IF p_admin THEN PERFORM pg_temp.act('service_role'); UPDATE public.users SET role = 'admin' WHERE id = v; END IF;
+  RETURN v;
+END;
+$f$;
+
+CREATE TEMP TABLE ids (k text PRIMARY KEY, id uuid);
+GRANT ALL ON ids TO authenticated;
+INSERT INTO ids VALUES ('admin', pg_temp.mk_user('admin', true)), ('user', pg_temp.mk_user('user', false));
+
+-- Throwaway post with a Facebook variant planned 5 minutes ago (variant time),
+-- while the post itself is planned for tomorrow.
+INSERT INTO ids SELECT 'content', gen_random_uuid();
+INSERT INTO public.brand_social_content (id, code, pillar, audience, objective, caption, status, approved_by, approved_at, planned_at)
+SELECT (SELECT id FROM ids WHERE k='content'), 'zz-media-check-1', 'community', 'owners', 'engagement', 'zz media check', 'approved',
+       (SELECT id FROM ids WHERE k='admin'), now(), now() + interval '1 day';
+INSERT INTO ids SELECT 'variant', gen_random_uuid();
+INSERT INTO public.brand_social_variants (id, content_id, channel, caption, dispatch_status, dispatch_key, planned_at)
+SELECT (SELECT id FROM ids WHERE k='variant'), (SELECT id FROM ids WHERE k='content'), 'facebook', 'zz media check', 'pending',
+       'zz-media-check-' || gen_random_uuid(), now() - interval '5 minutes';
+
+-- 1. due_candidates uses the variant's own time.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.brand_social_due_candidates(now(), 120, array['facebook'], 500) r
+                 WHERE (r->>'id')::uuid = (SELECT id FROM ids WHERE k='variant')) THEN
+    RAISE EXCEPTION 'FAIL due_candidates ignored the variant planned_at';
+  END IF;
+  PERFORM pg_temp.ok('due_candidates uses variant time');
+END $$;
+
+-- 2. overdue picks it up once it is older than the grace window.
+UPDATE public.brand_social_variants SET planned_at = now() - interval '3 hours' WHERE id = (SELECT id FROM ids WHERE k='variant');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.brand_social_overdue(now(), 120, array['facebook'], 500) r
+                 WHERE (r->>'id')::uuid = (SELECT id FROM ids WHERE k='variant')) THEN
+    RAISE EXCEPTION 'FAIL overdue missed a 3-hour-late variant';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.brand_social_due_candidates(now(), 120, array['facebook'], 500) r
+             WHERE (r->>'id')::uuid = (SELECT id FROM ids WHERE k='variant')) THEN
+    RAISE EXCEPTION 'FAIL due_candidates returned a variant past the grace window';
+  END IF;
+  PERFORM pg_temp.ok('overdue past grace');
+END $$;
+
+-- 3. 'missed' is an allowed status.
+UPDATE public.brand_social_variants SET dispatch_status = 'missed' WHERE id = (SELECT id FROM ids WHERE k='variant');
+SELECT pg_temp.ok('missed status allowed');
+
+-- 4. Non-admin: cannot read attempts, cannot stop publishing.
+INSERT INTO public.brand_social_attempts (variant_id, channel, route, outcome) SELECT id, 'facebook', 'meta_direct', 'sent' FROM ids WHERE k='variant';
+SELECT pg_temp.act('authenticated', (SELECT id FROM ids WHERE k='user'));
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.brand_social_attempts) <> 0 THEN RAISE EXCEPTION 'FAIL non-admin can read attempts'; END IF;
+  BEGIN
+    PERFORM public.brand_social_emergency_stop(true, 'zz test');
+    RAISE EXCEPTION 'FAIL non-admin could stop publishing';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.brand_social_due_candidates(now(), 120, array['facebook'], 5);
+    RAISE EXCEPTION 'FAIL authenticated can call due_candidates';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM pg_temp.ok('non-admin refused');
+END $$;
+RESET ROLE;
+
+-- 5. Admin: can stop (needs a reason), stop is logged, can resume.
+SELECT pg_temp.act('authenticated', (SELECT id FROM ids WHERE k='admin'));
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.brand_social_emergency_stop(true, '  ');
+    RAISE EXCEPTION 'FAIL stop without a reason was accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+  END;
+  PERFORM public.brand_social_emergency_stop(true, 'zz media check');
+  IF (SELECT direct_publish_enabled FROM public.brand_social_settings WHERE id) THEN RAISE EXCEPTION 'FAIL stop did not switch publishing off'; END IF;
+  IF (SELECT stop_reason FROM public.brand_social_settings WHERE id) <> 'zz media check' THEN RAISE EXCEPTION 'FAIL reason not stored'; END IF;
+  IF (SELECT count(*) FROM public.brand_social_attempts) < 1 THEN RAISE EXCEPTION 'FAIL admin cannot read attempts'; END IF;
+  PERFORM public.brand_social_emergency_stop(false, null);
+  IF NOT (SELECT direct_publish_enabled FROM public.brand_social_settings WHERE id) THEN RAISE EXCEPTION 'FAIL resume did not switch publishing on'; END IF;
+  IF (SELECT count(*) FROM public.brand_social_stop_log WHERE reason = 'zz media check') <> 1 THEN RAISE EXCEPTION 'FAIL stop not logged'; END IF;
+  PERFORM pg_temp.ok('admin stop and resume');
+END $$;
+RESET ROLE;
+
+SELECT current_setting('chk.passed') AS passed;
