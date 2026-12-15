@@ -207,6 +207,31 @@
     "notes": "Intros, outros and title cards. End screens need the last 5–20 s."
   },
   {
+    "id": "whatsapp-status",
+    "name": "WhatsApp Status",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25
+    ],
+    "durationSec": [
+      3,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "gif",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Keep files small for mobile data; confirm the current per-status length limit."
+  },
+  {
     "id": "dooh-landscape",
     "name": "Digital screen landscape",
     "orientation": "landscape",
@@ -307,5 +332,29 @@
     ],
     "source": "typical_starting_point",
     "notes": "Projector or LED with a standard input. Confirm with the AV supplier."
+  },
+  {
+    "id": "presentation-16x9",
+    "name": "Presentation 16:9",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      30,
+      25
+    ],
+    "durationSec": [
+      3,
+      120
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "typical_starting_point",
+    "notes": "Openers and animated slides for decks, town halls and pitches."
   }
 ]

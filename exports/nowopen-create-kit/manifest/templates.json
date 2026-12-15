@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "b9067ae"
+    "commit": "b6406aa"
   },
-  "generatedAt": "2026-12-15T02:04:50.611Z",
-  "count": 78,
+  "generatedAt": "2026-12-15T02:19:43.726Z",
+  "count": 91,
   "templates": [
     {
       "id": "opening-day-story",
@@ -3723,7 +3723,7 @@
       "id": "service-showcase-video",
       "name": "Service Showcase",
       "description": "Up to five services listed beside your clip, each opening up in turn with a one-line description, then a call to action. Landscape 16:9. Choose 20, 30 or 45 seconds.",
-      "group": "Business & brand",
+      "group": "Services",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -5539,7 +5539,7 @@
       "id": "salon-beauty-ad",
       "name": "Salon & Beauty Services Ad",
       "description": "Your salon footage with an elegant price list that writes itself in, an offer ribbon, then how to book. For hair, nails, barbers, spas and make-up artists. Vertical, portrait and square. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Salons & beauty",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -6063,7 +6063,7 @@
       "id": "school-admissions-ad",
       "name": "School Admissions Ad",
       "description": "An \"Admissions open\" ribbon over your campus footage, three reasons to choose your school, an open day calendar tile, then how to apply. For nurseries, schools, colleges and training centres. Landscape and square. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Schools & education",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -6414,7 +6414,7 @@
       "id": "fashion-drop-ad",
       "name": "Fashion Drop",
       "description": "Three of your clips cut hard to the beat behind huge outlined type, the collection name, price and sizes on tags, then how to order. For clothing brands, boutiques and designers. Vertical and portrait. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Fashion",
       "kind": "video",
       "clipSlots": 3,
       "deliverable": {
@@ -7763,7 +7763,7 @@
       "id": "skincare-product-ad",
       "name": "Skincare & Cosmetics",
       "description": "Your product footage in a tall arch window on a soft colour, the product name in a serif, ingredient bubbles floating up beside it, the size and price, then where to buy. For skincare, haircare, perfume and makeup brands. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.",
-      "group": "Industry advertising",
+      "group": "Salons & beauty",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -11533,6 +11533,1768 @@
         }
       ],
       "source": "src/templates/privateDining.ts"
+    },
+    {
+      "id": "graduation-celebration",
+      "name": "Graduation Celebration",
+      "description": "Mortarboards toss up across the screen, “Class of” stamps in, the graduate’s photo lands in a ring with a cap on it, then their name, the degree or class and the school, a message on a ribbon, and caps fly again for “Congratulations!”. For universities, schools, families and friends. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.",
+      "group": "Schools & education",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.graduation-animation",
+        "name": "Graduation Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Graduation Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/graduation-celebration--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/graduation-celebration--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/graduation-celebration--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Graduate’s photo"
+        }
+      ],
+      "fields": [
+        {
+          "key": "classOf",
+          "label": "Class of",
+          "type": "text",
+          "default": "Class of 2027",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Graduate’s name",
+          "type": "text",
+          "default": "Adaeze Okafor",
+          "maxLength": 40
+        },
+        {
+          "key": "achievement",
+          "label": "Degree, class or award",
+          "type": "text",
+          "default": "B.Sc. Computer Science, First Class",
+          "maxLength": 60
+        },
+        {
+          "key": "school",
+          "label": "School",
+          "type": "text",
+          "default": "University of Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "We are so proud of you!",
+          "maxLength": 70
+        },
+        {
+          "key": "from",
+          "label": "From",
+          "type": "text",
+          "default": "Love, Mum, Dad & the family",
+          "maxLength": 50
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Congratulations!",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent (gold)",
+          "type": "color",
+          "default": "#D4A017"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1B3D"
+        }
+      ],
+      "source": "src/templates/graduation.ts"
+    },
+    {
+      "id": "course-introduction",
+      "name": "Course Introduction",
+      "description": "Your class or campus footage beside the course title and level; the modules arrive as stops along a learning path with a marker travelling down it; then three fact tiles (when it starts, the format, the fee) and the tutor, ending on how to enrol. For schools, academies, training centres and tutors. Landscape presentation, vertical reel and portrait. Choose 15, 20 or 30 seconds.",
+      "group": "Schools & education",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "education.education.course-introduction",
+        "name": "Course Introduction",
+        "path": [
+          "Education, Training & Explainer Motion",
+          "Education",
+          "Course Introduction"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.education.training-video-opener",
+          "name": "Training Video Opener",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "Training Video Opener"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "presentation-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/course-introduction--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/course-introduction--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/course-introduction--portrait.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Class or campus footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        },
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Tutor’s photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "school",
+          "label": "School or academy",
+          "type": "text",
+          "default": "Lagos Code Academy",
+          "maxLength": 40
+        },
+        {
+          "key": "course",
+          "label": "Course title",
+          "type": "text",
+          "default": "Data Analysis with Excel & Power BI",
+          "maxLength": 60
+        },
+        {
+          "key": "level",
+          "label": "Level and length",
+          "type": "text",
+          "default": "Beginner · 8 weeks",
+          "maxLength": 30
+        },
+        {
+          "key": "modules",
+          "label": "Modules (one per line, up to 6)",
+          "type": "longtext",
+          "default": "Spreadsheet basics\nCleaning messy data\nFormulas & pivot tables\nCharts that tell a story\nPower BI dashboards\nFinal project",
+          "maxLength": 300
+        },
+        {
+          "key": "facts",
+          "label": "Facts (one per line, \"label — value\", up to 3)",
+          "type": "longtext",
+          "default": "Starts — Monday 3 March\nFormat — Saturdays, in class or online\nFee — ₦150,000",
+          "maxLength": 200,
+          "help": "Use your real dates and fees."
+        },
+        {
+          "key": "tutor",
+          "label": "Tutor",
+          "type": "text",
+          "default": "Taught by Ngozi Eze, data analyst",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Enrol now",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "lagoscode.ng · 0810 000 0000",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2F6FED"
+        },
+        {
+          "key": "background",
+          "label": "Panel colour",
+          "type": "color",
+          "default": "#0E1525"
+        }
+      ],
+      "source": "src/templates/courseIntro.ts"
+    },
+    {
+      "id": "lesson-opener",
+      "name": "Chalkboard Lesson Opener",
+      "description": "A chalkboard in a wooden frame: a stick of chalk writes the subject and the lesson topic, underlines it and doodles round the edge, then chalks in the lesson number and the teacher. A short opener for recorded lessons and class videos. Landscape presentation, vertical reel and square. Choose 5, 8 or 10 seconds.",
+      "group": "Schools & education",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "education.education.educational-lesson-opener",
+        "name": "Educational Lesson Opener",
+        "path": [
+          "Education, Training & Explainer Motion",
+          "Education",
+          "Educational Lesson Opener"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.education.course-lesson-introduction",
+          "name": "Course Lesson Introduction",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "Course Lesson Introduction"
+          ]
+        },
+        {
+          "id": "education.education.tutorial-video-opener",
+          "name": "Tutorial Video Opener",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Education",
+            "Tutorial Video Opener"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "presentation-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/lesson-opener--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/lesson-opener--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/lesson-opener--square.jpg"
+        }
+      ],
+      "durations": [
+        5,
+        8,
+        10
+      ],
+      "defaultDuration": 8,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "subject",
+          "label": "Subject",
+          "type": "text",
+          "default": "Mathematics",
+          "maxLength": 30
+        },
+        {
+          "key": "topic",
+          "label": "Lesson topic",
+          "type": "text",
+          "default": "Fractions made simple",
+          "maxLength": 50
+        },
+        {
+          "key": "lesson",
+          "label": "Lesson number",
+          "type": "text",
+          "default": "Lesson 4",
+          "maxLength": 20
+        },
+        {
+          "key": "teacher",
+          "label": "Teacher and class",
+          "type": "text",
+          "default": "Mrs. Bello · JSS 2",
+          "maxLength": 40
+        },
+        {
+          "key": "school",
+          "label": "School (optional)",
+          "type": "text",
+          "default": "Greenfield College",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Coloured chalk",
+          "type": "color",
+          "default": "#F7D046"
+        },
+        {
+          "key": "board",
+          "label": "Board colour",
+          "type": "color",
+          "default": "#1F3B2D"
+        }
+      ],
+      "source": "src/templates/lessonOpener.ts"
+    },
+    {
+      "id": "salon-price-list",
+      "name": "Salon Price List",
+      "description": "A photo of your work in an arch with the salon name, then a tab bar of service categories (Hair, Nails, Lashes…) with an underline sliding from tab to tab while each category’s services and prices fill in with dotted leaders, ending on the booking button. For salons, barbers, nail and lash studios and spas. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.",
+      "group": "Salons & beauty",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.stories.service-promotion-story",
+        "name": "Service Promotion Story",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Stories",
+          "Service Promotion Story"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.beauty.salon-promotional-video",
+          "name": "Salon Promotional Video",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Beauty",
+            "Salon Promotional Video"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/salon-price-list--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/salon-price-list--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/salon-price-list--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo of your work"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Salon name",
+          "type": "text",
+          "default": "Glow Studio",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Price list",
+          "maxLength": 30
+        },
+        {
+          "key": "services",
+          "label": "Services (one per line, \"category — service — price\"; up to 4 categories of 4)",
+          "type": "longtext",
+          "default": "Hair — Knotless braids, mid-back — ₦35,000\nHair — Silk press — ₦15,000\nHair — Wig install — ₦12,000\nNails — Gel manicure — ₦8,000\nNails — Acrylic full set — ₦15,000\nNails — Pedicure — ₦10,000\nLashes — Classic set — ₦12,000\nLashes — Volume set — ₦18,000",
+          "maxLength": 700,
+          "help": "Use the prices you charge today."
+        },
+        {
+          "key": "note",
+          "label": "Small print (optional)",
+          "type": "text",
+          "default": "Hair extensions not included.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your slot",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "0803 000 0000 · Lekki Phase 1",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E4A0B7"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1C1418"
+        }
+      ],
+      "source": "src/templates/salonMenu.ts"
+    },
+    {
+      "id": "makeup-tutorial-opener",
+      "name": "Makeup Tutorial Opener",
+      "description": "Four painted swatch strokes sweep across your footage in shades of your colour, uncovering the look’s name; the episode tag and your handle sit on top, and the products used pop in beside round swatches like a palette. For makeup artists, beauty creators and salons. Vertical reel, portrait and square. Choose 5, 8 or 10 seconds.",
+      "group": "Salons & beauty",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.beauty.makeup-tutorial-opener",
+        "name": "Makeup Tutorial Opener",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Beauty",
+          "Makeup Tutorial Opener"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/makeup-tutorial-opener--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/makeup-tutorial-opener--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/makeup-tutorial-opener--square.jpg"
+        }
+      ],
+      "durations": [
+        5,
+        8,
+        10
+      ],
+      "defaultDuration": 8,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your look (face or process footage)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "look",
+          "label": "Look name",
+          "type": "text",
+          "default": "Soft glam for owambe",
+          "maxLength": 40
+        },
+        {
+          "key": "episode",
+          "label": "Episode tag",
+          "type": "text",
+          "default": "Tutorial · Ep. 12",
+          "maxLength": 30
+        },
+        {
+          "key": "products",
+          "label": "Products used (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Matte foundation\nBronze eyeshadow\nWispy lashes\nNude gloss",
+          "maxLength": 200
+        },
+        {
+          "key": "handle",
+          "label": "Your handle",
+          "type": "text",
+          "default": "@tolu.beats",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Swatch colour",
+          "type": "color",
+          "default": "#C9706B"
+        }
+      ],
+      "source": "src/templates/makeupOpener.ts"
+    },
+    {
+      "id": "beauty-brand-ident",
+      "name": "Salon & Beauty Ident",
+      "description": "A pair of scissors (or a comb, or a sparkle) glides across and snips a gold line; the line opens like a curtain to show your salon name in a serif, sparkles twinkle and your services spread out beneath. A short sting for the start or end of your videos. Vertical reel, portrait and square. Choose 5, 6 or 8 seconds.",
+      "group": "Salons & beauty",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.beauty.beauty-brand-ident",
+        "name": "Beauty Brand Ident",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Beauty",
+          "Beauty Brand Ident"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/beauty-brand-ident--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/beauty-brand-ident--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/beauty-brand-ident--square.jpg"
+        }
+      ],
+      "durations": [
+        5,
+        6,
+        8
+      ],
+      "defaultDuration": 6,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional, replaces the name)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Salon name",
+          "type": "text",
+          "default": "Glow Studio",
+          "maxLength": 30
+        },
+        {
+          "key": "tagline",
+          "label": "Services or tagline",
+          "type": "text",
+          "default": "Hair · Nails · Lashes",
+          "maxLength": 40
+        },
+        {
+          "key": "motif",
+          "label": "Motif",
+          "type": "select",
+          "default": "Scissors",
+          "options": [
+            "Scissors",
+            "Comb",
+            "Sparkle"
+          ]
+        },
+        {
+          "key": "accent",
+          "label": "Accent (gold)",
+          "type": "color",
+          "default": "#D8B26E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#140F12"
+        }
+      ],
+      "source": "src/templates/salonIdent.ts"
+    },
+    {
+      "id": "fashion-collection-reveal",
+      "name": "Fashion Collection Lookbook",
+      "description": "An editorial lookbook: the collection name and season set the page, then each look opens through vertical blinds with a big look number and its name while a rule counts the looks, and the finale lines every look up as a contact strip with your shop button. Only the photos you add are used. For designers, boutiques and fashion brands. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Fashion",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.fashion.fashion-collection-reveal",
+        "name": "Fashion Collection Reveal",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Fashion",
+          "Fashion Collection Reveal"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.fashion.lookbook-animation",
+          "name": "Lookbook Animation",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Fashion",
+            "Lookbook Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fashion-collection-reveal--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/fashion-collection-reveal--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/fashion-collection-reveal--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Look 1 photo"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Look 2 photo"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Look 3 photo"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Look 4 photo"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Look 5 photo"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Look 6 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Adire House",
+          "maxLength": 30
+        },
+        {
+          "key": "collection",
+          "label": "Collection name",
+          "type": "text",
+          "default": "The Indigo Edit",
+          "maxLength": 40
+        },
+        {
+          "key": "season",
+          "label": "Season",
+          "type": "text",
+          "default": "Resort 2027",
+          "maxLength": 30
+        },
+        {
+          "key": "looks",
+          "label": "Look names (one per line, in photo order)",
+          "type": "longtext",
+          "default": "Adire wrap dress\nIndigo kaftan\nTie-dye co-ord\nStarch-resist shirt\nAdire palazzo set\nEvening boubou",
+          "maxLength": 400
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the collection",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website or handle",
+          "type": "text",
+          "default": "adirehouse.com · @adirehouse",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2E4B8F"
+        },
+        {
+          "key": "paper",
+          "label": "Page colour",
+          "type": "color",
+          "default": "#F1ECE4"
+        }
+      ],
+      "source": "src/templates/fashionLookbook.ts"
+    },
+    {
+      "id": "fashion-sale-rail",
+      "name": "Fashion Sale Rail",
+      "description": "A clothes rail draws across, hangers slide in carrying your pieces and swing to a stop, a swing tag on each shows the old price struck through and the sale price, a round discount stamp thumps on, then the dates and where to shop. For boutiques, fashion brands and online stores. Vertical reel, portrait and square. Choose 10, 15 or 20 seconds.",
+      "group": "Fashion",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.fashion.fashion-sale-animation",
+        "name": "Fashion Sale Animation",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Fashion",
+          "Fashion Sale Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fashion-sale-rail--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/fashion-sale-rail--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/fashion-sale-rail--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Piece 1 photo"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Piece 2 photo"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Piece 3 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Ìmọ́lẹ̀ Boutique",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "End of season sale",
+          "maxLength": 40
+        },
+        {
+          "key": "discount",
+          "label": "Stamp",
+          "type": "text",
+          "default": "Up to 40% off",
+          "maxLength": 20
+        },
+        {
+          "key": "items",
+          "label": "Pieces (one per line, \"name — was — now\", in photo order)",
+          "type": "longtext",
+          "default": "Ankara two-piece — ₦40,000 — ₦25,000\nLinen kaftan — ₦32,000 — ₦22,000\nAso-oke clutch — ₦18,000 — ₦12,000",
+          "maxLength": 300,
+          "help": "The “was” price must be what you really sold it for before the sale."
+        },
+        {
+          "key": "dates",
+          "label": "Dates",
+          "type": "text",
+          "default": "Fri 20 – Sun 22 June",
+          "maxLength": 40
+        },
+        {
+          "key": "where",
+          "label": "Where",
+          "type": "text",
+          "default": "In store in Ikoyi & online",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the sale",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D62839"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#FFF4E6"
+        }
+      ],
+      "source": "src/templates/fashionSale.ts"
+    },
+    {
+      "id": "fashion-magazine-montage",
+      "name": "Fashion Magazine Montage",
+      "description": "Each of your photos becomes a magazine cover: your title as the masthead, a cover line, the issue and a barcode, with the pages sliding from one cover to the next. Landscape shows the cover on a table with the cover line set large beside it. Only the photos you add are used. For designers, models, photographers and boutiques. Landscape, vertical reel and square. Choose 15, 20 or 30 seconds.",
+      "group": "Fashion",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "photo.slideshows-and-montages.fashion-photo-montage",
+        "name": "Fashion Photo Montage",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Slideshows & Montages",
+          "Fashion Photo Montage"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/fashion-magazine-montage--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fashion-magazine-montage--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/fashion-magazine-montage--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Photo 1"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Photo 2"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Photo 3"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Photo 4"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Photo 5"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Photo 6"
+        }
+      ],
+      "fields": [
+        {
+          "key": "masthead",
+          "label": "Masthead (your name or brand)",
+          "type": "text",
+          "default": "ADIRE",
+          "maxLength": 14
+        },
+        {
+          "key": "issue",
+          "label": "Issue line",
+          "type": "text",
+          "default": "The Indigo Issue · June 2027",
+          "maxLength": 40
+        },
+        {
+          "key": "lines",
+          "label": "Cover lines (one per photo)",
+          "type": "longtext",
+          "default": "Blue is the new black\nHand-dyed in Abeokuta\nThe wrap, three ways\nResort, reimagined\nPrint on print\nSee you at the shop",
+          "maxLength": 400
+        },
+        {
+          "key": "credit",
+          "label": "Credit",
+          "type": "text",
+          "default": "Photography: Kunle Ade · Styling: Bisi O.",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Masthead colour",
+          "type": "color",
+          "default": "#C1121F"
+        },
+        {
+          "key": "background",
+          "label": "Table colour (landscape)",
+          "type": "color",
+          "default": "#E9E4DC"
+        }
+      ],
+      "source": "src/templates/fashionMontage.ts"
+    },
+    {
+      "id": "product-reveal",
+      "name": "Product Reveal (Box Opening)",
+      "description": "A teaser line types on in the dark, a closed box sits in a spotlight and rattles, the lid pops off with beams of light and your product rises out of the box into a glow; then its name with a light sweep, the tagline, an optional price tag, the launch date and your button. For launches and new arrivals. Portrait, vertical reel and landscape. Choose 8, 10 or 15 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.product-advertising.product-reveal",
+        "name": "Product Reveal",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Product Advertising",
+          "Product Reveal"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-announcement",
+          "name": "Product Announcement",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Announcement"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/product-reveal--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/product-reveal--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/product-reveal--landscape.jpg"
+        }
+      ],
+      "durations": [
+        8,
+        10,
+        15
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product",
+          "kind": "image",
+          "label": "Product photo (cut-out PNG works best)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "AquaPure",
+          "maxLength": 30
+        },
+        {
+          "key": "teaser",
+          "label": "Teaser line",
+          "type": "text",
+          "default": "Something new is coming…",
+          "maxLength": 40
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "AquaPure Smart Bottle",
+          "maxLength": 40
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Reminds you to drink. Keeps it cold for 24 hours.",
+          "maxLength": 80
+        },
+        {
+          "key": "price",
+          "label": "Price (optional)",
+          "type": "text",
+          "default": "₦18,500",
+          "maxLength": 20,
+          "help": "Leave empty if the price is not set yet."
+        },
+        {
+          "key": "date",
+          "label": "Availability",
+          "type": "text",
+          "default": "Available from 1 July",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Pre-order now",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Light colour",
+          "type": "color",
+          "default": "#00B4D8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#05070D"
+        },
+        {
+          "key": "box",
+          "label": "Box colour",
+          "type": "color",
+          "default": "#1D2B3A"
+        }
+      ],
+      "source": "src/templates/productReveal.ts"
+    },
+    {
+      "id": "product-image-slideshow",
+      "name": "Product Photo Carousel",
+      "description": "Your product photos on cards in a carousel that swipes from one to the next with the next card peeking in, page dots, a strip of thumbnails with a frame gliding to the current one, a caption for each photo, a price tag and your order button. Only the photos you add are used. For online shops and sellers. Square, portrait and vertical story. Choose 10, 15 or 20 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.e-commerce.product-image-slideshow",
+        "name": "Product Image Slideshow",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "E-Commerce",
+          "Product Image Slideshow"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/product-image-slideshow--square.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/product-image-slideshow--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/product-image-slideshow--vertical.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product1",
+          "kind": "image",
+          "label": "Photo 1"
+        },
+        {
+          "key": "product2",
+          "kind": "image",
+          "label": "Photo 2"
+        },
+        {
+          "key": "product3",
+          "kind": "image",
+          "label": "Photo 3"
+        },
+        {
+          "key": "product4",
+          "kind": "image",
+          "label": "Photo 4"
+        },
+        {
+          "key": "product5",
+          "kind": "image",
+          "label": "Photo 5"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Shop name",
+          "type": "text",
+          "default": "Kente & Co.",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "Handwoven Kente Tote",
+          "maxLength": 40
+        },
+        {
+          "key": "captions",
+          "label": "Captions (one per photo)",
+          "type": "longtext",
+          "default": "Handwoven in Bonwire\nRoomy enough for a laptop\nLeather handles, lined inside\nThree colourways",
+          "maxLength": 300
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₵450",
+          "maxLength": 20,
+          "help": "Use your current selling price."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order now",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Where to order",
+          "type": "text",
+          "default": "DM us or visit kenteandco.shop",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF7A00"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F3F1EE"
+        }
+      ],
+      "source": "src/templates/productSlideshow.ts"
+    },
+    {
+      "id": "service-explainer",
+      "name": "Service Explainer",
+      "description": "Four scenes: the customer’s problem in a red-tinted panel with a shaking icon; a wipe turns it green for your promise; how it works as numbered cards joined by a dashed line with a dot running along; what is included with ticks and the starting price; then your end card with the areas you cover. For repairers, cleaners, installers, logistics and any service business. Landscape, square and vertical reel. Choose 20, 30 or 45 seconds.",
+      "group": "Services",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "education.explainer-videos.service-explainer",
+        "name": "Service Explainer",
+        "path": [
+          "Education, Training & Explainer Motion",
+          "Explainer Videos",
+          "Service Explainer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.explainer-videos.30-second-explainer",
+          "name": "30-Second Explainer",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Explainer Videos",
+            "30-Second Explainer"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/service-explainer--landscape.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/service-explainer--square.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/service-explainer--vertical.jpg"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 15,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "PowerFix",
+          "maxLength": 30
+        },
+        {
+          "key": "icon",
+          "label": "Problem icon",
+          "type": "select",
+          "default": "Power",
+          "options": [
+            "Power",
+            "Water",
+            "Car",
+            "Home",
+            "Phone",
+            "Delivery",
+            "Cleaning",
+            "Security"
+          ]
+        },
+        {
+          "key": "problem",
+          "label": "The problem",
+          "type": "text",
+          "default": "Generator broke down again?",
+          "maxLength": 60
+        },
+        {
+          "key": "promise",
+          "label": "Your promise",
+          "type": "text",
+          "default": "We fix it, usually the same day.",
+          "maxLength": 60,
+          "help": "Only promise what you can deliver every time."
+        },
+        {
+          "key": "steps",
+          "label": "How it works (one per line, \"step — detail\", up to 4)",
+          "type": "longtext",
+          "default": "Call or WhatsApp us — Tell us the make and the fault\nWe come to you — A certified technician arrives\nFixed on the spot — Parts quoted before we start\nPay when it works — Cash, transfer or card",
+          "maxLength": 400
+        },
+        {
+          "key": "included",
+          "label": "What’s included (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Full diagnosis\nGenuine parts\n30-day repair warranty\nFree follow-up check",
+          "maxLength": 200
+        },
+        {
+          "key": "price",
+          "label": "Starting price",
+          "type": "text",
+          "default": "Call-out from ₦10,000",
+          "maxLength": 40,
+          "help": "Use the price you actually charge."
+        },
+        {
+          "key": "areas",
+          "label": "Areas you cover",
+          "type": "text",
+          "default": "Ikeja · Yaba · Surulere · Lekki",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Call 0809 000 0000",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent (solution colour)",
+          "type": "color",
+          "default": "#00A86B"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1720"
+        }
+      ],
+      "source": "src/templates/serviceExplainer.ts"
+    },
+    {
+      "id": "chat-service-promo",
+      "name": "Chat-Style Service Promo",
+      "description": "A simple chat screen with your business at the top: a customer’s question pops in, typing dots, then your answers arrive one by one (what you do, prices, how to book), and a card slides up with your button and number. Made for status updates and stories. Vertical, portrait and square. Choose 10, 15 or 20 seconds.",
+      "group": "Services",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.whatsapp-and-messaging-platforms.animated-service-promotion",
+        "name": "Animated Service Promotion",
+        "path": [
+          "Social Media & Content Platforms",
+          "WhatsApp & Messaging Platforms",
+          "Animated Service Promotion"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.instagram.stories.service-promotion-story",
+          "name": "Service Promotion Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Service Promotion Story"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "whatsapp-status",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/chat-service-promo--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/chat-service-promo--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/chat-service-promo--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Profile picture or logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Zee’s Home Beauty",
+          "maxLength": 30
+        },
+        {
+          "key": "question",
+          "label": "Customer’s question",
+          "type": "text",
+          "default": "Hi! Do you do home service?",
+          "maxLength": 80
+        },
+        {
+          "key": "replies",
+          "label": "Your replies (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Yes! We come to you anywhere in Abuja.\nBraids from ₦25,000, nails from ₦8,000.\nBook a slot for this weekend.",
+          "maxLength": 300,
+          "help": "Use your real prices and areas."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Chat with us",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone number",
+          "type": "text",
+          "default": "0803 000 0000",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#3A86FF"
+        },
+        {
+          "key": "background",
+          "label": "Chat background",
+          "type": "color",
+          "default": "#EEF1F6"
+        }
+      ],
+      "source": "src/templates/chatPromo.ts"
     }
   ]
 }

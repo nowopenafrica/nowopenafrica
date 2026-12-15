@@ -1,8 +1,8 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not edit by hand.
+GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not edit by hand.
 
-## Product showcase & e-commerce (5)
+## Product showcase & e-commerce (7)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -11,6 +11,8 @@ GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not 
 | **Shop Catalogue** `shop-catalogue-ad` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | product1, product2, product3, product4, logo | Product Listing Animation |
 | **Limited Offer** `limited-offer-ad` | Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | 1 clip, logo | Limited Offer Animation |
 | **Supermarket Weekly Deals** `retail-deals-board` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 12 / 15 s | photo1, photo2, photo3, photo4, photo5, photo6, logo | Retail Price Promotion |
+| **Product Reveal (Box Opening)** `product-reveal` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 10 / 15 s | product, logo | Product Reveal |
+| **Product Photo Carousel** `product-image-slideshow` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 / 20 s | product1, product2, product3, product4, product5, logo | Product Image Slideshow |
 
 ## Photo & clip collages (2)
 
@@ -77,6 +79,42 @@ GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not 
 | **Development Project** `development-project` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 1 clip, logo | Development Project Introduction |
 | **Property Location Map** `property-location-map` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Property Location Map |
 
+## Schools & education (4)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **School Admissions Ad** `school-admissions-ad` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | School Promotional Video |
+| **Graduation Celebration** `graduation-celebration` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | photo | Graduation Animation |
+| **Course Introduction** `course-introduction` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 1 clip, logo, photo | Course Introduction |
+| **Chalkboard Lesson Opener** `lesson-opener` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 5 / 8 / 10 s | none | Educational Lesson Opener |
+
+## Salons & beauty (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Salon & Beauty Services Ad** `salon-beauty-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Salon Promotional Video |
+| **Skincare & Cosmetics** `skincare-product-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | 1 clip, logo | Skincare Product Animation |
+| **Salon Price List** `salon-price-list` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | photo, logo | Service Promotion Story |
+| **Makeup Tutorial Opener** `makeup-tutorial-opener` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 5 / 8 / 10 s | 1 clip | Makeup Tutorial Opener |
+| **Salon & Beauty Ident** `beauty-brand-ident` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 5 / 6 / 8 s | logo | Beauty Brand Ident |
+
+## Fashion (4)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Fashion Drop** `fashion-drop-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 3 clips, logo | Clothing Launch Announcement |
+| **Fashion Collection Lookbook** `fashion-collection-reveal` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | photo1, photo2, photo3, photo4, photo5, photo6, logo | Fashion Collection Reveal |
+| **Fashion Sale Rail** `fashion-sale-rail` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | photo1, photo2, photo3, logo | Fashion Sale Animation |
+| **Fashion Magazine Montage** `fashion-magazine-montage` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo1, photo2, photo3, photo4, photo5, photo6 | Fashion Photo Montage |
+
+## Services (3)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Service Showcase** `service-showcase-video` | Landscape 16:9 (1920×1080) | 20 / 30 / 45 s | 1 clip, logo | Service Introduction |
+| **Service Explainer** `service-explainer` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 20 / 30 / 45 s | logo | Service Explainer |
+| **Chat-Style Service Promo** `chat-service-promo` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Animated Service Promotion |
+
 ## Animated (no footage) (10)
 
 | Template | Sizes | Lengths | Media | Built for |
@@ -92,26 +130,21 @@ GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not 
 | **Digital Billboard Spot** `digital-billboard-spot` | landscape (1920×1080) | 8 s | photo | Urban Digital Billboard |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 
-## Industry advertising (8)
+## Industry advertising (4)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
-| **Salon & Beauty Services Ad** `salon-beauty-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Salon Promotional Video |
 | **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
 | **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
-| **School Admissions Ad** `school-admissions-ad` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | School Promotional Video |
-| **Fashion Drop** `fashion-drop-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 3 clips, logo | Clothing Launch Announcement |
-| **Skincare & Cosmetics** `skincare-product-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | 1 clip, logo | Skincare Product Animation |
 | **App Launch** `app-launch-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Digital Platform Launch Video |
 | **Health Awareness** `health-awareness-ad` | Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Public Health Awareness Animation |
 
-## Business & brand (11)
+## Business & brand (10)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
 | **News Update** `news-update-video` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip | Corporate News Update |
 | **Company Profile** `company-profile-video` | Landscape 16:9 (1920×1080) | 30 / 45 / 60 s | 3 clips, logo | Company Profile Video |
-| **Service Showcase** `service-showcase-video` | Landscape 16:9 (1920×1080) | 20 / 30 / 45 s | 1 clip, logo | Service Introduction |
 | **Impact in Numbers** `impact-stats-video` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Company Statistics Animation |
 | **Product Commercial** `product-commercial-video` | Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, product, logo | Product Launch Video |
 | **We’re Hiring** `hiring-video` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Recruitment Campaign Animation |
@@ -453,3 +486,55 @@ GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not 
 **Private Dining & Catering** `private-dining-catering` — Your venue footage with the headline, the kinds of events you host as chips, then up to three packages as cards with what is included and the starting price, ending on how to book. For restaurants, lounges, hotels and caterers. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.
 
 <img src="thumbs/private-dining-catering--vertical.jpg" alt="Private Dining & Catering, vertical" height="120"> <img src="thumbs/private-dining-catering--portrait.jpg" alt="Private Dining & Catering, portrait" height="120"> <img src="thumbs/private-dining-catering--landscape.jpg" alt="Private Dining & Catering, landscape" height="120">
+
+**Graduation Celebration** `graduation-celebration` — Mortarboards toss up across the screen, “Class of” stamps in, the graduate’s photo lands in a ring with a cap on it, then their name, the degree or class and the school, a message on a ribbon, and caps fly again for “Congratulations!”. For universities, schools, families and friends. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/graduation-celebration--vertical.jpg" alt="Graduation Celebration, vertical" height="120"> <img src="thumbs/graduation-celebration--portrait.jpg" alt="Graduation Celebration, portrait" height="120"> <img src="thumbs/graduation-celebration--square.jpg" alt="Graduation Celebration, square" height="120">
+
+**Course Introduction** `course-introduction` — Your class or campus footage beside the course title and level; the modules arrive as stops along a learning path with a marker travelling down it; then three fact tiles (when it starts, the format, the fee) and the tutor, ending on how to enrol. For schools, academies, training centres and tutors. Landscape presentation, vertical reel and portrait. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/course-introduction--landscape.jpg" alt="Course Introduction, landscape" height="120"> <img src="thumbs/course-introduction--vertical.jpg" alt="Course Introduction, vertical" height="120"> <img src="thumbs/course-introduction--portrait.jpg" alt="Course Introduction, portrait" height="120">
+
+**Chalkboard Lesson Opener** `lesson-opener` — A chalkboard in a wooden frame: a stick of chalk writes the subject and the lesson topic, underlines it and doodles round the edge, then chalks in the lesson number and the teacher. A short opener for recorded lessons and class videos. Landscape presentation, vertical reel and square. Choose 5, 8 or 10 seconds.
+
+<img src="thumbs/lesson-opener--landscape.jpg" alt="Chalkboard Lesson Opener, landscape" height="120"> <img src="thumbs/lesson-opener--vertical.jpg" alt="Chalkboard Lesson Opener, vertical" height="120"> <img src="thumbs/lesson-opener--square.jpg" alt="Chalkboard Lesson Opener, square" height="120">
+
+**Salon Price List** `salon-price-list` — A photo of your work in an arch with the salon name, then a tab bar of service categories (Hair, Nails, Lashes…) with an underline sliding from tab to tab while each category’s services and prices fill in with dotted leaders, ending on the booking button. For salons, barbers, nail and lash studios and spas. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/salon-price-list--vertical.jpg" alt="Salon Price List, vertical" height="120"> <img src="thumbs/salon-price-list--portrait.jpg" alt="Salon Price List, portrait" height="120"> <img src="thumbs/salon-price-list--square.jpg" alt="Salon Price List, square" height="120">
+
+**Makeup Tutorial Opener** `makeup-tutorial-opener` — Four painted swatch strokes sweep across your footage in shades of your colour, uncovering the look’s name; the episode tag and your handle sit on top, and the products used pop in beside round swatches like a palette. For makeup artists, beauty creators and salons. Vertical reel, portrait and square. Choose 5, 8 or 10 seconds.
+
+<img src="thumbs/makeup-tutorial-opener--vertical.jpg" alt="Makeup Tutorial Opener, vertical" height="120"> <img src="thumbs/makeup-tutorial-opener--portrait.jpg" alt="Makeup Tutorial Opener, portrait" height="120"> <img src="thumbs/makeup-tutorial-opener--square.jpg" alt="Makeup Tutorial Opener, square" height="120">
+
+**Salon & Beauty Ident** `beauty-brand-ident` — A pair of scissors (or a comb, or a sparkle) glides across and snips a gold line; the line opens like a curtain to show your salon name in a serif, sparkles twinkle and your services spread out beneath. A short sting for the start or end of your videos. Vertical reel, portrait and square. Choose 5, 6 or 8 seconds.
+
+<img src="thumbs/beauty-brand-ident--vertical.jpg" alt="Salon & Beauty Ident, vertical" height="120"> <img src="thumbs/beauty-brand-ident--portrait.jpg" alt="Salon & Beauty Ident, portrait" height="120"> <img src="thumbs/beauty-brand-ident--square.jpg" alt="Salon & Beauty Ident, square" height="120">
+
+**Fashion Collection Lookbook** `fashion-collection-reveal` — An editorial lookbook: the collection name and season set the page, then each look opens through vertical blinds with a big look number and its name while a rule counts the looks, and the finale lines every look up as a contact strip with your shop button. Only the photos you add are used. For designers, boutiques and fashion brands. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/fashion-collection-reveal--vertical.jpg" alt="Fashion Collection Lookbook, vertical" height="120"> <img src="thumbs/fashion-collection-reveal--portrait.jpg" alt="Fashion Collection Lookbook, portrait" height="120"> <img src="thumbs/fashion-collection-reveal--landscape.jpg" alt="Fashion Collection Lookbook, landscape" height="120">
+
+**Fashion Sale Rail** `fashion-sale-rail` — A clothes rail draws across, hangers slide in carrying your pieces and swing to a stop, a swing tag on each shows the old price struck through and the sale price, a round discount stamp thumps on, then the dates and where to shop. For boutiques, fashion brands and online stores. Vertical reel, portrait and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/fashion-sale-rail--vertical.jpg" alt="Fashion Sale Rail, vertical" height="120"> <img src="thumbs/fashion-sale-rail--portrait.jpg" alt="Fashion Sale Rail, portrait" height="120"> <img src="thumbs/fashion-sale-rail--square.jpg" alt="Fashion Sale Rail, square" height="120">
+
+**Fashion Magazine Montage** `fashion-magazine-montage` — Each of your photos becomes a magazine cover: your title as the masthead, a cover line, the issue and a barcode, with the pages sliding from one cover to the next. Landscape shows the cover on a table with the cover line set large beside it. Only the photos you add are used. For designers, models, photographers and boutiques. Landscape, vertical reel and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/fashion-magazine-montage--landscape.jpg" alt="Fashion Magazine Montage, landscape" height="120"> <img src="thumbs/fashion-magazine-montage--vertical.jpg" alt="Fashion Magazine Montage, vertical" height="120"> <img src="thumbs/fashion-magazine-montage--square.jpg" alt="Fashion Magazine Montage, square" height="120">
+
+**Product Reveal (Box Opening)** `product-reveal` — A teaser line types on in the dark, a closed box sits in a spotlight and rattles, the lid pops off with beams of light and your product rises out of the box into a glow; then its name with a light sweep, the tagline, an optional price tag, the launch date and your button. For launches and new arrivals. Portrait, vertical reel and landscape. Choose 8, 10 or 15 seconds.
+
+<img src="thumbs/product-reveal--portrait.jpg" alt="Product Reveal (Box Opening), portrait" height="120"> <img src="thumbs/product-reveal--vertical.jpg" alt="Product Reveal (Box Opening), vertical" height="120"> <img src="thumbs/product-reveal--landscape.jpg" alt="Product Reveal (Box Opening), landscape" height="120">
+
+**Product Photo Carousel** `product-image-slideshow` — Your product photos on cards in a carousel that swipes from one to the next with the next card peeking in, page dots, a strip of thumbnails with a frame gliding to the current one, a caption for each photo, a price tag and your order button. Only the photos you add are used. For online shops and sellers. Square, portrait and vertical story. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/product-image-slideshow--square.jpg" alt="Product Photo Carousel, square" height="120"> <img src="thumbs/product-image-slideshow--portrait.jpg" alt="Product Photo Carousel, portrait" height="120"> <img src="thumbs/product-image-slideshow--vertical.jpg" alt="Product Photo Carousel, vertical" height="120">
+
+**Service Explainer** `service-explainer` — Four scenes: the customer’s problem in a red-tinted panel with a shaking icon; a wipe turns it green for your promise; how it works as numbered cards joined by a dashed line with a dot running along; what is included with ticks and the starting price; then your end card with the areas you cover. For repairers, cleaners, installers, logistics and any service business. Landscape, square and vertical reel. Choose 20, 30 or 45 seconds.
+
+<img src="thumbs/service-explainer--landscape.jpg" alt="Service Explainer, landscape" height="120"> <img src="thumbs/service-explainer--square.jpg" alt="Service Explainer, square" height="120"> <img src="thumbs/service-explainer--vertical.jpg" alt="Service Explainer, vertical" height="120">
+
+**Chat-Style Service Promo** `chat-service-promo` — A simple chat screen with your business at the top: a customer’s question pops in, typing dots, then your answers arrive one by one (what you do, prices, how to book), and a card slides up with your button and number. Made for status updates and stories. Vertical, portrait and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/chat-service-promo--vertical.jpg" alt="Chat-Style Service Promo, vertical" height="120"> <img src="thumbs/chat-service-promo--portrait.jpg" alt="Chat-Style Service Promo, portrait" height="120"> <img src="thumbs/chat-service-promo--square.jpg" alt="Chat-Style Service Promo, square" height="120">
