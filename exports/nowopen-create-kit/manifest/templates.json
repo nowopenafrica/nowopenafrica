@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "38dd67e"
+    "commit": "49744e6"
   },
-  "generatedAt": "2026-12-15T00:42:35.385Z",
-  "count": 54,
+  "generatedAt": "2026-12-15T01:45:48.316Z",
+  "count": 66,
   "templates": [
     {
       "id": "opening-day-story",
@@ -964,7 +964,7 @@
       "id": "wedding-invitation",
       "name": "Wedding Invitation",
       "description": "A gold frame draws itself on while petals drift; then the couple’s names, date, venue and RSVP appear. For white weddings, traditional weddings and engagements.",
-      "group": "Animated (no footage)",
+      "group": "Events & celebrations",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -1081,7 +1081,7 @@
       "id": "property-listing-reel",
       "name": "Property Listing Reel",
       "description": "Three photos with slow pan-and-zoom, the price and key features, then a closing card with the agent’s contact. For sales and rentals.",
-      "group": "Animated (no footage)",
+      "group": "Real estate",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -1614,7 +1614,7 @@
       "id": "speaker-lower-third",
       "name": "Speaker Name Strap",
       "description": "A name and title strap that wipes in, holds and wipes out. Exports on green for keying over footage, or on black.",
-      "group": "Animated (no footage)",
+      "group": "Events & celebrations",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -2219,7 +2219,7 @@
       "id": "event-highlights-video",
       "name": "Event Highlights",
       "description": "Your event footage cut to a beat, with a stacked kinetic title, a date-and-venue strip and a \"see you next time\" close. Four layouts: 9:16, 4:5, 1:1 and 16:9. 15, 20 or 30 seconds.",
-      "group": "Social video",
+      "group": "Events & celebrations",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -5329,7 +5329,7 @@
       "id": "property-showcase-video",
       "name": "Property Showcase",
       "description": "Your walkthrough footage with the price, location and bedrooms, bathrooms and size, the features ticked off one by one, then an agent card with photo and phone. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Real estate",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -6230,7 +6230,7 @@
       "id": "fundraising-campaign-ad",
       "name": "Fundraising Campaign",
       "description": "Your footage of the work, the cause and what a gift does, a progress bar filling to the amount raised against your goal, then how to give. For NGOs, churches, schools and community groups. Portrait, vertical and landscape. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Church & faith",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -8248,6 +8248,1670 @@
         }
       ],
       "source": "src/templates/healthAwareness.ts"
+    },
+    {
+      "id": "event-speaker-lineup",
+      "name": "Speaker Lineup",
+      "description": "Each speaker gets a featured moment with a large photo, name and role, then the whole lineup gathers together and the video ends on how to register. For conferences, summits, church conferences and panels. Vertical story, portrait and landscape stage screen. Choose 15, 20 or 30 seconds.",
+      "group": "Events & celebrations",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.event-promotion.event-speaker-introduction",
+        "name": "Event Speaker Introduction",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Event Promotion",
+          "Event Speaker Introduction"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.conference-and-exhibition.speaker-introduction",
+          "name": "Speaker Introduction",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Conference & Exhibition",
+            "Speaker Introduction"
+          ]
+        },
+        {
+          "id": "faith.worship-and-live-presentation.worship-speaker-introduction",
+          "name": "Worship Speaker Introduction",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Worship Speaker Introduction"
+          ]
+        },
+        {
+          "id": "faith.worship-and-live-presentation.conference-speaker-graphics",
+          "name": "Conference Speaker Graphics",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Conference Speaker Graphics"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/event-speaker-lineup--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/event-speaker-lineup--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/event-speaker-lineup--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "speaker1",
+          "kind": "image",
+          "label": "Speaker 1 photo"
+        },
+        {
+          "key": "speaker2",
+          "kind": "image",
+          "label": "Speaker 2 photo"
+        },
+        {
+          "key": "speaker3",
+          "kind": "image",
+          "label": "Speaker 3 photo"
+        },
+        {
+          "key": "speaker4",
+          "kind": "image",
+          "label": "Speaker 4 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "speakers",
+          "label": "Speakers (one per line, \"Name — role\", in photo order, up to 4)",
+          "type": "longtext",
+          "default": "Dr Amara Nwosu — CEO, Kora Health\nTunde Bakare — Founder, Farmcrowd\nWanjiru Mwangi — Director, Nairobi Tech Hub\nKofi Mensah — Partner, Accra Ventures",
+          "maxLength": 300
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "MEET THE SPEAKERS",
+          "maxLength": 30
+        },
+        {
+          "key": "event",
+          "label": "Event name",
+          "type": "text",
+          "default": "Africa Builders Summit 2027",
+          "maxLength": 50
+        },
+        {
+          "key": "when",
+          "label": "Date and venue",
+          "type": "text",
+          "default": "14 March · Landmark Centre, Lagos",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Register free",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Link",
+          "type": "text",
+          "default": "buildersummit.africa",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F7B32B"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#101935"
+        }
+      ],
+      "source": "src/templates/speakerLineup.ts"
+    },
+    {
+      "id": "event-programme",
+      "name": "Event Programme",
+      "description": "The day’s running order: a timeline draws down the screen, each session pops in beside its time, then a highlight travels down the day. For conferences, weddings, church programmes and launches. Vertical story, portrait and landscape stage screen. Choose 10, 15 or 20 seconds.",
+      "group": "Events & celebrations",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.event-promotion.event-schedule-animation",
+        "name": "Event Schedule Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Event Promotion",
+          "Event Schedule Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.worship-and-live-presentation.service-schedule-animation",
+          "name": "Service Schedule Animation",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Service Schedule Animation"
+          ]
+        },
+        {
+          "id": "events.conference-and-exhibition.session-introduction",
+          "name": "Session Introduction",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Conference & Exhibition",
+            "Session Introduction"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/event-programme--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/event-programme--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/event-programme--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "PROGRAMME",
+          "maxLength": 24
+        },
+        {
+          "key": "event",
+          "label": "Event name",
+          "type": "text",
+          "default": "Women in Business Breakfast",
+          "maxLength": 50
+        },
+        {
+          "key": "when",
+          "label": "Date and venue",
+          "type": "text",
+          "default": "Saturday 8 February · Radisson Blu, Accra",
+          "maxLength": 60
+        },
+        {
+          "key": "sessions",
+          "label": "Sessions (one per line, \"time — session — detail\", up to 6)",
+          "type": "longtext",
+          "default": "08:00 — Registration & breakfast\n09:00 — Welcome address — Mrs Efua Asante\n09:30 — Keynote: Growing past ten staff\n10:30 — Panel: Getting your first loan\n12:00 — Networking lunch\n13:30 — Close & group photo",
+          "maxLength": 400
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E4572E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#FFF8F0"
+        }
+      ],
+      "source": "src/templates/eventProgramme.ts"
+    },
+    {
+      "id": "concert-promo",
+      "name": "Concert & Music Event Promo",
+      "description": "Your performance footage pulsing to a beat, the headliner in huge type with a colour-split flicker on each beat, the supporting acts stacked under it, then the date, venue and a ticket stub with the price. For concerts, parties, festivals and worship nights. Vertical story and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Events & celebrations",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.concert-promotion",
+        "name": "Concert Promotion",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Concert Promotion"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.entertainment-and-celebrations.music-event-promotion",
+          "name": "Music Event Promotion",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Music Event Promotion"
+          ]
+        },
+        {
+          "id": "events.entertainment-and-celebrations.festival-announcement",
+          "name": "Festival Announcement",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Festival Announcement"
+          ]
+        },
+        {
+          "id": "faith.worship-and-live-presentation.worship-night-opener",
+          "name": "Worship Night Opener",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Worship Night Opener"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/concert-promo--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/concert-promo--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9.25,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Performance footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "title",
+          "label": "Event name",
+          "type": "text",
+          "default": "AFROBEATS NIGHT",
+          "maxLength": 30
+        },
+        {
+          "key": "headliner",
+          "label": "Headliner",
+          "type": "text",
+          "default": "ADA BLAQ",
+          "maxLength": 24
+        },
+        {
+          "key": "acts",
+          "label": "Supporting acts (one per line, up to 4)",
+          "type": "longtext",
+          "default": "DJ Kemi\nThe Lagos Horns\nMC Tobi\nSpecial guests",
+          "maxLength": 160
+        },
+        {
+          "key": "date",
+          "label": "Date and time",
+          "type": "text",
+          "default": "FRI 27 DEC · 8PM",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Eko Convention Centre, Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "tickets",
+          "label": "Ticket price",
+          "type": "text",
+          "default": "Tickets from ₦15,000",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get tickets",
+          "maxLength": 24
+        },
+        {
+          "key": "contact",
+          "label": "Where to buy",
+          "type": "text",
+          "default": "tix.africa/afrobeatsnight",
+          "maxLength": 50
+        },
+        {
+          "key": "bpm",
+          "label": "Pulse speed",
+          "type": "select",
+          "default": "120 bpm",
+          "options": [
+            "90 bpm",
+            "100 bpm",
+            "120 bpm",
+            "128 bpm"
+          ],
+          "help": "Match it roughly to your clip’s music."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF2E88"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#00E5FF"
+        }
+      ],
+      "source": "src/templates/concertPromo.ts"
+    },
+    {
+      "id": "award-winner",
+      "name": "Award Winner Reveal",
+      "description": "The award category, a spotlight sweeping the dark while “And the winner is…” builds suspense, then the winner’s photo bursts in with gold rays and confetti, with their name and what they do. For award nights, school prize-givings and staff awards, on the stage screen and on social. Landscape stage screen, portrait and vertical story. Choose 10 or 15 seconds.",
+      "group": "Events & celebrations",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.stage-and-led-screen-content.award-winner-announcement",
+        "name": "Award Winner Announcement",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Stage & LED Screen Content",
+          "Award Winner Announcement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.entertainment-and-celebrations.award-announcement",
+          "name": "Award Announcement",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Award Announcement"
+          ]
+        },
+        {
+          "id": "events.stage-and-led-screen-content.award-ceremony-opener",
+          "name": "Award Ceremony Opener",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Stage & LED Screen Content",
+            "Award Ceremony Opener"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/award-winner--landscape.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/award-winner--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/award-winner--vertical.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Winner photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Event logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "event",
+          "label": "Event",
+          "type": "text",
+          "default": "Lagos SME Awards 2026",
+          "maxLength": 40
+        },
+        {
+          "key": "category",
+          "label": "Award category",
+          "type": "text",
+          "default": "Young Entrepreneur of the Year",
+          "maxLength": 50
+        },
+        {
+          "key": "suspense",
+          "label": "Build-up line",
+          "type": "text",
+          "default": "And the winner is…",
+          "maxLength": 30
+        },
+        {
+          "key": "winner",
+          "label": "Winner",
+          "type": "text",
+          "default": "Chiamaka Eze",
+          "maxLength": 36
+        },
+        {
+          "key": "detail",
+          "label": "Line under the name",
+          "type": "text",
+          "default": "Founder, Ọ̀nà Bags",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Gold colour",
+          "type": "color",
+          "default": "#E9C46A"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B0B12"
+        }
+      ],
+      "source": "src/templates/awardWinner.ts"
+    },
+    {
+      "id": "memorial-tribute",
+      "name": "Memorial Tribute",
+      "description": "A calm, slow announcement: the photo fades up in an oval frame as a thin gold line draws round it, soft light drifts upward, then the name, the years, a tribute line, the funeral arrangements and the family’s name, one by one. For funeral announcements, celebrations of life and memorial services. Portrait, vertical story and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Events & celebrations",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.memorial-and-funeral-announcement-animation",
+        "name": "Memorial & Funeral Announcement Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Memorial & Funeral Announcement Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "photo.slideshows-and-montages.funeral-and-memorial-tribute-slideshow",
+          "name": "Funeral & Memorial Tribute Slideshow",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Slideshows & Montages",
+            "Funeral & Memorial Tribute Slideshow"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/memorial-tribute--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/memorial-tribute--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/memorial-tribute--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 14,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo"
+        }
+      ],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Heading",
+          "type": "text",
+          "default": "Celebration of Life",
+          "maxLength": 40
+        },
+        {
+          "key": "name",
+          "label": "Full name",
+          "type": "text",
+          "default": "Chief Emmanuel Adebayo Okonkwo",
+          "maxLength": 50
+        },
+        {
+          "key": "years",
+          "label": "Years",
+          "type": "text",
+          "default": "1941 – 2026",
+          "maxLength": 30
+        },
+        {
+          "key": "tribute",
+          "label": "Tribute line",
+          "type": "text",
+          "default": "A life of love, faith and service",
+          "maxLength": 70
+        },
+        {
+          "key": "arrangements",
+          "label": "Arrangements (one per line, \"Event — date and place\", up to 3)",
+          "type": "longtext",
+          "default": "Service of songs — Thursday 8 January, 5pm, St Paul’s Cathedral, Awka\nFuneral service — Friday 9 January, 10am, same venue\nReception — family compound, Nnewi",
+          "maxLength": 320
+        },
+        {
+          "key": "family",
+          "label": "From",
+          "type": "text",
+          "default": "With love, the Okonkwo family",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Line colour",
+          "type": "color",
+          "default": "#C9A227"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1B1F2A"
+        }
+      ],
+      "source": "src/templates/memorialTribute.ts"
+    },
+    {
+      "id": "sermon-series-opener",
+      "name": "Sermon Series Opener",
+      "description": "A cinematic opener: your footage darkened under thin framing lines, the series title landing letter by letter as a light sweep crosses it, then the part number, this week’s message title and the speaker. For the stage screen before the sermon and for posting the series. Landscape stage screen, vertical story and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Church & faith",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "faith.church-and-ministry.sermon-series-opener",
+        "name": "Sermon Series Opener",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Sermon Series Opener"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.church-and-ministry.church-conference-opener",
+          "name": "Church Conference Opener",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Church Conference Opener"
+          ]
+        },
+        {
+          "id": "faith.worship-and-live-presentation.worship-night-opener",
+          "name": "Worship Night Opener",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Worship Night Opener"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/sermon-series-opener--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/sermon-series-opener--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/sermon-series-opener--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 10,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Background footage (optional)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Church logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "church",
+          "label": "Church",
+          "type": "text",
+          "default": "House on the Rock, Abuja",
+          "maxLength": 40
+        },
+        {
+          "key": "series",
+          "label": "Series title",
+          "type": "text",
+          "default": "UNSHAKEN",
+          "maxLength": 18
+        },
+        {
+          "key": "part",
+          "label": "Part",
+          "type": "text",
+          "default": "Part 3 of 6",
+          "maxLength": 20
+        },
+        {
+          "key": "message",
+          "label": "This week’s message",
+          "type": "text",
+          "default": "Faith that holds in the storm",
+          "maxLength": 50
+        },
+        {
+          "key": "speaker",
+          "label": "Speaker",
+          "type": "text",
+          "default": "Pastor Ada Okafor",
+          "maxLength": 40
+        },
+        {
+          "key": "scripture",
+          "label": "Scripture reference (optional)",
+          "type": "text",
+          "default": "Hebrews 12:28",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4A373"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0E1116"
+        }
+      ],
+      "source": "src/templates/sermonSeries.ts"
+    },
+    {
+      "id": "worship-lyrics",
+      "name": "Worship Lyrics",
+      "description": "Lyrics for the stage screen: split into slides at blank lines, each slide’s lines rising in one after another over your footage or a slow light background, with the song title and licence line small at the bottom. Landscape stage screen. Choose 30, 60 or 90 seconds.",
+      "group": "Church & faith",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "faith.worship-and-live-presentation.worship-lyrics-animation",
+        "name": "Worship Lyrics Animation",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Worship & Live Presentation",
+          "Worship Lyrics Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.worship-and-live-presentation.stage-led-background",
+          "name": "Stage LED Background",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Stage LED Background"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/worship-lyrics--landscape.jpg"
+        }
+      ],
+      "durations": [
+        30,
+        60,
+        90
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Background footage (optional)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "lyrics",
+          "label": "Lyrics (blank line between slides, up to 4 lines a slide, 8 slides)",
+          "type": "longtext",
+          "default": "Your words here, line one\nLine two of the first slide\n\nSecond slide, first line\nSecond slide, second line\n\nThird slide, first line\nThird slide, second line",
+          "maxLength": 1200,
+          "help": "Only project lyrics your church is licensed to use (for example under a CCLI licence), and add the licence line below."
+        },
+        {
+          "key": "song",
+          "label": "Song title and writer",
+          "type": "text",
+          "default": "Song title — Writer",
+          "maxLength": 60
+        },
+        {
+          "key": "licence",
+          "label": "Licence line",
+          "type": "text",
+          "default": "CCLI licence no. 0000000",
+          "maxLength": 50
+        },
+        {
+          "key": "textSize",
+          "label": "Text size",
+          "type": "select",
+          "default": "Large",
+          "options": [
+            "Large",
+            "Extra large"
+          ],
+          "help": "Extra large for big rooms and low projectors."
+        },
+        {
+          "key": "accent",
+          "label": "Light colour",
+          "type": "color",
+          "default": "#7B9EF0"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0A0F1E"
+        }
+      ],
+      "source": "src/templates/worshipLyrics.ts"
+    },
+    {
+      "id": "bible-verse",
+      "name": "Bible Verse",
+      "description": "The verse you type appears word by word in a serif, each word lifting softly into place under slow light rays, then the reference and translation slide in, with your church name at the bottom. Optional background photo. For daily verses, sermon slides and Sunday posts. Portrait, vertical story and landscape stage screen. Choose 10, 15 or 20 seconds.",
+      "group": "Church & faith",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "faith.church-and-ministry.bible-verse-animation",
+        "name": "Bible Verse Animation",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Bible Verse Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.church-and-ministry.scripture-animation",
+          "name": "Scripture Animation",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Scripture Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/bible-verse--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/bible-verse--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/bible-verse--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Background photo (optional)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Church logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "verse",
+          "label": "Verse",
+          "type": "longtext",
+          "default": "God is our refuge and strength, a very present help in trouble.",
+          "maxLength": 320,
+          "help": "Copy the verse exactly from the translation you name below."
+        },
+        {
+          "key": "reference",
+          "label": "Reference",
+          "type": "text",
+          "default": "Psalm 46:1",
+          "maxLength": 30
+        },
+        {
+          "key": "version",
+          "label": "Translation",
+          "type": "text",
+          "default": "NKJV",
+          "maxLength": 20
+        },
+        {
+          "key": "church",
+          "label": "Church",
+          "type": "text",
+          "default": "Christ Embassy Ikeja",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E9B44C"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1C2541"
+        }
+      ],
+      "source": "src/templates/bibleVerse.ts"
+    },
+    {
+      "id": "service-countdown",
+      "name": "Service Countdown",
+      "description": "For the stage screen before the service: a large clock counting down the length of the video (start it so it ends when the service begins), a ring that empties with it, a welcome line and your announcements rotating at the bottom. Landscape stage screen. Choose 1, 5 or 10 minutes.",
+      "group": "Church & faith",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "faith.church-and-ministry.sunday-service-countdown",
+        "name": "Sunday Service Countdown",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Sunday Service Countdown"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.stage-and-led-screen-content.stage-countdown",
+          "name": "Stage Countdown",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Stage & LED Screen Content",
+            "Stage Countdown"
+          ]
+        },
+        {
+          "id": "events.conference-and-exhibition.conference-countdown",
+          "name": "Conference Countdown",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Conference & Exhibition",
+            "Conference Countdown"
+          ]
+        },
+        {
+          "id": "faith.worship-and-live-presentation.prayer-countdown",
+          "name": "Prayer Countdown",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Worship & Live Presentation",
+            "Prayer Countdown"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/service-countdown--landscape.jpg"
+        }
+      ],
+      "durations": [
+        60,
+        300,
+        600
+      ],
+      "defaultDuration": 300,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 20,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Background footage (optional)",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Church logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "church",
+          "label": "Church",
+          "type": "text",
+          "default": "Living Faith Church, Kubwa",
+          "maxLength": 40
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Service begins in",
+          "maxLength": 30
+        },
+        {
+          "key": "welcome",
+          "label": "Welcome line",
+          "type": "text",
+          "default": "Welcome home. Please find a seat and switch your phone to silent.",
+          "maxLength": 90
+        },
+        {
+          "key": "announcements",
+          "label": "Announcements (one per line, up to 6)",
+          "type": "longtext",
+          "default": "Youth fellowship — Friday 6pm in the main hall\nNew here? Visit the welcome desk after service\nThanksgiving service — first Sunday of the month\nGive online: livingfaithkubwa.org/give",
+          "maxLength": 500
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F4A261"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#14213D"
+        }
+      ],
+      "source": "src/templates/serviceCountdown.ts"
+    },
+    {
+      "id": "real-estate-agent-intro",
+      "name": "Real Estate Agent Introduction",
+      "description": "Your own footage with your name and licence line on a nameplate, your track record counting up from the numbers you type, the areas you cover as chips, then how to book a viewing. For estate agents, realtors and property firms. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Real estate",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "property.property-marketing.real-estate-agent-introduction",
+        "name": "Real Estate Agent Introduction",
+        "path": [
+          "Real Estate, Property & Architecture",
+          "Property Marketing",
+          "Real Estate Agent Introduction"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/real-estate-agent-intro--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/real-estate-agent-intro--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/real-estate-agent-intro--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Agency logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "name",
+          "label": "Your name",
+          "type": "text",
+          "default": "Folake Adeyemi",
+          "maxLength": 36
+        },
+        {
+          "key": "title",
+          "label": "Title or licence line",
+          "type": "text",
+          "default": "Registered estate surveyor · ESVARBON",
+          "maxLength": 60
+        },
+        {
+          "key": "agency",
+          "label": "Agency",
+          "type": "text",
+          "default": "Adeyemi Homes",
+          "maxLength": 36
+        },
+        {
+          "key": "stats",
+          "label": "Track record (one per line, \"number — what\", up to 3)",
+          "type": "longtext",
+          "default": "120 — homes sold\n9 — years in Lagos\n4.9 — average client rating",
+          "maxLength": 160,
+          "help": "Use your own real numbers. They count up from zero."
+        },
+        {
+          "key": "areas",
+          "label": "Areas you cover (one per line, up to 5)",
+          "type": "longtext",
+          "default": "Lekki\nIkoyi\nVictoria Island\nAjah\nMagodo",
+          "maxLength": 120
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or link",
+          "type": "text",
+          "default": "0802 000 0000 · adeyemihomes.ng",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C8A951"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0F2A2E"
+        }
+      ],
+      "source": "src/templates/agentIntro.ts"
+    },
+    {
+      "id": "development-project",
+      "name": "Development Project",
+      "description": "For new builds and off-plan sales: a blueprint grid draws over your render or site footage, then the project name and location, unit types with prices, the payment plan as steps and the completion date on a badge, ending on how to book an inspection. Landscape, vertical and portrait. Choose 15, 20 or 30 seconds.",
+      "group": "Real estate",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "property.property-marketing.development-project-introduction",
+        "name": "Development Project Introduction",
+        "path": [
+          "Real Estate, Property & Architecture",
+          "Property Marketing",
+          "Development Project Introduction"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "property.architecture-and-construction.exterior-building-showcase",
+          "name": "Exterior Building Showcase",
+          "path": [
+            "Real Estate, Property & Architecture",
+            "Architecture & Construction",
+            "Exterior Building Showcase"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/development-project--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/development-project--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/development-project--portrait.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Render or site footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Developer logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "type": "text",
+          "default": "Cityscape Developments",
+          "maxLength": 40
+        },
+        {
+          "key": "project",
+          "label": "Project name",
+          "type": "text",
+          "default": "The Palms Residence",
+          "maxLength": 40
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "text",
+          "default": "Kilimani, Nairobi",
+          "maxLength": 40
+        },
+        {
+          "key": "units",
+          "label": "Unit types (one per line, \"Type — price\", up to 3)",
+          "type": "longtext",
+          "default": "1-bed apartment — from KSh 9.5m\n2-bed apartment — from KSh 14m\n3-bed penthouse — from KSh 26m",
+          "maxLength": 200
+        },
+        {
+          "key": "plan",
+          "label": "Payment plan (one step per line, up to 3)",
+          "type": "longtext",
+          "default": "20% deposit\nBalance over 24 months\nKeys on completion",
+          "maxLength": 150,
+          "help": "Your own terms, as offered."
+        },
+        {
+          "key": "completion",
+          "label": "Completion",
+          "type": "text",
+          "default": "Completion Q4 2027",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a site visit",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or link",
+          "type": "text",
+          "default": "0712 000 000 · thepalms.co.ke",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#4CC9F0"
+        },
+        {
+          "key": "background",
+          "label": "Brand colour",
+          "type": "color",
+          "default": "#0B2545"
+        }
+      ],
+      "source": "src/templates/developmentProject.ts"
+    },
+    {
+      "id": "property-location-map",
+      "name": "Property Location Map",
+      "description": "An illustrative street map, labelled as not to scale, with the property’s pin dropping in, then numbered pins and route lines to nearby places, matched to a list with the travel times you type. For listings, estates and new developments. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Real estate",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "property.property-marketing.property-location-map",
+        "name": "Property Location Map",
+        "path": [
+          "Real Estate, Property & Architecture",
+          "Property Marketing",
+          "Property Location Map"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/property-location-map--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/property-location-map--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/property-location-map--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Property photo (optional)",
+          "help": "Shown in the property pin."
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Agency or estate",
+          "type": "text",
+          "default": "Greenfield Estates",
+          "maxLength": 36
+        },
+        {
+          "key": "property",
+          "label": "Property",
+          "type": "text",
+          "default": "Greenfield Gardens",
+          "maxLength": 40
+        },
+        {
+          "key": "area",
+          "label": "Area",
+          "type": "text",
+          "default": "Lekki–Epe Expressway, Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "places",
+          "label": "Nearby places (one per line, \"Place — time\", up to 5)",
+          "type": "longtext",
+          "default": "Novare Lekki Mall — 5 min\nPan-Atlantic University — 8 min\nLekki Free Trade Zone — 20 min\nAbraham Adesanya roundabout — 10 min\nLagos Business School — 9 min",
+          "maxLength": 300,
+          "help": "Use real travel times you have checked; traffic varies."
+        },
+        {
+          "key": "accent",
+          "label": "Pin colour",
+          "type": "color",
+          "default": "#E63946"
+        },
+        {
+          "key": "background",
+          "label": "Map colour",
+          "type": "color",
+          "default": "#EEF1EA"
+        }
+      ],
+      "source": "src/templates/locationMap.ts"
     }
   ]
 }

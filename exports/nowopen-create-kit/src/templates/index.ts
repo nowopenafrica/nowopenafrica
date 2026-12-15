@@ -56,6 +56,18 @@ import { retailDeals } from './retailDeals.ts';
 import { skincareAd } from './skincareAd.ts';
 import { appLaunch } from './appLaunch.ts';
 import { healthAwareness } from './healthAwareness.ts';
+import { speakerLineup } from './speakerLineup.ts';
+import { eventProgramme } from './eventProgramme.ts';
+import { concertPromo } from './concertPromo.ts';
+import { awardWinner } from './awardWinner.ts';
+import { memorialTribute } from './memorialTribute.ts';
+import { sermonSeries } from './sermonSeries.ts';
+import { worshipLyrics } from './worshipLyrics.ts';
+import { bibleVerse } from './bibleVerse.ts';
+import { serviceCountdown } from './serviceCountdown.ts';
+import { agentIntro } from './agentIntro.ts';
+import { developmentProject } from './developmentProject.ts';
+import { locationMap } from './locationMap.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -119,6 +131,21 @@ export const TEMPLATES: MotionTemplate[] = [
   skincareAd,
   appLaunch,
   healthAwareness,
+  // Events and celebrations.
+  speakerLineup,
+  eventProgramme,
+  concertPromo,
+  awardWinner,
+  memorialTribute,
+  // Church.
+  sermonSeries,
+  worshipLyrics,
+  bibleVerse,
+  serviceCountdown,
+  // Real estate.
+  agentIntro,
+  developmentProject,
+  locationMap,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

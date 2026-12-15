@@ -2,7 +2,7 @@
 // each size, a call-to-action pill, a price tag, simple drawn icons and an end
 // card. Every industry template still has its own layout and signature
 // element; this file only keeps the common parts consistent.
-import { type Shape, contain, ease, fitSize, font, mix, onColor, rgba, roundRect, seg, text } from '../engine.ts';
+import { type Shape, contain, cover, ease, fitSize, font, mix, onColor, rgba, roundRect, seg, text } from '../engine.ts';
 import { type Box, brandMark, paragraph } from './videoKit.ts';
 
 /**
@@ -421,3 +421,47 @@ export function mixHex(a: string, b: string, p: number) {
   const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(mix(a, b, p));
   return m ? '#' + [m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('') : a;
 }
+
+/**
+ * A person's photo in a circle with a ring. With no photo yet, a plain
+ * head-and-shoulders silhouette on the tint, so layouts still read.
+ */
+export function personCircle(ctx: CanvasRenderingContext2D, photo: CanvasImageSource | null | undefined, cx: number, cy: number, r: number, tint: string, ring: string, ringW = 8) {
+  if (r <= 1) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  if (photo) {
+    cover(ctx, photo, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+    g.addColorStop(0, mix(tint, '#ffffff', 0.25));
+    g.addColorStop(1, mix(tint, '#000000', 0.3));
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.18, r * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.78, r * 0.62, r * 0.5, 0, Math.PI, 0);
+    ctx.fill();
+  }
+  ctx.restore();
+  if (ringW > 0) {
+    ctx.save();
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = ringW;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + ringW / 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/** Seconds as m:ss. */
+export const clock = (s: number) => {
+  const x = Math.max(0, Math.ceil(s));
+  return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+};

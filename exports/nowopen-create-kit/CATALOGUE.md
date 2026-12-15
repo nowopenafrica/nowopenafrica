@@ -1,6 +1,6 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not edit by hand.
+GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not edit by hand.
 
 ## Product showcase & e-commerce (5)
 
@@ -19,7 +19,40 @@ GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not 
 | **Polaroid Photo Collage** `polaroid-collage` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo1, photo2, photo3, photo4, photo5, photo6 | Polaroid Animation |
 | **Filmstrip Video Collage** `filmstrip-collage` | Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 / 20 s | 4 clips, logo | Filmstrip Animation |
 
-## Animated (no footage) (15)
+## Events & celebrations (8)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Wedding Invitation** `wedding-invitation` | vertical (1080×1920) | 12 s | photo | Wedding Invitation Animation |
+| **Speaker Name Strap** `speaker-lower-third` | landscape (1920×1080) | 6 s | none | Speaker Lower Third |
+| **Event Highlights** `event-highlights-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | Event Highlights |
+| **Speaker Lineup** `event-speaker-lineup` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | speaker1, speaker2, speaker3, speaker4, logo | Event Speaker Introduction |
+| **Event Programme** `event-programme` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | logo | Event Schedule Animation |
+| **Concert & Music Event Promo** `concert-promo` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | 1 clip | Concert Promotion |
+| **Award Winner Reveal** `award-winner` | Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Award Winner Announcement |
+| **Memorial Tribute** `memorial-tribute` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | photo | Memorial & Funeral Announcement Animation |
+
+## Church & faith (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Fundraising Campaign** `fundraising-campaign-ad` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Fundraising Campaign |
+| **Sermon Series Opener** `sermon-series-opener` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | 1 clip, logo | Sermon Series Opener |
+| **Worship Lyrics** `worship-lyrics` | Landscape 16:9 (1920×1080) | 30 / 60 / 90 s | 1 clip | Worship Lyrics Animation |
+| **Bible Verse** `bible-verse` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Bible Verse Animation |
+| **Service Countdown** `service-countdown` | Landscape 16:9 (1920×1080) | 60 / 300 / 600 s | 1 clip, logo | Sunday Service Countdown |
+
+## Real estate (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Property Listing Reel** `property-listing-reel` | vertical (1080×1920) | 15 s | photo1, photo2, photo3 | Property Listing Video |
+| **Property Showcase** `property-showcase-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo, agent | Property Feature Showcase |
+| **Real Estate Agent Introduction** `real-estate-agent-intro` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Real Estate Agent Introduction |
+| **Development Project** `development-project` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 1 clip, logo | Development Project Introduction |
+| **Property Location Map** `property-location-map` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Property Location Map |
+
+## Animated (no footage) (12)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -31,25 +64,20 @@ GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not 
 | **Event Countdown Story** `event-countdown-story` | vertical (1080×1920) | 9 s | none | Countdown Story |
 | **Church Programme Flyer** `church-programme-flyer` | portrait (1080×1350) | 12 s | none | Animated Church Flyer |
 | **Birthday Celebration** `birthday-celebration` | portrait (1080×1350) | 10 s | photo | Animated Birthday Flyer |
-| **Wedding Invitation** `wedding-invitation` | vertical (1080×1920) | 12 s | photo | Wedding Invitation Animation |
-| **Property Listing Reel** `property-listing-reel` | vertical (1080×1920) | 15 s | photo1, photo2, photo3 | Property Listing Video |
 | **Kinetic Quote Post** `kinetic-quote-post` | square (1080×1080) | 8 s | none | Animated Quote Post |
 | **Digital Billboard Spot** `digital-billboard-spot` | landscape (1920×1080) | 8 s | photo | Urban Digital Billboard |
 | **Digital Menu Board** `digital-menu-board` | landscape (1920×1080) | 15 s | photo | Animated Food Menu |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
-| **Speaker Name Strap** `speaker-lower-third` | landscape (1920×1080) | 6 s | none | Speaker Lower Third |
 
-## Industry advertising (11)
+## Industry advertising (9)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
 | **Restaurant & Food Delivery Ad** `restaurant-ad-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Restaurant Promotional Video |
-| **Property Showcase** `property-showcase-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo, agent | Property Feature Showcase |
 | **Salon & Beauty Services Ad** `salon-beauty-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Salon Promotional Video |
 | **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
 | **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
 | **School Admissions Ad** `school-admissions-ad` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | School Promotional Video |
-| **Fundraising Campaign** `fundraising-campaign-ad` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Fundraising Campaign |
 | **Fashion Drop** `fashion-drop-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 3 clips, logo | Clothing Launch Announcement |
 | **Skincare & Cosmetics** `skincare-product-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | 1 clip, logo | Skincare Product Animation |
 | **App Launch** `app-launch-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Digital Platform Launch Video |
@@ -81,14 +109,13 @@ GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not 
 | **Picture-in-Picture Video** `pip-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 / 45 / 60 s | 2 clips | Picture-in-Picture |
 | **Multi-Clip Montage** `clip-montage` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 / 45 s | 4 clips | Multi-Clip Video Montage |
 
-## Social video (5)
+## Social video (4)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
 | **Video Promo Ad** `video-promo-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | Reels Advertisement |
 | **Captioned Talking Video** `captioned-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 30 / 45 / 60 s | 1 clip | Animated Captions |
 | **Video Testimonial** `video-testimonial` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | Reels Testimonial |
-| **Event Highlights** `event-highlights-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | Event Highlights |
 | **App Demo in a Phone** `app-demo-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | App Feature Demonstration |
 
 ## Previews
@@ -308,3 +335,51 @@ GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not 
 **Health Awareness** `health-awareness-ad` — Your footage behind a topic badge and the key message, then up to three numbered steps that tick in on a card, the source of the advice, and a closing card with the helpline. For clinics, pharmacies, NGOs and health programmes. Square, vertical and landscape. Choose 15, 20 or 30 seconds.
 
 <img src="thumbs/health-awareness-ad--square.jpg" alt="Health Awareness, square" height="120"> <img src="thumbs/health-awareness-ad--vertical.jpg" alt="Health Awareness, vertical" height="120"> <img src="thumbs/health-awareness-ad--landscape.jpg" alt="Health Awareness, landscape" height="120">
+
+**Speaker Lineup** `event-speaker-lineup` — Each speaker gets a featured moment with a large photo, name and role, then the whole lineup gathers together and the video ends on how to register. For conferences, summits, church conferences and panels. Vertical story, portrait and landscape stage screen. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/event-speaker-lineup--vertical.jpg" alt="Speaker Lineup, vertical" height="120"> <img src="thumbs/event-speaker-lineup--portrait.jpg" alt="Speaker Lineup, portrait" height="120"> <img src="thumbs/event-speaker-lineup--landscape.jpg" alt="Speaker Lineup, landscape" height="120">
+
+**Event Programme** `event-programme` — The day’s running order: a timeline draws down the screen, each session pops in beside its time, then a highlight travels down the day. For conferences, weddings, church programmes and launches. Vertical story, portrait and landscape stage screen. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/event-programme--vertical.jpg" alt="Event Programme, vertical" height="120"> <img src="thumbs/event-programme--portrait.jpg" alt="Event Programme, portrait" height="120"> <img src="thumbs/event-programme--landscape.jpg" alt="Event Programme, landscape" height="120">
+
+**Concert & Music Event Promo** `concert-promo` — Your performance footage pulsing to a beat, the headliner in huge type with a colour-split flicker on each beat, the supporting acts stacked under it, then the date, venue and a ticket stub with the price. For concerts, parties, festivals and worship nights. Vertical story and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/concert-promo--vertical.jpg" alt="Concert & Music Event Promo, vertical" height="120"> <img src="thumbs/concert-promo--portrait.jpg" alt="Concert & Music Event Promo, portrait" height="120">
+
+**Award Winner Reveal** `award-winner` — The award category, a spotlight sweeping the dark while “And the winner is…” builds suspense, then the winner’s photo bursts in with gold rays and confetti, with their name and what they do. For award nights, school prize-givings and staff awards, on the stage screen and on social. Landscape stage screen, portrait and vertical story. Choose 10 or 15 seconds.
+
+<img src="thumbs/award-winner--landscape.jpg" alt="Award Winner Reveal, landscape" height="120"> <img src="thumbs/award-winner--portrait.jpg" alt="Award Winner Reveal, portrait" height="120"> <img src="thumbs/award-winner--vertical.jpg" alt="Award Winner Reveal, vertical" height="120">
+
+**Memorial Tribute** `memorial-tribute` — A calm, slow announcement: the photo fades up in an oval frame as a thin gold line draws round it, soft light drifts upward, then the name, the years, a tribute line, the funeral arrangements and the family’s name, one by one. For funeral announcements, celebrations of life and memorial services. Portrait, vertical story and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/memorial-tribute--portrait.jpg" alt="Memorial Tribute, portrait" height="120"> <img src="thumbs/memorial-tribute--vertical.jpg" alt="Memorial Tribute, vertical" height="120"> <img src="thumbs/memorial-tribute--landscape.jpg" alt="Memorial Tribute, landscape" height="120">
+
+**Sermon Series Opener** `sermon-series-opener` — A cinematic opener: your footage darkened under thin framing lines, the series title landing letter by letter as a light sweep crosses it, then the part number, this week’s message title and the speaker. For the stage screen before the sermon and for posting the series. Landscape stage screen, vertical story and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/sermon-series-opener--landscape.jpg" alt="Sermon Series Opener, landscape" height="120"> <img src="thumbs/sermon-series-opener--vertical.jpg" alt="Sermon Series Opener, vertical" height="120"> <img src="thumbs/sermon-series-opener--portrait.jpg" alt="Sermon Series Opener, portrait" height="120">
+
+**Worship Lyrics** `worship-lyrics` — Lyrics for the stage screen: split into slides at blank lines, each slide’s lines rising in one after another over your footage or a slow light background, with the song title and licence line small at the bottom. Landscape stage screen. Choose 30, 60 or 90 seconds.
+
+<img src="thumbs/worship-lyrics--landscape.jpg" alt="Worship Lyrics, landscape" height="120">
+
+**Bible Verse** `bible-verse` — The verse you type appears word by word in a serif, each word lifting softly into place under slow light rays, then the reference and translation slide in, with your church name at the bottom. Optional background photo. For daily verses, sermon slides and Sunday posts. Portrait, vertical story and landscape stage screen. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/bible-verse--portrait.jpg" alt="Bible Verse, portrait" height="120"> <img src="thumbs/bible-verse--vertical.jpg" alt="Bible Verse, vertical" height="120"> <img src="thumbs/bible-verse--landscape.jpg" alt="Bible Verse, landscape" height="120">
+
+**Service Countdown** `service-countdown` — For the stage screen before the service: a large clock counting down the length of the video (start it so it ends when the service begins), a ring that empties with it, a welcome line and your announcements rotating at the bottom. Landscape stage screen. Choose 1, 5 or 10 minutes.
+
+<img src="thumbs/service-countdown--landscape.jpg" alt="Service Countdown, landscape" height="120">
+
+**Real Estate Agent Introduction** `real-estate-agent-intro` — Your own footage with your name and licence line on a nameplate, your track record counting up from the numbers you type, the areas you cover as chips, then how to book a viewing. For estate agents, realtors and property firms. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/real-estate-agent-intro--vertical.jpg" alt="Real Estate Agent Introduction, vertical" height="120"> <img src="thumbs/real-estate-agent-intro--portrait.jpg" alt="Real Estate Agent Introduction, portrait" height="120"> <img src="thumbs/real-estate-agent-intro--landscape.jpg" alt="Real Estate Agent Introduction, landscape" height="120">
+
+**Development Project** `development-project` — For new builds and off-plan sales: a blueprint grid draws over your render or site footage, then the project name and location, unit types with prices, the payment plan as steps and the completion date on a badge, ending on how to book an inspection. Landscape, vertical and portrait. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/development-project--landscape.jpg" alt="Development Project, landscape" height="120"> <img src="thumbs/development-project--vertical.jpg" alt="Development Project, vertical" height="120"> <img src="thumbs/development-project--portrait.jpg" alt="Development Project, portrait" height="120">
+
+**Property Location Map** `property-location-map` — An illustrative street map, labelled as not to scale, with the property’s pin dropping in, then numbered pins and route lines to nearby places, matched to a list with the travel times you type. For listings, estates and new developments. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/property-location-map--vertical.jpg" alt="Property Location Map, vertical" height="120"> <img src="thumbs/property-location-map--portrait.jpg" alt="Property Location Map, portrait" height="120"> <img src="thumbs/property-location-map--landscape.jpg" alt="Property Location Map, landscape" height="120">
