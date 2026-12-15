@@ -932,5 +932,229 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "lifestyle.fashion.fashion-product-showcase",
       "product.industry-specific-product-motion.fashion-product-commercial"
     ]
+  },
+  {
+    "id": "product-feature-callouts",
+    "name": "Product Feature Callouts",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-benefits-animation",
+      "product.product-advertising.product-explainer",
+      "product.e-commerce.product-detail-showcase",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "product-compare-ad",
+    "name": "Product Comparison",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-explainer"
+    ]
+  },
+  {
+    "id": "shop-catalogue-ad",
+    "name": "Shop Catalogue",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.online-store-promotion",
+      "product.e-commerce.e-commerce-product-video",
+      "social.instagram.stories.new-product-story"
+    ]
+  },
+  {
+    "id": "limited-offer-ad",
+    "name": "Limited Offer",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1080",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "product.e-commerce.limited-offer-animation",
+      "product.e-commerce.product-discount-animation",
+      "social.instagram.stories.product-promotion-story",
+      "product.e-commerce.shopping-campaign-animation"
+    ]
+  },
+  {
+    "id": "polaroid-collage",
+    "name": "Polaroid Photo Collage",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "photo.frames-layouts-and-reveals.polaroid-animation",
+      "photo.frames-layouts-and-reveals.photo-collage-animation",
+      "photo.slideshows-and-montages.event-photo-montage",
+      "photo.slideshows-and-montages.birthday-photo-slideshow",
+      "photo.slideshows-and-montages.travel-photo-montage"
+    ]
+  },
+  {
+    "id": "filmstrip-collage",
+    "name": "Filmstrip Video Collage",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "photo.frames-layouts-and-reveals.filmstrip-animation",
+      "photo.multi-clip-video-layouts.video-collage"
+    ]
+  },
+  {
+    "id": "retail-deals-board",
+    "name": "Supermarket Weekly Deals",
+    "duration": 15,
+    "durations": [
+      12,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.retail-and-in-store-displays.retail-price-promotion",
+      "product.retail-and-in-store-displays.digital-retail-screen-advertisement",
+      "product.retail-and-in-store-displays.digital-shelf-display",
+      "product.retail-and-in-store-displays.seasonal-retail-campaign"
+    ]
+  },
+  {
+    "id": "skincare-product-ad",
+    "name": "Skincare & Cosmetics",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.beauty.skincare-product-animation",
+      "lifestyle.beauty.cosmetic-product-reveal",
+      "product.industry-specific-product-motion.cosmetic-product-showcase"
+    ]
+  },
+  {
+    "id": "app-launch-ad",
+    "name": "App Launch",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "tech.app-and-software-motion.digital-platform-launch-video",
+      "tech.app-and-software-motion.mobile-screen-mockup-animation",
+      "tech.app-and-software-motion.software-promotional-video"
+    ]
+  },
+  {
+    "id": "health-awareness-ad",
+    "name": "Health Awareness",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "public.public-information-and-campaigns.public-health-awareness-animation",
+      "public.public-information-and-campaigns.public-service-announcement",
+      "public.public-information-and-campaigns.ngo-awareness-video",
+      "public.public-information-and-campaigns.community-campaign"
+    ]
   }
 ];

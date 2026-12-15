@@ -97,6 +97,29 @@ Eight video ads, each for an existing catalogue deliverable in its industry, eac
 - **Sizes follow the deliverables.** Each template's first size is one of its deliverable's specs; extra sizes use the platform specs already in the catalogue.
 - In the NowOpen Create kit these appear under the group **Industry advertising**.
 
+### Product showcase, collages and more industry ads
+
+Ten more templates, each for a catalogue deliverable that had no template before. Product templates take the customer's own product photos (a plain or transparent background works best); with no photo yet they draw a plain stand-in shape so the thumbnail still reads. New shared pieces in `adKit.ts`: `productShot()` (a photo set on the scene with a floor shadow), more line icons (cart, tag, bolt, leaf, drop, shield, sun, download, plus), `mixHex()` and `parts()`.
+
+| Template | Deliverable | Media | Sizes | Signature |
+|---|---|---|---|---|
+| Product Feature Callouts (`product-feature-callouts`) | Product benefits animation | 1 photo | 9:16, 4:5, 16:9 | Product floats in a lit studio; numbered hotspots pulse on it; leader lines to labels (landscape) or a numbered list (tall); price tag lands on the product. |
+| Product Comparison (`product-compare-ad`) | Product comparison | 2 photos | 4:5, 9:16, 16:9 | Two of the customer's own products, VS badge, table filling row by row; "yes" and "no" become ticks and dashes; a price tag each. |
+| Shop Catalogue (`shop-catalogue-ad`) | Product listing animation | 4 photos | 1:1, 4:5, 9:16 story | Four cards pop into a grid, then each lifts out to fill the frame with its name and price. |
+| Limited Offer (`limited-offer-ad`) | Limited offer animation | 1 clip | 9:16 story, 1:1, 4:5 | Old price struck through, offer price slams in, saving on a spinning burst, the closing date typed by the seller. |
+| Polaroid Photo Collage (`polaroid-collage`) | Polaroid animation | up to 6 photos | 4:5, 9:16 story, 16:9 | Instant prints drop onto a table and develop from grey, tape and handwritten captions, title card pinned at the end. Only the photos added are used. |
+| Filmstrip Video Collage (`filmstrip-collage`) | Filmstrip animation | 4 clips | 16:9, 4:5, 9:16 story | Clips play in the frames of tilted film strips running in opposite directions; title band between; one clip grows to full screen at the end. |
+| Supermarket Weekly Deals (`retail-deals-board`) | Retail price promotion | 6 photos | 16:9 menu board, 9:16 in-store portrait | Looping in-store screen: six deal cards with price and struck-through old price; a spotlight moves from deal to deal. Lengths 12 or 15 s (the portrait screen spec allows 6–15 s). |
+| Skincare & Cosmetics (`skincare-product-ad`) | Skincare product animation | 1 clip | 9:16, 4:5, 16:9 | Footage in an arch window, serif product name, ingredient bubbles with icons, size and price. |
+| App Launch (`app-launch-ad`) | Digital platform launch video | 1 screen recording | 16:9, 9:16, 1:1 | Screen recording inside a phone that swings in; feature cards; app icon (logo, or the first letter) with where to download it. |
+| Health Awareness (`health-awareness-ad`) | Public health awareness animation | 1 clip | 1:1, 9:16, 16:9 | Topic badge and key message, up to three numbered steps that tick in, the named source of the advice, helpline card. |
+
+![Product, collage and industry templates](product-collage-templates-sheet.jpg)
+
+- **No made-up claims.** Prices, savings, closing dates, comparison facts, store availability and health advice are shown exactly as typed. Field help asks sellers to use their own product facts, only list app stores they are really in, and name where health advice comes from.
+- **No invented categories.** There is no fitness or gym deliverable in the catalogue, so none was added.
+- In the NowOpen Create kit these appear under the new groups **Product showcase & e-commerce** and **Photo & clip collages**, and under **Industry advertising**.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.

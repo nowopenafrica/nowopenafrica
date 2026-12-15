@@ -46,6 +46,16 @@ import { hotelTravelAd } from './hotelTravelAd.ts';
 import { schoolAdmissions } from './schoolAdmissions.ts';
 import { fundraisingAd } from './fundraisingAd.ts';
 import { fashionDrop } from './fashionDrop.ts';
+import { productCallouts } from './productCallouts.ts';
+import { productCompare } from './productCompare.ts';
+import { shopCatalogue } from './shopCatalogue.ts';
+import { limitedOffer } from './limitedOffer.ts';
+import { polaroidCollage } from './polaroidCollage.ts';
+import { filmstripCollage } from './filmstripCollage.ts';
+import { retailDeals } from './retailDeals.ts';
+import { skincareAd } from './skincareAd.ts';
+import { appLaunch } from './appLaunch.ts';
+import { healthAwareness } from './healthAwareness.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -96,6 +106,19 @@ export const TEMPLATES: MotionTemplate[] = [
   schoolAdmissions,
   fundraisingAd,
   fashionDrop,
+  // Product showcase and e-commerce ads.
+  productCallouts,
+  productCompare,
+  shopCatalogue,
+  limitedOffer,
+  // Photo and clip collages.
+  polaroidCollage,
+  filmstripCollage,
+  // More industry ads: retail screens, beauty, apps, health.
+  retailDeals,
+  skincareAd,
+  appLaunch,
+  healthAwareness,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

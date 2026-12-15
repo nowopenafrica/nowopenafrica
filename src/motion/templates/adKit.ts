@@ -2,7 +2,7 @@
 // each size, a call-to-action pill, a price tag, simple drawn icons and an end
 // card. Every industry template still has its own layout and signature
 // element; this file only keeps the common parts consistent.
-import { type Shape, ease, fitSize, font, onColor, rgba, roundRect, seg, text } from '../engine.ts';
+import { type Shape, contain, ease, fitSize, font, mix, onColor, rgba, roundRect, seg, text } from '../engine.ts';
 import { type Box, brandMark, paragraph } from './videoKit.ts';
 
 /**
@@ -79,7 +79,9 @@ export function priceTag(ctx: CanvasRenderingContext2D, label: string, x: number
   ctx.restore();
 }
 
-export type IconName = 'bed' | 'bath' | 'area' | 'pin' | 'clock' | 'phone' | 'car' | 'fuel' | 'gear' | 'calendar' | 'wifi' | 'pool' | 'plate' | 'bike' | 'star' | 'heart' | 'check';
+export type IconName =
+  | 'bed' | 'bath' | 'area' | 'pin' | 'clock' | 'phone' | 'car' | 'fuel' | 'gear' | 'calendar' | 'wifi' | 'pool' | 'plate' | 'bike' | 'star' | 'heart' | 'check'
+  | 'cart' | 'tag' | 'bolt' | 'leaf' | 'drop' | 'shield' | 'sun' | 'download' | 'plus';
 
 /** Simple line icons drawn on the canvas, centred at (x, y), s pixels across. */
 export function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: number, y: number, s: number, color: string) {
@@ -240,6 +242,85 @@ export function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: numbe
       ctx.lineTo(-u * 0.15, u * 0.45);
       ctx.lineTo(u * 0.65, -u * 0.45);
       break;
+    case 'cart':
+      ctx.moveTo(-u, -u * 0.7);
+      ctx.lineTo(-u * 0.65, -u * 0.7);
+      ctx.lineTo(-u * 0.4, u * 0.35);
+      ctx.lineTo(u * 0.7, u * 0.35);
+      ctx.lineTo(u * 0.9, -u * 0.4);
+      ctx.lineTo(-u * 0.55, -u * 0.4);
+      ctx.moveTo(-u * 0.15, u * 0.72);
+      ctx.arc(-u * 0.3, u * 0.72, u * 0.15, 0, Math.PI * 2);
+      ctx.moveTo(u * 0.7, u * 0.72);
+      ctx.arc(u * 0.55, u * 0.72, u * 0.15, 0, Math.PI * 2);
+      break;
+    case 'tag':
+      ctx.moveTo(-u * 0.9, -u * 0.9);
+      ctx.lineTo(0, -u * 0.9);
+      ctx.lineTo(u * 0.9, 0);
+      ctx.lineTo(0, u * 0.9);
+      ctx.lineTo(-u * 0.9, 0);
+      ctx.closePath();
+      ctx.moveTo(-u * 0.3, -u * 0.45);
+      ctx.arc(-u * 0.45, -u * 0.45, u * 0.15, 0, Math.PI * 2);
+      break;
+    case 'bolt':
+      ctx.moveTo(u * 0.15, -u);
+      ctx.lineTo(-u * 0.55, u * 0.1);
+      ctx.lineTo(0, u * 0.1);
+      ctx.lineTo(-u * 0.15, u);
+      ctx.lineTo(u * 0.55, -u * 0.1);
+      ctx.lineTo(0, -u * 0.1);
+      ctx.closePath();
+      break;
+    case 'leaf':
+      ctx.moveTo(-u * 0.8, u * 0.8);
+      ctx.quadraticCurveTo(-u * 0.9, -u * 0.8, u * 0.85, -u * 0.85);
+      ctx.quadraticCurveTo(u * 0.8, u * 0.9, -u * 0.8, u * 0.8);
+      ctx.moveTo(-u * 0.8, u * 0.8);
+      ctx.lineTo(u * 0.3, -u * 0.3);
+      break;
+    case 'drop':
+      ctx.moveTo(0, -u * 0.95);
+      ctx.bezierCurveTo(u * 0.3, -u * 0.45, u * 0.7, -u * 0.05, u * 0.7, u * 0.3);
+      ctx.arc(0, u * 0.3, u * 0.7, 0, Math.PI);
+      ctx.bezierCurveTo(-u * 0.7, -u * 0.05, -u * 0.3, -u * 0.45, 0, -u * 0.95);
+      break;
+    case 'shield':
+      ctx.moveTo(0, -u * 0.95);
+      ctx.lineTo(u * 0.8, -u * 0.6);
+      ctx.quadraticCurveTo(u * 0.8, u * 0.55, 0, u * 0.95);
+      ctx.quadraticCurveTo(-u * 0.8, u * 0.55, -u * 0.8, -u * 0.6);
+      ctx.closePath();
+      ctx.moveTo(-u * 0.3, 0);
+      ctx.lineTo(-u * 0.05, u * 0.25);
+      ctx.lineTo(u * 0.35, -u * 0.2);
+      break;
+    case 'sun':
+      ctx.arc(0, 0, u * 0.42, 0, Math.PI * 2);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.moveTo(Math.cos(a) * u * 0.65, Math.sin(a) * u * 0.65);
+        ctx.lineTo(Math.cos(a) * u * 0.95, Math.sin(a) * u * 0.95);
+      }
+      break;
+    case 'download':
+      ctx.moveTo(0, -u * 0.9);
+      ctx.lineTo(0, u * 0.3);
+      ctx.moveTo(-u * 0.45, -u * 0.15);
+      ctx.lineTo(0, u * 0.3);
+      ctx.lineTo(u * 0.45, -u * 0.15);
+      ctx.moveTo(-u * 0.85, u * 0.5);
+      ctx.lineTo(-u * 0.85, u * 0.85);
+      ctx.lineTo(u * 0.85, u * 0.85);
+      ctx.lineTo(u * 0.85, u * 0.5);
+      break;
+    case 'plus':
+      ctx.moveTo(-u * 0.7, 0);
+      ctx.lineTo(u * 0.7, 0);
+      ctx.moveTo(0, -u * 0.7);
+      ctx.lineTo(0, u * 0.7);
+      break;
   }
   ctx.stroke();
   ctx.restore();
@@ -271,4 +352,72 @@ export function endCard(
     const para = paragraph(ctx, l, cx, y, box.w, 90, { max: 38, weight: 600, color: o.ink, align: 'center', alpha: p * 0.9, lineH: 1.2 });
     y += para.height + 16;
   });
+}
+
+/**
+ * A product photo set on the scene with a soft floor shadow, fitted inside
+ * `b`. With no photo yet, a plain stand-in shape in the accent colour, so the
+ * thumbnail still reads as "your product goes here".
+ */
+export function productShot(ctx: CanvasRenderingContext2D, photo: CanvasImageSource | null | undefined, b: Box, tint: string, opts: { shadow?: boolean; alpha?: number } = {}) {
+  if (b.w <= 2 || b.h <= 2) return;
+  ctx.save();
+  ctx.globalAlpha *= opts.alpha ?? 1;
+  if (opts.shadow !== false) {
+    const g = ctx.createRadialGradient(b.x + b.w / 2, b.y + b.h * 0.97, 0, b.x + b.w / 2, b.y + b.h * 0.97, b.w * 0.45);
+    g.addColorStop(0, 'rgba(0,0,0,0.35)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.translate(b.x + b.w / 2, b.y + b.h * 0.97);
+    ctx.scale(1, 0.18);
+    ctx.translate(-(b.x + b.w / 2), -(b.y + b.h * 0.97));
+    ctx.fillStyle = g;
+    ctx.fillRect(b.x - b.w * 0.1, b.y + b.h * 0.97 - b.w * 0.5, b.w * 1.2, b.w);
+    ctx.restore();
+  }
+  if (photo) {
+    contain(ctx, photo, b.x, b.y, b.w, b.h);
+  } else {
+    // Stand-in: a bottle-and-box pair, lit from the top left.
+    const s = Math.min(b.w / 1.1, b.h);
+    const cx = b.x + b.w / 2;
+    const base = b.y + b.h * 0.95;
+    const bw = s * 0.36;
+    const bh = s * 0.82;
+    const lg = ctx.createLinearGradient(cx - bw, 0, cx + bw, 0);
+    lg.addColorStop(0, mix(tint, '#ffffff', 0.35));
+    lg.addColorStop(0.5, tint);
+    lg.addColorStop(1, mix(tint, '#000000', 0.35));
+    roundRect(ctx, cx - s * 0.32 - bw / 2, base - bh, bw, bh, bw * 0.28);
+    ctx.fillStyle = lg;
+    ctx.fill();
+    roundRect(ctx, cx - s * 0.32 - bw * 0.2, base - bh - s * 0.1, bw * 0.4, s * 0.12, s * 0.02);
+    ctx.fillStyle = mix(tint, '#000000', 0.5);
+    ctx.fill();
+    roundRect(ctx, cx - s * 0.32 - bw * 0.36, base - bh * 0.62, bw * 0.72, bh * 0.3, s * 0.02);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fill();
+    const kw = s * 0.46;
+    const kh = s * 0.56;
+    roundRect(ctx, cx + s * 0.05, base - kh, kw, kh, s * 0.03);
+    ctx.fillStyle = mix(tint, '#ffffff', 0.7);
+    ctx.fill();
+    roundRect(ctx, cx + s * 0.05, base - kh, kw, kh * 0.22, s * 0.03);
+    ctx.fillStyle = tint;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Ease in at `at`, ease out ending at `until`: 0..1..0 visibility. */
+export const showFor = (t: number, at: number, until: number, fade = 0.45) =>
+  Math.min(ease.outCubic(seg(t, at, fade)), 1 - ease.inCubic(seg(t, until - fade, fade)));
+
+/** Split "Name — detail — more" on dashes. */
+export const parts = (s: string) => s.split(/\s+(?:—|–|-|\|)\s+/).map((x) => x.trim());
+
+/** Like mix(), but returns #rrggbb so the result can go into rgba() or onColor(). */
+export function mixHex(a: string, b: string, p: number) {
+  const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(mix(a, b, p));
+  return m ? '#' + [m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('') : a;
 }
