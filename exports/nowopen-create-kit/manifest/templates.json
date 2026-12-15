@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "49744e6"
+    "commit": "b9067ae"
   },
-  "generatedAt": "2026-12-15T01:45:48.316Z",
-  "count": 66,
+  "generatedAt": "2026-12-15T02:04:50.611Z",
+  "count": 78,
   "templates": [
     {
       "id": "opening-day-story",
@@ -861,7 +861,7 @@
       "id": "birthday-celebration",
       "name": "Birthday Celebration",
       "description": "Confetti falls around a framed photo while the name and age pop in. For birthday shout-outs from family, friends, churches and teams.",
-      "group": "Animated (no footage)",
+      "group": "Weddings & birthdays",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -964,7 +964,7 @@
       "id": "wedding-invitation",
       "name": "Wedding Invitation",
       "description": "A gold frame draws itself on while petals drift; then the couple’s names, date, venue and RSVP appear. For white weddings, traditional weddings and engagements.",
-      "group": "Events & celebrations",
+      "group": "Weddings & birthdays",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -1425,7 +1425,7 @@
       "id": "digital-menu-board",
       "name": "Digital Menu Board",
       "description": "A 15-second loop for a counter screen: your menu on the left, with a highlight that steps through each dish and shows it large on the right.",
-      "group": "Animated (no footage)",
+      "group": "Restaurants & food",
       "kind": "animated",
       "clipSlots": 0,
       "deliverable": {
@@ -5168,7 +5168,7 @@
       "id": "restaurant-ad-video",
       "name": "Restaurant & Food Delivery Ad",
       "description": "Your food footage with the headline, then each dish with its price on a tag, your opening hours and delivery, ending on how to order. Vertical, portrait and landscape. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Restaurants & food",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -9912,6 +9912,1627 @@
         }
       ],
       "source": "src/templates/locationMap.ts"
+    },
+    {
+      "id": "wedding-opening-sequence",
+      "name": "Wedding Film Opener",
+      "description": "The opening titles for a wedding film: cinema bars slide in over your footage, the couple’s names reveal from behind a thin gold line with an “&” between them, then the date and venue, closing on your own line as the bars meet. Landscape, vertical story and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.wedding-opening-sequence",
+        "name": "Wedding Opening Sequence",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Wedding Opening Sequence"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/wedding-opening-sequence--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/wedding-opening-sequence--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/wedding-opening-sequence--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Wedding footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "kicker",
+          "label": "Small line above",
+          "type": "text",
+          "default": "The wedding of",
+          "maxLength": 30
+        },
+        {
+          "key": "name1",
+          "label": "First name",
+          "type": "text",
+          "default": "Adaeze",
+          "maxLength": 20
+        },
+        {
+          "key": "name2",
+          "label": "Second name",
+          "type": "text",
+          "default": "Tobenna",
+          "maxLength": 20
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "12 . 04 . 2027",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Eko Hotel & Suites, Lagos",
+          "maxLength": 50
+        },
+        {
+          "key": "closing",
+          "label": "Closing line (optional)",
+          "type": "text",
+          "default": "Two hearts, one journey",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Gold colour",
+          "type": "color",
+          "default": "#D9B26F"
+        }
+      ],
+      "source": "src/templates/weddingOpener.ts"
+    },
+    {
+      "id": "wedding-photo-slideshow",
+      "name": "Wedding Photo Slideshow",
+      "description": "Up to eight of your wedding photos, each with a slow push or pan and a soft crossfade, a caption under each if you like, the couple’s names over the first photo and a thank-you card at the end. Only the photos you add are used. Landscape, vertical reel and square. Choose 20, 30 or 60 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "photo.slideshows-and-montages.wedding-photo-slideshow",
+        "name": "Wedding Photo Slideshow",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Slideshows & Montages",
+          "Wedding Photo Slideshow"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/wedding-photo-slideshow--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/wedding-photo-slideshow--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/wedding-photo-slideshow--square.jpg"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        60
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Photo 1"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Photo 2"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Photo 3"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Photo 4"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Photo 5"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Photo 6"
+        },
+        {
+          "key": "photo7",
+          "kind": "image",
+          "label": "Photo 7"
+        },
+        {
+          "key": "photo8",
+          "kind": "image",
+          "label": "Photo 8"
+        }
+      ],
+      "fields": [
+        {
+          "key": "names",
+          "label": "Names",
+          "type": "text",
+          "default": "Adaeze & Tobenna",
+          "maxLength": 40
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "12 April 2027",
+          "maxLength": 30
+        },
+        {
+          "key": "captions",
+          "label": "Captions (one per line, from the second photo on; the first carries the names)",
+          "type": "longtext",
+          "default": "The first look\nI do\nThe celebration",
+          "maxLength": 400
+        },
+        {
+          "key": "thanks",
+          "label": "Closing message",
+          "type": "text",
+          "default": "Thank you for celebrating with us",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D9B26F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1B1612"
+        }
+      ],
+      "source": "src/templates/weddingSlideshow.ts"
+    },
+    {
+      "id": "save-the-date",
+      "name": "Save the Date",
+      "description": "A calendar page for your month drops in and fills with days, a hand-drawn heart loops round the big day, then your photo rises in an arch with your names, the city and “invitation to follow”. For weddings, engagements and other celebrations. Vertical story, portrait and square. Choose 10, 12 or 15 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.celebration-announcement",
+        "name": "Celebration Announcement",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Celebration Announcement"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/save-the-date--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/save-the-date--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/save-the-date--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        12,
+        15
+      ],
+      "defaultDuration": 12,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Couple photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Heading",
+          "type": "text",
+          "default": "Save the date",
+          "maxLength": 30
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "type": "text",
+          "default": "Zainab & Kwame",
+          "maxLength": 40
+        },
+        {
+          "key": "day",
+          "label": "Day of the month",
+          "type": "text",
+          "default": "18",
+          "maxLength": 2
+        },
+        {
+          "key": "month",
+          "label": "Month",
+          "type": "select",
+          "default": "December",
+          "options": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ]
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "type": "text",
+          "default": "2027",
+          "maxLength": 4
+        },
+        {
+          "key": "place",
+          "label": "City or venue",
+          "type": "text",
+          "default": "Accra, Ghana",
+          "maxLength": 50
+        },
+        {
+          "key": "note",
+          "label": "Small print",
+          "type": "text",
+          "default": "Formal invitation to follow",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5476B"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F7EFE8"
+        }
+      ],
+      "source": "src/templates/saveTheDate.ts"
+    },
+    {
+      "id": "anniversary-celebration",
+      "name": "Anniversary Celebration",
+      "description": "The number of years counts up in gold inside a growing laurel ring, then “then” and “now” photos drop in side by side with their years, then your message and who it is from, with gold sparkles drifting. For wedding anniversaries, and church or business anniversaries too. Vertical story, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.anniversary-animation",
+        "name": "Anniversary Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Anniversary Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.church-and-ministry.church-anniversary-animation",
+          "name": "Church Anniversary Animation",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Church Anniversary Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/anniversary-celebration--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/anniversary-celebration--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/anniversary-celebration--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photoThen",
+          "kind": "image",
+          "label": "“Then” photo (optional)"
+        },
+        {
+          "key": "photoNow",
+          "kind": "image",
+          "label": "“Now” photo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "years",
+          "label": "Number of years",
+          "type": "text",
+          "default": "25",
+          "maxLength": 3
+        },
+        {
+          "key": "kicker",
+          "label": "Line under the number",
+          "type": "text",
+          "default": "Years of love",
+          "maxLength": 30
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "type": "text",
+          "default": "Mr & Mrs Oyelaran",
+          "maxLength": 40
+        },
+        {
+          "key": "thenLabel",
+          "label": "“Then” label",
+          "type": "text",
+          "default": "2002",
+          "maxLength": 20
+        },
+        {
+          "key": "nowLabel",
+          "label": "“Now” label",
+          "type": "text",
+          "default": "2027",
+          "maxLength": 20
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Happy silver anniversary! Thank you for showing us what love looks like.",
+          "maxLength": 120
+        },
+        {
+          "key": "from",
+          "label": "From",
+          "type": "text",
+          "default": "With love, your children",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Gold colour",
+          "type": "color",
+          "default": "#D4A843"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1E1A2E"
+        }
+      ],
+      "source": "src/templates/anniversary.ts"
+    },
+    {
+      "id": "birthday-wishes-wall",
+      "name": "Birthday Wishes Wall",
+      "description": "The birthday person’s photo in a ring with balloons rising behind, their name and age, then wishes from friends and family arrive one at a time as tilted notes, ending on a big “Happy birthday” with confetti. For shout-outs from families, friends, churches and teams. Vertical story, portrait and square. Choose 15, 20 or 30 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "events.entertainment-and-celebrations.birthday-animation",
+        "name": "Birthday Animation",
+        "path": [
+          "Events, Entertainment & Live Experiences",
+          "Entertainment & Celebrations",
+          "Birthday Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/birthday-wishes-wall--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/birthday-wishes-wall--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/birthday-wishes-wall--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Funmilayo",
+          "maxLength": 24
+        },
+        {
+          "key": "age",
+          "label": "Age or milestone (optional)",
+          "type": "text",
+          "default": "40",
+          "maxLength": 10
+        },
+        {
+          "key": "wishes",
+          "label": "Wishes (one per line, \"message — from\", up to 6)",
+          "type": "longtext",
+          "default": "Forty and fabulous! Enjoy your day — Tolu\nThank you for always being there — Mum & Dad\nMore life, more grace, more joy — Pastor Femi\nHappy birthday, boss lady! — The team at Glow Studio",
+          "maxLength": 600
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Happy birthday!",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF5D8F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#2B1B4A"
+        }
+      ],
+      "source": "src/templates/birthdayWishes.ts"
+    },
+    {
+      "id": "birthday-through-the-years",
+      "name": "Birthday Through the Years",
+      "description": "Up to six photos from over the years along a timeline: each one shows large as a print with its year and a caption, then drops onto its dot on the timeline as the next arrives; at the end they gather into a grid behind your birthday line. Only the photos you add are used. Landscape, vertical reel and square. Choose 15, 20 or 30 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "photo.slideshows-and-montages.birthday-photo-slideshow",
+        "name": "Birthday Photo Slideshow",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Slideshows & Montages",
+          "Birthday Photo Slideshow"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/birthday-through-the-years--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/birthday-through-the-years--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/birthday-through-the-years--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Photo 1 (oldest first)"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Photo 2 (oldest first)"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Photo 3 (oldest first)"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Photo 4 (oldest first)"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Photo 5 (oldest first)"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Photo 6 (oldest first)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "labels",
+          "label": "Year and caption for each photo (one per line, \"year — caption\")",
+          "type": "longtext",
+          "default": "1987 — First birthday\n1994 — Primary school\n2005 — Graduation day\n2027 — Still shining",
+          "maxLength": 400
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Kemi through the years",
+          "maxLength": 40
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Happy 40th, Kemi!",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF8A3D"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#FFF6EC"
+        }
+      ],
+      "source": "src/templates/birthdayYears.ts"
+    },
+    {
+      "id": "birthday-party-invite",
+      "name": "Birthday Party Invitation",
+      "description": "“You’re invited” flickers on like a neon sign, the age inflates like a shiny foil balloon and bobs, sparkles twinkle, then a card lists when, where and the dress code with an RSVP button. For birthday parties and other celebrations. Vertical story, portrait and square. Choose 10 or 15 seconds.",
+      "group": "Weddings & birthdays",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.animated-flyers-and-posters.animated-birthday-flyer",
+        "name": "Animated Birthday Flyer",
+        "path": [
+          "Social Media & Content Platforms",
+          "Animated Flyers & Posters",
+          "Animated Birthday Flyer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "events.entertainment-and-celebrations.birthday-animation",
+          "name": "Birthday Animation",
+          "path": [
+            "Events, Entertainment & Live Experiences",
+            "Entertainment & Celebrations",
+            "Birthday Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/birthday-party-invite--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/birthday-party-invite--portrait.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/birthday-party-invite--square.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        12,
+        15
+      ],
+      "defaultDuration": 12,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Neon line",
+          "type": "text",
+          "default": "You’re invited",
+          "maxLength": 24
+        },
+        {
+          "key": "big",
+          "label": "Big number or word",
+          "type": "text",
+          "default": "30",
+          "maxLength": 4,
+          "help": "An age works best: up to 4 characters."
+        },
+        {
+          "key": "title",
+          "label": "Whose party",
+          "type": "text",
+          "default": "Chidi’s 30th Birthday Party",
+          "maxLength": 40
+        },
+        {
+          "key": "when",
+          "label": "When",
+          "type": "text",
+          "default": "Saturday 20 March · 7pm till late",
+          "maxLength": 50
+        },
+        {
+          "key": "where",
+          "label": "Where",
+          "type": "text",
+          "default": "The Rooftop, Victoria Island",
+          "maxLength": 50
+        },
+        {
+          "key": "dress",
+          "label": "Dress code (optional)",
+          "type": "text",
+          "default": "Dress code: all white",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "RSVP button",
+          "type": "text",
+          "default": "RSVP by 10 March",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "RSVP contact",
+          "type": "text",
+          "default": "WhatsApp 0803 000 0000",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Neon colour",
+          "type": "color",
+          "default": "#FF3EA5"
+        },
+        {
+          "key": "second",
+          "label": "Balloon colour",
+          "type": "color",
+          "default": "#FFC93C"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#160B2E"
+        }
+      ],
+      "source": "src/templates/partyInvite.ts"
+    },
+    {
+      "id": "restaurant-grand-opening",
+      "name": "Restaurant Grand Opening",
+      "description": "A red ribbon stretches across your footage and gets snipped, the ends fall away with confetti, and “Grand opening” stamps in with the date; then the address, opening hours and an opening-day offer badge, ending on your call to action. For restaurants, cafés, bakeries and bars. Vertical reel, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Restaurants & food",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.restaurant-opening-announcement",
+        "name": "Restaurant Opening Announcement",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Restaurant Opening Announcement"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/restaurant-grand-opening--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/restaurant-grand-opening--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/restaurant-grand-opening--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Restaurant footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "name",
+          "label": "Restaurant name",
+          "type": "text",
+          "default": "Mama Put Kitchen",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Grand opening",
+          "maxLength": 24
+        },
+        {
+          "key": "date",
+          "label": "Opening date",
+          "type": "text",
+          "default": "Friday 5 June · 12 noon",
+          "maxLength": 40
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "type": "text",
+          "default": "24 Admiralty Way, Lekki Phase 1",
+          "maxLength": 60
+        },
+        {
+          "key": "hours",
+          "label": "Opening hours",
+          "type": "text",
+          "default": "Open daily 11am – 11pm",
+          "maxLength": 40
+        },
+        {
+          "key": "offer",
+          "label": "Opening offer (optional)",
+          "type": "text",
+          "default": "Free drink with every meal on opening day",
+          "maxLength": 60,
+          "help": "Only an offer you will really honour."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a table",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "0809 000 0000 · @mamaputkitchen",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Ribbon colour",
+          "type": "color",
+          "default": "#D7263D"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#F6C445"
+        }
+      ],
+      "source": "src/templates/grandOpening.ts"
+    },
+    {
+      "id": "chef-introduction",
+      "name": "Chef Introduction",
+      "description": "Over the chef’s own footage, a kitchen order ticket prints out with their name, role and background, then their signature dishes are ticked off one by one; ends on your restaurant card. For head chefs, caterers and home cooks. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Restaurants & food",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.chef-introduction",
+        "name": "Chef Introduction",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Chef Introduction"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/chef-introduction--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/chef-introduction--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/chef-introduction--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of the chef",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Restaurant logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "kicker",
+          "label": "Ticket heading",
+          "type": "text",
+          "default": "Meet the chef",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Chef’s name",
+          "type": "text",
+          "default": "Chef Abena Owusu",
+          "maxLength": 30
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "text",
+          "default": "Head Chef",
+          "maxLength": 30
+        },
+        {
+          "key": "story",
+          "label": "Background (one line)",
+          "type": "text",
+          "default": "15 years in kitchens from Kumasi to London",
+          "maxLength": 80,
+          "help": "Facts the chef is happy to stand behind."
+        },
+        {
+          "key": "dishes",
+          "label": "Signature dishes (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Smoked jollof with grilled prawns\nKontomire stew & ampesi\nSuya-spiced lamb chops\nZobo panna cotta",
+          "maxLength": 240
+        },
+        {
+          "key": "restaurant",
+          "label": "Restaurant",
+          "type": "text",
+          "default": "Ohemaa’s Table",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a table",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "East Legon, Accra · @ohemaastable",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E4572E"
+        },
+        {
+          "key": "background",
+          "label": "End card colour",
+          "type": "color",
+          "default": "#1D2B24"
+        }
+      ],
+      "source": "src/templates/chefIntro.ts"
+    },
+    {
+      "id": "recipe-steps",
+      "name": "Recipe Steps",
+      "description": "The dish name and quick facts over your cooking footage, the ingredients ticking in, then each step in turn with a large step number and a progress bar, ending on “Enjoy!” and who made it. For restaurants, food brands and food creators. Vertical reel, portrait and landscape. Choose 20, 30 or 45 seconds.",
+      "group": "Restaurants & food",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.recipe-animation",
+        "name": "Recipe Animation",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Recipe Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/recipe-steps--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/recipe-steps--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/recipe-steps--landscape.jpg"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Cooking footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "dish",
+          "label": "Dish",
+          "type": "text",
+          "default": "Party Jollof Rice",
+          "maxLength": 40
+        },
+        {
+          "key": "serves",
+          "label": "Serves",
+          "type": "text",
+          "default": "Serves 6",
+          "maxLength": 20
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "1 hr 15 min",
+          "maxLength": 20
+        },
+        {
+          "key": "ingredients",
+          "label": "Ingredients (one per line, up to 8)",
+          "type": "longtext",
+          "default": "4 cups long-grain rice\n6 plum tomatoes\n3 red bell peppers\n2 scotch bonnets\n2 onions\n3 tbsp tomato paste\n4 cups chicken stock\nThyme, curry, bay leaves",
+          "maxLength": 400
+        },
+        {
+          "key": "steps",
+          "label": "Steps (one per line, up to 6)",
+          "type": "longtext",
+          "default": "Blend the tomatoes, peppers, scotch bonnets and one onion.\nFry the other onion, add the tomato paste and fry for 5 minutes.\nAdd the blend and cook down until the oil rises.\nStir in the stock and seasoning, then the washed rice.\nCover with foil and the lid; cook on low for 30 minutes.\nTurn off and let it rest 10 minutes for the party bottom.",
+          "maxLength": 700
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Enjoy!",
+          "maxLength": 30
+        },
+        {
+          "key": "credit",
+          "label": "Credit",
+          "type": "text",
+          "default": "Recipe by Chef Tunde · @tundecooks",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E85D04"
+        },
+        {
+          "key": "paper",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#FFF8EE"
+        }
+      ],
+      "source": "src/templates/recipeSteps.ts"
+    },
+    {
+      "id": "signature-dish-spotlight",
+      "name": "Signature Dish Spotlight",
+      "description": "Your dish photo on a plate turning slowly under a warm spotlight, steam curling up, then labels for what is in it arrive on leader lines, the dish name in a serif, the price on a tag and where to get it. For a restaurant’s signature dish, a new menu item or a packaged food product. Vertical reel, portrait and landscape screen. Choose 10, 15 or 20 seconds.",
+      "group": "Restaurants & food",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.food-product-commercial",
+        "name": "Food Product Commercial",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Food Product Commercial"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/signature-dish-spotlight--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/signature-dish-spotlight--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "menu-board",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/signature-dish-spotlight--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "dish",
+          "kind": "image",
+          "label": "Dish photo (from above works best)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Restaurant or brand",
+          "type": "text",
+          "default": "Bukka Republic",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "Our signature",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Dish name",
+          "type": "text",
+          "default": "Ofada Rice & Ayamase",
+          "maxLength": 40
+        },
+        {
+          "key": "notes",
+          "label": "What’s in it (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Local ofada rice\nGreen pepper sauce\nAssorted meat\nFried plantain",
+          "maxLength": 200
+        },
+        {
+          "key": "price",
+          "label": "Price (optional)",
+          "type": "text",
+          "default": "₦6,500",
+          "maxLength": 16
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order for delivery",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E9A23B"
+        },
+        {
+          "key": "background",
+          "label": "Table colour",
+          "type": "color",
+          "default": "#1A1410"
+        }
+      ],
+      "source": "src/templates/signatureDish.ts"
+    },
+    {
+      "id": "private-dining-catering",
+      "name": "Private Dining & Catering",
+      "description": "Your venue footage with the headline, the kinds of events you host as chips, then up to three packages as cards with what is included and the starting price, ending on how to book. For restaurants, lounges, hotels and caterers. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Restaurants & food",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.hospitality-service-showcase",
+        "name": "Hospitality Service Showcase",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Hospitality Service Showcase"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.food-and-hospitality.hospitality-campaign",
+          "name": "Hospitality Campaign",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Food & Hospitality",
+            "Hospitality Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/private-dining-catering--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/private-dining-catering--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/private-dining-catering--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Venue or event footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "The Terrace Lounge",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Private dining & events",
+          "maxLength": 40
+        },
+        {
+          "key": "occasions",
+          "label": "Occasions (one per line, up to 5)",
+          "type": "longtext",
+          "default": "Birthdays\nBridal showers\nCorporate dinners\nAnniversaries\nProposals",
+          "maxLength": 160
+        },
+        {
+          "key": "packages",
+          "label": "Packages (one per line, \"name — what’s included — price\", up to 3)",
+          "type": "longtext",
+          "default": "Intimate — Up to 12 guests, 3-course menu — from ₦250,000\nCelebration — Up to 40 guests, buffet & mocktails — from ₦900,000\nFull venue — Up to 120 guests, DJ & decor — from ₦3,000,000",
+          "maxLength": 400,
+          "help": "Use the prices you actually charge."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your event",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "type": "text",
+          "default": "events@terracelounge.ng · 0812 000 0000",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C9A227"
+        },
+        {
+          "key": "background",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#16202A"
+        }
+      ],
+      "source": "src/templates/privateDining.ts"
     }
   ]
 }

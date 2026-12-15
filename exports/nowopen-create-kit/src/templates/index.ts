@@ -68,6 +68,18 @@ import { serviceCountdown } from './serviceCountdown.ts';
 import { agentIntro } from './agentIntro.ts';
 import { developmentProject } from './developmentProject.ts';
 import { locationMap } from './locationMap.ts';
+import { weddingOpener } from './weddingOpener.ts';
+import { weddingSlideshow } from './weddingSlideshow.ts';
+import { saveTheDate } from './saveTheDate.ts';
+import { anniversary } from './anniversary.ts';
+import { birthdayWishes } from './birthdayWishes.ts';
+import { birthdayYears } from './birthdayYears.ts';
+import { partyInvite } from './partyInvite.ts';
+import { grandOpening } from './grandOpening.ts';
+import { chefIntro } from './chefIntro.ts';
+import { recipeSteps } from './recipeSteps.ts';
+import { signatureDish } from './signatureDish.ts';
+import { privateDining } from './privateDining.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -146,6 +158,21 @@ export const TEMPLATES: MotionTemplate[] = [
   agentIntro,
   developmentProject,
   locationMap,
+  // Weddings.
+  weddingOpener,
+  weddingSlideshow,
+  saveTheDate,
+  anniversary,
+  // Birthdays.
+  birthdayWishes,
+  birthdayYears,
+  partyInvite,
+  // Restaurants.
+  grandOpening,
+  chefIntro,
+  recipeSteps,
+  signatureDish,
+  privateDining,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

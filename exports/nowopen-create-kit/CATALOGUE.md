@@ -1,6 +1,6 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not edit by hand.
+GENERATED from `manifest/templates.json` (78 templates, commit b9067ae). Do not edit by hand.
 
 ## Product showcase & e-commerce (5)
 
@@ -19,11 +19,36 @@ GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not 
 | **Polaroid Photo Collage** `polaroid-collage` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo1, photo2, photo3, photo4, photo5, photo6 | Polaroid Animation |
 | **Filmstrip Video Collage** `filmstrip-collage` | Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 / 20 s | 4 clips, logo | Filmstrip Animation |
 
-## Events & celebrations (8)
+## Weddings & birthdays (9)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
+| **Birthday Celebration** `birthday-celebration` | portrait (1080×1350) | 10 s | photo | Animated Birthday Flyer |
 | **Wedding Invitation** `wedding-invitation` | vertical (1080×1920) | 12 s | photo | Wedding Invitation Animation |
+| **Wedding Film Opener** `wedding-opening-sequence` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | 1 clip | Wedding Opening Sequence |
+| **Wedding Photo Slideshow** `wedding-photo-slideshow` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 20 / 30 / 60 s | photo1, photo2, photo3, photo4, photo5, photo6, photo7, photo8 | Wedding Photo Slideshow |
+| **Save the Date** `save-the-date` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 12 / 15 s | photo | Celebration Announcement |
+| **Anniversary Celebration** `anniversary-celebration` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photoThen, photoNow | Anniversary Animation |
+| **Birthday Wishes Wall** `birthday-wishes-wall` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo | Birthday Animation |
+| **Birthday Through the Years** `birthday-through-the-years` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo1, photo2, photo3, photo4, photo5, photo6 | Birthday Photo Slideshow |
+| **Birthday Party Invitation** `birthday-party-invite` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 12 / 15 s | none | Animated Birthday Flyer |
+
+## Restaurants & food (7)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Digital Menu Board** `digital-menu-board` | landscape (1920×1080) | 15 s | photo | Animated Food Menu |
+| **Restaurant & Food Delivery Ad** `restaurant-ad-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Restaurant Promotional Video |
+| **Restaurant Grand Opening** `restaurant-grand-opening` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | 1 clip, logo | Restaurant Opening Announcement |
+| **Chef Introduction** `chef-introduction` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Chef Introduction |
+| **Recipe Steps** `recipe-steps` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 20 / 30 / 45 s | 1 clip, logo | Recipe Animation |
+| **Signature Dish Spotlight** `signature-dish-spotlight` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | dish, logo | Food Product Commercial |
+| **Private Dining & Catering** `private-dining-catering` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Hospitality Service Showcase |
+
+## Events & celebrations (7)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
 | **Speaker Name Strap** `speaker-lower-third` | landscape (1920×1080) | 6 s | none | Speaker Lower Third |
 | **Event Highlights** `event-highlights-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip | Event Highlights |
 | **Speaker Lineup** `event-speaker-lineup` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | speaker1, speaker2, speaker3, speaker4, logo | Event Speaker Introduction |
@@ -52,7 +77,7 @@ GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not 
 | **Development Project** `development-project` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 1 clip, logo | Development Project Introduction |
 | **Property Location Map** `property-location-map` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Property Location Map |
 
-## Animated (no footage) (12)
+## Animated (no footage) (10)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -63,17 +88,14 @@ GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not 
 | **Follow Outro** `vertical-follow-outro` | vertical (1080×1920) | 6 s | avatar | TikTok Outro |
 | **Event Countdown Story** `event-countdown-story` | vertical (1080×1920) | 9 s | none | Countdown Story |
 | **Church Programme Flyer** `church-programme-flyer` | portrait (1080×1350) | 12 s | none | Animated Church Flyer |
-| **Birthday Celebration** `birthday-celebration` | portrait (1080×1350) | 10 s | photo | Animated Birthday Flyer |
 | **Kinetic Quote Post** `kinetic-quote-post` | square (1080×1080) | 8 s | none | Animated Quote Post |
 | **Digital Billboard Spot** `digital-billboard-spot` | landscape (1920×1080) | 8 s | photo | Urban Digital Billboard |
-| **Digital Menu Board** `digital-menu-board` | landscape (1920×1080) | 15 s | photo | Animated Food Menu |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 
-## Industry advertising (9)
+## Industry advertising (8)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
-| **Restaurant & Food Delivery Ad** `restaurant-ad-video` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Restaurant Promotional Video |
 | **Salon & Beauty Services Ad** `salon-beauty-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Salon Promotional Video |
 | **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
 | **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
@@ -383,3 +405,51 @@ GENERATED from `manifest/templates.json` (66 templates, commit 49744e6). Do not 
 **Property Location Map** `property-location-map` — An illustrative street map, labelled as not to scale, with the property’s pin dropping in, then numbered pins and route lines to nearby places, matched to a list with the travel times you type. For listings, estates and new developments. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.
 
 <img src="thumbs/property-location-map--vertical.jpg" alt="Property Location Map, vertical" height="120"> <img src="thumbs/property-location-map--portrait.jpg" alt="Property Location Map, portrait" height="120"> <img src="thumbs/property-location-map--landscape.jpg" alt="Property Location Map, landscape" height="120">
+
+**Wedding Film Opener** `wedding-opening-sequence` — The opening titles for a wedding film: cinema bars slide in over your footage, the couple’s names reveal from behind a thin gold line with an “&” between them, then the date and venue, closing on your own line as the bars meet. Landscape, vertical story and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/wedding-opening-sequence--landscape.jpg" alt="Wedding Film Opener, landscape" height="120"> <img src="thumbs/wedding-opening-sequence--vertical.jpg" alt="Wedding Film Opener, vertical" height="120"> <img src="thumbs/wedding-opening-sequence--portrait.jpg" alt="Wedding Film Opener, portrait" height="120">
+
+**Wedding Photo Slideshow** `wedding-photo-slideshow` — Up to eight of your wedding photos, each with a slow push or pan and a soft crossfade, a caption under each if you like, the couple’s names over the first photo and a thank-you card at the end. Only the photos you add are used. Landscape, vertical reel and square. Choose 20, 30 or 60 seconds.
+
+<img src="thumbs/wedding-photo-slideshow--landscape.jpg" alt="Wedding Photo Slideshow, landscape" height="120"> <img src="thumbs/wedding-photo-slideshow--vertical.jpg" alt="Wedding Photo Slideshow, vertical" height="120"> <img src="thumbs/wedding-photo-slideshow--square.jpg" alt="Wedding Photo Slideshow, square" height="120">
+
+**Save the Date** `save-the-date` — A calendar page for your month drops in and fills with days, a hand-drawn heart loops round the big day, then your photo rises in an arch with your names, the city and “invitation to follow”. For weddings, engagements and other celebrations. Vertical story, portrait and square. Choose 10, 12 or 15 seconds.
+
+<img src="thumbs/save-the-date--vertical.jpg" alt="Save the Date, vertical" height="120"> <img src="thumbs/save-the-date--portrait.jpg" alt="Save the Date, portrait" height="120"> <img src="thumbs/save-the-date--square.jpg" alt="Save the Date, square" height="120">
+
+**Anniversary Celebration** `anniversary-celebration` — The number of years counts up in gold inside a growing laurel ring, then “then” and “now” photos drop in side by side with their years, then your message and who it is from, with gold sparkles drifting. For wedding anniversaries, and church or business anniversaries too. Vertical story, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/anniversary-celebration--vertical.jpg" alt="Anniversary Celebration, vertical" height="120"> <img src="thumbs/anniversary-celebration--portrait.jpg" alt="Anniversary Celebration, portrait" height="120"> <img src="thumbs/anniversary-celebration--landscape.jpg" alt="Anniversary Celebration, landscape" height="120">
+
+**Birthday Wishes Wall** `birthday-wishes-wall` — The birthday person’s photo in a ring with balloons rising behind, their name and age, then wishes from friends and family arrive one at a time as tilted notes, ending on a big “Happy birthday” with confetti. For shout-outs from families, friends, churches and teams. Vertical story, portrait and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/birthday-wishes-wall--vertical.jpg" alt="Birthday Wishes Wall, vertical" height="120"> <img src="thumbs/birthday-wishes-wall--portrait.jpg" alt="Birthday Wishes Wall, portrait" height="120"> <img src="thumbs/birthday-wishes-wall--square.jpg" alt="Birthday Wishes Wall, square" height="120">
+
+**Birthday Through the Years** `birthday-through-the-years` — Up to six photos from over the years along a timeline: each one shows large as a print with its year and a caption, then drops onto its dot on the timeline as the next arrives; at the end they gather into a grid behind your birthday line. Only the photos you add are used. Landscape, vertical reel and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/birthday-through-the-years--landscape.jpg" alt="Birthday Through the Years, landscape" height="120"> <img src="thumbs/birthday-through-the-years--vertical.jpg" alt="Birthday Through the Years, vertical" height="120"> <img src="thumbs/birthday-through-the-years--square.jpg" alt="Birthday Through the Years, square" height="120">
+
+**Birthday Party Invitation** `birthday-party-invite` — “You’re invited” flickers on like a neon sign, the age inflates like a shiny foil balloon and bobs, sparkles twinkle, then a card lists when, where and the dress code with an RSVP button. For birthday parties and other celebrations. Vertical story, portrait and square. Choose 10 or 15 seconds.
+
+<img src="thumbs/birthday-party-invite--vertical.jpg" alt="Birthday Party Invitation, vertical" height="120"> <img src="thumbs/birthday-party-invite--portrait.jpg" alt="Birthday Party Invitation, portrait" height="120"> <img src="thumbs/birthday-party-invite--square.jpg" alt="Birthday Party Invitation, square" height="120">
+
+**Restaurant Grand Opening** `restaurant-grand-opening` — A red ribbon stretches across your footage and gets snipped, the ends fall away with confetti, and “Grand opening” stamps in with the date; then the address, opening hours and an opening-day offer badge, ending on your call to action. For restaurants, cafés, bakeries and bars. Vertical reel, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/restaurant-grand-opening--vertical.jpg" alt="Restaurant Grand Opening, vertical" height="120"> <img src="thumbs/restaurant-grand-opening--portrait.jpg" alt="Restaurant Grand Opening, portrait" height="120"> <img src="thumbs/restaurant-grand-opening--landscape.jpg" alt="Restaurant Grand Opening, landscape" height="120">
+
+**Chef Introduction** `chef-introduction` — Over the chef’s own footage, a kitchen order ticket prints out with their name, role and background, then their signature dishes are ticked off one by one; ends on your restaurant card. For head chefs, caterers and home cooks. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/chef-introduction--vertical.jpg" alt="Chef Introduction, vertical" height="120"> <img src="thumbs/chef-introduction--portrait.jpg" alt="Chef Introduction, portrait" height="120"> <img src="thumbs/chef-introduction--landscape.jpg" alt="Chef Introduction, landscape" height="120">
+
+**Recipe Steps** `recipe-steps` — The dish name and quick facts over your cooking footage, the ingredients ticking in, then each step in turn with a large step number and a progress bar, ending on “Enjoy!” and who made it. For restaurants, food brands and food creators. Vertical reel, portrait and landscape. Choose 20, 30 or 45 seconds.
+
+<img src="thumbs/recipe-steps--vertical.jpg" alt="Recipe Steps, vertical" height="120"> <img src="thumbs/recipe-steps--portrait.jpg" alt="Recipe Steps, portrait" height="120"> <img src="thumbs/recipe-steps--landscape.jpg" alt="Recipe Steps, landscape" height="120">
+
+**Signature Dish Spotlight** `signature-dish-spotlight` — Your dish photo on a plate turning slowly under a warm spotlight, steam curling up, then labels for what is in it arrive on leader lines, the dish name in a serif, the price on a tag and where to get it. For a restaurant’s signature dish, a new menu item or a packaged food product. Vertical reel, portrait and landscape screen. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/signature-dish-spotlight--vertical.jpg" alt="Signature Dish Spotlight, vertical" height="120"> <img src="thumbs/signature-dish-spotlight--portrait.jpg" alt="Signature Dish Spotlight, portrait" height="120"> <img src="thumbs/signature-dish-spotlight--landscape.jpg" alt="Signature Dish Spotlight, landscape" height="120">
+
+**Private Dining & Catering** `private-dining-catering` — Your venue footage with the headline, the kinds of events you host as chips, then up to three packages as cards with what is included and the starting price, ending on how to book. For restaurants, lounges, hotels and caterers. Vertical reel, portrait and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/private-dining-catering--vertical.jpg" alt="Private Dining & Catering, vertical" height="120"> <img src="thumbs/private-dining-catering--portrait.jpg" alt="Private Dining & Catering, portrait" height="120"> <img src="thumbs/private-dining-catering--landscape.jpg" alt="Private Dining & Catering, landscape" height="120">
