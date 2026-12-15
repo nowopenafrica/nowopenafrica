@@ -45,6 +45,10 @@ const GROUPS = [
   // for templates that need no customer media at all.
   ['Product showcase & e-commerce', (t) => /^product\.(e-commerce|retail-and-in-store-displays)|^product\.product-advertising\.(product-benefits-animation|product-comparison)/.test(t.deliverableId)],
   ['Photo & clip collages', (t) => /^photo\.frames-layouts-and-reveals\.(polaroid|filmstrip)/.test(t.deliverableId)],
+  // Sector groups: every template for these deliverables, footage or not.
+  ['Events & celebrations', (t) => /^events\./.test(t.deliverableId)],
+  ['Church & faith', (t) => /^faith\./.test(t.deliverableId)],
+  ['Real estate', (t) => /^property\./.test(t.deliverableId)],
   ['Animated (no footage)', (t) => !t.fields.some((f) => f.type === 'video')],
   ['Industry advertising', (t) => /^(lifestyle|property|education\.education|faith\.other-religious-and-community-institutions\.fundraising|product\.industry-specific|tech\.app-and-software-motion\.digital-platform|public\.public-information)/.test(t.deliverableId)],
   ['Business & brand', (t) => /^(corporate|product\.product-advertising|social\.youtube\.animated-end-screen|social\.linkedin\.animated-professional)/.test(t.deliverableId)],

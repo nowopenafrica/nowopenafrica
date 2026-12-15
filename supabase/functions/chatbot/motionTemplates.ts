@@ -1156,5 +1156,258 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "public.public-information-and-campaigns.ngo-awareness-video",
       "public.public-information-and-campaigns.community-campaign"
     ]
+  },
+  {
+    "id": "event-speaker-lineup",
+    "name": "Speaker Lineup",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.event-promotion.event-speaker-introduction",
+      "events.conference-and-exhibition.speaker-introduction",
+      "faith.worship-and-live-presentation.worship-speaker-introduction",
+      "faith.worship-and-live-presentation.conference-speaker-graphics"
+    ]
+  },
+  {
+    "id": "event-programme",
+    "name": "Event Programme",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.event-promotion.event-schedule-animation",
+      "faith.worship-and-live-presentation.service-schedule-animation",
+      "events.conference-and-exhibition.session-introduction"
+    ]
+  },
+  {
+    "id": "concert-promo",
+    "name": "Concert & Music Event Promo",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "events.entertainment-and-celebrations.concert-promotion",
+      "events.entertainment-and-celebrations.music-event-promotion",
+      "events.entertainment-and-celebrations.festival-announcement",
+      "faith.worship-and-live-presentation.worship-night-opener"
+    ]
+  },
+  {
+    "id": "award-winner",
+    "name": "Award Winner Reveal",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.stage-and-led-screen-content.award-winner-announcement",
+      "events.entertainment-and-celebrations.award-announcement",
+      "events.stage-and-led-screen-content.award-ceremony-opener"
+    ]
+  },
+  {
+    "id": "memorial-tribute",
+    "name": "Memorial Tribute",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.entertainment-and-celebrations.memorial-and-funeral-announcement-animation",
+      "photo.slideshows-and-montages.funeral-and-memorial-tribute-slideshow"
+    ]
+  },
+  {
+    "id": "sermon-series-opener",
+    "name": "Sermon Series Opener",
+    "duration": 10,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "faith.church-and-ministry.sermon-series-opener",
+      "faith.church-and-ministry.church-conference-opener",
+      "faith.worship-and-live-presentation.worship-night-opener"
+    ]
+  },
+  {
+    "id": "worship-lyrics",
+    "name": "Worship Lyrics",
+    "duration": 30,
+    "durations": [
+      30,
+      60,
+      90
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "faith.worship-and-live-presentation.worship-lyrics-animation",
+      "faith.worship-and-live-presentation.stage-led-background"
+    ]
+  },
+  {
+    "id": "bible-verse",
+    "name": "Bible Verse",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "faith.church-and-ministry.bible-verse-animation",
+      "faith.church-and-ministry.scripture-animation"
+    ]
+  },
+  {
+    "id": "service-countdown",
+    "name": "Service Countdown",
+    "duration": 300,
+    "durations": [
+      60,
+      300,
+      600
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "faith.church-and-ministry.sunday-service-countdown",
+      "events.stage-and-led-screen-content.stage-countdown",
+      "events.conference-and-exhibition.conference-countdown",
+      "faith.worship-and-live-presentation.prayer-countdown"
+    ]
+  },
+  {
+    "id": "real-estate-agent-intro",
+    "name": "Real Estate Agent Introduction",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "property.property-marketing.real-estate-agent-introduction"
+    ]
+  },
+  {
+    "id": "development-project",
+    "name": "Development Project",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "property.property-marketing.development-project-introduction",
+      "property.architecture-and-construction.exterior-building-showcase"
+    ]
+  },
+  {
+    "id": "property-location-map",
+    "name": "Property Location Map",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "property.property-marketing.property-location-map"
+    ]
   }
 ];

@@ -120,6 +120,35 @@ Ten more templates, each for a catalogue deliverable that had no template before
 - **No invented categories.** There is no fitness or gym deliverable in the catalogue, so none was added.
 - In the NowOpen Create kit these appear under the new groups **Product showcase & e-commerce** and **Photo & clip collages**, and under **Industry advertising**.
 
+### Events, church and real estate
+
+Twelve more templates, each for a catalogue deliverable that had no template before. New shared pieces in `adKit.ts`: `personCircle()` (a photo in a ringed circle, with a stand-in when there is none) and `clock()` (m:ss).
+
+| Template | Deliverable | Media | Sizes | Lengths | Signature |
+|---|---|---|---|---|---|
+| Speaker Lineup (`event-speaker-lineup`) | Event speaker introduction | up to 4 photos | 9:16 story, 4:5, 16:9 stage | 15, 20, 30 s | Each speaker gets a moment (photo, ring drawing round it, name and role), then all of them in a grid, then the event end card. |
+| Event Programme (`event-programme`) | Event schedule animation | none | 9:16 story, 4:5, 16:9 stage | 10, 15, 20 s | Timeline line draws down, time pills and sessions arrive, a highlight tours the programme. |
+| Concert & Music Event Promo (`concert-promo`) | Concert promotion | 1 clip | 9:16 story, 4:5 | 10, 15, 20 s | Footage punches in on the beat (choose the bpm), headliner with a colour split, acts stacked, date strip, ticket stub with price and button. |
+| Award Winner Reveal (`award-winner`) | Award winner announcement | 1 photo | 16:9 stage, 4:5, 9:16 story | 10, 15 s | Spotlight sweep, "And the winner is…" typed, then rays, flash, the winner's photo and confetti. |
+| Memorial Tribute (`memorial-tribute`) | Memorial and funeral announcement | 1 photo | 4:5, 9:16 story, 16:9 | 15, 20, 30 s | Quiet and slow: photo in an oval with a gold line drawing round it, name, years, a line of tribute, the arrangements, the family's sign-off. |
+| Sermon Series Opener (`sermon-series-opener`) | Sermon series opener | optional clip | 16:9 stage, 9:16 story, 4:5 | 10, 15, 20 s | Series title letter by letter in a serif with a light sweep; part number, message title, speaker, scripture. |
+| Worship Lyrics (`worship-lyrics`) | Worship lyrics animation | optional clip | 16:9 stage | 30, 60, 90 s | Lyrics split into slides at blank lines, crossfading; song credit and licence number at the foot. |
+| Bible Verse (`bible-verse`) | Bible verse animation | optional photo | 4:5, 9:16 story, 16:9 stage | 10, 15, 20 s | Light rays; the verse sized to fit and revealed word by word; reference and translation; church name. |
+| Service Countdown (`service-countdown`) | Sunday service countdown | optional clip | 16:9 stage | 1, 5, 10 min | Big clock counting down the video's own length, a ring emptying with it, welcome line, announcements rotating every 8 s. |
+| Real Estate Agent Introduction (`real-estate-agent-intro`) | Real estate agent introduction | 1 clip | 9:16 reel, 4:5, 16:9 | 15, 20, 30 s | Nameplate over the agent's own footage, track record numbers counting up, area chips, end card. |
+| Development Project (`development-project`) | Development project introduction | 1 clip (render or site) | 16:9, 9:16 reel, 4:5 | 15, 20, 30 s | Blueprint grid draws in, completion badge, unit types with prices, then the payment plan as numbered steps, end card. |
+| Property Location Map (`property-location-map`) | Property location map | optional photo | 9:16 reel, 4:5, 16:9 | 10, 15, 20 s | An illustrative street map; the property pin drops, numbered places appear with dashed routes and travel times in a list. |
+
+![Events, church and real estate templates](events-church-property-sheet.jpg)
+
+- **No made-up facts.** Speaker roles, prices, payment plans, sales figures, ratings and travel times are shown exactly as typed. Field help asks agents and developers to use their own verifiable figures.
+- **The map is illustrative.** It is drawn, not real map data, and always says "Illustrative map, not to scale". Travel times are the seller's own.
+- **Lyrics need a licence.** The default lyrics are placeholders; field help says to use songs the church is licensed to project (for example under a CCLI licence) and to show the licence number.
+- **Verses are copied, not generated.** Field help asks for the verse to be copied exactly from the translation named beside it.
+- **The countdown counts the video's length.** Start it so it ends when the service begins. A 10-minute export takes real time to render.
+- **No invented categories.** Every template maps to an existing deliverable in the catalogue.
+- In the NowOpen Create kit these appear under the new groups **Events & celebrations**, **Church & faith** and **Real estate**. Earlier templates for those deliverables (event highlights, wedding invitation, speaker lower third, church fundraising, property listing and feature showcase) moved into these groups too.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.

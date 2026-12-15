@@ -55,7 +55,7 @@ Add a timeline item, for example:
 - For each card show:
   - the thumbnail for the current project size (`thumbs/<id>--<size>.jpg`)
   - name, lengths and the clip count
-  - the group: Product showcase & e-commerce, Photo & clip collages, Animated, Industry advertising, Business & brand, Multi-clip, Social video
+  - the group: Product showcase & e-commerce, Photo & clip collages, Events & celebrations, Church & faith, Real estate, Animated, Industry advertising, Business & brand, Multi-clip, Social video
 - **Filters:** size or aspect, and "uses your video" or "animated only". The demo page shows these working.
 - **Visibility:**
   - Customers see only templates whose `motion_templates.status = 'published'`. Read it with the user's session; the public RLS policy already returns only published rows.
