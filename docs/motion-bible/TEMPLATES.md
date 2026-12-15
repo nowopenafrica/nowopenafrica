@@ -149,6 +149,34 @@ Twelve more templates, each for a catalogue deliverable that had no template bef
 - **No invented categories.** Every template maps to an existing deliverable in the catalogue.
 - In the NowOpen Create kit these appear under the new groups **Events & celebrations**, **Church & faith** and **Real estate**. Earlier templates for those deliverables (event highlights, wedding invitation, speaker lower third, church fundraising, property listing and feature showcase) moved into these groups too.
 
+### Weddings, birthdays and restaurants
+
+Twelve more templates. Each maps to an existing catalogue deliverable; no new category was added.
+
+| Template | Deliverable | Media | Sizes | Lengths | Signature |
+|---|---|---|---|---|---|
+| Wedding Opening Sequence (`wedding-opening-sequence`) | Wedding opening sequence | 1 clip | 16:9, 9:16 story, 4:5 | 10, 15, 20 s | Cinema bars slide in, the couple's names rise from behind a gold line with an "&", then date and venue; bars close on a final line. |
+| Wedding Photo Slideshow (`wedding-photo-slideshow`) | Wedding photo slideshow | up to 8 photos | 16:9, 9:16 reel, 1:1 | 20, 30, 60 s | Slow Ken Burns crossfades with captions, names over the first photo, a framed thank-you card to close. |
+| Save the Date (`save-the-date`) | Celebration announcement | 1 photo | 9:16 story, 4:5, 1:1 | 10, 12, 15 s | A calendar for the chosen month fills with days, a hand-drawn heart loops the day, then the photo rises in an arch with names, city and "invitation to follow". |
+| Anniversary Celebration (`anniversary-celebration`) | Anniversary animation (also church anniversary) | 2 photos (then and now) | 9:16 story, 4:5, 16:9 | 10, 15, 20 s | A laurel and a number counting up to the years, then-and-now prints, a message and who it is from. |
+| Birthday Wishes Wall (`birthday-wishes-wall`) | Birthday animation | 1 photo | 9:16 story, 4:5, 1:1 | 15, 20, 30 s | Balloons drift, the photo with an age badge, wish notes from friends stack one by one, then confetti and "Happy birthday!". |
+| Birthday Through the Years (`birthday-through-the-years`) | Birthday photo slideshow | up to 6 photos | 16:9, 9:16 reel, 1:1 | 15, 20, 30 s | A timeline of years; each print lands big, then shrinks onto its dot; all of them gather into a grid for the closing line. |
+| Birthday Party Invite (`birthday-party-invite`) | Animated birthday flyer | none | 9:16 story, 4:5, 1:1 | 10, 12, 15 s | Neon "You're invited", a shiny foil-balloon age, then a card with date, place, dress code and RSVP. |
+| Restaurant Grand Opening (`restaurant-grand-opening`) | Restaurant opening announcement | 1 clip | 9:16 reel, 4:5, 16:9 | 10, 15, 20 s | A ribbon is cut by scissors, confetti, "GRAND OPENING" stamps in, address and hours, an opening-day offer badge, button. |
+| Chef Introduction (`chef-introduction`) | Chef introduction | 1 clip | 9:16 reel, 4:5, 16:9 | 15, 20, 30 s | A kitchen ticket with a torn edge carries the chef's name, role, story and signature dishes ticked off; end card. |
+| Recipe Steps (`recipe-steps`) | Recipe animation | 1 clip | 9:16 reel, 4:5, 16:9 | 20, 30, 45 s | Recipe card with time and serves chips, ingredients ticking in, numbered steps with a progress bar, "Enjoy!" and the credit. |
+| Signature Dish Spotlight (`signature-dish-spotlight`) | Food product commercial | 1 photo | 9:16 reel, 4:5, 16:9 menu board | 10, 15, 20 s (loops) | The dish on a plate under a spotlight with steam, labelled components, a price tag and button. Loops, so it can run on a menu board. |
+| Private Dining & Catering (`private-dining-catering`) | Hospitality service showcase | 1 clip | 9:16 reel, 4:5, 16:9 | 15, 20, 30 s | Headline, occasion chips, then package cards (name, what is included, price), end card. |
+
+![Weddings, birthdays and restaurants templates](weddings-birthdays-restaurants-sheet.jpg)
+
+- **No made-up facts or prices.** Dates, venues, menu items, prices, packages and hours are shown exactly as typed. Field help asks for real details and current prices.
+- **Offers must be real.** The grand-opening badge and similar fields are for offers the business will honour.
+- **The calendar is computed.** Save the Date draws the real calendar for the month and year entered and circles the day given.
+- **Slideshows use only the photos added.** Empty photo slots are skipped; stand-ins show only when there are no photos at all.
+- **No invented categories.** Every template maps to an existing deliverable in the catalogue.
+- In the NowOpen Create kit these appear under the new groups **Weddings & birthdays** and **Restaurants & food**. The earlier wedding invitation, birthday flyer, menu board and restaurant promo templates moved into these groups too.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.

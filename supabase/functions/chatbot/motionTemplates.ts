@@ -1409,5 +1409,248 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "property.property-marketing.property-location-map"
     ]
+  },
+  {
+    "id": "wedding-opening-sequence",
+    "name": "Wedding Film Opener",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "events.entertainment-and-celebrations.wedding-opening-sequence"
+    ]
+  },
+  {
+    "id": "wedding-photo-slideshow",
+    "name": "Wedding Photo Slideshow",
+    "duration": 30,
+    "durations": [
+      20,
+      30,
+      60
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "photo.slideshows-and-montages.wedding-photo-slideshow"
+    ]
+  },
+  {
+    "id": "save-the-date",
+    "name": "Save the Date",
+    "duration": 12,
+    "durations": [
+      10,
+      12,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.entertainment-and-celebrations.celebration-announcement"
+    ]
+  },
+  {
+    "id": "anniversary-celebration",
+    "name": "Anniversary Celebration",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.entertainment-and-celebrations.anniversary-animation",
+      "faith.church-and-ministry.church-anniversary-animation"
+    ]
+  },
+  {
+    "id": "birthday-wishes-wall",
+    "name": "Birthday Wishes Wall",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.entertainment-and-celebrations.birthday-animation"
+    ]
+  },
+  {
+    "id": "birthday-through-the-years",
+    "name": "Birthday Through the Years",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "photo.slideshows-and-montages.birthday-photo-slideshow"
+    ]
+  },
+  {
+    "id": "birthday-party-invite",
+    "name": "Birthday Party Invitation",
+    "duration": 12,
+    "durations": [
+      10,
+      12,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-birthday-flyer",
+      "events.entertainment-and-celebrations.birthday-animation"
+    ]
+  },
+  {
+    "id": "restaurant-grand-opening",
+    "name": "Restaurant Grand Opening",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.restaurant-opening-announcement"
+    ]
+  },
+  {
+    "id": "chef-introduction",
+    "name": "Chef Introduction",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.chef-introduction"
+    ]
+  },
+  {
+    "id": "recipe-steps",
+    "name": "Recipe Steps",
+    "duration": 30,
+    "durations": [
+      20,
+      30,
+      45
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.recipe-animation"
+    ]
+  },
+  {
+    "id": "signature-dish-spotlight",
+    "name": "Signature Dish Spotlight",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "private-dining-catering",
+    "name": "Private Dining & Catering",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.hospitality-service-showcase",
+      "lifestyle.food-and-hospitality.hospitality-campaign"
+    ]
   }
 ];

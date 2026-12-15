@@ -46,6 +46,8 @@ const GROUPS = [
   ['Product showcase & e-commerce', (t) => /^product\.(e-commerce|retail-and-in-store-displays)|^product\.product-advertising\.(product-benefits-animation|product-comparison)/.test(t.deliverableId)],
   ['Photo & clip collages', (t) => /^photo\.frames-layouts-and-reveals\.(polaroid|filmstrip)/.test(t.deliverableId)],
   // Sector groups: every template for these deliverables, footage or not.
+  ['Weddings & birthdays', (t) => /wedding|birthday|anniversary|celebration-announcement/.test(t.deliverableId)],
+  ['Restaurants & food', (t) => /^lifestyle\.food-and-hospitality/.test(t.deliverableId)],
   ['Events & celebrations', (t) => /^events\./.test(t.deliverableId)],
   ['Church & faith', (t) => /^faith\./.test(t.deliverableId)],
   ['Real estate', (t) => /^property\./.test(t.deliverableId)],
