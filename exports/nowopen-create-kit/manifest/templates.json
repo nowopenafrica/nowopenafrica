@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "a544c05"
+    "commit": "38dd67e"
   },
-  "generatedAt": "2026-12-12T05:53:51.284Z",
-  "count": 44,
+  "generatedAt": "2026-12-15T00:42:35.385Z",
+  "count": 54,
   "templates": [
     {
       "id": "opening-day-story",
@@ -6593,6 +6593,1661 @@
         }
       ],
       "source": "src/templates/fashionDrop.ts"
+    },
+    {
+      "id": "product-feature-callouts",
+      "name": "Product Feature Callouts",
+      "description": "Your product photo in a lit studio with numbered hotspots that pulse on one by one, each feature labelled, then the price and how to buy. For electronics, appliances, cosmetics, drinks and any product with a few selling points. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.product-advertising.product-benefits-animation",
+        "name": "Product Benefits Animation",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Product Advertising",
+          "Product Benefits Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-explainer",
+          "name": "Product Explainer",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Explainer"
+          ]
+        },
+        {
+          "id": "product.e-commerce.product-detail-showcase",
+          "name": "Product Detail Showcase",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "Product Detail Showcase"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.furniture-product-showcase",
+          "name": "Furniture Product Showcase",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Furniture Product Showcase"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/product-feature-callouts--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/product-feature-callouts--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/product-feature-callouts--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product",
+          "kind": "image",
+          "label": "Product photo",
+          "help": "A photo on a plain or transparent background works best."
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Kola Home",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "Kola Blend 2 Pro",
+          "maxLength": 40
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Smoothies, pepper and beans in one jug",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line, up to 4)",
+          "type": "longtext",
+          "default": "1.5 litre glass jug\n6 speeds and a pulse button\nGrinds dry pepper and crayfish\n2-year warranty",
+          "maxLength": 200
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦89,000",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order now",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Where to buy",
+          "type": "text",
+          "default": "kolahome.ng · pay on delivery",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF6B35"
+        },
+        {
+          "key": "background",
+          "label": "Studio colour",
+          "type": "color",
+          "default": "#14213D"
+        }
+      ],
+      "source": "src/templates/productCallouts.ts"
+    },
+    {
+      "id": "product-compare-ad",
+      "name": "Product Comparison",
+      "description": "Two of your own products side by side with a VS badge, then a comparison table that fills in row by row (\"yes\" and \"no\" become ticks and dashes), each price on a tag, and how to buy. For model ranges, bundles and plans. Portrait, vertical and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.product-advertising.product-comparison",
+        "name": "Product Comparison",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Product Advertising",
+          "Product Comparison"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.product-advertising.product-explainer",
+          "name": "Product Explainer",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Product Advertising",
+            "Product Explainer"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/product-compare-ad--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/product-compare-ad--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/product-compare-ad--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "productA",
+          "kind": "image",
+          "label": "Product A photo"
+        },
+        {
+          "key": "productB",
+          "kind": "image",
+          "label": "Product B photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Solar Naija",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Which kit is right for your home?",
+          "maxLength": 50
+        },
+        {
+          "key": "nameA",
+          "label": "Product A name",
+          "type": "text",
+          "default": "Home 1 kW",
+          "maxLength": 24
+        },
+        {
+          "key": "nameB",
+          "label": "Product B name",
+          "type": "text",
+          "default": "Home 3 kW",
+          "maxLength": 24
+        },
+        {
+          "key": "priceA",
+          "label": "Product A price",
+          "type": "text",
+          "default": "₦650,000",
+          "maxLength": 20
+        },
+        {
+          "key": "priceB",
+          "label": "Product B price",
+          "type": "text",
+          "default": "₦1.4m",
+          "maxLength": 20
+        },
+        {
+          "key": "rows",
+          "label": "Comparison rows (one per line, \"Feature — A — B\", up to 5)",
+          "type": "longtext",
+          "default": "Runs lights & fans — yes — yes\nRuns a fridge — no — yes\nBackup hours — 6 h — 12 h\nPanels — 2 — 6\nWarranty — 2 years — 5 years",
+          "maxLength": 300,
+          "help": "Write \"yes\" or \"no\" for a tick or a dash. Use your own product facts."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a free site visit",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or link",
+          "type": "text",
+          "default": "0809 000 0000 · solarnaija.ng",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB300"
+        },
+        {
+          "key": "second",
+          "label": "Second colour",
+          "type": "color",
+          "default": "#00B894"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1B2D"
+        }
+      ],
+      "source": "src/templates/productCompare.ts"
+    },
+    {
+      "id": "shop-catalogue-ad",
+      "name": "Shop Catalogue",
+      "description": "Four product cards pop into a grid, then each lifts out in turn to fill the frame with its name and price, and the video ends on where to shop. For online stores, boutiques, gadget shops and new arrivals. Square, portrait and vertical story. Choose 15, 20 or 30 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.e-commerce.product-listing-animation",
+        "name": "Product Listing Animation",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "E-Commerce",
+          "Product Listing Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.e-commerce.new-arrival-announcement",
+          "name": "New Arrival Announcement",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "New Arrival Announcement"
+          ]
+        },
+        {
+          "id": "product.e-commerce.online-store-promotion",
+          "name": "Online Store Promotion",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "Online Store Promotion"
+          ]
+        },
+        {
+          "id": "product.e-commerce.e-commerce-product-video",
+          "name": "E-Commerce Product Video",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "E-Commerce Product Video"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.new-product-story",
+          "name": "New Product Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "New Product Story"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/shop-catalogue-ad--square.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/shop-catalogue-ad--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/shop-catalogue-ad--vertical.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "product1",
+          "kind": "image",
+          "label": "Product 1 photo"
+        },
+        {
+          "key": "product2",
+          "kind": "image",
+          "label": "Product 2 photo"
+        },
+        {
+          "key": "product3",
+          "kind": "image",
+          "label": "Product 3 photo"
+        },
+        {
+          "key": "product4",
+          "kind": "image",
+          "label": "Product 4 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "items",
+          "label": "Products (one per line, \"Name — price\", in photo order)",
+          "type": "longtext",
+          "default": "Leather slides — ₦15,000\nWoven tote — ₦22,500\nAnkara bucket hat — ₦8,000\nBeaded bracelet — ₦4,500",
+          "maxLength": 240
+        },
+        {
+          "key": "brand",
+          "label": "Shop name",
+          "type": "text",
+          "default": "Ìmọ́lẹ̀ Store",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "New this week",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop now",
+          "maxLength": 24
+        },
+        {
+          "key": "contact",
+          "label": "Link or handle",
+          "type": "text",
+          "default": "imolestore.ng · delivery nationwide",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E85D75"
+        },
+        {
+          "key": "card",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#FFFFFF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F3E9DC"
+        }
+      ],
+      "source": "src/templates/shopCatalogue.ts"
+    },
+    {
+      "id": "limited-offer-ad",
+      "name": "Limited Offer",
+      "description": "Your product clip in a framed window, the old price struck through and the new price slamming in with the saving on a burst, the closing date you type, then how to buy. Vertical story, square and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "product.e-commerce.limited-offer-animation",
+        "name": "Limited Offer Animation",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "E-Commerce",
+          "Limited Offer Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.e-commerce.product-discount-animation",
+          "name": "Product Discount Animation",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "Product Discount Animation"
+          ]
+        },
+        {
+          "id": "social.instagram.stories.product-promotion-story",
+          "name": "Product Promotion Story",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Stories",
+            "Product Promotion Story"
+          ]
+        },
+        {
+          "id": "product.e-commerce.shopping-campaign-animation",
+          "name": "Shopping Campaign Animation",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "E-Commerce",
+            "Shopping Campaign Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/limited-offer-ad--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/limited-offer-ad--square.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/limited-offer-ad--portrait.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Product clip",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Kente Kitchenware",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "LIMITED OFFER",
+          "maxLength": 20
+        },
+        {
+          "key": "product",
+          "label": "Product",
+          "type": "text",
+          "default": "5-piece non-stick pot set",
+          "maxLength": 50
+        },
+        {
+          "key": "oldPrice",
+          "label": "Old price",
+          "type": "text",
+          "default": "GH₵ 1,200",
+          "maxLength": 20
+        },
+        {
+          "key": "newPrice",
+          "label": "Offer price",
+          "type": "text",
+          "default": "GH₵ 899",
+          "maxLength": 20
+        },
+        {
+          "key": "saving",
+          "label": "Saving",
+          "type": "text",
+          "default": "Save 25%",
+          "maxLength": 14,
+          "help": "Work it out from your own prices."
+        },
+        {
+          "key": "ends",
+          "label": "When the offer ends",
+          "type": "text",
+          "default": "Offer ends Sunday 21 December",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order before it ends",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or link",
+          "type": "text",
+          "default": "024 000 0000 · Osu, Accra",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFD60A"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#D62828"
+        }
+      ],
+      "source": "src/templates/limitedOffer.ts"
+    },
+    {
+      "id": "polaroid-collage",
+      "name": "Polaroid Photo Collage",
+      "description": "Up to six of your photos drop one by one onto a table as instant prints, each with tape and a handwritten caption, then the title is pinned on a card. For birthdays, trips, events, class reunions and shop moments. Portrait, vertical story and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Photo & clip collages",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "photo.frames-layouts-and-reveals.polaroid-animation",
+        "name": "Polaroid Animation",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Frames, Layouts & Reveals",
+          "Polaroid Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "photo.frames-layouts-and-reveals.photo-collage-animation",
+          "name": "Photo Collage Animation",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Frames, Layouts & Reveals",
+            "Photo Collage Animation"
+          ]
+        },
+        {
+          "id": "photo.slideshows-and-montages.event-photo-montage",
+          "name": "Event Photo Montage",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Slideshows & Montages",
+            "Event Photo Montage"
+          ]
+        },
+        {
+          "id": "photo.slideshows-and-montages.birthday-photo-slideshow",
+          "name": "Birthday Photo Slideshow",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Slideshows & Montages",
+            "Birthday Photo Slideshow"
+          ]
+        },
+        {
+          "id": "photo.slideshows-and-montages.travel-photo-montage",
+          "name": "Travel Photo Montage",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Slideshows & Montages",
+            "Travel Photo Montage"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/polaroid-collage--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/polaroid-collage--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/polaroid-collage--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Photo 1"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Photo 2"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Photo 3"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Photo 4"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Photo 5"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Photo 6"
+        }
+      ],
+      "fields": [
+        {
+          "key": "captions",
+          "label": "Captions (one per line, in photo order)",
+          "type": "longtext",
+          "default": "Arrival day\nThe beach!\nGrandma’s jollof\nSunset walk\nThe whole family\nSee you next year",
+          "maxLength": 240
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Christmas in Calabar",
+          "maxLength": 40
+        },
+        {
+          "key": "subtitle",
+          "label": "Line under the title",
+          "type": "text",
+          "default": "December 2026",
+          "maxLength": 40
+        },
+        {
+          "key": "table",
+          "label": "Table colour",
+          "type": "color",
+          "default": "#E9DCC9"
+        },
+        {
+          "key": "tape",
+          "label": "Tape colour",
+          "type": "color",
+          "default": "#F4D35E"
+        }
+      ],
+      "source": "src/templates/polaroidCollage.ts"
+    },
+    {
+      "id": "filmstrip-collage",
+      "name": "Filmstrip Video Collage",
+      "description": "Your four clips play inside the frames of tilted film strips that run across the screen in opposite directions, with your title on a band between them; at the end one clip grows to fill the screen under the closing line. For recaps, brand stories, trips and events. Landscape, portrait and vertical story. Choose 10, 15 or 20 seconds.",
+      "group": "Photo & clip collages",
+      "kind": "video",
+      "clipSlots": 4,
+      "deliverable": {
+        "id": "photo.frames-layouts-and-reveals.filmstrip-animation",
+        "name": "Filmstrip Animation",
+        "path": [
+          "Photo, Image & Slideshow Motion",
+          "Frames, Layouts & Reveals",
+          "Filmstrip Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "photo.multi-clip-video-layouts.video-collage",
+          "name": "Video Collage",
+          "path": [
+            "Photo, Image & Slideshow Motion",
+            "Multi-Clip Video Layouts",
+            "Video Collage"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/filmstrip-collage--landscape.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/filmstrip-collage--portrait.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/filmstrip-collage--vertical.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip1",
+          "kind": "video",
+          "label": "Clip 1",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clip1Start"
+        },
+        {
+          "key": "clip2",
+          "kind": "video",
+          "label": "Clip 2",
+          "startKey": "clip2Start"
+        },
+        {
+          "key": "clip3",
+          "kind": "video",
+          "label": "Clip 3",
+          "startKey": "clip3Start"
+        },
+        {
+          "key": "clip4",
+          "kind": "video",
+          "label": "Clip 4",
+          "startKey": "clip4Start"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Sound from clip 1",
+          "options": [
+            "Sound from clip 1",
+            "Sound from clip 2",
+            "Sound from clip 3",
+            "Sound from clip 4",
+            "Silent"
+          ],
+          "help": "One clip’s sound plays through the whole video."
+        },
+        {
+          "key": "brand",
+          "label": "Name",
+          "type": "text",
+          "default": "Lagos Design Week",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Five days of making",
+          "maxLength": 40
+        },
+        {
+          "key": "subtitle",
+          "label": "Line under the title",
+          "type": "text",
+          "default": "Highlights from 2026",
+          "maxLength": 50
+        },
+        {
+          "key": "closing",
+          "label": "Closing line",
+          "type": "text",
+          "default": "See you in 2027",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Button (optional)",
+          "type": "text",
+          "default": "Watch the full film",
+          "maxLength": 30
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF5A36"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#111111"
+        }
+      ],
+      "source": "src/templates/filmstripCollage.ts"
+    },
+    {
+      "id": "retail-deals-board",
+      "name": "Supermarket Weekly Deals",
+      "description": "A looping in-store screen: your store and the week’s dates, six deal cards with photo, name, price and old price, and a spotlight that moves from deal to deal. For supermarkets, pharmacies, phone shops and markets. Landscape menu board and portrait screen. Choose 12 or 15 seconds.",
+      "group": "Product showcase & e-commerce",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "product.retail-and-in-store-displays.retail-price-promotion",
+        "name": "Retail Price Promotion",
+        "path": [
+          "Product, Retail & E-Commerce Motion",
+          "Retail & In-Store Displays",
+          "Retail Price Promotion"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "product.retail-and-in-store-displays.digital-retail-screen-advertisement",
+          "name": "Digital Retail Screen Advertisement",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Retail & In-Store Displays",
+            "Digital Retail Screen Advertisement"
+          ]
+        },
+        {
+          "id": "product.retail-and-in-store-displays.digital-shelf-display",
+          "name": "Digital Shelf Display",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Retail & In-Store Displays",
+            "Digital Shelf Display"
+          ]
+        },
+        {
+          "id": "product.retail-and-in-store-displays.seasonal-retail-campaign",
+          "name": "Seasonal Retail Campaign",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Retail & In-Store Displays",
+            "Seasonal Retail Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "menu-board",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/retail-deals-board--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "dooh-portrait",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/retail-deals-board--vertical.jpg"
+        }
+      ],
+      "durations": [
+        12,
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 1.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Deal 1 photo"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Deal 2 photo"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Deal 3 photo"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Deal 4 photo"
+        },
+        {
+          "key": "photo5",
+          "kind": "image",
+          "label": "Deal 5 photo"
+        },
+        {
+          "key": "photo6",
+          "kind": "image",
+          "label": "Deal 6 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "deals",
+          "label": "Deals (one per line, \"Name — price — old price\", up to 6)",
+          "type": "longtext",
+          "default": "Golden Penny rice 5 kg — ₦9,800 — ₦11,500\nPeak milk 400 g — ₦3,200\nKings vegetable oil 3 L — ₦8,450 — ₦9,200\nIndomie carton — ₦11,900\nDangote sugar 1 kg — ₦1,650 — ₦1,900\nFresh tomatoes basket — ₦7,000",
+          "maxLength": 400,
+          "help": "Old price is optional. Use your own shelf prices."
+        },
+        {
+          "key": "brand",
+          "label": "Store name",
+          "type": "text",
+          "default": "Ọjà Fresh Mart",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "This week’s deals",
+          "maxLength": 30
+        },
+        {
+          "key": "valid",
+          "label": "Dates and terms",
+          "type": "text",
+          "default": "Valid 15 – 21 December · while stocks last",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Price colour",
+          "type": "color",
+          "default": "#E63946"
+        },
+        {
+          "key": "header",
+          "label": "Header colour",
+          "type": "color",
+          "default": "#1D7A46"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F1F5EF"
+        }
+      ],
+      "source": "src/templates/retailDeals.ts"
+    },
+    {
+      "id": "skincare-product-ad",
+      "name": "Skincare & Cosmetics",
+      "description": "Your product footage in a tall arch window on a soft colour, the product name in a serif, ingredient bubbles floating up beside it, the size and price, then where to buy. For skincare, haircare, perfume and makeup brands. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.beauty.skincare-product-animation",
+        "name": "Skincare Product Animation",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Beauty",
+          "Skincare Product Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.beauty.cosmetic-product-reveal",
+          "name": "Cosmetic Product Reveal",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Beauty",
+            "Cosmetic Product Reveal"
+          ]
+        },
+        {
+          "id": "product.industry-specific-product-motion.cosmetic-product-showcase",
+          "name": "Cosmetic Product Showcase",
+          "path": [
+            "Product, Retail & E-Commerce Motion",
+            "Industry-Specific Product Motion",
+            "Cosmetic Product Showcase"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/skincare-product-ad--vertical.jpg"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/skincare-product-ad--portrait.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/skincare-product-ad--landscape.jpg"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Product footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Brand",
+          "type": "text",
+          "default": "Shea & Co.",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Product name",
+          "type": "text",
+          "default": "Whipped Shea Body Butter",
+          "maxLength": 40
+        },
+        {
+          "key": "claim",
+          "label": "Who it is for",
+          "type": "text",
+          "default": "For dry skin, made in Tamale",
+          "maxLength": 50,
+          "help": "Describe your product in your own words. Avoid medical claims you cannot back up."
+        },
+        {
+          "key": "ingredients",
+          "label": "Ingredients or features (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Raw shea butter\nCoconut oil\nNo added fragrance\nVegan",
+          "maxLength": 160
+        },
+        {
+          "key": "size",
+          "label": "Size and price",
+          "type": "text",
+          "default": "250 ml · GH₵ 120",
+          "maxLength": 30
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the range",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Link or stockists",
+          "type": "text",
+          "default": "sheaandco.com · in Melcom stores",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5835A"
+        },
+        {
+          "key": "background",
+          "label": "Soft colour",
+          "type": "color",
+          "default": "#F3E6DA"
+        }
+      ],
+      "source": "src/templates/skincareAd.ts"
+    },
+    {
+      "id": "app-launch-ad",
+      "name": "App Launch",
+      "description": "Your screen recording plays inside a phone that swings in on a gradient, feature cards pop out beside it one by one, then the app icon, name and where to download it. For apps, fintech, delivery platforms and online services. Landscape, vertical and square. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "tech.app-and-software-motion.digital-platform-launch-video",
+        "name": "Digital Platform Launch Video",
+        "path": [
+          "Technology, Software & Digital Products",
+          "App & Software Motion",
+          "Digital Platform Launch Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "tech.app-and-software-motion.mobile-screen-mockup-animation",
+          "name": "Mobile Screen Mockup Animation",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "Mobile Screen Mockup Animation"
+          ]
+        },
+        {
+          "id": "tech.app-and-software-motion.software-promotional-video",
+          "name": "Software Promotional Video",
+          "path": [
+            "Technology, Software & Digital Products",
+            "App & Software Motion",
+            "Software Promotional Video"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/app-launch-ad--landscape.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/app-launch-ad--vertical.jpg"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/app-launch-ad--square.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Screen recording",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "App icon",
+          "help": "Square image. Leave empty to use the first letter of the name."
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "App name",
+          "type": "text",
+          "default": "Kudi Wallet",
+          "maxLength": 24
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Send money home in seconds",
+          "maxLength": 50
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Pay bills and buy airtime\nSplit costs with friends\nSee every naira you spend",
+          "maxLength": 150
+        },
+        {
+          "key": "available",
+          "label": "Where to get it",
+          "type": "text",
+          "default": "Available on Android and iPhone",
+          "maxLength": 50,
+          "help": "Only list the stores your app is really in."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Download free",
+          "maxLength": 24
+        },
+        {
+          "key": "contact",
+          "label": "Link",
+          "type": "text",
+          "default": "kudiwallet.app",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#22D3A6"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#3A1C71"
+        }
+      ],
+      "source": "src/templates/appLaunch.ts"
+    },
+    {
+      "id": "health-awareness-ad",
+      "name": "Health Awareness",
+      "description": "Your footage behind a topic badge and the key message, then up to three numbered steps that tick in on a card, the source of the advice, and a closing card with the helpline. For clinics, pharmacies, NGOs and health programmes. Square, vertical and landscape. Choose 15, 20 or 30 seconds.",
+      "group": "Industry advertising",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "public.public-information-and-campaigns.public-health-awareness-animation",
+        "name": "Public Health Awareness Animation",
+        "path": [
+          "Public Information, Government & Social Impact",
+          "Public Information & Campaigns",
+          "Public Health Awareness Animation"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "public.public-information-and-campaigns.public-service-announcement",
+          "name": "Public Service Announcement",
+          "path": [
+            "Public Information, Government & Social Impact",
+            "Public Information & Campaigns",
+            "Public Service Announcement"
+          ]
+        },
+        {
+          "id": "public.public-information-and-campaigns.ngo-awareness-video",
+          "name": "NGO Awareness Video",
+          "path": [
+            "Public Information, Government & Social Impact",
+            "Public Information & Campaigns",
+            "NGO Awareness Video"
+          ]
+        },
+        {
+          "id": "public.public-information-and-campaigns.community-campaign",
+          "name": "Community Campaign",
+          "path": [
+            "Public Information, Government & Social Impact",
+            "Public Information & Campaigns",
+            "Community Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/health-awareness-ad--square.jpg"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/health-awareness-ad--vertical.jpg"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/health-awareness-ad--landscape.jpg"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Your footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Organisation",
+          "type": "text",
+          "default": "Ikeja Community Clinic",
+          "maxLength": 40
+        },
+        {
+          "key": "topic",
+          "label": "Topic",
+          "type": "text",
+          "default": "MALARIA SEASON",
+          "maxLength": 24
+        },
+        {
+          "key": "headline",
+          "label": "Key message",
+          "type": "text",
+          "default": "Protect your family tonight",
+          "maxLength": 60
+        },
+        {
+          "key": "steps",
+          "label": "Steps (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Sleep under a treated mosquito net\nClear standing water around your home\nFever? Get tested within 24 hours",
+          "maxLength": 200,
+          "help": "Use advice from your health authority, in plain words."
+        },
+        {
+          "key": "source",
+          "label": "Source of the advice",
+          "type": "text",
+          "default": "Advice from the Lagos State Ministry of Health",
+          "maxLength": 60,
+          "help": "Name where your advice comes from. Leave empty to hide."
+        },
+        {
+          "key": "cta",
+          "label": "Closing message",
+          "type": "text",
+          "default": "Free testing at our clinic",
+          "maxLength": 30
+        },
+        {
+          "key": "helpline",
+          "label": "Helpline or address",
+          "type": "text",
+          "default": "Call 0800 000 0000 · Mon – Sat",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2EC4B6"
+        },
+        {
+          "key": "background",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#0B3C5D"
+        }
+      ],
+      "source": "src/templates/healthAwareness.ts"
     }
   ]
 }

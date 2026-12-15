@@ -1,6 +1,23 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (44 templates, commit a544c05). Do not edit by hand.
+GENERATED from `manifest/templates.json` (54 templates, commit 38dd67e). Do not edit by hand.
+
+## Product showcase & e-commerce (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Product Feature Callouts** `product-feature-callouts` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | product, logo | Product Benefits Animation |
+| **Product Comparison** `product-compare-ad` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | productA, productB, logo | Product Comparison |
+| **Shop Catalogue** `shop-catalogue-ad` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | product1, product2, product3, product4, logo | Product Listing Animation |
+| **Limited Offer** `limited-offer-ad` | Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | 1 clip, logo | Limited Offer Animation |
+| **Supermarket Weekly Deals** `retail-deals-board` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 12 / 15 s | photo1, photo2, photo3, photo4, photo5, photo6, logo | Retail Price Promotion |
+
+## Photo & clip collages (2)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Polaroid Photo Collage** `polaroid-collage` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo1, photo2, photo3, photo4, photo5, photo6 | Polaroid Animation |
+| **Filmstrip Video Collage** `filmstrip-collage` | Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 / 20 s | 4 clips, logo | Filmstrip Animation |
 
 ## Animated (no footage) (15)
 
@@ -22,7 +39,7 @@ GENERATED from `manifest/templates.json` (44 templates, commit a544c05). Do not 
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 | **Speaker Name Strap** `speaker-lower-third` | landscape (1920×1080) | 6 s | none | Speaker Lower Third |
 
-## Industry advertising (8)
+## Industry advertising (11)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -34,6 +51,9 @@ GENERATED from `manifest/templates.json` (44 templates, commit a544c05). Do not 
 | **School Admissions Ad** `school-admissions-ad` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | School Promotional Video |
 | **Fundraising Campaign** `fundraising-campaign-ad` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Fundraising Campaign |
 | **Fashion Drop** `fashion-drop-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 3 clips, logo | Clothing Launch Announcement |
+| **Skincare & Cosmetics** `skincare-product-ad` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | 1 clip, logo | Skincare Product Animation |
+| **App Launch** `app-launch-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Digital Platform Launch Video |
+| **Health Awareness** `health-awareness-ad` | Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Public Health Awareness Animation |
 
 ## Business & brand (11)
 
@@ -248,3 +268,43 @@ GENERATED from `manifest/templates.json` (44 templates, commit a544c05). Do not 
 **Fashion Drop** `fashion-drop-ad` — Three of your clips cut hard to the beat behind huge outlined type, the collection name, price and sizes on tags, then how to order. For clothing brands, boutiques and designers. Vertical and portrait. Choose 15, 20 or 30 seconds.
 
 <img src="thumbs/fashion-drop-ad--vertical.jpg" alt="Fashion Drop, vertical" height="120"> <img src="thumbs/fashion-drop-ad--portrait.jpg" alt="Fashion Drop, portrait" height="120">
+
+**Product Feature Callouts** `product-feature-callouts` — Your product photo in a lit studio with numbered hotspots that pulse on one by one, each feature labelled, then the price and how to buy. For electronics, appliances, cosmetics, drinks and any product with a few selling points. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/product-feature-callouts--vertical.jpg" alt="Product Feature Callouts, vertical" height="120"> <img src="thumbs/product-feature-callouts--portrait.jpg" alt="Product Feature Callouts, portrait" height="120"> <img src="thumbs/product-feature-callouts--landscape.jpg" alt="Product Feature Callouts, landscape" height="120">
+
+**Product Comparison** `product-compare-ad` — Two of your own products side by side with a VS badge, then a comparison table that fills in row by row ("yes" and "no" become ticks and dashes), each price on a tag, and how to buy. For model ranges, bundles and plans. Portrait, vertical and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/product-compare-ad--portrait.jpg" alt="Product Comparison, portrait" height="120"> <img src="thumbs/product-compare-ad--vertical.jpg" alt="Product Comparison, vertical" height="120"> <img src="thumbs/product-compare-ad--landscape.jpg" alt="Product Comparison, landscape" height="120">
+
+**Shop Catalogue** `shop-catalogue-ad` — Four product cards pop into a grid, then each lifts out in turn to fill the frame with its name and price, and the video ends on where to shop. For online stores, boutiques, gadget shops and new arrivals. Square, portrait and vertical story. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/shop-catalogue-ad--square.jpg" alt="Shop Catalogue, square" height="120"> <img src="thumbs/shop-catalogue-ad--portrait.jpg" alt="Shop Catalogue, portrait" height="120"> <img src="thumbs/shop-catalogue-ad--vertical.jpg" alt="Shop Catalogue, vertical" height="120">
+
+**Limited Offer** `limited-offer-ad` — Your product clip in a framed window, the old price struck through and the new price slamming in with the saving on a burst, the closing date you type, then how to buy. Vertical story, square and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/limited-offer-ad--vertical.jpg" alt="Limited Offer, vertical" height="120"> <img src="thumbs/limited-offer-ad--square.jpg" alt="Limited Offer, square" height="120"> <img src="thumbs/limited-offer-ad--portrait.jpg" alt="Limited Offer, portrait" height="120">
+
+**Polaroid Photo Collage** `polaroid-collage` — Up to six of your photos drop one by one onto a table as instant prints, each with tape and a handwritten caption, then the title is pinned on a card. For birthdays, trips, events, class reunions and shop moments. Portrait, vertical story and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/polaroid-collage--portrait.jpg" alt="Polaroid Photo Collage, portrait" height="120"> <img src="thumbs/polaroid-collage--vertical.jpg" alt="Polaroid Photo Collage, vertical" height="120"> <img src="thumbs/polaroid-collage--landscape.jpg" alt="Polaroid Photo Collage, landscape" height="120">
+
+**Filmstrip Video Collage** `filmstrip-collage` — Your four clips play inside the frames of tilted film strips that run across the screen in opposite directions, with your title on a band between them; at the end one clip grows to fill the screen under the closing line. For recaps, brand stories, trips and events. Landscape, portrait and vertical story. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/filmstrip-collage--landscape.jpg" alt="Filmstrip Video Collage, landscape" height="120"> <img src="thumbs/filmstrip-collage--portrait.jpg" alt="Filmstrip Video Collage, portrait" height="120"> <img src="thumbs/filmstrip-collage--vertical.jpg" alt="Filmstrip Video Collage, vertical" height="120">
+
+**Supermarket Weekly Deals** `retail-deals-board` — A looping in-store screen: your store and the week’s dates, six deal cards with photo, name, price and old price, and a spotlight that moves from deal to deal. For supermarkets, pharmacies, phone shops and markets. Landscape menu board and portrait screen. Choose 12 or 15 seconds.
+
+<img src="thumbs/retail-deals-board--landscape.jpg" alt="Supermarket Weekly Deals, landscape" height="120"> <img src="thumbs/retail-deals-board--vertical.jpg" alt="Supermarket Weekly Deals, vertical" height="120">
+
+**Skincare & Cosmetics** `skincare-product-ad` — Your product footage in a tall arch window on a soft colour, the product name in a serif, ingredient bubbles floating up beside it, the size and price, then where to buy. For skincare, haircare, perfume and makeup brands. Vertical, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/skincare-product-ad--vertical.jpg" alt="Skincare & Cosmetics, vertical" height="120"> <img src="thumbs/skincare-product-ad--portrait.jpg" alt="Skincare & Cosmetics, portrait" height="120"> <img src="thumbs/skincare-product-ad--landscape.jpg" alt="Skincare & Cosmetics, landscape" height="120">
+
+**App Launch** `app-launch-ad` — Your screen recording plays inside a phone that swings in on a gradient, feature cards pop out beside it one by one, then the app icon, name and where to download it. For apps, fintech, delivery platforms and online services. Landscape, vertical and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/app-launch-ad--landscape.jpg" alt="App Launch, landscape" height="120"> <img src="thumbs/app-launch-ad--vertical.jpg" alt="App Launch, vertical" height="120"> <img src="thumbs/app-launch-ad--square.jpg" alt="App Launch, square" height="120">
+
+**Health Awareness** `health-awareness-ad` — Your footage behind a topic badge and the key message, then up to three numbered steps that tick in on a card, the source of the advice, and a closing card with the helpline. For clinics, pharmacies, NGOs and health programmes. Square, vertical and landscape. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/health-awareness-ad--square.jpg" alt="Health Awareness, square" height="120"> <img src="thumbs/health-awareness-ad--vertical.jpg" alt="Health Awareness, vertical" height="120"> <img src="thumbs/health-awareness-ad--landscape.jpg" alt="Health Awareness, landscape" height="120">

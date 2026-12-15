@@ -232,6 +232,31 @@
     "notes": "Starting point only. Resolution, slot length, loop rules and file limits come from the screen owner."
   },
   {
+    "id": "dooh-portrait",
+    "name": "Digital screen portrait",
+    "orientation": "portrait",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      6,
+      15
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Bus shelters, lamppost screens, mall totems. Confirm with the media owner."
+  },
+  {
     "id": "menu-board",
     "name": "Digital menu / retail screen",
     "orientation": "landscape",
