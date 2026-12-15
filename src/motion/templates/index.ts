@@ -80,6 +80,19 @@ import { chefIntro } from './chefIntro.ts';
 import { recipeSteps } from './recipeSteps.ts';
 import { signatureDish } from './signatureDish.ts';
 import { privateDining } from './privateDining.ts';
+import { graduation } from './graduation.ts';
+import { courseIntro } from './courseIntro.ts';
+import { lessonOpener } from './lessonOpener.ts';
+import { salonMenu } from './salonMenu.ts';
+import { makeupOpener } from './makeupOpener.ts';
+import { salonIdent } from './salonIdent.ts';
+import { fashionLookbook } from './fashionLookbook.ts';
+import { fashionSale } from './fashionSale.ts';
+import { fashionMontage } from './fashionMontage.ts';
+import { productReveal } from './productReveal.ts';
+import { productSlideshow } from './productSlideshow.ts';
+import { serviceExplainer } from './serviceExplainer.ts';
+import { chatPromo } from './chatPromo.ts';
 
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
@@ -173,6 +186,24 @@ export const TEMPLATES: MotionTemplate[] = [
   recipeSteps,
   signatureDish,
   privateDining,
+  // Schools.
+  graduation,
+  courseIntro,
+  lessonOpener,
+  // Salons and beauty.
+  salonMenu,
+  makeupOpener,
+  salonIdent,
+  // Fashion.
+  fashionLookbook,
+  fashionSale,
+  fashionMontage,
+  // Products.
+  productReveal,
+  productSlideshow,
+  // Services.
+  serviceExplainer,
+  chatPromo,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

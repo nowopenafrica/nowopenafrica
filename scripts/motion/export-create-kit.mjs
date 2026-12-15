@@ -43,14 +43,18 @@ const dl = (id) => { const d = deliverable.get(id); return { id, name: d?.name ?
 const GROUPS = [
   // Photo-driven templates go in their own groups before "Animated", which is
   // for templates that need no customer media at all.
-  ['Product showcase & e-commerce', (t) => /^product\.(e-commerce|retail-and-in-store-displays)|^product\.product-advertising\.(product-benefits-animation|product-comparison)/.test(t.deliverableId)],
+  ['Product showcase & e-commerce', (t) => /^product\.(e-commerce|retail-and-in-store-displays)|^product\.product-advertising\.(product-benefits-animation|product-comparison|product-reveal)/.test(t.deliverableId)],
   ['Photo & clip collages', (t) => /^photo\.frames-layouts-and-reveals\.(polaroid|filmstrip)/.test(t.deliverableId)],
   // Sector groups: every template for these deliverables, footage or not.
   ['Weddings & birthdays', (t) => /wedding|birthday|anniversary|celebration-announcement/.test(t.deliverableId)],
   ['Restaurants & food', (t) => /^lifestyle\.food-and-hospitality/.test(t.deliverableId)],
-  ['Events & celebrations', (t) => /^events\./.test(t.deliverableId)],
+  ['Events & celebrations', (t) => /^events\./.test(t.deliverableId) && !/graduation/.test(t.deliverableId)],
   ['Church & faith', (t) => /^faith\./.test(t.deliverableId)],
   ['Real estate', (t) => /^property\./.test(t.deliverableId)],
+  ['Schools & education', (t) => /^education\.education\.|graduation/.test(t.deliverableId)],
+  ['Salons & beauty', (t) => [t.deliverableId, ...t.alsoFits].some((id) => /^lifestyle\.beauty\./.test(id))],
+  ['Fashion', (t) => /^lifestyle\.fashion\.|fashion-photo-montage/.test(t.deliverableId)],
+  ['Services', (t) => /service-explainer|animated-service-promotion|service-promotion-story|service-introduction/.test(t.deliverableId)],
   ['Animated (no footage)', (t) => !t.fields.some((f) => f.type === 'video')],
   ['Industry advertising', (t) => /^(lifestyle|property|education\.education|faith\.other-religious-and-community-institutions\.fundraising|product\.industry-specific|tech\.app-and-software-motion\.digital-platform|public\.public-information)/.test(t.deliverableId)],
   ['Business & brand', (t) => /^(corporate|product\.product-advertising|social\.youtube\.animated-end-screen|social\.linkedin\.animated-professional)/.test(t.deliverableId)],

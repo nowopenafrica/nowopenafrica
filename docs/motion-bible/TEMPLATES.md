@@ -177,6 +177,35 @@ Twelve more templates. Each maps to an existing catalogue deliverable; no new ca
 - **No invented categories.** Every template maps to an existing deliverable in the catalogue.
 - In the NowOpen Create kit these appear under the new groups **Weddings & birthdays** and **Restaurants & food**. The earlier wedding invitation, birthday flyer, menu board and restaurant promo templates moved into these groups too.
 
+### Schools, salons, fashion, products and services
+
+Thirteen more templates. Each one maps to a catalogue deliverable that had no template before; no new category was added. Two sizes not used until now come straight from the catalogue's spec presets: **Presentation 16:9** (`presentation-16x9`) for the course and lesson openers, and **WhatsApp Status** (`whatsapp-status`) for the chat promo. Both export as MP4.
+
+| Template | Deliverable | Media | Sizes | Lengths | Signature |
+|---|---|---|---|---|---|
+| Graduation Celebration (`graduation-celebration`) | Graduation animation | 1 photo | 9:16 story, 4:5, 1:1 | 10, 15, 20 s | Mortarboards toss across the screen, "Class of" stamps in, the photo lands in a ring with a cap on it, name, degree and school, a message on a ribbon, caps fly again for "Congratulations!". |
+| Course Introduction (`course-introduction`) | Course introduction (also training video opener) | 1 clip, optional tutor photo | 16:9 presentation, 9:16 reel, 4:5 | 15, 20, 30 s | Footage panel with the course title and level; modules as stops on a learning path with a travelling marker; fact tiles (starts, format, fee) and the tutor; end card. |
+| Chalkboard Lesson Opener (`lesson-opener`) | Educational lesson opener (also lesson and tutorial openers) | none | 16:9 presentation, 9:16 reel, 1:1 | 5, 8, 10 s | A chalk stick writes the subject and topic on a framed chalkboard, underlines it, doodles round the edge and chalks in the lesson number and teacher. |
+| Salon Price List (`salon-price-list`) | Service promotion story (also salon promotional video) | 1 photo | 9:16 story, 4:5, 1:1 | 10, 15, 20 s | Photo in an arch, then category tabs (Hair, Nails, Lashes…) with a sliding underline while each tab's services and prices fill in with dotted leaders; booking button. |
+| Makeup Tutorial Opener (`makeup-tutorial-opener`) | Makeup tutorial opener | 1 clip | 9:16 reel, 4:5, 1:1 | 5, 8, 10 s | Four painted swatch strokes sweep over the footage uncovering the look's name; products used pop in beside round swatches; episode tag and handle. |
+| Salon & Beauty Ident (`beauty-brand-ident`) | Beauty brand ident | optional logo | 9:16 reel, 4:5, 1:1 | 5, 6, 8 s | Scissors (or a comb, or a sparkle) snip a gold line that opens like a window on the salon name; sparkles; services letter-spaced beneath. |
+| Fashion Collection Lookbook (`fashion-collection-reveal`) | Fashion collection reveal (also lookbook animation) | up to 6 photos | 9:16 reel, 4:5, 16:9 | 15, 20, 30 s | Collection title sets the page; each look opens through vertical blinds with a big look number and name; a rule counts the looks; contact-strip finale with the shop button. |
+| Fashion Sale Rail (`fashion-sale-rail`) | Fashion sale animation | up to 3 photos | 9:16 reel, 4:5, 1:1 | 10, 15, 20 s | Hangers slide onto a rail and swing; swing tags strike through the old price and show the sale price; a discount stamp thumps on; dates and where to shop. |
+| Fashion Magazine Montage (`fashion-magazine-montage`) | Fashion photo montage | up to 6 photos | 16:9, 9:16 reel, 1:1 | 15, 20, 30 s | Each photo becomes a magazine cover with masthead, issue line, cover line and barcode; covers slide over each other; landscape sets the cover line large beside it. |
+| Product Reveal (Box Opening) (`product-reveal`) | Product reveal (also product announcement) | 1 product photo | 4:5, 9:16 reel, 16:9 | 8, 10, 15 s | Teaser types on, a gift box rattles in a spotlight, the lid pops off with light beams, the product rises into a glow; name with a light sweep, price, availability, button. |
+| Product Photo Carousel (`product-image-slideshow`) | Product image slideshow | up to 5 photos | 1:1, 4:5, 9:16 story | 10, 15, 20 s | Shop-style carousel: cards swipe with the next one peeking in, page dots, a thumbnail strip with a gliding frame, a caption per photo, price tag and order button. |
+| Service Explainer (`service-explainer`) | Service explainer (also 30-second explainer) | none | 16:9, 1:1, 9:16 reel | 20, 30, 45 s | The problem in a red panel with a shaking icon, wiped green for the promise; how it works as numbered cards on a dashed path; what's included with ticks and the starting price; end card with areas covered. |
+| Chat-Style Service Promo (`chat-service-promo`) | Animated service promotion (WhatsApp & messaging) | optional logo | 9:16 status, 4:5, 1:1 | 10, 15, 20 s | A plain chat screen: the customer's question, typing dots, the business's replies one by one, then a card with the button and number. |
+
+![Schools, salons, fashion, products and services templates](schools-salons-fashion-products-services-sheet.jpg)
+
+- **No made-up facts or prices.** Fees, start dates, service prices, sale prices, discounts and call-out charges are shown exactly as typed; field help asks for current, real figures.
+- **Sale prices must be honest.** The sale rail's "was" price must be the price the item really sold for before the sale; field help says so.
+- **Promises must be keepable.** The service explainer's promise field asks for something the business can deliver every time.
+- **The chat promo is generic.** It is a plain chat layout in the business's own colour, with no messaging app's name, logo or colours, so it never passes for a real screenshot of another product.
+- **Slideshows use only the photos added.** Empty photo slots are skipped; stand-ins show only when no photos are added.
+- In the NowOpen Create kit these appear under the new groups **Schools & education**, **Salons & beauty**, **Fashion** and **Services**; the product reveal and carousel join **Product showcase & e-commerce**. Earlier templates for the same sectors (school admissions, salon ad, skincare ad, fashion drop, service showcase) moved into these groups too.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.

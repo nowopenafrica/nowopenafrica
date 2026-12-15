@@ -1652,5 +1652,273 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "lifestyle.food-and-hospitality.hospitality-service-showcase",
       "lifestyle.food-and-hospitality.hospitality-campaign"
     ]
+  },
+  {
+    "id": "graduation-celebration",
+    "name": "Graduation Celebration",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "events.entertainment-and-celebrations.graduation-animation"
+    ]
+  },
+  {
+    "id": "course-introduction",
+    "name": "Course Introduction",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "education.education.course-introduction",
+      "education.education.training-video-opener"
+    ]
+  },
+  {
+    "id": "lesson-opener",
+    "name": "Chalkboard Lesson Opener",
+    "duration": 8,
+    "durations": [
+      5,
+      8,
+      10
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "education.education.educational-lesson-opener",
+      "education.education.course-lesson-introduction",
+      "education.education.tutorial-video-opener"
+    ]
+  },
+  {
+    "id": "salon-price-list",
+    "name": "Salon Price List",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.service-promotion-story",
+      "lifestyle.beauty.salon-promotional-video"
+    ]
+  },
+  {
+    "id": "makeup-tutorial-opener",
+    "name": "Makeup Tutorial Opener",
+    "duration": 8,
+    "durations": [
+      5,
+      8,
+      10
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.beauty.makeup-tutorial-opener"
+    ]
+  },
+  {
+    "id": "beauty-brand-ident",
+    "name": "Salon & Beauty Ident",
+    "duration": 6,
+    "durations": [
+      5,
+      6,
+      8
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.beauty.beauty-brand-ident"
+    ]
+  },
+  {
+    "id": "fashion-collection-reveal",
+    "name": "Fashion Collection Lookbook",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.fashion.fashion-collection-reveal",
+      "lifestyle.fashion.lookbook-animation"
+    ]
+  },
+  {
+    "id": "fashion-sale-rail",
+    "name": "Fashion Sale Rail",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.fashion.fashion-sale-animation"
+    ]
+  },
+  {
+    "id": "fashion-magazine-montage",
+    "name": "Fashion Magazine Montage",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "photo.slideshows-and-montages.fashion-photo-montage"
+    ]
+  },
+  {
+    "id": "product-reveal",
+    "name": "Product Reveal (Box Opening)",
+    "duration": 10,
+    "durations": [
+      8,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-reveal",
+      "product.product-advertising.product-announcement"
+    ]
+  },
+  {
+    "id": "product-image-slideshow",
+    "name": "Product Photo Carousel",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-image-slideshow"
+    ]
+  },
+  {
+    "id": "service-explainer",
+    "name": "Service Explainer",
+    "duration": 30,
+    "durations": [
+      20,
+      30,
+      45
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "education.explainer-videos.service-explainer",
+      "education.explainer-videos.30-second-explainer"
+    ]
+  },
+  {
+    "id": "chat-service-promo",
+    "name": "Chat-Style Service Promo",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.whatsapp-and-messaging-platforms.animated-service-promotion",
+      "social.instagram.stories.service-promotion-story"
+    ]
   }
 ];
