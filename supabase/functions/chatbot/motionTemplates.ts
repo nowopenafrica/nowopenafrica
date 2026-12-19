@@ -1920,5 +1920,250 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "social.whatsapp-and-messaging-platforms.animated-service-promotion",
       "social.instagram.stories.service-promotion-story"
     ]
+  },
+  {
+    "id": "clinic-services-promo",
+    "name": "Clinic Services Promo",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "social.instagram.feed.animated-promotional-post",
+      "social.facebook.animated-facebook-feed-post"
+    ]
+  },
+  {
+    "id": "hospital-info-screen",
+    "name": "Hospital Information Screen",
+    "duration": 15,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.airport-and-public-infrastructure-displays.hospital-digital-information-display"
+    ]
+  },
+  {
+    "id": "meet-the-doctor",
+    "name": "Meet the Doctor",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.brand-introduction-story"
+    ]
+  },
+  {
+    "id": "health-tips-countdown",
+    "name": "Health Tips Countdown",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.tiktok.tiktok-explainer",
+      "social.instagram.reels.reels-text-animation"
+    ]
+  },
+  {
+    "id": "gym-membership-promo",
+    "name": "Gym Membership Promo",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "social.facebook.animated-facebook-reel",
+      "social.tiktok.tiktok-campaign-creative"
+    ]
+  },
+  {
+    "id": "gym-class-timetable",
+    "name": "Class Timetable",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.feed.animated-announcement",
+      "social.whatsapp-and-messaging-platforms.animated-whatsapp-status"
+    ]
+  },
+  {
+    "id": "workout-of-the-day",
+    "name": "Workout of the Day",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "education.instructional-and-demonstration.step-by-step-tutorial",
+      "education.instructional-and-demonstration.how-to-animation"
+    ]
+  },
+  {
+    "id": "fitness-challenge",
+    "name": "Fitness Challenge",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.feed.animated-campaign-post"
+    ]
+  },
+  {
+    "id": "church-announcements",
+    "name": "Church Announcements",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30,
+      60
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "faith.church-and-ministry.church-announcement"
+    ]
+  },
+  {
+    "id": "church-event-invitation",
+    "name": "Church Event Invitation",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "faith.church-and-ministry.church-event-invitation"
+    ]
+  },
+  {
+    "id": "worship-background-loop",
+    "name": "Worship Background Loop",
+    "duration": 20,
+    "durations": [
+      10,
+      20,
+      30
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "faith.church-and-ministry.worship-background-loop",
+      "faith.church-and-ministry.prayer-session-background"
+    ]
+  },
+  {
+    "id": "church-testimony",
+    "name": "Church Testimony",
+    "duration": 45,
+    "durations": [
+      30,
+      45,
+      60
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "faith.church-and-ministry.church-testimony-video"
+    ]
   }
 ];

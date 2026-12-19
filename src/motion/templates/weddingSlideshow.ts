@@ -1,5 +1,5 @@
 import { type MotionTemplate, SERIF, SIZE, cover, ease, fitSize, footage, rgba, seg, text } from '../engine.ts';
-import { lines, paragraph, scrimBottom } from './videoKit.ts';
+import { paragraph, scrimBottom } from './videoKit.ts';
 
 // Wedding photo slideshow: the couple's photos one after another, each with a
 // slow push or pan and a soft crossfade, an optional caption per photo, the

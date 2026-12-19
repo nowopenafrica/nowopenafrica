@@ -17,7 +17,8 @@ I've copied NowOpen's motion template kit into `packages/motion-templates/`. Ple
    - Write the findings to `docs/motion-templates-integration.md`, with a proposed design for the `motion-template` timeline item.
    - Show me that before changing code.
 3. Then work through the suggested order in `ONBOARDING.md`, starting with one single-clip template (`video-promo-ad`) end to end: preview, inspector, export.
-4. Check your work against `QA.md`, and tell me what passed, what failed and what you couldn't test.
+4. Add on-canvas selection and layer tracks from the scene files (`SCENES.md`, `ONBOARDING.md` §4b). The pixels still come from the template code.
+5. Check your work against `QA.md`, and tell me what passed, what failed and what you couldn't test.
 
 Don't edit the kit's generated files. If a template needs a fix, write it down in `packages/motion-templates/KIT_CHANGES.md` so it can be made at the source.
 

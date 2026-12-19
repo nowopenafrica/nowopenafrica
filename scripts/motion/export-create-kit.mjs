@@ -17,6 +17,7 @@ import { SPEC_PRESETS } from '../../src/data/motion/dimensions.ts';
 import { TEMPLATES } from '../../src/motion/templates/index.ts';
 import { sizesOf } from '../../src/motion/engine.ts';
 import { describeTemplate } from '../../src/motion/editorAdapter.ts';
+import { traceAll, writeScenes } from './trace-scenes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KIT_SRC = join(ROOT, 'scripts/motion/create-kit');
@@ -32,9 +33,13 @@ mkdirSync(OUT, { recursive: true });
 
 // 1. Source: engine, player, adapter and every template, same layout as src/motion.
 mkdirSync(join(OUT, 'src/templates'), { recursive: true });
-for (const f of ['engine.ts', 'player.ts', 'editorAdapter.ts']) cpSync(join(ROOT, 'src/motion', f), join(OUT, 'src', f));
+for (const f of ['engine.ts', 'player.ts', 'editorAdapter.ts', 'sceneTrace.ts']) cpSync(join(ROOT, 'src/motion', f), join(OUT, 'src', f));
 for (const f of readdirSync(join(ROOT, 'src/motion/templates'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/templates', f), join(OUT, 'src/templates', f));
-writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\n`);
+writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport * from './sceneTrace.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\n`);
+
+// 1b. Editable scenes: one layer map per template and size (scenes/<id>/<size>.scene.json).
+const scenes = await traceAll();
+const sceneIndex = writeScenes(join(OUT, 'scenes'), scenes);
 
 // 2. Manifest: machine-readable description of every template.
 const cat = buildCatalogue();
@@ -55,6 +60,10 @@ const GROUPS = [
   ['Salons & beauty', (t) => [t.deliverableId, ...t.alsoFits].some((id) => /^lifestyle\.beauty\./.test(id))],
   ['Fashion', (t) => /^lifestyle\.fashion\.|fashion-photo-montage/.test(t.deliverableId)],
   ['Services', (t) => /service-explainer|animated-service-promotion|service-promotion-story|service-introduction/.test(t.deliverableId)],
+  // The catalogue has no health or fitness families: these templates serve
+  // general social and screen deliverables, so they are grouped by id.
+  ['Healthcare', (t) => ['clinic-services-promo', 'hospital-info-screen', 'meet-the-doctor', 'health-tips-countdown', 'health-awareness-ad'].includes(t.id)],
+  ['Gyms & fitness', (t) => ['gym-membership-promo', 'gym-class-timetable', 'workout-of-the-day', 'fitness-challenge'].includes(t.id)],
   ['Animated (no footage)', (t) => !t.fields.some((f) => f.type === 'video')],
   ['Industry advertising', (t) => /^(lifestyle|property|education\.education|faith\.other-religious-and-community-institutions\.fundraising|product\.industry-specific|tech\.app-and-software-motion\.digital-platform|public\.public-information)/.test(t.deliverableId)],
   ['Business & brand', (t) => /^(corporate|product\.product-advertising|social\.youtube\.animated-end-screen|social\.linkedin\.animated-professional)/.test(t.deliverableId)],
@@ -74,7 +83,7 @@ const templates = TEMPLATES.map((t) => {
     clipSlots: s.slots.filter((x) => x.kind === 'video').length,
     deliverable: dl(t.deliverableId),
     alsoFits: t.alsoFits.map(dl),
-    sizes: sizesOf(t).map((z) => ({ ...z, thumbnail: `thumbs/${t.id}--${z.key}.jpg` })),
+    sizes: sizesOf(t).map((z) => ({ ...z, thumbnail: `thumbs/${t.id}--${z.key}.jpg`, scene: sceneIndex[t.id]?.[z.key] ? `scenes/${sceneIndex[t.id][z.key].file}` : null })),
     durations: s.durations,
     defaultDuration: s.defaultDuration,
     fps: t.fps,
@@ -92,6 +101,12 @@ const meta = { generatedFrom: { repo: 'nowopenafrica/nowopenafrica', branch, com
 writeFileSync(join(OUT, 'manifest/templates.json'), JSON.stringify({ ...meta, templates }, null, 2));
 writeFileSync(join(OUT, 'manifest/specs.json'), JSON.stringify(SPEC_PRESETS.filter((s) => usedSpecs.has(s.id)), null, 2));
 cpSync(join(KIT_SRC, 'templates.schema.json'), join(OUT, 'manifest/templates.schema.json'));
+cpSync(join(KIT_SRC, 'scene.schema.json'), join(OUT, 'manifest/scene.schema.json'));
+// The same list as a spreadsheet, for reviewing and bulk-importing rows.
+const csv = (x) => `"${String(x ?? '').replaceAll('"', '""')}"`;
+const rows = [['id', 'name', 'group', 'kind', 'deliverable_id', 'deliverable', 'sizes', 'durations', 'default_duration', 'fps', 'loop', 'clip_slots', 'image_slots', 'fields', 'source']];
+for (const t of templates) rows.push([t.id, t.name, t.group, t.kind, t.deliverable.id, t.deliverable.name, t.sizes.map((z) => `${z.key}:${z.width}x${z.height}:${z.specId}`).join(' '), t.durations.join(' '), t.defaultDuration, t.fps, t.loop, t.clipSlots, t.slots.filter((x) => x.kind === 'image').map((x) => x.key).join(' '), t.fields.map((f) => f.key).join(' '), t.source]);
+writeFileSync(join(OUT, 'manifest/templates.csv'), rows.map((r) => r.map(csv).join(',')).join('\n') + '\n');
 
 // 3. Thumbnails: one per size, plus the default.
 mkdirSync(join(OUT, 'thumbs'), { recursive: true });
@@ -142,11 +157,11 @@ md.push('## Previews', '');
 for (const t of templates) md.push(`**${t.name}** \`${t.id}\` — ${t.description}`, '', t.sizes.map((z) => `<img src="${z.thumbnail}" alt="${t.name}, ${z.key}" height="120">`).join(' '), '');
 writeFileSync(join(OUT, 'CATALOGUE.md'), md.join('\n'));
 
-writeFileSync(join(OUT, 'VERSION.json'), JSON.stringify({ ...meta, templates: templates.length, video, animated: templates.length - video, thumbnailsMissing: missing }, null, 2));
+writeFileSync(join(OUT, 'VERSION.json'), JSON.stringify({ ...meta, templates: templates.length, video, animated: templates.length - video, scenes: scenes.length, thumbnailsMissing: missing }, null, 2));
 
 if (ZIP) {
   rmSync(`${OUT}.zip`, { force: true });
   execSync(`cd ${JSON.stringify(dirname(OUT))} && zip -qr nowopen-create-kit.zip nowopen-create-kit`);
 }
 
-console.log(`Kit written to exports/nowopen-create-kit: ${templates.length} templates (${video} video, ${templates.length - video} animated), ${usedSpecs.size} specs${missing ? `, ${missing} thumbnails MISSING` : ''}${ZIP ? ', zipped' : ''}.`);
+console.log(`Kit written to exports/nowopen-create-kit: ${templates.length} templates (${video} video, ${templates.length - video} animated), ${usedSpecs.size} specs, ${scenes.length} scenes${missing ? `, ${missing} thumbnails MISSING` : ''}${ZIP ? ', zipped' : ''}.`);

@@ -55,7 +55,7 @@ Add a timeline item, for example:
 - For each card show:
   - the thumbnail for the current project size (`thumbs/<id>--<size>.jpg`)
   - name, lengths and the clip count
-  - the group: Product showcase & e-commerce, Photo & clip collages, Weddings & birthdays, Restaurants & food, Events & celebrations, Church & faith, Real estate, Schools & education, Salons & beauty, Fashion, Services, Animated, Industry advertising, Business & brand, Multi-clip, Social video
+  - the group: Product showcase & e-commerce, Photo & clip collages, Weddings & birthdays, Restaurants & food, Events & celebrations, Church & faith, Real estate, Schools & education, Salons & beauty, Fashion, Services, Healthcare, Gyms & fitness, Animated, Industry advertising, Business & brand, Multi-clip, Social video
 - **Filters:** size or aspect, and "uses your video" or "animated only". The demo page shows these working.
 - **Visibility:**
   - Customers see only templates whose `motion_templates.status = 'published'`. Read it with the user's session; the public RLS policy already returns only published rows.
@@ -79,6 +79,15 @@ Use `describeTemplate(tpl)`. `examples/TemplateInspector.tsx` shows a working ve
 | `fields` select | Select with `options`. |
 
 Show `validateInstance(instance)` issues inline, and block export on any issue with level `error`.
+
+## 4b. On-canvas editing and layer tracks
+
+Use the scene files (`scenes/<id>/<size>.scene.json`, see `SCENES.md`):
+
+- **Click to edit:** `layersAt(scene, t)` gives the layers under the playhead. A click on a bound layer focuses its field or media slot in the inspector. Draw the selection box from the layer's keyframe.
+- **Layer tracks:** under a template item, show one read-only row per bound layer, with its `spans`.
+- **After edits:** re-trace the instance with `traceScene()` in a worker, debounced, so boxes follow the customer's own text.
+- **Do not** turn layers into Create's own text or shape items, and do not let a drag move a layer in the output. Pixels come from `renderInstance()`.
 
 ## 5. Export
 
@@ -114,6 +123,7 @@ Everything in `QA.md` passes. In short:
 3. Media slots and inspector.
 4. Multi-clip timing (`clip-montage`, `company-profile-video`).
 5. Template browser with published gating.
+5b. On-canvas selection and layer tracks from the scene files (§4b).
 6. Export.
 7. Save and load.
 8. Full QA across all templates.

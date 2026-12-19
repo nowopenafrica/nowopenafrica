@@ -206,11 +206,40 @@ Thirteen more templates. Each one maps to a catalogue deliverable that had no te
 - **Slideshows use only the photos added.** Empty photo slots are skipped; stand-ins show only when no photos are added.
 - In the NowOpen Create kit these appear under the new groups **Schools & education**, **Salons & beauty**, **Fashion** and **Services**; the product reveal and carousel join **Product showcase & e-commerce**. Earlier templates for the same sectors (school admissions, salon ad, skincare ad, fashion drop, service showcase) moved into these groups too.
 
+### Healthcare, gyms and churches
+
+Twelve more templates. Healthcare and church templates map to existing catalogue deliverables. The catalogue has **no gym or fitness deliverables**, so the gym templates map to the generic social, campaign and tutorial deliverables they really are; no fitness category was added.
+
+| Template | Deliverable | Media | Sizes | Lengths | Signature |
+|---|---|---|---|---|---|
+| Clinic Services Promo (`clinic-services-promo`) | Animated promotional post (also Facebook feed post) | 1 clip | 4:5, 9:16 story, 1:1 | 15, 20, 30 s | Footage under a curved band, a medical cross badge pops in, services tick in as chips, opening hours and an emergency number. |
+| Hospital Information Screen (`hospital-info-screen`) | Hospital digital information display | optional logo | 16:9 DOOH, 9:16 DOOH | 10, 15 s (loops, no audio) | The hospital name, then three panels in turn (departments and where to find them, a health tip, visiting hours) over a soft pulse line. |
+| Meet the Doctor (`meet-the-doctor`) | Brand introduction story | 1 photo | 9:16 story, 4:5, 1:1 | 10, 15, 20 s | An ECG line traces across and curls into the photo ring; name, specialty, credentials and clinic days. |
+| Health Tips Countdown (`health-tips-countdown`) | TikTok explainer (also Reels text animation) | optional logo | 9:16 TikTok, 4:5, 1:1 | 15, 20, 30 s | Each tip on its own numbered card with an icon, stacking like a deck; the closing card names the source of the advice and says to see a doctor. |
+| Gym Membership Promo (`gym-membership-promo`) | Animated Facebook reel (also TikTok campaign creative) | 1 clip | 9:16 reel, 4:5, 1:1 | 15, 20, 30 s | Three punch words slam in over the footage between slanted stripes, then plan cards with prices, the highlighted plan glows, an offer badge spins in. |
+| Gym Class Timetable (`gym-class-timetable`) | Animated announcement (also WhatsApp status) | optional logo | 4:5, 9:16 status, 1:1 | 10, 15, 20 s | A split-flap board flips through the days; each day's classes, times and coaches drop in. |
+| Workout of the Day (`workout-of-the-day`) | Step-by-step tutorial (also how-to animation) | 1 clip | 16:9, 9:16 reel, 1:1 | 15, 20, 30 s | Footage beside the workout card; the title and format stamp in, each exercise lights up in turn while a ring fills around its reps; closes with the safety note and coach. |
+| Fitness Challenge (`fitness-challenge`) | Animated campaign post | optional photo | 1:1, 9:16 story, 4:5 | 10, 15, 20 s | The day count races up over a tinted photo, a calendar of that many days fills dot by dot, perks tick in, start date and fee. |
+| Church Announcements (`church-announcements`) | Church announcement | optional logo | 16:9 stage LED, 9:16 story, 4:5 | 15, 20, 30, 60 s | Notices one at a time on a large card (title, detail, when) beside an index that highlights the current one, over slow drifting light. |
+| Church Event Invitation (`church-event-invitation`) | Church event invitation | 1 photo | 4:5, 9:16 story, 16:9 stage LED | 10, 15, 20 s | A ticket slides in with notched edges; event, time, venue and guest minister; the date stub tears away. |
+| Worship Background Loop (`worship-background-loop`) | Worship background loop (also prayer session background) | none | 16:9 stage LED, 9:16, 4:5 | 10, 20, 30 s (seamless loop) | Light rays, rising particles or flowing waves in the church's colours, with optional quiet words; every motion repeats exactly. |
+| Church Testimony (`church-testimony`) | Church testimony video | 1 clip | 9:16 story, 4:5, 16:9 stage LED | 30, 45, 60 s | A title card with the testimony's headline over the footage, the name on a lower third while key lines appear as large quotes, closing on the church, a scripture and service times. |
+
+![Healthcare, gyms and churches templates](healthcare-gyms-church-sheet.jpg)
+
+- **No medical claims.** Health tips carry a source field, and the closing card tells viewers to see a doctor. Use advice from a qualified source, never cures or guarantees.
+- **Real details only.** Doctors' credentials, clinic hours, emergency numbers, gym prices and church service times are shown exactly as typed.
+- **Hospital screens follow the screen owner's spec.** The 16:9 and 9:16 DOOH sizes come from the catalogue's presets; no universal display spec is assumed. They loop and are silent.
+- **Fitness safety.** The workout template closes with a safety note ("Warm up first. Stop if you feel pain or dizziness." by default).
+- In the NowOpen Create kit these appear under the new groups **Healthcare** (with the existing health awareness ad) and **Gyms & fitness**; the church templates join **Church & faith**.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.
 
 The adapter treats a placed template as one timeline item: a JSON `TemplateInstance` (template, size, length, values, media asset IDs), `clipSourceTime()` to seek each clip, `audioSlot()` for the sound, `renderInstance()` to draw a frame at any scale, and `validateInstance()` / `parseInstance()` for the inspector and saved projects.
+
+**Editable scenes.** For design-tool style editing (click a word on the canvas to edit its field, layer tracks, snapping, selection boxes) the kit includes a **scene file** per template and size: `scenes/<id>/<size>.scene.json`, listed in `scenes/index.json` and linked from each size in the manifest (`scene`). Each scene lists every text and media layer, the field or media slot it is bound to, and keyframed boxes (x, y, w, h, rotation, opacity) across the timeline. Scenes are generated by `traceScene()` (`src/motion/sceneTrace.ts`), which records the real renderer drawing at default values, so they always match the code. They are a map for the editor's UI, not a second renderer: frames still come from `render()`. `SCENES.md`, `manifest/scene.schema.json`, `manifest/templates.csv` and `examples/scene-overlay.ts` explain and demonstrate them. The repo had no exported layer format for the static designs to copy, so this format was built for the editor kit.
 
 How the layouts differ by size:
 - **Vertical** keeps text and buttons out of the bottom ~420 px and the right ~120 px, where Reels and TikTok draw their own controls.
