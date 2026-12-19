@@ -61,3 +61,26 @@ If every cap were used in full, the most it can spend is $19 a day. The function
 ## Credentials
 
 Production uses `ANTHROPIC_API_KEY` (Supabase secret), billed to the Anthropic Console organisation. That's separate from any claude.ai or Claude Code subscription. As of 19 Dec 2026 that organisation has **no credit balance**: the first live call got "credit balance is too low" and Groq answered instead. Top up under Billing at platform.claude.com. No code change is needed; the next call uses Claude.
+
+## Phase 2: jobs, monitoring, history (2026-12-19)
+
+- **Queue** `ai_jobs` (migration 20261219180000). Server code calls
+  `enqueueTask(db, {task, system, turns, ref, idempotencyKey}, "server")` from
+  `_shared/aiJobs.ts`; the same task + key returns the first job.
+- **Worker** `ai-jobs` edge function. pg_cron `nowopen-ai-jobs` runs
+  `tick_ai_jobs()` every minute and calls it only when a job is due.
+  `ai_job_claim` leases one job (SKIP LOCKED, 240 s). A job whose worker died is
+  taken back when its lease runs out; after `max_attempts` it fails with
+  "interrupted on every attempt". Retries (1, 5, 15 min) only for
+  `rate_limited` / `error`; `no_provider` and `auth` fail at once.
+  A failed job's `error` lists what every provider said.
+- **Monitor** `ai_monitor(p_days)` (admin only): spend against each task's cap,
+  failures, provider health over 24 h, queue counts.
+  `my_ai_activity()` gives a signed-in person their own history, without prompts.
+- **Panel**: Admin Creator → AI command → "AI operations" (Monitor / Jobs / History).
+- **Verified live**: queued job ran via cron; an expired-lease job was taken
+  back and succeeded on try 2; an exhausted job failed without a model call;
+  no key → 401, anon key → 403.
+- **Not built**: automatic task classification. Every call already names its
+  task, so a classifier would only add a model call and a way to be wrong.
+- Rollback: see the migration header.
