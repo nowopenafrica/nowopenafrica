@@ -23,6 +23,12 @@ import VideoEmbedFrame from '../VideoEmbedFrame';
 import GalleryThumb from '../GalleryThumb';
 import AiGenerateToggle from '../studio/AiGenerateToggle';
 import SmartImg from '../SmartImg';
+import { payCurrencies } from '../../lib/pay/payOrders';
+import { minorDigits, parseMajor } from '../../../supabase/functions/_shared/pay/money';
+
+/** price_minor back to what the owner typed: 150000.5, not 15000050. */
+const majorText = (minor: number | null | undefined, currency: string) =>
+  minor ? String(minor / 10 ** minorDigits(currency)) : '';
 
 interface BusinessContentManagerProps {
   /** Open straight onto this tab (services, gallery, locations, …). */
@@ -203,6 +209,17 @@ export default function BusinessContentManager({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
+  // NowOpen Pay: the exact amount "Pay now" charges. Separate from the
+  // free-text price, which stays what the profile shows.
+  const [exactPrice, setExactPrice] = useState('');
+  const [payCur, setPayCur] = useState<string[]>([]);
+  const payCurrency = payCur[0] ?? 'NGN';
+  // The exact-price fields appear only once the business can be paid.
+  useEffect(() => {
+    let live = true;
+    payCurrencies(businessId).then((c) => { if (live) setPayCur(c); });
+    return () => { live = false; };
+  }, [businessId]);
   const [imageUrl, setImageUrl] = useState('');
   const [caption, setCaption] = useState('');
   // Empty = publish immediately. A datetime-local value, so it means the
@@ -270,7 +287,7 @@ export default function BusinessContentManager({
 
   const resetForm = () => {
     setEditingId(null);
-    setName(''); setDescription(''); setPrice(''); setImageUrl(''); setCaption(''); setStock(''); setScheduledFor('');
+    setName(''); setDescription(''); setPrice(''); setExactPrice(''); setImageUrl(''); setCaption(''); setStock(''); setScheduledFor('');
     setListingType('sale'); setPropertyType(''); setBedrooms(''); setBathrooms('');
     setAreaSqm(''); setPropertyLocation(''); setIsFeatured(false);
     setMenuCategory(''); setIsSpecial(false); setIsRecommended(false);
@@ -423,6 +440,12 @@ export default function BusinessContentManager({
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
+    const exactMinor = exactPrice.trim() ? parseMajor(exactPrice, payCurrency) : null;
+    if (exactPrice.trim() && exactMinor === null) {
+      toast.error('Exact price must be one number, e.g. 5000 or 5000.50');
+      return;
+    }
+    const payPrice = { price_minor: exactMinor, price_currency: exactMinor ? payCurrency : null };
     setSaving(true);
     try {
       let error;
@@ -431,6 +454,7 @@ export default function BusinessContentManager({
           name: name.trim(),
           description: description.trim() || null,
           price: price.trim() || null,
+          ...payPrice,
           ...(isHotel ? {
             image_url: imageUrl.trim() || null,
             capacity: roomCapacity.trim() ? parseInt(roomCapacity, 10) : null,
@@ -500,6 +524,7 @@ export default function BusinessContentManager({
           name: name.trim(),
           description: description.trim() || null,
           price: price.trim() || null,
+          ...payPrice,
           image_url: imageUrl.trim() || null,
           stock_quantity: !isRealEstate && !isMenu && stock.trim() ? parseInt(stock, 10) : null,
           ...(isRealEstate ? {
@@ -571,6 +596,7 @@ export default function BusinessContentManager({
     setName(s.name || '');
     setDescription(s.description || '');
     setPrice(s.price || '');
+    setExactPrice(majorText(s.price_minor, s.price_currency || payCurrency));
     setImageUrl(s.image_url || '');
     setCaption('');
     setStock('');
@@ -638,6 +664,17 @@ export default function BusinessContentManager({
     if (trimmed !== '' && Number.isNaN(stock_quantity as number)) return;
     const { error } = await supabase.from('business_products').update({ stock_quantity }).eq('id', id);
     if (error) { toast.error(`Could not update stock: ${error.message}`); return; }
+    fetchAll();
+  };
+
+  const handlePayPriceUpdate = async (row: { id: string; price_minor?: number | null }, value: string) => {
+    const trimmed = value.trim();
+    const price_minor = trimmed === '' ? null : parseMajor(trimmed, payCurrency);
+    if (trimmed !== '' && price_minor === null) { toast.error('Exact price must be one number, e.g. 5000'); return; }
+    if ((row.price_minor ?? null) === price_minor) return;
+    const { error } = await supabase.from('business_products')
+      .update({ price_minor, price_currency: price_minor ? payCurrency : null }).eq('id', row.id);
+    if (error) { toast.error(`Could not update price: ${error.message}`); return; }
     fetchAll();
   };
 
@@ -918,6 +955,20 @@ export default function BusinessContentManager({
                               className="w-16 px-1.5 py-0.5 border border-gray-200 dark:border-gray-600 rounded text-xs text-gray-700 dark:text-gray-300 bg-transparent"
                             />
                           </label>
+                          {payCur.length > 0 && (
+                            <label className="flex items-center gap-1.5 mt-1 text-[10px] text-gray-500 dark:text-gray-400" title="The exact amount customers pay with Pay now">
+                              Pay now {payCurrency}
+                              <input
+                                key={`${p.id}-${p.price_minor ?? ''}`}
+                                inputMode="decimal"
+                                defaultValue={majorText(p.price_minor, p.price_currency || payCurrency)}
+                                onBlur={e => handlePayPriceUpdate(p, e.target.value)}
+                                placeholder="—"
+                                aria-label={`Exact price for ${p.name}`}
+                                className="w-20 px-1.5 py-0.5 border border-gray-200 dark:border-gray-600 rounded text-xs text-gray-700 dark:text-gray-300 bg-transparent"
+                              />
+                            </label>
+                          )}
                         </div>
                         <button onClick={() => handleDelete('business_products', p.id, p.name)} aria-label={`Delete ${p.name}`} className="p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded flex-shrink-0">
                           <Trash2 size={15} />
@@ -1040,6 +1091,18 @@ export default function BusinessContentManager({
                       placeholder='Price, e.g. "₦5,000", "From $200", "Contact us"'
                       className={inputCls}
                     />
+                  </div>
+                )}
+                {(tab === 'products' || tab === 'services') && payCur.length > 0 && (
+                  <div>
+                    <label htmlFor="exact-pay-price" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Exact price for Pay now ({payCurrency}) <span className="font-normal text-gray-400">optional</span>
+                    </label>
+                    <input
+                      id="exact-pay-price" inputMode="decimal" value={exactPrice} onChange={e => setExactPrice(e.target.value)}
+                      placeholder="e.g. 5000" className={inputCls}
+                    />
+                    <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">Set this and customers can pay for it straight from your profile. Leave it empty to take orders and agree the price first.</p>
                   </div>
                 )}
                 {tab === 'products' && !isRealEstate && !isMenu && !isCarDealer && (

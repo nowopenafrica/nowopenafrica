@@ -38,7 +38,7 @@ const RESERVED_USERNAMES = [
   'admin', 'adverts', 'advert', 'api', 'app', 'business', 'businesses',
   'contact', 'dashboard', 'digital-forms', 'edit', 'help', 'home', 'login',
   'media', 'new', 'pricing', 'profile', 'register', 'settings', 'signup',
-  'support', 'terms', 'privacy', 'waitlist', 'www',
+  'support', 'terms', 'privacy', 'waitlist', 'www', 'pay', 'order',
 ];
 
 export const slugify = (value: string) =>

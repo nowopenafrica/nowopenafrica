@@ -17,6 +17,8 @@ import EnquiryModal from '../components/EnquiryModal';
 import BookingModal from '../components/BookingModal';
 import LoadFailure from '../components/LoadFailure';
 import CartModal, { CartLine } from '../components/CartModal';
+import MakePaymentModal from '../components/pay/MakePaymentModal';
+import { payCurrencies } from '../lib/pay/payOrders';
 import LiveSection from '../components/live/LiveSection';
 import BusinessStatusBadge from '../components/BusinessStatusBadge';
 import OpenStateBadge from '../components/OpenStateBadge';
@@ -140,7 +142,7 @@ const EDUCATION_CATEGORIES = ['School & Education', 'Training & Tutoring'];
 // made the header badge contradict the Trust Panel. withDemoTrustAll gives them
 // earned signals; real rows are untouched.
 const SPOTLIGHTS: Record<string, any> = withDemoTrustAll({ ...SPOTLIGHT_BUSINESSES, ...MENU_SPOTLIGHTS, ...HOTEL_SPOTLIGHTS, ...CAR_SPOTLIGHTS, ...PHARMACY_SPOTLIGHTS, ...FITNESS_SPOTLIGHTS, ...BEAUTY_SPOTLIGHTS, ...HEALTH_SPOTLIGHTS, ...FASHION_SPOTLIGHTS, ...EDUCATION_SPOTLIGHTS, ...PHOTO_SPOTLIGHTS, ...TRANSPORT_SPOTLIGHTS, ...EVENT_SPOTLIGHTS, ...RETAIL_SPOTLIGHTS, ...AGRICULTURE_SPOTLIGHTS, ...LEGAL_SPOTLIGHTS, ...SERVICE_PROVIDER_SPOTLIGHTS, ...FINANCE_SPOTLIGHTS, ...MANUFACTURING_SPOTLIGHTS, ...CONSTRUCTION_SPOTLIGHTS, ...TRAVEL_SPOTLIGHTS, ...AUTOMOTIVE_SPOTLIGHTS, ...CHILDCARE_SPOTLIGHTS, ...MUSIC_SPOTLIGHTS, ...DESIGN_SPOTLIGHTS, ...INSURANCE_SPOTLIGHTS, ...ACCOUNTING_SPOTLIGHTS, ...MARKETING_SPOTLIGHTS, ...MONEY_SPOTLIGHTS, ...SOFTWARE_SPOTLIGHTS, ...REPAIR_SPOTLIGHTS, ...NEW_INDUSTRY_SPOTLIGHTS, ...MORE_SPOTLIGHTS });
-import { ArrowLeft, ShoppingBag, Clock, MapPin, Phone, Mail, Globe, Star, Tag, Image, Grid, Package, Users2, Navigation, Loader2, Send, MessageCircle, CalendarCheck, ShoppingCart, Minus, Plus, X, ChevronLeft, ChevronRight, Radio, Play, Share2 , Info, ImageOff, FolderOpen} from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Clock, MapPin, Phone, Mail, Globe, Star, Tag, Image, Grid, Package, Users2, Navigation, Loader2, Send, MessageCircle, CalendarCheck, ShoppingCart, Minus, Plus, X, ChevronLeft, ChevronRight, Radio, Play, Share2 , Info, ImageOff, FolderOpen, Wallet} from 'lucide-react';
 import { telHref, whatsappHref } from '../lib/phone';
 import { websiteHref, businessWebsiteLink } from '../lib/webLink';
 import { publicContent } from '../lib/contentProvenance';
@@ -287,6 +289,9 @@ export default function BusinessDetail() {
   const [booking, setBooking] = useState<{ moduleKey: string; itemId?: string } | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  // NowOpen Pay: currencies this business takes. Empty = Pay is off, no button.
+  const [payWith, setPayWith] = useState<string[]>([]);
+  const [payOpen, setPayOpen] = useState(false);
   const [productQty, setProductQty] = useState<Record<string, number>>({});
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   /**
@@ -466,6 +471,17 @@ export default function BusinessDetail() {
   };
 
   const isSample = business ? isSampleId(String(business.id)) : false;
+
+  // Ask once per business whether it takes NowOpen Pay. A failure leaves the
+  // button hidden, which is the safe answer: no payment details are involved.
+  const payBusinessId = business && !isSample ? String(business.id) : null;
+  useEffect(() => {
+    setPayWith([]);
+    if (!payBusinessId) return;
+    let live = true;
+    payCurrencies(payBusinessId).then((c) => { if (live) setPayWith(c); });
+    return () => { live = false; };
+  }, [payBusinessId]);
 
   // Per-listing SEO. Real businesses get their own title, description,
   // canonical (friendly username URL when available) and LocalBusiness
@@ -856,7 +872,11 @@ export default function BusinessDetail() {
       if (existing) {
         return prev.map(l => l.productId === String(product.id) ? { ...l, quantity: l.quantity + quantity } : l);
       }
-      return [...prev, { productId: String(product.id), name: product.name, price: product.price, quantity }];
+      return [...prev, {
+        productId: String(product.id), name: product.name, price: product.price, quantity,
+        priceMinor: typeof product.price_minor === 'number' ? product.price_minor : (product.price_minor ? Number(product.price_minor) : null),
+        priceCurrency: product.price_currency ?? null,
+      }];
     });
     toast.success(`${product.name} added to cart`);
   };
@@ -1565,6 +1585,16 @@ export default function BusinessDetail() {
                 <Mail size={16} className="hidden sm:block" />
                 Send Enquiry
               </button>
+              {payWith.length > 0 && (
+                <button
+                  onClick={() => setPayOpen(true)}
+                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-medium rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition text-xs sm:text-sm"
+                >
+                  <Wallet size={14} className="sm:hidden" />
+                  <Wallet size={16} className="hidden sm:block" />
+                  Make a payment
+                </button>
+              )}
               {reservationModule && (
                 <button
                   onClick={() => setBooking({ moduleKey: reservationModule.key })}
@@ -2803,6 +2833,15 @@ export default function BusinessDetail() {
         </button>
       )}
 
+      {payOpen && business && payWith.length > 0 && (
+        <MakePaymentModal
+          businessId={String(business.id)}
+          businessName={business.name}
+          currencies={payWith}
+          onClose={() => setPayOpen(false)}
+        />
+      )}
+
       {cartOpen && cartModule && (
         <CartModal
           businessId={String(business.id)}
@@ -2814,6 +2853,7 @@ export default function BusinessDetail() {
           onRemove={removeFromCart}
           onClose={() => setCartOpen(false)}
           onSuccess={() => setCart([])}
+          payCurrencies={payWith}
         />
       )}
 
