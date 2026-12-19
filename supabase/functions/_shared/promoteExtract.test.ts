@@ -56,6 +56,26 @@ describe('readStructured', () => {
   });
 });
 
+describe('readStructured on a page that also describes the company', () => {
+  // xlbillboardsng.com/inventory/<id>: site-wide Organization block first, the billboard's Product after.
+  const html = `<script type="application/ld+json">{"@type":"Organization","name":"XL Billboards Limited","description":"A leading OOH company.","logo":"https://x.example/logo.png","address":{"@type":"PostalAddress","streetAddress":"3, Soji Adepegba Close","addressLocality":"Ikeja"}}</script>
+<script type="application/ld+json">{"@type":"Product","name":"Medical Road Junction Walldrape — Billboard in Ikeja, Lagos","sku":"LAG/WD/001","description":"2.4M X 30M billboard advertising site at Medical road junction, Ikeja, Lagos.","image":["https://res.example/board.jpg"],"offers":{"@type":"Offer","priceCurrency":"NGN","seller":{"@type":"Organization","name":"XL Billboards Limited"}}}</script>
+<script type="application/ld+json">{"@type":"BreadcrumbList","name":"Crumbs"}</script>`;
+  it('takes the listing from the Product, not the company', () => {
+    const st = readStructured(html, 'https://x.example/inventory/1');
+    expect(st.title).toBe('Medical Road Junction Walldrape — Billboard in Ikeja, Lagos');
+    expect(st.description).toMatch(/^2\.4M X 30M billboard/);
+    expect(st.identifier).toBe('LAG/WD/001');
+    expect(st.street).toBeUndefined(); // the office address is not the site's address
+    expect(st.images[0]).toBe('https://res.example/board.jpg');
+  });
+  it('still reads a company-only page', () => {
+    const st = readStructured('<script type="application/ld+json">{"@type":"Organization","name":"Solo Outdoor","address":{"streetAddress":"1 Main Rd"}}</script>', 'https://s.example/');
+    expect(st.title).toBe('Solo Outdoor');
+    expect(st.street).toBe('1 Main Rd');
+  });
+});
+
 describe('numbersOnPage', () => {
   it('reads separators as written', () => {
     const n = numbersOnPage('Rate: ₦1,250,000.00 per month, 40ft');

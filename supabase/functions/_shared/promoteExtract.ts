@@ -136,7 +136,15 @@ export function readStructured(html: string, baseUrl: string): Structured {
   }
   collectStrings(nodes, s.strings);
 
-  for (const n of nodes) {
+  // Listing pages often carry a site-wide block about the company (its name,
+  // logo, office address) next to the listing's own block. When a listing
+  // block exists, read only listing blocks for the listing's details.
+  const typesOf = (n: Record<string, unknown>) =>
+    (Array.isArray(n['@type']) ? n['@type'] : [n['@type']]).map((t) => String(t ?? '').toLowerCase());
+  const MAIN = /^(product|individualproduct|productmodel|place|landmarksorhistoricalbuildings|accommodation|service|event|offer|vehicle)$/;
+  const main = nodes.filter((n) => typesOf(n).some((t) => MAIN.test(t)));
+
+  for (const n of main.length ? main : nodes) {
     s.title ??= str(n.name);
     s.description ??= str(n.description);
     s.identifier ??= str(n.sku) ?? str(n.identifier) ?? str(n.productID);
