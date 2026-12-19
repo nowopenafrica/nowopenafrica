@@ -30,6 +30,7 @@ interface Route {
   max_tokens: number;
   effort: 'low' | 'medium' | 'high' | null;
   daily_budget_usd: number | string | null;
+  daily_call_cap: number | string | null;
   enabled: boolean;
 }
 
@@ -58,6 +59,9 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
     setBusy(true);
     setErr(null);
     const budget = draft.daily_budget_usd === '' || draft.daily_budget_usd === null ? null : Number(draft.daily_budget_usd);
+    const capText = draft.daily_call_cap === null ? '' : String(draft.daily_call_cap).trim();
+    const cap = capText === '' ? null : Number(capText);
+    if (cap !== null && !(Number.isInteger(cap) && cap >= 0)) { setBusy(false); setErr('Daily call cap must be a whole number, or blank for no cap.'); return; }
     const { data: who, error: whoError } = await supabase.auth.getUser();
     if (whoError) { setBusy(false); setErr(`Could not confirm who is signed in: ${whoError.message}`); return; }
     const { error } = await supabase.from('ai_task_routes').update({
@@ -65,6 +69,7 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
       max_tokens: draft.max_tokens,
       effort: draft.effort,
       daily_budget_usd: budget,
+      daily_call_cap: cap,
       enabled: draft.enabled,
       updated_at: new Date().toISOString(),
       updated_by: who?.user?.id ?? null,
@@ -103,11 +108,16 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
           </label>
         ))}
       </div>
-      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex flex-col gap-1 text-[11px] text-gray-600 dark:text-gray-300">
           Daily budget, USD (blank = no cap)
           <input className={field} inputMode="decimal" value={draft.daily_budget_usd ?? ''}
             onChange={(e) => setDraft({ ...draft, daily_budget_usd: e.target.value })} />
+        </label>
+        <label className="flex flex-col gap-1 text-[11px] text-gray-600 dark:text-gray-300">
+          Calls a day (blank = no cap)
+          <input className={field} inputMode="numeric" value={draft.daily_call_cap ?? ''}
+            onChange={(e) => setDraft({ ...draft, daily_call_cap: e.target.value })} />
         </label>
         <label className="flex flex-col gap-1 text-[11px] text-gray-600 dark:text-gray-300">
           Claude thinking effort
@@ -126,7 +136,7 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
         </label>
       </div>
       <p className="mt-2 text-[11px] text-gray-500">
-        When the day's spend reaches the budget, paid models are skipped and only free ones run. Budgets reset at midnight Lagos time.
+        When the day's spend reaches the budget, paid models are skipped and only free ones run. Once the task has made its calls for the day, further calls are refused without asking any model (the free models allow about 100 requests a day each, shared by every task). Both reset at midnight Lagos time.
       </p>
       {err && <p role="alert" className="mt-2 text-[12px] text-red-600 dark:text-red-400">{err}</p>}
       <button onClick={() => void save()} disabled={busy || !draft.models.length}
@@ -148,7 +158,7 @@ export default function AiGatewayPanel() {
     setProblem(null);
     const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
     const [r, m, u] = await Promise.all([
-      supabase.from('ai_task_routes').select('task, department, description, models, max_tokens, effort, daily_budget_usd, enabled').order('task'),
+      supabase.from('ai_task_routes').select('task, department, description, models, max_tokens, effort, daily_budget_usd, daily_call_cap, enabled').order('task'),
       supabase.from('ai_text_models').select('id, label, provider, input_usd_per_mtok, output_usd_per_mtok, enabled').order('provider').order('label'),
       supabase.from('ai_usage').select('created_at, task, ok, reason, provider, model, input_tokens, output_tokens, cost_usd, latency_ms')
         .gte('created_at', since).order('created_at', { ascending: false }).limit(1000),

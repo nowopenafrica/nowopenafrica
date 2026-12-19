@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { costUsd, isFree, lagosDayStartIso, planRoute, sumSpend, type TextModelRow } from './aiGateway';
+import { capReached, costUsd, isDailyCapRefusal, isFree, lagosDayStartIso, planRoute, sumSpend, type TextModelRow } from './aiGateway';
 import { keyNameFor, runAgent } from './llm';
 
 const haiku: TextModelRow = {
@@ -182,5 +182,20 @@ describe('keyNameFor', () => {
   it('reads the OpenAI key for OpenAI (it used to read OpenRouter\'s)', () => {
     expect(keyNameFor('openai')).toBe('OPENAI_API_KEY');
     expect(keyNameFor('openrouter')).toBe('OPENROUTER_API_KEY');
+  });
+});
+
+describe('daily call caps', () => {
+  it('no cap never refuses; a cap refuses from the cap on', () => {
+    expect(capReached(5000, null)).toBe(false);
+    expect(capReached(5000, undefined)).toBe(false);
+    expect(capReached(29, 30)).toBe(false);
+    expect(capReached(30, 30)).toBe(true);
+    expect(capReached(0, 0)).toBe(true);
+  });
+  it('recognises its own refusal, and nothing else', () => {
+    expect(isDailyCapRefusal({ ok: false, detail: 'daily call cap reached (30 of 30 today)' })).toBe(true);
+    expect(isDailyCapRefusal({ ok: false, detail: 'Rate limit reached for model' })).toBe(false);
+    expect(isDailyCapRefusal({ ok: true, detail: 'daily call cap reached' })).toBe(false);
   });
 });

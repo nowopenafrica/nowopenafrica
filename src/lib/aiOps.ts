@@ -8,9 +8,12 @@ export interface MonitorTask {
   department: string | null;
   enabled: boolean | null;
   daily_budget_usd: number | null;
+  daily_call_cap: number | null;
   spend_today_usd: number;
   calls_today: number;
   failures_today: number;
+  /** Calls the daily cap turned away; no provider was asked. */
+  refused_today: number;
   calls: number;
   ok: number;
   spend_usd: number;
@@ -70,9 +73,11 @@ export function parseMonitor(raw: unknown): Monitor | null {
       department: (t.department as string) ?? null,
       enabled: typeof t.enabled === 'boolean' ? t.enabled : null,
       daily_budget_usd: numOrNull(t.daily_budget_usd),
+      daily_call_cap: numOrNull(t.daily_call_cap),
       spend_today_usd: num(t.spend_today_usd),
       calls_today: num(t.calls_today),
       failures_today: num(t.failures_today),
+      refused_today: num(t.refused_today),
       calls: num(t.calls),
       ok: num(t.ok),
       spend_usd: num(t.spend_usd),

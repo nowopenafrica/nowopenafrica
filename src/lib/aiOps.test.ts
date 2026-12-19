@@ -5,12 +5,12 @@ describe('parseMonitor', () => {
   it('turns numeric strings into numbers and keeps unknowns null', () => {
     const m = parseMonitor({
       days: 7,
-      tasks: [{ task: 'search.assistant', enabled: true, daily_budget_usd: null, spend_today_usd: '0.0123', calls_today: '4', avg_latency_ms: null }],
+      tasks: [{ task: 'search.assistant', enabled: true, daily_budget_usd: null, spend_today_usd: '0.0123', calls_today: '4', avg_latency_ms: null, daily_call_cap: '30', refused_today: '2' }],
       providers: [{ provider: 'groq', model: 'openai/gpt-oss-20b', tries: '3', ok: '2', rate_limited: 1 }],
       daily: [{ day: '2026-12-19', calls: '5', ok: 5, spend_usd: '0' }],
       jobs: { queued: '1', stuck: 0 },
     })!;
-    expect(m.tasks[0]).toMatchObject({ spend_today_usd: 0.0123, calls_today: 4, daily_budget_usd: null, avg_latency_ms: null, enabled: true });
+    expect(m.tasks[0]).toMatchObject({ daily_call_cap: 30, refused_today: 2, spend_today_usd: 0.0123, calls_today: 4, daily_budget_usd: null, avg_latency_ms: null, enabled: true });
     expect(m.providers[0]).toMatchObject({ tries: 3, ok: 2, rate_limited: 1 });
     expect(m.daily[0].calls).toBe(5);
     expect(m.jobs).toMatchObject({ queued: 1, running: 0, stuck: 0 });

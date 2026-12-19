@@ -24,7 +24,9 @@ import {
   runAgent,
 } from "./llm.ts";
 import {
+  capReached,
   costUsd,
+  DAILY_CAP_DETAIL,
   lagosDayStartIso,
   planRoute,
   ROUTE_COLUMNS,
@@ -66,6 +68,26 @@ async function loadConfig(db: SupabaseClient) {
     models: models.data as TextModelRow[],
   };
   return cache;
+}
+
+/**
+ * Calls this task made today that reached a provider (cap refusals do not
+ * count). Unreadable = null, and the cap is not applied: a cap guards the free
+ * quota, not money, and must not be the reason a feature stops answering when
+ * the ledger has a hiccup. Money is still guarded by the budget.
+ */
+async function callsToday(db: SupabaseClient, task: string): Promise<number | null> {
+  const { count, error } = await db
+    .from("ai_usage")
+    .select("id", { count: "exact", head: true })
+    .eq("task", task)
+    .gte("created_at", lagosDayStartIso())
+    .or(`ok.eq.true,reason.not.ilike.*${DAILY_CAP_DETAIL}*`);
+  if (error) {
+    console.error("nowopenAi: call count unreadable:", error.message);
+    return null;
+  }
+  return count ?? 0;
 }
 
 async function spentToday(db: SupabaseClient, task: string): Promise<number> {
@@ -139,6 +161,18 @@ export async function runTask(
       };
       await record(db, task, out, Date.now() - started, opts, [{ why: "task_disabled" }]);
       return out;
+    }
+    const cap = route.daily_call_cap ?? null;
+    if (cap !== null) {
+      const n = await callsToday(db, task);
+      if (n !== null && capReached(n, cap)) {
+        const out: TaskOutcome = {
+          ok: false, reason: "rate_limited", detail: `${DAILY_CAP_DETAIL} (${n} of ${cap} today)`, attempts: [],
+          task, costUsd: null, routed: true,
+        };
+        await record(db, task, out, Date.now() - started, opts, [{ why: "daily_call_cap" }]);
+        return out;
+      }
     }
     const spent = route.daily_budget_usd === null ? 0 : await spentToday(db, task);
     const plan = planRoute(route, config.models, (p) => hasKey(p), spent);

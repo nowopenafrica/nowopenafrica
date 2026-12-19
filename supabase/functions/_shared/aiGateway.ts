@@ -21,11 +21,13 @@ export interface TaskRouteRow {
   max_tokens: number;
   effort: "low" | "medium" | "high" | null;
   daily_budget_usd: number | string | null;
+  /** Most calls the task may make in a Lagos day; null = no cap. */
+  daily_call_cap?: number | null;
   enabled: boolean;
 }
 
 export const TEXT_MODEL_COLUMNS = "id, provider, model, label, input_usd_per_mtok, output_usd_per_mtok, enabled";
-export const ROUTE_COLUMNS = "task, department, models, max_tokens, effort, daily_budget_usd, enabled";
+export const ROUTE_COLUMNS = "task, department, models, max_tokens, effort, daily_budget_usd, daily_call_cap, enabled";
 
 /** Task names are "department.verb_noun", the same rule the table's CHECK enforces. */
 export const TASK_PATTERN = /^[a-z]+\.[a-z_]+$/;
@@ -125,4 +127,21 @@ export function sumSpend(rows: { cost_usd: number | string | null }[]): { usd: n
     else usd += c;
   }
   return { usd: Math.round(usd * 1_000_000) / 1_000_000, unpriced };
+}
+
+/**
+ * Daily call caps (2026-12-19). The free models allow about 100 requests a day
+ * each, shared by every task; a cap keeps automated sweeps from using all of it
+ * before people get an answer. A refused call reaches no provider.
+ */
+export const DAILY_CAP_DETAIL = "daily call cap reached";
+
+export function capReached(callsToday: number, cap: number | null | undefined): boolean {
+  if (cap === null || cap === undefined) return false;
+  return cap <= 0 || callsToday >= cap;
+}
+
+/** True for the gateway's own cap refusal: waiting a minute will not help. */
+export function isDailyCapRefusal(out: { ok: boolean; detail?: string }): boolean {
+  return !out.ok && typeof out.detail === "string" && out.detail.startsWith(DAILY_CAP_DETAIL);
 }

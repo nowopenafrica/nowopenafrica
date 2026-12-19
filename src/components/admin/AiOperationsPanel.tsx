@@ -78,7 +78,7 @@ function MonitorTab() {
               return (
                 <tr key={t.task} className={t.enabled === false ? 'opacity-60' : ''}>
                   <td className="py-2 pr-3 font-mono">{t.task}{t.enabled === false && <span className={tone.dim}> (off)</span>}{t.enabled === null && <span className={tone.warn}> (no route)</span>}</td>
-                  <td className="py-2 pr-3">{t.calls_today} calls{t.failures_today ? <span className={tone.bad}> · {t.failures_today} failed</span> : null}</td>
+                  <td className={`py-2 pr-3 ${t.daily_call_cap !== null && t.calls_today >= t.daily_call_cap ? tone.warn : ''}`}>{t.calls_today}{t.daily_call_cap !== null && ` of ${t.daily_call_cap}`} calls{t.failures_today ? <span className={tone.bad}> · {t.failures_today} failed</span> : null}{t.refused_today ? <span className={tone.dim}> · {t.refused_today} held back by the cap</span> : null}</td>
                   <td className={`py-2 pr-3 ${b === 'spent' ? tone.bad : b === 'near' ? tone.warn : ''}`}>
                     {formatUsd(t.spend_today_usd)}{t.daily_budget_usd !== null && ` of ${formatUsd(t.daily_budget_usd)}`}
                     <span className={`block text-[11px] ${b === 'ok' || b === 'none' ? tone.dim : ''}`}>{budgetLabel(t.spend_today_usd, t.daily_budget_usd)}</span>
