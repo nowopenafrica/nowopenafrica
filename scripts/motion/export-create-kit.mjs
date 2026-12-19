@@ -52,6 +52,11 @@ const GROUPS = [
   ['Photo & clip collages', (t) => /^photo\.frames-layouts-and-reveals\.(polaroid|filmstrip)/.test(t.deliverableId)],
   // Sector groups: every template for these deliverables, footage or not.
   ['Weddings & birthdays', (t) => /wedding|birthday|anniversary|celebration-announcement/.test(t.deliverableId)],
+  // Hotels before restaurants: both use the food-and-hospitality deliverables.
+  ['Hotels & hospitality', (t) => ['hotel-room-showcase', 'hotel-weekend-offer', 'hotel-lobby-screen', 'hotel-guest-book', 'hotel-travel-ad'].includes(t.id)],
+  ['Travel & tourism', (t) => /^lifestyle\.travel-and-tourism\./.test(t.deliverableId)],
+  // The catalogue has no logistics family: these serve general deliverables.
+  ['Logistics & transport', (t) => ['delivery-steps', 'logistics-company-promo', 'delivery-coverage', 'logistics-in-numbers', 'departure-board'].includes(t.id)],
   ['Restaurants & food', (t) => /^lifestyle\.food-and-hospitality/.test(t.deliverableId)],
   ['Events & celebrations', (t) => /^events\./.test(t.deliverableId) && !/graduation/.test(t.deliverableId)],
   ['Church & faith', (t) => /^faith\./.test(t.deliverableId)],

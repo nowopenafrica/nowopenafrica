@@ -2165,5 +2165,268 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "faith.church-and-ministry.church-testimony-video"
     ]
+  },
+  {
+    "id": "hotel-room-showcase",
+    "name": "Hotel Room Showcase",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1920x1080",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.hotel-promotional-video",
+      "lifestyle.travel-and-tourism.hotel-showcase"
+    ]
+  },
+  {
+    "id": "hotel-weekend-offer",
+    "name": "Hotel Weekend Offer",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "lifestyle.food-and-hospitality.hospitality-campaign"
+    ]
+  },
+  {
+    "id": "hotel-lobby-screen",
+    "name": "Hotel Lobby Screen",
+    "duration": 15,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-screens-and-presentation-advertising.animated-promotional-screen"
+    ]
+  },
+  {
+    "id": "hotel-guest-book",
+    "name": "Hotel Guest Book",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.food-and-hospitality.hospitality-campaign"
+    ]
+  },
+  {
+    "id": "travel-itinerary",
+    "name": "Travel Itinerary",
+    "duration": 20,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1920x1080",
+      "1080x1350"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.travel-and-tourism.travel-itinerary-animation"
+    ]
+  },
+  {
+    "id": "destination-map",
+    "name": "Destination Map",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.travel-and-tourism.destination-map-animation"
+    ]
+  },
+  {
+    "id": "travel-package-deal",
+    "name": "Travel Package Deal",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "lifestyle.travel-and-tourism.travel-agency-promotion",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "cultural-tourism",
+    "name": "Cultural Tourism",
+    "duration": 30,
+    "durations": [
+      20,
+      30,
+      45
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1350"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "lifestyle.travel-and-tourism.cultural-tourism-video",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "delivery-steps",
+    "name": "Delivery Steps",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "data.processes-timelines-and-maps.animated-process-diagram",
+      "education.explainer-videos.business-explainer-video"
+    ]
+  },
+  {
+    "id": "logistics-company-promo",
+    "name": "Logistics Company Promo",
+    "duration": 15,
+    "durations": [
+      15,
+      20,
+      30
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": true,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "social.linkedin.animated-business-promotion"
+    ]
+  },
+  {
+    "id": "delivery-coverage",
+    "name": "Delivery Coverage",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "data.processes-timelines-and-maps.animated-location-map"
+    ]
+  },
+  {
+    "id": "logistics-in-numbers",
+    "name": "Logistics in Numbers",
+    "duration": 15,
+    "durations": [
+      10,
+      15,
+      20
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1920x1080",
+      "1080x1350"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.linkedin.animated-business-statistics",
+      "data.animated-data-and-statistics.animated-counters"
+    ]
+  },
+  {
+    "id": "departure-board",
+    "name": "Departure Board",
+    "duration": 15,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.airport-and-public-infrastructure-displays.public-transport-information-screen"
+    ]
   }
 ];

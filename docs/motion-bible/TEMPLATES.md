@@ -233,6 +233,34 @@ Twelve more templates. Healthcare and church templates map to existing catalogue
 - **Fitness safety.** The workout template closes with a safety note ("Warm up first. Stop if you feel pain or dizziness." by default).
 - In the NowOpen Create kit these appear under the new groups **Healthcare** (with the existing health awareness ad) and **Gyms & fitness**; the church templates join **Church & faith**.
 
+### Hotels, travel and logistics
+
+Thirteen more templates. Hotel and travel templates map to the catalogue's food-and-hospitality and travel-and-tourism deliverables. The catalogue has **no logistics, courier or freight deliverables**, so the logistics templates map to the generic process, location-map, campaign and statistics deliverables they really are; no logistics category was added. The departure board maps to the existing public transport information screen.
+
+| Template | Deliverable | Media | Sizes | Lengths | Signature |
+|---|---|---|---|---|---|
+| Hotel Room Showcase (`hotel-room-showcase`) | Hotel promotional video (also hotel showcase) | 1 clip | 9:16 reel, 16:9, 4:5 | 15, 20, 30 s | A key card slides into the door lock and the doors part on the footage; brass room plates with nightly rates, then amenity chips and the booking card. |
+| Hotel Weekend Offer (`hotel-weekend-offer`) | Animated promotional offer (also hospitality campaign) | optional photo | 1:1, 4:5, 9:16 story | 10, 15, 20 s | A door hanger swings in with the offer and price, then flips to show what the stay includes. |
+| Hotel Lobby Screen (`hotel-lobby-screen`) | Animated promotional screen | optional logo | 16:9 info screen, 9:16 DOOH | 10, 15 s (loops, no audio) | A gold frame with a travelling light; welcome, today's events and good-to-know panels open in turn, each with a ring of the reception bell. |
+| Hotel Guest Book (`hotel-guest-book`) | Hospitality campaign | optional photo | 9:16 story, 4:5, 1:1 | 15, 20, 30 s | The rating fills in star by star, then a guest book opens and each quote writes itself in before the page turns. |
+| Travel Itinerary (`travel-itinerary`) | Travel itinerary animation | up to 4 photos | 9:16 reel, 16:9, 4:5 | 15, 20, 30 s | A plane draws a trail under the title; each day is a polaroid with a DAY stamp, a route strip tracks the trip, closing on the package price. |
+| Destination Map (`destination-map`) | Destination map animation | optional logo | 16:9, 9:16 reel, 1:1 | 10, 15, 20 s | An illustrative island; pins drop along the route as a plane, car or boat travels it, with a stop list (landscape) or one large stop card (vertical). |
+| Travel Package Deal (`travel-package-deal`) | Travel agency promotion (also animated promotional offer) | optional photo | 9:16 reel, 4:5, 16:9 | 10, 15, 20 s | A boarding pass prints out, the plane flies between the airport codes, the price stub tears off and flips to what is included. |
+| Cultural Tourism (`cultural-tourism`) | Cultural tourism video (also tourism campaign) | 1 clip | 16:9, 9:16 reel, 4:5 | 20, 30, 45 s | Woven pattern strips open the film; chapter words with patterned underlines over the footage, band wipes between chapters, an end panel. |
+| Delivery Steps (`delivery-steps`) | Animated process diagram (also business explainer video) | optional logo | 16:9, 9:16 reel, 1:1 | 10, 15, 20 s | A parcel travels the track step by step, lighting each stage; a DELIVERED stamp lands and a truck drives off with the promise and call to action. |
+| Logistics Company Promo (`logistics-company-promo`) | Animated digital campaign (also LinkedIn business promotion) | 1 clip | 4:5, 1:1, 9:16 story | 15, 20, 30 s | A truck drives in and its cargo box opens into the footage; services appear as shipping labels, then the coverage line and end card. |
+| Delivery Coverage (`delivery-coverage`) | Animated location map | optional logo | 16:9, 9:16 reel, 1:1 | 10, 15, 20 s | The hub in the centre with a ring per delivery-time tier; cities placed on their tier and parcels running out along the routes. |
+| Logistics in Numbers (`logistics-in-numbers`) | Animated LinkedIn business statistics (also animated counters) | optional logo | 1:1, 16:9, 4:5 | 10, 15, 20 s | Shipping containers are lowered on cables and stacked, each counting up to its figure, with the period the figures cover. |
+| Departure Board (`departure-board`) | Public transport information screen | optional logo | 16:9 DOOH, 9:16 DOOH | 10, 15 s (loops, no audio) | A split-flap departures board whose panels ripple over, with a seamless ticker of notices along the bottom. |
+
+![Hotels, travel and logistics templates](hotels-travel-logistics-sheet.jpg)
+
+- **Maps are illustrative.** The destination map is labelled "Illustrative map, not to scale", and the coverage rings show delivery time, not distance or location (it says so on screen).
+- **The departure board is a timetable, not live running status.** It shows only the times typed in, has no clock, and says so in its help text. Screens follow the screen owner's spec; the 16:9 and 9:16 sizes are the catalogue's presets.
+- **Real prices, reviews and figures only.** Room rates, package prices, guest reviews (real guests' words, used with permission) and logistics statistics are shown exactly as typed.
+- **No Wi-Fi passwords on public screens.** The lobby screen's help text warns against it.
+- In the NowOpen Create kit these appear under the new groups **Hotels & hospitality** (with the existing hotel travel ad), **Travel & tourism** and **Logistics & transport**.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.
