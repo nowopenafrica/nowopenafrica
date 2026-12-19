@@ -378,7 +378,7 @@ function MessagesTab({ nonce, confirm }: { nonce: number; confirm: (p: Pending) 
           </button>
         ))}
       </div>
-      <p className="mb-2 text-xs text-gray-500">"Sent" means the email provider accepted it. "Delivered" and "Bounced" need the Resend webhook connected.</p>
+      <p className="mb-2 text-xs text-gray-500">"Sent" means the provider accepted it. For email, "Delivered" and "Bounced" need the Resend webhook connected; WhatsApp reports them already ("Bounced" there means WhatsApp did not deliver).</p>
       <Problem error={error} />
       {!data && !error && <p className="text-sm text-gray-500">Loading…</p>}
       {data && (data.length === 0 ? <p className="text-sm text-gray-500">{filter === 'problems' ? 'Every message went out.' : 'None.'}</p> : (
@@ -390,7 +390,7 @@ function MessagesTab({ nonce, confirm }: { nonce: number; confirm: (p: Pending) 
                 <tr key={m.id} className="border-t border-gray-100 align-top dark:border-gray-800">
                   <td className="py-1.5 text-xs text-gray-500">{when(m.sent_at ?? m.created_at)}</td>
                   <td><span className="font-mono text-xs">{m.reference}</span><span className="block text-xs text-gray-400">{m.business_name}</span></td>
-                  <td>{CUSTOMER_MESSAGE_LABELS[m.kind] ?? m.kind}<span className="block text-xs text-gray-400">{m.audience === 'business' ? 'Team' : 'Customer'} · {m.channel === 'email' ? 'Email' : 'In-app'}</span></td>
+                  <td>{CUSTOMER_MESSAGE_LABELS[m.kind] ?? m.kind}<span className="block text-xs text-gray-400">{m.audience === 'business' ? 'Team' : 'Customer'} · {{ email: 'Email', in_app: 'In-app', whatsapp: 'WhatsApp' }[m.channel]}</span></td>
                   <td className="text-xs">{m.recipient ?? '—'}</td>
                   <td>{messageState(m)}{m.error ? <span className="block max-w-xs truncate text-xs text-red-600" title={m.error}>{m.error}</span> : null}</td>
                   <td>

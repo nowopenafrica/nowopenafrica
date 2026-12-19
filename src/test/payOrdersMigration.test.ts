@@ -260,3 +260,44 @@ describe('Pay admin migration (phase F)', () => {
     expect(readFileSync('src/pages/AdminDashboard.tsx', 'utf8')).toMatch(/to="\/admin\/pay"/);
   });
 });
+
+describe('Pay WhatsApp migration (phase G)', () => {
+  const f = readFileSync('supabase/migrations/20261219060000_nowopen_pay_whatsapp.sql', 'utf8');
+  const code = f.replace(/--[^\n]*/g, '');
+
+  it('ships switched off', () => {
+    expect(code).toMatch(/\('pay_whatsapp_alerts', false,/);
+  });
+
+  it('queues WhatsApp only for receipts, only while the switch is on, only for people who opted in', () => {
+    const fn = code.slice(code.indexOf('FUNCTION public.pay_enqueue_team('));
+    expect(fn).toMatch(/v_wa := p_kind = 'receipt_sent'\s+AND coalesce\(\(SELECT enabled FROM public\.feature_flags WHERE key = 'pay_whatsapp_alerts'\), false\)/);
+    expect(fn).toMatch(/LEFT JOIN public\.pay_whatsapp_alerts a ON a\.business_id = p_business AND a\.user_id = t\.user_id/);
+    expect(fn).toMatch(/IF v_wa AND r\.phone IS NOT NULL THEN/);
+  });
+
+  it('never touches marketing consent', () => {
+    expect(code).not.toMatch(/marketing_consent\s*=\s*'opted_in'/);
+    expect(code).toMatch(/ON CONFLICT \(phone\) DO NOTHING/);
+  });
+
+  it('only the money team opts in, each for themselves, with a country code', () => {
+    const set = code.slice(code.indexOf('FUNCTION public.pay_whatsapp_alert_set('));
+    expect(set).toMatch(/IF NOT public\.pay_is_money_team\(p_business, auth\.uid\(\)\)/);
+    expect(set).toMatch(/VALUES \(p_business, auth\.uid\(\), v_phone\)/);
+    expect(set).toMatch(/v_phone !~ '\^\[1-9\]\[0-9\]\{7,14\}\$'/);
+    expect(code).toMatch(/'pay_whatsapp_alerts_on'/);
+    expect(code).toMatch(/'pay_whatsapp_alerts_off'/);
+  });
+
+  it('no direct writes, and anon can call nothing', () => {
+    expect(code).toMatch(/REVOKE ALL ON public\.pay_whatsapp_alerts FROM anon, authenticated;\s*GRANT SELECT ON public\.pay_whatsapp_alerts TO authenticated;/);
+    for (const fn of ['pay_whatsapp_alert_status(uuid)', 'pay_whatsapp_alert_set(uuid, text)', 'pay_whatsapp_alert_clear(uuid)']) {
+      expect(code).toContain(`REVOKE ALL ON FUNCTION public.${fn} FROM PUBLIC, anon;`);
+    }
+  });
+
+  it('a WhatsApp row must be to a business person with a number', () => {
+    expect(code).toMatch(/channel = 'whatsapp' AND recipient_phone IS NOT NULL AND recipient_user_id IS NOT NULL AND audience = 'business'/);
+  });
+});
