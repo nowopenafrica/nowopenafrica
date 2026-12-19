@@ -11,7 +11,11 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { fetchBusinessPage } from "./enrichment/safeFetch.ts";
 import { robotsAllowUrl } from "./discovery/robots.ts";
 import { PATIENT_RETRY, resolveProviders } from "./llm.ts";
-import { taskAgent } from "./nowopenAi.ts";
+import { taskAgent, taskAtDailyCap } from "./nowopenAi.ts";
+import { isDailyCapRefusal } from "./aiGateway.ts";
+
+/** The AI task that drafts a placement; capped per Lagos day in ai_task_routes. */
+const EXTRACT_TASK = "importer.extract_placement";
 import {
   buildDraft, buildPageMessage, buildPrompt, groundExtraction, overallConfidence, parseModelJson,
   readStructured, MAX_URLS_PER_BATCH,
@@ -62,7 +66,7 @@ async function finish(id: string, patch: Record<string, unknown>) {
   if (error) console.error("promote-url-import: could not save", id, error.message);
 }
 
-async function processOne(row: ImportRow, aiAllowed: boolean): Promise<boolean> {
+async function processOne(row: ImportRow, aiAllowed: boolean): Promise<boolean | "capped"> {
   await db.from("promote_url_imports").update({ status: "fetching", attempts: row.attempts + 1, error: null }).eq("id", row.id);
 
   let origin: string;
@@ -110,7 +114,7 @@ async function processOne(row: ImportRow, aiAllowed: boolean): Promise<boolean> 
   let ai: { provider?: string; model?: string; tokens?: number } = {};
 
   if (aiAllowed && page.text.length >= 200) {
-    const outcome = await taskAgent("importer.extract_placement", { ref: row.id })(
+    const outcome = await taskAgent(EXTRACT_TASK, { ref: row.id })(
       buildPrompt(codes),
       [{ role: "user", content: buildPageMessage(page.finalUrl, page.text.slice(0, PAGE_CHARS), st) }],
       [],
@@ -121,6 +125,12 @@ async function processOne(row: ImportRow, aiAllowed: boolean): Promise<boolean> 
       // as rate_limited on the first call. Nobody is waiting, so retry patiently.
       { maxTokens: 2500, retry: PATIENT_RETRY },
     );
+    if (isDailyCapRefusal(outcome)) {
+      // Today's AI allowance for drafts is used up. A draft from structured
+      // data alone would be weaker and look finished; wait for tomorrow.
+      await finish(row.id, { status: "queued" });
+      return "capped";
+    }
     if (outcome.ok) {
       model = parseModelJson(outcome.text);
       ai = { provider: outcome.provider, model: outcome.model, tokens: outcome.usage ? outcome.usage.inputTokens + outcome.usage.outputTokens : undefined };
@@ -166,6 +176,9 @@ export async function processQueued(filter: { batchId?: string; ids?: string[] }
 
   let used = await aiCallsToday();
   const hasAi = resolveProviders().length > 0;
+  // At the daily cap: leave every row queued and do not touch the vendor's
+  // site at all; the cron picks them up after midnight Lagos time.
+  if (hasAi && (data ?? []).length && await taskAtDailyCap(EXTRACT_TASK)) return;
   const lastHit = new Map<string, number>();
   for (const row of (data ?? []) as ImportRow[]) {
     if (Date.now() - started > budgetMs) break; // the rest stay queued for "process"
@@ -173,7 +186,9 @@ export async function processQueued(filter: { batchId?: string; ids?: string[] }
     if (wait > 0) await sleep(wait);
     lastHit.set(row.domain, Date.now());
     try {
-      if (await processOne(row, hasAi && used < DAILY_AI_CAP)) used++;
+      const r = await processOne(row, hasAi && used < DAILY_AI_CAP);
+      if (r === "capped") break; // the rest stay queued for tomorrow
+      if (r) used++;
     } catch (e) {
       await finish(row.id, { status: "failed", error: `Unexpected error: ${String((e as Error)?.message ?? e).slice(0, 200)}` });
     }

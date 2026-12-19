@@ -135,6 +135,21 @@ export interface TaskOptions {
 
 export type TaskOutcome = AgentOutcome & { task: string; costUsd: number | null; routed: boolean };
 
+/**
+ * Has this task reached its daily call cap? For background workers that
+ * should wait for tomorrow BEFORE doing the work a call would need (fetching a
+ * vendor's page, say), rather than doing it and being refused. Unknown (no
+ * route, no cap, unreadable ledger) = false, as in runTask itself.
+ */
+export async function taskAtDailyCap(task: string): Promise<boolean> {
+  const db = adminClient();
+  const config = db ? await loadConfig(db) : null;
+  const cap = config?.routes.get(task)?.daily_call_cap ?? null;
+  if (!db || cap === null) return false;
+  const n = await callsToday(db, task);
+  return n !== null && capReached(n, cap);
+}
+
 /** Run one unit of AI work for a named task. Never throws. */
 export async function runTask(
   task: string,
