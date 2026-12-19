@@ -275,11 +275,20 @@ interface PageRow { id: string; job_id: string; source_id: string; url: string; 
 async function route(p: PageRow, src: Source, html: string, text: string, title: string, finalUrl: string): Promise<Record<string, unknown>> {
   switch (p.module) {
     case "promote": {
-      const { data, error } = await db.from("promote_url_imports").insert({
-        batch_id: p.job_id, url: finalUrl.slice(0, 2000), domain: src.domain, status: "queued", importer_page_id: p.id,
-      }).select("id").single();
-      if (error) return { status: "failed", error: `Could not queue the placement: ${error.message}` };
-      return { status: "routed", promote_import_id: data.id, page_html: html, page_text: text };
+      // A pass can die after queuing the draft but before marking the page
+      // routed; the next pass must reuse that draft, not queue a second one
+      // (unique index promote_url_imports_importer_page_uniq backs this up).
+      const existing = async () => (await db.from("promote_url_imports").select("id").eq("importer_page_id", p.id).maybeSingle()).data?.id as string | undefined;
+      let id = await existing();
+      if (!id) {
+        const { data, error } = await db.from("promote_url_imports").insert({
+          batch_id: p.job_id, url: finalUrl.slice(0, 2000), domain: src.domain, status: "queued", importer_page_id: p.id,
+        }).select("id").single();
+        if (error && error.code === "23505") id = await existing();
+        else if (error) return { status: "failed", error: `Could not queue the placement: ${error.message}` };
+        else id = data.id;
+      }
+      return { status: "routed", promote_import_id: id, page_html: html, page_text: text };
     }
     case "business": {
       const id = await routeBusiness(p.id, src, finalUrl, html, title, text);
