@@ -110,7 +110,14 @@ async function searchBusinesses(query: string, location?: string) {
     .select("name, username, category, location, rating, status, verified")
     .limit(5);
   if (term) q = q.or(`name.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%`);
-  if (location) q = q.ilike("location", `%${sanitize(location)}%`);
+  /*
+   * A place matches the location, the name or the description. Many listings
+   * have no location filled in and carry the place in their name ("... IN
+   * LAGOS"), so a location-only filter told people there were no barbers in
+   * Lagos when there were (12-19). PostgREST ANDs the two .or() filters.
+   */
+  const place = location ? sanitize(location) : "";
+  if (place) q = q.or(`location.ilike.%${place}%,name.ilike.%${place}%,description.ilike.%${place}%`);
   const { data, error } = await q;
   if (error) {
     console.error("searchBusinesses error:", error.message);
