@@ -279,3 +279,10 @@ verify_jwt = true
 [functions.pay-notify]
 enabled = true
 verify_jwt = true
+
+# NowOpen AI Phase 2. ai-jobs: drains the ai_jobs queue. pg_cron's tick_ai_jobs
+# (x-automation-key, fails closed) or an admin (JWT + is_admin, checked inside).
+# verify_jwt stays on because the cron sends the anon key.
+[functions.ai-jobs]
+enabled = true
+verify_jwt = true
