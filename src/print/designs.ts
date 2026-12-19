@@ -1,5 +1,6 @@
 // Print designs: static posters, flyers, billboards and street-pole banners
-// for the ten launch-campaign industries. These are print deliverables, not
+// for the launch campaigns and the product showcase designs that have a print
+// version (spotlight and compare). These are print deliverables, not
 // motion content: they are not motion templates and are not in the motion
 // template database. Each one is drawn by the same layout as its animated
 // counterpart (the finished frame), at print size with bleed.
@@ -7,9 +8,8 @@
 // Each design names the static product it is, exactly as the catalogue lists
 // it among a deliverable's related static products, and that deliverable.
 import type { TemplateField } from '../motion/engine.ts';
-import { AD_DESIGNS, adTemplate, type ArchetypeDef } from '../motion/ads/index.ts';
+import { AD_DESIGNS, adTemplate, type ArchetypeDef, LAYOUTS } from '../motion/ads/index.ts';
 import type { Industry } from '../motion/ads/industries.ts';
-import { LAYOUTS } from '../motion/ads/layouts.ts';
 import { PAPERS, type PaperId, type PrintPixels } from './sizes.ts';
 
 export type PrintKind = 'Printed poster' | 'Printed flyer' | 'Printed billboard (static artwork)' | 'Printed lamppost banner';
@@ -43,6 +43,8 @@ const STATIC_OF: Record<string, (ind: Industry) => string> = {
   'big-offer': (ind) => (['bank', 'telecom', 'cars'].includes(ind.id) ? `${FLYERS}.animated-promotional-poster` : `${FLYERS}.animated-sale-poster`),
   'launch-event': () => `${FLYERS}.animated-event-flyer`,
   'story-ad': () => 'outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display',
+  spotlight: () => `${FLYERS}.animated-product-launch-flyer`,
+  compare: () => `${FLYERS}.animated-promotional-poster`,
 };
 
 const PRINT_NAME: Record<string, string> = {
@@ -56,6 +58,8 @@ const PRINT_NAME: Record<string, string> = {
   'big-offer': 'Big offer poster',
   'launch-event': 'Event flyer',
   'story-ad': 'Street pole banner',
+  spotlight: 'Product spotlight poster',
+  compare: 'Comparison poster',
 };
 
 export const KIND_LABEL: Record<PrintKind, string> = {
@@ -73,8 +77,9 @@ function sizeText(papers: PaperId[] | 'custom', o: Orientation) {
   return 'any size you type in, from your printer or media owner';
 }
 
-export const PRINT_DESIGNS: PrintDesign[] = AD_DESIGNS.map((ad) => {
+export const PRINT_DESIGNS: PrintDesign[] = AD_DESIGNS.flatMap((ad) => {
   const { industry: ind, archetype: a } = ad;
+  if (!a.print) return [];
   const tpl = adTemplate(ad);
   const kind = a.print.kind as PrintKind;
   const papers = a.print.papers;
@@ -91,7 +96,7 @@ export const PRINT_DESIGNS: PrintDesign[] = AD_DESIGNS.map((ad) => {
     orientation,
     fields: tpl.fields.filter((f) => !MOTION_ONLY.has(f.key)),
   };
-});
+}) satisfies PrintDesign[];
 
 export const printDesignById = (id: string) => PRINT_DESIGNS.find((p) => p.id === id);
 

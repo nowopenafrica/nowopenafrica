@@ -2635,6 +2635,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "drinks-spotlight",
+    "name": "Drinks Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial"
+    ]
+  },
+  {
+    "id": "drinks-closeup",
+    "name": "Drinks Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "drinks-colours",
+    "name": "Drinks Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "drinks-shop-card",
+    "name": "Drinks Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "drinks-compare",
+    "name": "Drinks Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "phones-launch-poster",
     "name": "Phone Launch Poster",
     "duration": 10,
@@ -2837,6 +2945,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "phones-spotlight",
+    "name": "Phone Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "phones-closeup",
+    "name": "Phone Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "phones-colours",
+    "name": "Phone Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "phones-shop-card",
+    "name": "Phone Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "phones-compare",
+    "name": "Phone Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   },
   {
@@ -3045,6 +3261,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "sportswear-spotlight",
+    "name": "Sportswear Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "lifestyle.fashion.fashion-product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-closeup",
+    "name": "Sportswear Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-colours",
+    "name": "Sportswear Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-shop-card",
+    "name": "Sportswear Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "sportswear-compare",
+    "name": "Sportswear Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "supermarket-launch-poster",
     "name": "Supermarket Launch Poster",
     "duration": 10,
@@ -3243,6 +3567,113 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "supermarket-spotlight",
+    "name": "Supermarket Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal"
+    ]
+  },
+  {
+    "id": "supermarket-closeup",
+    "name": "Supermarket Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "supermarket-colours",
+    "name": "Supermarket Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "supermarket-shop-card",
+    "name": "Supermarket Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "supermarket-compare",
+    "name": "Supermarket Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   },
   {
@@ -3450,6 +3881,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "bank-spotlight",
+    "name": "Bank Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-closeup",
+    "name": "Bank Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "bank-colours",
+    "name": "Bank Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "bank-shop-card",
+    "name": "Bank Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "bank-compare",
+    "name": "Bank Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "telecom-launch-poster",
     "name": "Telecom Launch Poster",
     "duration": 10,
@@ -3651,6 +4190,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "telecom-spotlight",
+    "name": "Telecom Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-closeup",
+    "name": "Telecom Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "telecom-colours",
+    "name": "Telecom Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "telecom-shop-card",
+    "name": "Telecom Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "telecom-compare",
+    "name": "Telecom Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   },
   {
@@ -3859,6 +4506,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "food-spotlight",
+    "name": "Fast food Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "food-closeup",
+    "name": "Fast food Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "food-colours",
+    "name": "Fast food Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "food-shop-card",
+    "name": "Fast food Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "food-compare",
+    "name": "Fast food Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "beauty-launch-poster",
     "name": "Beauty Launch Poster",
     "duration": 10,
@@ -4064,6 +4819,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "beauty-spotlight",
+    "name": "Beauty Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "lifestyle.beauty.cosmetic-product-reveal"
+    ]
+  },
+  {
+    "id": "beauty-closeup",
+    "name": "Beauty Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "beauty-colours",
+    "name": "Beauty Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "beauty-shop-card",
+    "name": "Beauty Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "beauty-compare",
+    "name": "Beauty Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "cars-launch-poster",
     "name": "Car Launch Poster",
     "duration": 10,
@@ -4265,6 +5128,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "cars-spotlight",
+    "name": "Car Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "cars-closeup",
+    "name": "Car Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "cars-colours",
+    "name": "Car Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "cars-shop-card",
+    "name": "Car Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "cars-compare",
+    "name": "Car Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   },
   {
@@ -4473,6 +5444,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "fashion-spotlight",
+    "name": "Fashion Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "lifestyle.fashion.fashion-collection-reveal"
+    ]
+  },
+  {
+    "id": "fashion-closeup",
+    "name": "Fashion Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "fashion-colours",
+    "name": "Fashion Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "fashion-shop-card",
+    "name": "Fashion Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "fashion-compare",
+    "name": "Fashion Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "pharmacy-launch-poster",
     "name": "Pharmacy Launch Poster",
     "duration": 10,
@@ -4675,6 +5754,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "pharmacy-spotlight",
+    "name": "Pharmacy Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-closeup",
+    "name": "Pharmacy Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "pharmacy-colours",
+    "name": "Pharmacy Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "pharmacy-shop-card",
+    "name": "Pharmacy Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "pharmacy-compare",
+    "name": "Pharmacy Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   },
   {
@@ -4883,6 +6070,114 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     ]
   },
   {
+    "id": "electronics-spotlight",
+    "name": "Electronics Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.industry-specific-product-motion.electronics-product-commercial"
+    ]
+  },
+  {
+    "id": "electronics-closeup",
+    "name": "Electronics Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "electronics-colours",
+    "name": "Electronics Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "electronics-shop-card",
+    "name": "Electronics Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "electronics-compare",
+    "name": "Electronics Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
     "id": "airline-launch-poster",
     "name": "Airline Launch Poster",
     "duration": 10,
@@ -5085,6 +6380,1058 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "airline-spotlight",
+    "name": "Airline Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "airline-closeup",
+    "name": "Airline Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "airline-colours",
+    "name": "Airline Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "airline-shop-card",
+    "name": "Airline Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "airline-compare",
+    "name": "Airline Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "hospital-launch-poster",
+    "name": "Hospital Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-billboard",
+    "name": "Hospital Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "hospital-offer-flyer",
+    "name": "Hospital Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-feature-poster",
+    "name": "Hospital Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-teaser",
+    "name": "Hospital Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "hospital-lifestyle-ad",
+    "name": "Hospital Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-range-lineup",
+    "name": "Hospital Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-big-offer",
+    "name": "Hospital Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-launch-event",
+    "name": "Hospital Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "hospital-story-ad",
+    "name": "Hospital Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "hospital-spotlight",
+    "name": "Hospital Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "hospital-closeup",
+    "name": "Hospital Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "hospital-colours",
+    "name": "Hospital Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "hospital-shop-card",
+    "name": "Hospital Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "hospital-compare",
+    "name": "Hospital Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "insurance-launch-poster",
+    "name": "Insurance Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-billboard",
+    "name": "Insurance Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "insurance-offer-flyer",
+    "name": "Insurance Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-feature-poster",
+    "name": "Insurance Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-teaser",
+    "name": "Insurance Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "insurance-lifestyle-ad",
+    "name": "Insurance Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-range-lineup",
+    "name": "Insurance Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-big-offer",
+    "name": "Insurance Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-launch-event",
+    "name": "Insurance Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "insurance-story-ad",
+    "name": "Insurance Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "insurance-spotlight",
+    "name": "Insurance Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "insurance-closeup",
+    "name": "Insurance Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "insurance-colours",
+    "name": "Insurance Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "insurance-shop-card",
+    "name": "Insurance Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "insurance-compare",
+    "name": "Insurance Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "realestate-launch-poster",
+    "name": "Developer Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "property.property-marketing.development-project-introduction",
+      "property.property-marketing.property-launch-announcement"
+    ]
+  },
+  {
+    "id": "realestate-billboard",
+    "name": "Developer Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "realestate-offer-flyer",
+    "name": "Developer Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "realestate-feature-poster",
+    "name": "Developer Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "property.property-marketing.development-project-introduction",
+      "property.property-marketing.property-launch-announcement"
+    ]
+  },
+  {
+    "id": "realestate-teaser",
+    "name": "Developer Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "realestate-lifestyle-ad",
+    "name": "Developer Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "property.property-marketing.development-project-introduction",
+      "property.property-marketing.property-launch-announcement"
+    ]
+  },
+  {
+    "id": "realestate-range-lineup",
+    "name": "Developer Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "property.property-marketing.development-project-introduction",
+      "property.property-marketing.property-launch-announcement"
+    ]
+  },
+  {
+    "id": "realestate-big-offer",
+    "name": "Developer Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "realestate-launch-event",
+    "name": "Developer Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "realestate-story-ad",
+    "name": "Developer Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "realestate-spotlight",
+    "name": "Developer Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "property.property-marketing.development-project-introduction",
+      "property.property-marketing.property-launch-announcement"
+    ]
+  },
+  {
+    "id": "realestate-closeup",
+    "name": "Developer Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "realestate-colours",
+    "name": "Developer Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "realestate-shop-card",
+    "name": "Developer Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "realestate-compare",
+    "name": "Developer Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
     ]
   }
 ];

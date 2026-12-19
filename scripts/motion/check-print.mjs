@@ -3,7 +3,7 @@
 // formats are untouched, and the PDF and PNG writers produce sound files.
 //   node scripts/motion/check-print.mjs        (exit code 1 on any failure)
 import { PRINT_DESIGNS, paperSize } from '../../src/print/designs.ts';
-import { INDUSTRIES } from '../../src/motion/ads/industries.ts';
+import { AD_DESIGNS } from '../../src/motion/ads/index.ts';
 import { PAPERS, printPixels } from '../../src/print/sizes.ts';
 import { jpegPdf, pngWithDpi } from '../../src/print/pdf.ts';
 import { catalogue } from '../../src/data/motion/catalogue.ts';
@@ -15,7 +15,9 @@ const fails = [];
 const ok = (cond, msg) => cond || fails.push(msg);
 const cat = catalogue();
 
-ok(PRINT_DESIGNS.length === INDUSTRIES.length * 10, `expected ${INDUSTRIES.length * 10} print designs (10 per industry), found ${PRINT_DESIGNS.length}`);
+const withPrint = AD_DESIGNS.filter((d) => d.archetype.print).length;
+ok(PRINT_DESIGNS.length === withPrint, `expected ${withPrint} print designs (one per design with a print entry), found ${PRINT_DESIGNS.length}`);
+ok(PRINT_DESIGNS.every((p) => p.archetype.print), 'a motion-only design has a print version');
 ok(new Set(PRINT_DESIGNS.map((p) => p.id)).size === PRINT_DESIGNS.length, 'print design ids repeat');
 for (const p of PRINT_DESIGNS) {
   const d = cat.deliverables.find((x) => x.id === p.staticOf);

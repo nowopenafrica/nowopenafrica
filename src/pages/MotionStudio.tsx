@@ -15,7 +15,7 @@ import { SPEC_PRESETS } from '../data/motion/dimensions.ts';
 import { AD_DESIGNS } from '../motion/ads/index.ts';
 
 // Templates that have a print version at /print/:id (posters, flyers, billboards).
-const HAS_PRINT = new Set(AD_DESIGNS.map((a) => a.id));
+const HAS_PRINT = new Set(AD_DESIGNS.filter((a) => a.archetype.print).map((a) => a.id));
 
 const SHAPE_LABEL: Record<Shape, string> = { vertical: 'Vertical 9:16', portrait: 'Portrait 4:5', square: 'Square 1:1', landscape: 'Landscape 16:9' };
 const SHAPE_ORDER: Shape[] = ['vertical', 'portrait', 'square', 'landscape'];

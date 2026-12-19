@@ -15,7 +15,7 @@ import { build } from 'esbuild';
 import { buildCatalogue } from '../../src/data/motion/catalogue.ts';
 import { SPEC_PRESETS } from '../../src/data/motion/dimensions.ts';
 import { TEMPLATES } from '../../src/motion/templates/index.ts';
-import { AD_DESIGNS, AD_GROUPS } from '../../src/motion/ads/index.ts';
+import { AD_DESIGNS, AD_GROUPS, SHOWCASE_GROUPS } from '../../src/motion/ads/index.ts';
 import { PRINT_DESIGNS } from '../../src/print/designs.ts';
 import { sizesOf } from '../../src/motion/engine.ts';
 import { describeTemplate } from '../../src/motion/editorAdapter.ts';
@@ -44,7 +44,7 @@ for (const f of readdirSync(join(ROOT, 'src/motion/ads'))) if (f.endsWith('.ts')
 mkdirSync(join(OUT, 'src/print'), { recursive: true });
 for (const f of readdirSync(join(ROOT, 'src/print'))) if (f.endsWith('.ts'))
   writeFileSync(join(OUT, 'src/print', f), readFileSync(join(ROOT, 'src/print', f), 'utf8').replaceAll('../motion/ads/', '../ads/').replaceAll('../motion/templates/', '../templates/').replaceAll('../motion/engine.ts', '../engine.ts'));
-writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport * from './sceneTrace.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\nexport { AD_DESIGNS, AD_GROUPS } from './ads/index.ts';\n// Print designs are static print deliverables, not motion templates.\nexport { PRINT_DESIGNS, printDesignById, printDefaults, drawPrint, paperSize, KIND_LABEL } from './print/designs.ts';\nexport { PAPERS, DPI_CHOICES, DEFAULT_BLEED_MM, printPixels, safeMarginMm } from './print/sizes.ts';\nexport { jpegPdf, pngWithDpi } from './print/pdf.ts';\n`);
+writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport * from './sceneTrace.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\nexport { AD_DESIGNS, AD_GROUPS, SHOWCASE_GROUPS } from './ads/index.ts';\n// Print designs are static print deliverables, not motion templates.\nexport { PRINT_DESIGNS, printDesignById, printDefaults, drawPrint, paperSize, KIND_LABEL } from './print/designs.ts';\nexport { PAPERS, DPI_CHOICES, DEFAULT_BLEED_MM, printPixels, safeMarginMm } from './print/sizes.ts';\nexport { jpegPdf, pngWithDpi } from './print/pdf.ts';\n`);
 
 // 1b. Editable scenes: one layer map per template and size (scenes/<id>/<size>.scene.json).
 const scenes = await traceAll();
@@ -56,6 +56,7 @@ const deliverable = new Map(cat.deliverables.map((d) => [d.id, d]));
 const dl = (id) => { const d = deliverable.get(id); return { id, name: d?.name ?? id, path: d?.path ?? null }; };
 const GROUPS = [
   // Launch campaigns: ten designs per industry, fictional placeholder brands.
+  ...SHOWCASE_GROUPS.map((g) => [`Product showcase: ${g.archetype.name}`, (t) => g.ids.includes(t.id)]),
   ...AD_GROUPS.map((g) => [`Launch campaigns: ${g.industry.label}`, (t) => g.ids.includes(t.id)]),
   // Photo-driven templates go in their own groups before "Animated", which is
   // for templates that need no customer media at all.

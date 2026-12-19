@@ -2,7 +2,7 @@ import { SANS, SERIF, clamp, ease, font, onColor, rgba, roundRect, seg, text, wr
 import { type Box, brandMark, countUp, lines } from '../templates/videoKit.ts';
 import { ctaPill, drawIcon, mixHex, parts } from '../templates/adKit.ts';
 import { ART_ASPECT, type ArtKind, drawArt, drawMotif, drawPhoto, floorShadow, fitArt } from './art.ts';
-import type { Archetype, Industry } from './industries.ts';
+import type { Industry, LaunchArchetype } from './industries.ts';
 
 // The ten launch-campaign layouts. Each one is drawn for any proportions, so
 // the same layout serves the animated sizes (story, feed, landscape, digital
@@ -30,7 +30,7 @@ export type Layout = (f: AdFrame) => void;
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-interface Para {
+export interface Para {
   size: number;
   lines: string[];
   lh: number;
@@ -38,7 +38,7 @@ interface Para {
 }
 
 /** Fit text into a box: the largest size up to `max` whose wrapped lines fit. */
-function fit(ctx: CanvasRenderingContext2D, s: string, maxW: number, maxH: number, max: number, weight: number, family: string, lh = 1.08, maxLines = 4): Para {
+export function fit(ctx: CanvasRenderingContext2D, s: string, maxW: number, maxH: number, max: number, weight: number, family: string, lh = 1.08, maxLines = 4): Para {
   let size = Math.max(10, max);
   let ls: string[] = [];
   for (; size > 10; size -= Math.max(1, size * 0.04)) {
@@ -61,7 +61,7 @@ interface DrawOpts {
   spacing?: number;
 }
 
-function drawPara(ctx: CanvasRenderingContext2D, para: Para, x: number, y: number, o: DrawOpts) {
+export function drawPara(ctx: CanvasRenderingContext2D, para: Para, x: number, y: number, o: DrawOpts) {
   para.lines.forEach((ln, i) => {
     const p = o.p === undefined ? 1 : ease.outCubic(clamp(o.p * 1.4 - i * 0.2));
     if (p <= 0) return;
@@ -80,20 +80,20 @@ function drawPara(ctx: CanvasRenderingContext2D, para: Para, x: number, y: numbe
   });
 }
 
-const famOf = (ind: Industry) => (ind.serif ? SERIF : SANS);
-const headW = (ind: Industry) => (ind.serif ? 700 : 900);
+export const famOf = (ind: Industry) => (ind.serif ? SERIF : SANS);
+export const headW = (ind: Industry) => (ind.serif ? 700 : 900);
 
 /** Colours of the design: background, accent and the ink that reads on them. */
-function pal(f: AdFrame) {
+export function pal(f: AdFrame) {
   const bg = f.v.background || f.ind.bg;
   const accent = f.v.accent || f.ind.accent;
   return { bg, accent, ink: onColor(bg), onAccent: onColor(accent) };
 }
 
-const unit = (f: AdFrame) => Math.min(f.w, f.h) / 1080;
-const show = (t: number, at: number, dur = 0.6) => ease.outCubic(seg(t, at, dur));
+export const unit = (f: AdFrame) => Math.min(f.w, f.h) / 1080;
+export const show = (t: number, at: number, dur = 0.6) => ease.outCubic(seg(t, at, dur));
 
-function background(f: AdFrame) {
+export function background(f: AdFrame) {
   const { ctx, w, h, t, d, ind } = f;
   const { bg, accent } = pal(f);
   ctx.fillStyle = bg;
@@ -101,7 +101,7 @@ function background(f: AdFrame) {
   drawMotif(ctx, ind.motif, w, h, t, d, accent, ind.alt, bg);
 }
 
-function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, a = 0.4) {
+export function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, a = 0.4) {
   if (r <= 0) return;
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
   g.addColorStop(0, rgba(color, a));
@@ -111,13 +111,13 @@ function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
 }
 
 /** Which art box the product drawing would take inside `b`. */
-const artBox = (f: AdFrame, b: Box) => fitArt(f.ind.art, b);
+export const artBox = (f: AdFrame, b: Box) => fitArt(f.ind.art, b);
 
 /**
  * The product: the customer's photo if there is one, otherwise the drawing.
  * `p` scales and fades it in; it floats gently once in.
  */
-function product(f: AdFrame, b: Box, o: { p?: number; variant?: number; photoKey?: string; mode?: 'hero' | 'range'; shadow?: boolean; side?: 'front' | 'back'; float?: boolean; kind?: ArtKind } = {}) {
+export function product(f: AdFrame, b: Box, o: { p?: number; variant?: number; photoKey?: string; mode?: 'hero' | 'range'; shadow?: boolean; side?: 'front' | 'back'; float?: boolean; kind?: ArtKind; label?: string } = {}) {
   const { ctx, t, d, ind, img } = f;
   const p = o.p ?? 1;
   if (p <= 0 || b.w < 4 || b.h < 4) return;
@@ -139,13 +139,13 @@ function product(f: AdFrame, b: Box, o: { p?: number; variant?: number; photoKey
   ctx.translate(-cx, -cy);
   if (photo) drawPhoto(ctx, photo, b);
   else {
-    const label = ind.art === 'can' || ind.art === 'card' || ind.art === 'bottle' || o.mode === 'range' ? variant.name : undefined;
-    drawArt(ctx, o.kind ?? ind.art, b, { color, accent: pal(f).accent, brand: f.v.brand || ind.brand, label: ind.art === 'sim' && o.mode !== 'range' ? undefined : label, t, mode: o.mode, side: o.side });
+    const label = o.label ?? (ind.art === 'can' || ind.art === 'card' || ind.art === 'bottle' || o.mode === 'range' ? variant.name : undefined);
+    drawArt(ctx, o.kind ?? ind.art, b, { color, accent: pal(f).accent, brand: f.v.brand || ind.brand, label: ind.art === 'sim' && o.mode !== 'range' && !o.label ? undefined : label, t, mode: o.mode, side: o.side });
   }
   ctx.restore();
 }
 
-function legal(f: AdFrame, s: string, x: number, y: number, maxW: number, align: CanvasTextAlign = 'left', alpha = 1) {
+export function legal(f: AdFrame, s: string, x: number, y: number, maxW: number, align: CanvasTextAlign = 'left', alpha = 1) {
   if (!s) return 0;
   const { ctx } = f;
   const u = unit(f);
@@ -154,7 +154,7 @@ function legal(f: AdFrame, s: string, x: number, y: number, maxW: number, align:
   return para.height;
 }
 
-function pill(f: AdFrame, label: string, x: number, y: number, maxW: number, p: number, o: { align?: 'left' | 'center'; fill?: string; color?: string; size?: number } = {}) {
+export function pill(f: AdFrame, label: string, x: number, y: number, maxW: number, p: number, o: { align?: 'left' | 'center'; fill?: string; color?: string; size?: number } = {}) {
   if (!label || p <= 0) return { w: 0, h: 0 };
   const { ctx } = f;
   const u = unit(f);
@@ -175,14 +175,14 @@ function pill(f: AdFrame, label: string, x: number, y: number, maxW: number, p: 
   return { w: pw, h: ph };
 }
 
-function cta(f: AdFrame, x: number, y: number, maxW: number, p: number, align: 'left' | 'center' = 'left') {
+export function cta(f: AdFrame, x: number, y: number, maxW: number, p: number, align: 'left' | 'center' = 'left') {
   const u = unit(f);
   if (!f.v.cta) return 0;
   ctaPill(f.ctx, f.v.cta, x, y + 46 * u, maxW, pal(f).accent, ease.outBack(clamp(p)) * (p > 0 ? 1 : 0), { align, size: 38 * u, height: 92 * u });
   return 92 * u;
 }
 
-function brand(f: AdFrame, x: number, y: number, maxW: number, align: 'left' | 'center' | 'right', p = 1, maxH = 64) {
+export function brand(f: AdFrame, x: number, y: number, maxW: number, align: 'left' | 'center' | 'right', p = 1, maxH = 64) {
   const u = unit(f);
   brandMark(f.ctx, f.img.logo, f.v.brand || f.ind.brand, x, y, maxW, maxH * u, pal(f).ink, align, p);
 }
@@ -193,7 +193,7 @@ function splitDate(s: string): [string, string] {
   return m ? [m[1].replace(/\s+/g, ''), m[2].toUpperCase()] : [s, ''];
 }
 
-const stack = (ys: number[], gap: number) => ys.reduce((a, b) => a + b + (b > 0 ? gap : 0), 0);
+export const stack = (ys: number[], gap: number) => ys.reduce((a, b) => a + b + (b > 0 ? gap : 0), 0);
 
 // ---------------------------------------------------------------------------
 // 1. Launch poster
@@ -416,7 +416,7 @@ const offer: Layout = (f) => {
 };
 
 // ctaPill only aligns left or centre; the feature poster places it flush right.
-function rightPill(f: AdFrame, label: string, right: number, cy: number, maxW: number, p: number) {
+export function rightPill(f: AdFrame, label: string, right: number, cy: number, maxW: number, p: number) {
   const { ctx } = f;
   const u = unit(f);
   const size = fit(ctx, label, maxW - 90 * u, 60 * u, 36 * u, 800, SANS, 1, 1).size;
@@ -939,7 +939,7 @@ const story: Layout = (f) => {
   }
 };
 
-export const LAYOUTS: Record<Archetype, Layout> = {
+export const LAUNCH_LAYOUTS: Record<LaunchArchetype, Layout> = {
   launch,
   billboard,
   offer,
