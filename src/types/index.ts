@@ -23,6 +23,9 @@ export interface Advertisement {
   media_urls?: string[];
   /** The street or landmark a media owner gave (partner portal); location stays "City, Country". */
   site_address?: string | null;
+  /** The site's own coordinates, when the listing has them. */
+  latitude?: number | null;
+  longitude?: number | null;
   user_id?: string;
   business_id?: string;
   created_at?: string;

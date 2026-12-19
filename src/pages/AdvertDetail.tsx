@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Calendar, ChevronLeft, DollarSign, Eye, ListPlus, Loader2, Mail, MapPin, MessageCircle, Phone, Share2, Star } from 'lucide-react';
+import { Calendar, ChevronLeft, DollarSign, ExternalLink, Eye, ListPlus, Loader2, Mail, MapPin, MessageCircle, Navigation, Phone, Share2, Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useCurrency } from '../contexts/CurrencyContext';
 import PlatformEnquiryModal from '../components/PlatformEnquiryModal';
@@ -13,6 +13,9 @@ import { applySeo } from '../lib/seo';
 import { localDateISO } from '../lib/dates';
 import LoadFailure from '../components/LoadFailure';
 import SmartImg from '../components/SmartImg';
+import FullPhoto from '../components/FullPhoto';
+import { useRole } from '../hooks/useRole';
+import { isStaff } from '../lib/permissions';
 import StockPhotoCaption from '../components/StockPhotoCaption';
 import { isStockPlaceholder } from '../lib/stockImage';
 import { reportPlanAdd } from '../lib/promote/planToast';
@@ -32,6 +35,9 @@ const DURATION_PRESETS = [7, 14, 30, 60, 90];
 export default function AdvertDetail() {
   const { id } = useParams<{ id: string }>();
   const { format, formatUsd, currency } = useCurrency();
+  /* Staff mark and adjust the board area on the preview itself (RLS enforces it). */
+  const { role } = useRole();
+  const staff = isStaff(role);
   const [advert, setAdvert] = useState<Advertisement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -322,6 +328,11 @@ export default function AdvertDetail() {
       .filter((u) => u !== advert.image_url)
     : [];
   const totalPrice = advert.pricing ? Number(advert.pricing) * effectiveDays : 0;
+  /* The site's own coordinates, when the listing has them. */
+  const mapHref = advert.latitude != null && advert.longitude != null
+    && Number.isFinite(Number(advert.latitude)) && Number.isFinite(Number(advert.longitude))
+    ? `https://www.google.com/maps/search/?api=1&query=${Number(advert.latitude)},${Number(advert.longitude)}`
+    : null;
   const whatsappLink = ownerBusiness?.phone
     ? whatsappHref(String(ownerBusiness.phone), ownerBusiness.location, `Hi, I'm interested in booking "${advert.title}" on NowOpen Africa.`)
     : null;
@@ -350,11 +361,23 @@ export default function AdvertDetail() {
             <div className="relative bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               {advert.image_url ? (
                 <>
-                  <SmartImg
+                  {/* The whole photo, never cropped: the board is the point of the picture. */}
+                  <FullPhoto
                     src={advert.image_url}
                     alt={isStockPlaceholder(advert.image_url) ? `Stock photograph standing in for ${advert.title}` : advert.title}
-                    className="w-full h-48 sm:h-72 md:h-96 object-cover"
+                    loading="eager"
+                    className="w-full h-64 sm:h-80 md:h-[28rem]"
                   />
+                  {!isStockPlaceholder(advert.image_url) && (
+                    <a
+                      href={advert.image_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur hover:bg-black/75"
+                    >
+                      <ExternalLink size={12} /> Full size
+                    </a>
+                  )}
                   {/* Stock, not the site: said on the picture, as business profiles do. */}
                   <StockPhotoCaption url={advert.image_url} />
                 </>
@@ -369,11 +392,13 @@ export default function AdvertDetail() {
               <ul aria-label="More photos of this site" className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {morePhotos.map((url) => (
                   <li key={url} className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-                    <SmartImg
-                      src={url}
-                      alt={isStockPlaceholder(url) ? `Stock photograph standing in for ${advert.title}` : `${advert.title}, another view`}
-                      className="w-full h-32 sm:h-40 object-cover"
-                    />
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+                      <FullPhoto
+                        src={url}
+                        alt={isStockPlaceholder(url) ? `Stock photograph standing in for ${advert.title}` : `${advert.title}, another view`}
+                        className="w-full h-32 sm:h-40"
+                      />
+                    </a>
                     <StockPhotoCaption url={url} compact />
                   </li>
                 ))}
@@ -434,6 +459,11 @@ export default function AdvertDetail() {
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">Location</p>
                       <p className="text-sm sm:text-base font-medium text-gray-900 dark:text-white">{advert.location}</p>
+                      {mapHref && (
+                        <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                          <Navigation size={11} /> See the site on a map
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
@@ -485,6 +515,38 @@ export default function AdvertDetail() {
             </div>
 
             {/*
+              See your own advert on THIS placement.
+              *
+              * The listing says the price and the road. What a business
+              * cannot picture is their artwork on it — whether the words
+              * survive at that shape, how much the bus windows eat. The
+              * scene is matched to this placement's own medium, and its
+              * confirmed size drives the surface where there is one.
+              */}
+            {previewScene && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                  See your advert here
+                </h2>
+                <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-400">
+                  Upload your artwork to see it on this {previewScene.name.toLowerCase()} straight away. Nothing is sent or saved: it stays in your browser.
+                </p>
+                <AdPreviewStudio
+                  canEdit={staff && !isSampleId(String(advert.id))}
+                  initialScene={previewScene.id}
+                  placement={{
+                    id: advert.id,
+                    title: advert.title,
+                    type: advert.type ?? advert.category ?? '',
+                    location: advert.location,
+                    dimensions: advert.dimensions,
+                    imageUrl: advert.image_url,
+                  }}
+                />
+              </div>
+            )}
+
+            {/*
               Booking terms. This section used to print "Available until"
               from the listing's own column — a date nobody confirmed, which
               contradicted the availability line beside the price. Whether a
@@ -500,37 +562,6 @@ export default function AdvertDetail() {
                     <span className="text-gray-600 dark:text-gray-400">Minimum booking: <span className="font-medium text-gray-900 dark:text-white">{advert.duration} days</span></span>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/*
-              See your own advert on THIS placement.
-              *
-              * The listing says the price and the road. What a business
-              * cannot picture is their artwork on it — whether the words
-              * survive at that shape, how much the bus windows eat. The
-              * scene is matched to this placement's own medium, and its
-              * confirmed size drives the surface where there is one.
-              */}
-            {previewScene && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
-                  See your advert here
-                </h2>
-                <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-400">
-                  Upload your artwork to place it on this {previewScene.name.toLowerCase()}.
-                </p>
-                <AdPreviewStudio
-                  initialScene={previewScene.id}
-                  placement={{
-                    id: advert.id,
-                    title: advert.title,
-                    type: advert.type ?? advert.category ?? '',
-                    location: advert.location,
-                    dimensions: advert.dimensions,
-                    imageUrl: advert.image_url,
-                  }}
-                />
               </div>
             )}
 

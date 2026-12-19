@@ -1,7 +1,7 @@
 /**
  * /wallet — the signed-in customer's NOC wallet: balance by class, what NOC
  * buys (priced from credit_actions, with the naira value beside it), top-up
- * packs when the market is open, and recent movements.
+ * packs when the market is open (Paystack or bank transfer), and recent movements.
  *
  * Everything shown is read from the database; the page holds no prices.
  */
@@ -14,6 +14,7 @@ import {
 } from '../lib/credits/noc';
 import { formatLocalDate } from '../lib/dates';
 import NocCheckout from '../components/credits/NocCheckout';
+import TopUpPanel from '../components/credits/TopUpPanel';
 import { NOC_BALANCE_EVENT } from '../lib/credits/topUp';
 
 export default function Wallet() {
@@ -41,6 +42,12 @@ export default function Wallet() {
     window.addEventListener(NOC_BALANCE_EVENT, reload);
     return () => window.removeEventListener(NOC_BALANCE_EVENT, reload);
   }, [load]);
+
+  // /wallet#top-up (from the credit chip or a checkout) lands on the Top up section.
+  const loaded = summary !== null;
+  useEffect(() => {
+    if (loaded && window.location.hash === '#top-up') document.getElementById('top-up')?.scrollIntoView({ block: 'start' });
+  }, [loaded]);
 
   if (error) return <main className="mx-auto max-w-3xl px-4 py-10 text-red-700">{error}</main>;
   if (!summary) return <main className="mx-auto max-w-3xl px-4 py-10 text-gray-500">Loading your wallet…</main>;
@@ -81,6 +88,14 @@ export default function Wallet() {
         <p className="mt-4 text-xs text-gray-400">
           Free credits are used before bought ones. NOC can only be spent on NowOpen: it can't be transferred, withdrawn or exchanged.
         </p>
+      </section>
+
+      <section id="top-up" className="mt-8">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Top up</h2>
+        <p className="mt-1 text-sm text-gray-500">Buy NOC with your card, bank app or USSD, or by bank transfer.</p>
+        <div className="mt-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+          <TopUpPanel onToppedUp={load} />
+        </div>
       </section>
 
       <section className="mt-8">

@@ -59,6 +59,9 @@ vi.mock('../contexts/CurrencyContext', () => ({
   }),
 }));
 
+/* The placement page asks for the visitor's role (staff edit the board area there); a visitor has none. */
+vi.mock('../hooks/useRole', () => ({ useRole: () => ({ role: null, checking: false }) }));
+
 vi.mock('react-hot-toast', () => ({
   default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
