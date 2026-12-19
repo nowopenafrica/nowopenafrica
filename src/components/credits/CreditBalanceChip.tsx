@@ -179,6 +179,11 @@ export default function CreditBalanceChip({ className = '' }: { className?: stri
                     )}
                   </ul>
                 )}
+                {summary.canTopUp && summary.market.purchaseMode !== 'off' && (
+                  <Link to="/wallet#top-up" onClick={() => setOpen(false)} className="mt-2 block text-xs font-medium text-blue-700 hover:underline dark:text-blue-400">
+                    Pay by bank transfer instead
+                  </Link>
+                )}
                 {notice && <p className="mt-2 text-gray-600 dark:text-gray-300" role="status">{notice}</p>}
               </div>
             </>

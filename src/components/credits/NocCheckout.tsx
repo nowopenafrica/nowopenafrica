@@ -166,6 +166,7 @@ export default function NocCheckout({ action, onUse, useLabel, onToppedUp, class
               >
                 {busy === 'topup' ? 'Opening Paystack…' : chosen ? `Top up ${formatMinor(chosen.priceMinor, chosen.currency)}` : 'Choose a pack'}
               </button>
+              <a href="/wallet#top-up" className="block text-center text-xs font-medium underline">Pay by bank transfer instead</a>
               {quote.purchaseMode === 'sandbox' && (
                 <p className="text-xs">Test mode: use a Paystack test card. Test top-ups are kept apart from real ones.</p>
               )}

@@ -20,11 +20,12 @@ import { supabase } from '../lib/supabase';
 import { formatMinor } from '../lib/create/money';
 import { formatLocalDate } from '../lib/dates';
 import ConfirmDialog from '../components/ConfirmDialog';
+import TransfersTab from '../components/credits/TransfersTab';
 import { formatNoc, NOC_CLASS_LABELS, NOC_CLASS_ORDER, NOC_TYPE_LABELS, nocAdmin, type NocClass, type PurchaseMode } from '../lib/credits/noc';
 
-type Tab = 'report' | 'launch' | 'pricing' | 'rewards' | 'wallets' | 'settlement';
+type Tab = 'report' | 'transfers' | 'launch' | 'pricing' | 'rewards' | 'wallets' | 'settlement';
 const TABS: Array<[Tab, string]> = [
-  ['report', 'Report'], ['launch', 'Launch & compliance'], ['pricing', 'Packs & prices'],
+  ['report', 'Report'], ['transfers', 'Bank transfers'], ['launch', 'Launch & compliance'], ['pricing', 'Packs & prices'],
   ['rewards', 'Rewards'], ['wallets', 'Wallets & adjustments'], ['settlement', 'Settlement'],
 ];
 
@@ -73,7 +74,11 @@ const btn = 'rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white d
 const btnGhost = 'rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium dark:border-gray-600';
 
 export default function AdminCredits() {
-  const [tab, setTab] = useState<Tab>('report');
+  // ?tab=transfers comes from the admin notification about a transfer to check.
+  const [tab, setTab] = useState<Tab>(() => {
+    const want = new URLSearchParams(window.location.search).get('tab');
+    return TABS.some(([k]) => k === want) ? (want as Tab) : 'report';
+  });
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
@@ -98,7 +103,7 @@ export default function AdminCredits() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">NowOpen Credits (NOC)</h1>
-      <p className="mt-1 text-sm text-gray-500">Closed-loop credits: not transferable, not withdrawable, no crypto. Payments stay in Paystack test mode until the founder switches keys.</p>
+      <p className="mt-1 text-sm text-gray-500">Closed-loop credits: not transferable, not withdrawable, no crypto. Card, bank app and USSD go through Paystack; bank transfers to NowOpen's own accounts are checked here.</p>
 
       <nav className="mt-5 flex flex-wrap gap-2" aria-label="Credits sections">
         {TABS.map(([k, label]) => (
@@ -115,6 +120,7 @@ export default function AdminCredits() {
 
       <div className="mt-5 space-y-5">
         {tab === 'report' && <ReportTab key={nonce} />}
+        {tab === 'transfers' && <TransfersTab nonce={nonce} confirm={confirm} />}
         {tab === 'launch' && <LaunchTab key={nonce} confirm={confirm} />}
         {tab === 'pricing' && <PricingTab key={nonce} confirm={confirm} />}
         {tab === 'rewards' && <RewardsTab key={nonce} confirm={confirm} />}
@@ -343,9 +349,9 @@ function PricingTab({ confirm }: { confirm: (p: Pending) => void }) {
   return (
     <>
       <Err />
-      <Card title="Packs (price in naira; empty = not for sale)">
+      <Card title="Packs (price in the pack's own currency: pack.usd.* are US dollars, the rest naira; empty = not for sale)">
         <EditableTable table="credit_packages" keyCol="slug" rows={packs} confirm={confirm}
-          cols={[{ k: 'credits', label: 'NOC', type: 'int' }, { k: 'bonus_credits', label: 'Bonus', type: 'int' }, { k: 'price_minor', label: 'Price ₦', type: 'money' }, { k: 'active', label: 'On sale', type: 'bool' }]} />
+          cols={[{ k: 'credits', label: 'NOC', type: 'int' }, { k: 'bonus_credits', label: 'Bonus', type: 'int' }, { k: 'price_minor', label: 'Price', type: 'money' }, { k: 'active', label: 'On sale', type: 'bool' }]} />
       </Card>
       <Card title="What NOC buys (cost in NOC; empty = refused, never free)">
         <EditableTable table="credit_actions" keyCol="slug" rows={actions} confirm={confirm}
