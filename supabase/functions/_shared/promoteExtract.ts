@@ -126,6 +126,19 @@ const num = (v: unknown): number | undefined => {
 };
 
 const SKIP_IMAGE = /(logo|icon|sprite|avatar|favicon|placeholder|spinner|loader|badge|flag|payment|social|whatsapp|facebook|twitter|instagram)/i;
+/** Random or stand-in image services: never a photo of the listing. */
+const PLACEHOLDER_HOST = /(^|\.)(picsum\.photos|placehold\.co|placehold\.it|placeholder\.com|via\.placeholder\.com|dummyimage\.com|loremflickr\.com|fakeimg\.pl|source\.unsplash\.com|unsplash\.it|placekitten\.com|lorempixel\.com)$/i;
+
+/** True when the image (or the image an optimiser proxy like /_next/image wraps) is a placeholder. */
+export function isPlaceholderImage(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (PLACEHOLDER_HOST.test(u.hostname)) return true;
+    const inner = u.searchParams.get('url');
+    if (inner) return isPlaceholderImage(new URL(inner, u.origin).toString());
+  } catch { /* not a URL */ }
+  return false;
+}
 
 /** Read JSON-LD, Open Graph and meta tags. Never throws. */
 export function readStructured(html: string, baseUrl: string): Structured {
@@ -170,9 +183,12 @@ export function readStructured(html: string, baseUrl: string): Structured {
     for (const i of imgs) {
       const u = typeof i === 'string' ? i : str((i as Record<string, unknown>)?.url);
       const abs = u ? absolute(u, baseUrl) : null;
-      if (abs && !s.images.includes(abs)) s.images.push(abs);
+      if (abs && !isPlaceholderImage(abs) && !s.images.includes(abs)) s.images.push(abs);
     }
   }
+  // The listing named its own photos (even if all were placeholders): other
+  // <img> tags are usually thumbnails of other listings, so do not add them.
+  const listingNamedImages = (main.length ? main : []).some((n) => n.image);
 
   const meta = (k: string) => { const v = metaContent(html, k); if (v) s.strings.push(v); return v; };
   s.title ??= meta('og:title') ?? (decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').trim() || undefined);
@@ -186,17 +202,17 @@ export function readStructured(html: string, baseUrl: string): Structured {
   }
   const og = meta('og:image');
   const ogAbs = og ? absolute(og, baseUrl) : null;
-  if (ogAbs && !s.images.includes(ogAbs)) s.images.unshift(ogAbs);
+  if (ogAbs && !listingNamedImages && !isPlaceholderImage(ogAbs) && !s.images.includes(ogAbs)) s.images.unshift(ogAbs);
 
   for (const m of html.matchAll(/<img[^>]+>/gi)) {
-    if (s.images.length >= 12) break;
+    if (listingNamedImages || s.images.length >= 12) break;
     const tag = m[0];
     const src = tag.match(/\s(?:data-src|src)=["']([^"']+)["']/i)?.[1];
     if (!src || /^data:/i.test(src) || /\.svg(\?|$)/i.test(src) || SKIP_IMAGE.test(src) || SKIP_IMAGE.test(tag.match(/alt=["']([^"']*)["']/i)?.[1] ?? '')) continue;
     const w = Number(tag.match(/\swidth=["']?(\d+)/i)?.[1] ?? 0);
     if (w && w < 200) continue;
     const abs = absolute(src, baseUrl);
-    if (abs && !s.images.includes(abs)) s.images.push(abs);
+    if (abs && !isPlaceholderImage(abs) && !s.images.includes(abs)) s.images.push(abs);
   }
   s.images = s.images.slice(0, 12);
   return s;
