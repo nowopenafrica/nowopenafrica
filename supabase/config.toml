@@ -252,3 +252,9 @@ verify_jwt = false
 [functions.outreach-unsubscribe]
 enabled = true
 verify_jwt = false
+
+# promote-url-import: admin pastes placement links; drafts land in
+# promote_url_imports. verify_jwt is the outer gate; is_admin() the inner one.
+[functions.promote-url-import]
+enabled = true
+verify_jwt = true

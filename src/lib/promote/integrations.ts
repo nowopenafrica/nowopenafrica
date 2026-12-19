@@ -70,6 +70,7 @@ export interface StagedRow {
   advert_id: string | null;
   reasons: string[];
   outcome: string | null;
+  applied_at: string | null;
 }
 
 export interface EventRow {
@@ -144,7 +145,7 @@ export async function loadRuns(limit = 60): Promise<RunRow[]> {
 export async function loadRunDetail(runId: string): Promise<{ staged: StagedRow[]; events: EventRow[] }> {
   const [staged, events] = await Promise.all([
     supabase.from('promote_staged_records')
-      .select('id, row_number, external_id, payload, plan, advert_id, reasons, outcome')
+      .select('id, row_number, external_id, payload, plan, advert_id, reasons, outcome, applied_at')
       .eq('run_id', runId).order('row_number').limit(1000),
     supabase.from('promote_sync_events')
       .select('id, advert_id, kind, detail, created_at')
@@ -225,6 +226,19 @@ export async function applyRun(runId: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/** Apply only the chosen rows; the rest stay staged for later. */
+export async function applySelected(runId: string, ids: string[]): Promise<void> {
+  const { error } = await supabase.rpc('promote_apply_selected', { p_run_id: runId, p_ids: ids });
+  if (error) throw new Error(error.message);
+}
+
+/** Change one staged row; the database validates and plans it again. */
+export async function editStaged(id: string, payload: FeedRecord): Promise<{ plan: string; reasons: string[] }> {
+  const { data, error } = await supabase.rpc('promote_edit_staged_record', { p_id: id, p_payload: payload });
+  if (error) throw new Error(error.message);
+  return data as { plan: string; reasons: string[] };
+}
+
 export async function discardRun(runId: string): Promise<void> {
   const { error } = await supabase.rpc('promote_discard_run', { p_run_id: runId });
   if (error) throw new Error(error.message);
@@ -247,10 +261,10 @@ export async function runNow(sourceId: string): Promise<{ ok: boolean; reason?: 
 /** Plain-words summary of a run's counts, e.g. "2 created · 1 held · 3 rejected". */
 export function describeCounts(counts: Record<string, number> | null | undefined): string {
   if (!counts) return '';
-  const order = ['create', 'created', 'update', 'updated', 'unchanged', 'hold', 'held', 'reject', 'rejected', 'removed'];
+  const order = ['create', 'created', 'update', 'updated', 'unchanged', 'hold', 'held', 'reject', 'rejected', 'removed', 'waiting'];
   const words: Record<string, string> = {
     create: 'to create', created: 'created', update: 'to update', updated: 'updated', unchanged: 'unchanged',
-    hold: 'to hold', held: 'held', reject: 'to reject', rejected: 'rejected', removed: 'removed',
+    hold: 'to hold', held: 'held', reject: 'to reject', rejected: 'rejected', removed: 'removed', waiting: 'still waiting',
   };
   return Object.entries(counts)
     .filter(([, n]) => n > 0)
