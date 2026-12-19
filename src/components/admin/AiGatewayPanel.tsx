@@ -120,7 +120,7 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[11px] text-gray-600 dark:text-gray-300">
-          Token ceiling
+          Token ceiling (when the function sets none)
           <input className={field} inputMode="numeric" value={draft.max_tokens}
             onChange={(e) => setDraft({ ...draft, max_tokens: Number(e.target.value) || 0 })} />
         </label>

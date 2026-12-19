@@ -23,14 +23,28 @@ Budgets reset at midnight Lagos time. If the ledger can't be read, or a full 1,0
 
 ## Tasks live today
 
-| Task | Function | Route |
-| --- | --- | --- |
-| `business.describe` | `generate-profile` (1 NOC) | Claude Haiku 5.5 → Groq GPT-OSS 120B, effort low, 4000 tokens, $2/day |
+Every text-AI feature runs through the gateway (migrations 20261219120000 and 20261219130000). Groq GPT-OSS 120B (free) is the fallback on every route.
+
+| Task | Function(s) | First choice | Effort | $/day |
+| --- | --- | --- | --- | --- |
+| `business.describe` | generate-profile (1 NOC) | Haiku 5.5 | low | 2 |
+| `business.enrich` | enrich-business | Haiku 5.5 | low | 3 |
+| `business.recategorise` | recategorise-businesses | Haiku 5.5 | low | 1 |
+| `search.assistant` | chatbot (web, Live, mobile) | Haiku 5.5 | low | 3 |
+| `platform.command_centre` | ai-command (its model picker overrides the route) | Opus 5.5 | medium | 3 |
+| `create.concept_ideas` | create-concept-ideas (not deployed) | Opus 5.5 | medium | 2 |
+| `media.social_post` | brand-social-generate | Haiku 5.5 | medium | 1 |
+| `media.spotlight_write` | spotlight-write, spotlight-autopilot | Haiku 5.5 | low | 1 |
+| `media.spotlight_public` | spotlight-public | Haiku 5.5 | low | 1 |
+| `media.translate_caption` | translate-caption | Haiku 5.5 | low | 1 |
+| `operations.whatsapp_reply` | whatsapp-inbox | Haiku 5.5 | low | 1 |
+
+If every cap were used in full, the most it can spend is $19 a day. The function's own token limit wins over the route's default. A model picked by hand (the Command Centre picker, an enrichment job's `model`) bypasses the route.
 
 ## Adding a task
 
 1. Insert a row in `ai_task_routes` (task name `department.verb_noun`). Do this in a migration, or in the admin panel once a row exists.
-2. In the function, replace `runAgent(...)` with `runTask("dept.task", system, turns, { userId, ref })`.
+2. In the function, replace `runAgent(` with `taskAgent("dept.task")(`; the arguments stay the same. Or call `runTask("dept.task", system, turns, { userId, ref })` directly.
 3. Redeploy that function. Anything in `_shared/` only reaches a function when it is redeployed.
 
 ## Claude specifics (llm.ts)

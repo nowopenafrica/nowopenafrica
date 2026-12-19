@@ -27,7 +27,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { sendWhatsAppTemplate, sendWhatsAppText } from "../_shared/notify.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 import {
   buildReplySystemPrompt, buildReplyUserPrompt, checkIdempotencyKey, checkReplyBody, isWaId,
   parseSuggestion, serviceWindow, type ThreadMessage,
@@ -175,7 +175,7 @@ async function suggest(input: Record<string, unknown>) {
   ].sort((a, b) => a.at.localeCompare(b.at)).slice(-12);
   if (!messages.some((m) => m.direction === "in")) return json({ ok: false, error: "Nothing from the customer to reply to." }, 400);
 
-  const outcome = await runAgent(
+  const outcome = await taskAgent("operations.whatsapp_reply")(
     buildReplySystemPrompt(facts.data ?? []),
     [{ role: "user", content: buildReplyUserPrompt(messages, loaded.thread.display_name) }],
     [], undefined, { maxTokens: SUGGEST_MAX_TOKENS },

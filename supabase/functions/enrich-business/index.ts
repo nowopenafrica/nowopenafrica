@@ -34,7 +34,8 @@ import { runEnrichment, type ImageCandidate, type SourceReport } from "../_share
 import { parseOsmHours, type SourceHoursEntry } from "../_shared/enrichment/osmHours.ts";
 import { EXTRACTION_PROMPT } from "../_shared/enrichment/text.ts";
 import { fetchBusinessPage, type PageFetch } from "../_shared/enrichment/safeFetch.ts";
-import { runAgent, type AgentTurn } from "../_shared/llm.ts";
+import { type AgentTurn } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -399,7 +400,7 @@ Deno.serve(async (req: Request) => {
         // Every observation will be checked against exactly this text.
         report.pageText = text;
         if (text.length > 400) {
-          const outcome = await runAgent(
+          const outcome = await taskAgent("business.enrich")(
             `${EXTRACTION_PROMPT}\n\nPAGE TEXT:\n${text}`,
             FIELD_EXTRACT_TURNS,
             [],

@@ -36,7 +36,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { runAgent, type AgentTurn } from "../_shared/llm.ts";
+import { type AgentTurn } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 import { AI_TOOL_BY_NAME, AUTONOMY_LEVEL, hashArgs, type AiToolDef } from "../_shared/aiTools.ts";
 
 const corsHeaders = {
@@ -223,7 +224,7 @@ async function runLlm(admin: StaffUser, req: Request, body: Record<string, unkno
   }
 
   const started = Date.now();
-  const outcome = await runAgent(system, turns, [], async () => ({ error: "no tools" }), {
+  const outcome = await taskAgent("platform.command_centre")(system, turns, [], async () => ({ error: "no tools" }), {
     // The frontend's model picker (opencode/:* ids, or any provider id) is the
     // source of truth when present; otherwise the gateway's default provider.
     model: typeof body.model === "string" && body.model ? body.model : undefined,

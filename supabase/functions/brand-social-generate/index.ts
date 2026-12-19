@@ -34,7 +34,8 @@ import {
   parseGeneration, validateBrief,
   type AutopilotBrief, type AutopilotChannel, type AutopilotProfile,
 } from "../_shared/brandAutopilot.ts";
-import { resolveProvider, runAgent } from "../_shared/llm.ts";
+import { resolveProvider } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -109,7 +110,7 @@ async function generate(who: { db: any; userId: string }, brief: AutopilotBrief)
   const close = (patch: Record<string, unknown>) =>
     service.from("brand_social_ai_runs").update({ ...patch, finished_at: new Date().toISOString() }).eq("id", run.id);
 
-  const outcome = await runAgent(
+  const outcome = await taskAgent("media.social_post")(
     buildSystemPrompt(profile),
     [{ role: "user", content: buildUserPrompt(brief, profile, channels, recentCaptions) }],
     [], undefined, { maxTokens: GENERATION_MAX_TOKENS },

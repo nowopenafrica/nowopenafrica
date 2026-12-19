@@ -92,8 +92,18 @@ async function spentToday(db: SupabaseClient, task: string): Promise<number> {
 export interface TaskOptions {
   tools?: ToolDef[];
   runTool?: (name: string, args: Record<string, unknown>) => Promise<unknown>;
-  /** Used only when the task has no route row. A route's max_tokens wins. */
+  /**
+   * The caller knows how long its answer is (24 tokens for a category, 3,500
+   * for an extraction), so its ceiling wins. The route's max_tokens applies
+   * only when the caller sets none.
+   */
   maxTokens?: number;
+  /**
+   * A model someone picked by hand (the Command Centre's model picker, an
+   * enrichment job's payload). When set, the route is bypassed and llm.ts's
+   * own handling of that id applies, exactly as before the gateway.
+   */
+  model?: string;
   retry?: RetryPolicy;
   /** Who the work was for, when known. Stored on the usage row. */
   userId?: string | null;
@@ -121,7 +131,7 @@ export async function runTask(
   let effort: TaskRouteRow["effort"] = null;
   let skipped: unknown[] = [];
 
-  if (route && config && db) {
+  if (route && config && db && !opts.model) {
     if (!route.enabled) {
       const out: TaskOutcome = {
         ok: false, reason: "no_provider", detail: "task switched off", attempts: [],
@@ -134,12 +144,13 @@ export async function runTask(
     const plan = planRoute(route, config.models, (p) => hasKey(p), spent);
     skipped = plan.skipped;
     providers = plan.models.map((m) => ({ name: m.provider, model: m.model, label: m.label }));
-    maxTokens = route.max_tokens;
+    maxTokens = opts.maxTokens ?? route.max_tokens;
     effort = route.effort;
   }
 
   const outcome = await runAgent(system, turns, opts.tools ?? [], opts.runTool, {
     maxTokens,
+    model: opts.model,
     retry: opts.retry,
     providers,
     effort: effort ?? undefined,
@@ -188,4 +199,21 @@ async function record(
 /** For health endpoints: the built-in order a task without a route would use. */
 export function defaultOrder(): ProviderConfig[] {
   return resolveProviders();
+}
+
+/**
+ * runAgent's exact signature, bound to a task. Moving a feature onto the
+ * gateway is then a one-line change at its call site:
+ *
+ *   runAgent(system, turns, tools, runTool, { maxTokens })
+ *   taskAgent("media.translate_caption")(system, turns, tools, runTool, { maxTokens })
+ */
+export function taskAgent(task: string, extra: Pick<TaskOptions, "userId" | "ref"> = {}) {
+  return (
+    system: string,
+    turns: AgentTurn[],
+    tools: ToolDef[] = [],
+    runTool?: TaskOptions["runTool"],
+    opts: Pick<TaskOptions, "maxTokens" | "model" | "retry"> = {},
+  ): Promise<TaskOutcome> => runTask(task, system, turns, { ...opts, ...extra, tools, runTool });
 }
