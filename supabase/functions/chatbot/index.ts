@@ -146,7 +146,16 @@ async function searchAdverts(query: string, location?: string) {
     .not("lifecycle", "in", "(rejected,archived,pending_review)")
     .limit(5);
   if (term) q = q.or(`title.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,type.ilike.%${term}%`);
-  if (location) q = q.ilike("location", `%${sanitize(location)}%`);
+  /*
+   * Same rule as searchBusinesses: a place can sit in any of the placement's
+   * place columns (a partner listing may fill city/region/site_address and
+   * leave location empty) or in its title or description.
+   */
+  const place = location ? sanitize(location) : "";
+  if (place) {
+    q = q.or(["location", "city", "region", "site_address", "title", "description"]
+      .map((c) => `${c}.ilike.%${place}%`).join(","));
+  }
   const { data, error } = await q;
   if (error) {
     console.error("searchAdverts error:", error.message);
