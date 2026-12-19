@@ -96,6 +96,15 @@ describe('OrderPanel', () => {
     expect(win.opener).toBeNull();
     open.mockRestore();
   });
+
+  it('reloads the history when the same order changes status (found live 12-19)', async () => {
+    const { rerender } = mount();
+    await screen.findByText(/Paid from/);
+    const calls = api.orderDetail.mock.calls.length;
+    rerender(<OrderPanel order={order({ status: 'payment_rejected' })} access={owner} onClose={() => {}} onChanged={vi.fn()} />);
+    await waitFor(() => expect(api.orderDetail.mock.calls.length).toBe(calls + 1));
+    expect(screen.getByText(/Paid from/)).toBeTruthy(); // kept on screen, no flash back to loading
+  });
 });
 
 describe('PayOrdersTab', () => {
