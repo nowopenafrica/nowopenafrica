@@ -260,3 +260,9 @@ verify_jwt = false
 [functions.brand-social-planner]
 enabled = true
 verify_jwt = false
+
+# NowOpen Pay phase E. pay-notify: retries queued Pay messages; called only by
+# pg_cron (tick_pay_notifications) with x-automation-key; fails closed.
+[functions.pay-notify]
+enabled = true
+verify_jwt = true

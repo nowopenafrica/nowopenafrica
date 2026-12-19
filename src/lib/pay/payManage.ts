@@ -1,6 +1,7 @@
 import { supabase } from '../supabase';
 import type { OrderStatus } from '../../../supabase/functions/_shared/pay/orderStatus';
 import type { BusinessAction } from '../../../supabase/functions/_shared/pay/manage';
+import type { PayMessageKind } from '../../../supabase/functions/_shared/pay/messages';
 import { PayOrderError, type OrderItem } from './payOrders';
 
 // The business side of NowOpen Pay orders. Lists are read straight from the
@@ -41,6 +42,18 @@ export interface OrderEvent {
   actor_role: string | null;
   note: string | null;
   created_at: string;
+}
+
+/** A message NowOpen sent (or is still trying to send) to the customer about this order. */
+export interface CustomerMessage {
+  id: string;
+  kind: PayMessageKind;
+  channel: 'email' | 'in_app';
+  status: 'queued' | 'sending' | 'sent' | 'failed' | 'skipped';
+  attempts: number;
+  delivery: 'delivered' | 'bounced' | 'complained' | null;
+  created_at: string;
+  sent_at: string | null;
 }
 
 export interface OrderAccess {
@@ -90,15 +103,23 @@ export async function countNeedsAction(businessId: string): Promise<number> {
   return error ? 0 : count ?? 0;
 }
 
-export async function orderDetail(orderId: string): Promise<{ receipts: TeamReceipt[]; events: OrderEvent[] }> {
-  const [r, e] = await Promise.all([
+export async function orderDetail(orderId: string): Promise<{ receipts: TeamReceipt[]; events: OrderEvent[]; messages: CustomerMessage[] }> {
+  const [r, e, m] = await Promise.all([
     supabase.from('pay_order_receipts').select('id,mime_type,payer_name,amount_minor,paid_on,note,created_at')
       .eq('order_id', orderId).order('created_at'),
     supabase.from('pay_order_events').select('id,from_status,to_status,actor_role,note,created_at')
       .eq('order_id', orderId).order('created_at'),
+    // RLS returns only messages to the customer; the team's own are not readable here.
+    supabase.from('pay_notifications').select('id,kind,channel,status,attempts,delivery,created_at,sent_at')
+      .eq('order_id', orderId).eq('audience', 'customer').order('created_at'),
   ]);
   if (r.error || e.error) throw new PayOrderError('Could not load this order. Try again.');
-  return { receipts: (r.data ?? []) as TeamReceipt[], events: (e.data ?? []) as OrderEvent[] };
+  return {
+    receipts: (r.data ?? []) as TeamReceipt[],
+    events: (e.data ?? []) as OrderEvent[],
+    // The message log is a nice-to-have: if it can't be read, the order still opens.
+    messages: m.error ? [] : (m.data ?? []) as CustomerMessage[],
+  };
 }
 
 async function call<T>(body: Record<string, unknown>): Promise<T> {

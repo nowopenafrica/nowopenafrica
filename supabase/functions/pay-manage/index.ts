@@ -1,12 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { BRAND_ORIGIN, createNotification, emailShell, sendEmail } from "../_shared/notify.ts";
+import { BRAND_ORIGIN } from "../_shared/notify.ts";
+import { drainPayNotifications, queueRequestEmail } from "../_shared/pay/outbox.ts";
 import { cleanText } from "../_shared/pay/methods.ts";
-import { formatMinor } from "../_shared/pay/money.ts";
 import { generatePayReference } from "../_shared/pay/reference.ts";
 import { customerAmount, validateCustomer } from "../_shared/pay/orderInput.ts";
-import { businessOrdersPath, escapeHtml, orderPagePath } from "../_shared/pay/links.ts";
+import { orderPagePath } from "../_shared/pay/links.ts";
 import { RECEIPT_BUCKET } from "../_shared/pay/receipts.ts";
 import { ACTIONS, actionsFor, READ_ROLES, REQUEST_ROLES, type BusinessAction } from "../_shared/pay/manage.ts";
 
@@ -100,15 +100,14 @@ async function loadOrder(orderId: unknown) {
   return data;
 }
 
-const CUSTOMER_NEWS: Partial<Record<BusinessAction, (biz: string) => { subject: string; lead: string }>> = {
-  verify: (biz) => ({ subject: `${biz} confirmed your payment`, lead: `${biz} has confirmed your payment arrived.` }),
-  reject: (biz) => ({
-    subject: `${biz} could not find your payment`,
-    lead: `${biz} checked their account and could not match your payment yet. Their note is below. You can send another receipt from your order page.`,
-  }),
-  cancel: (biz) => ({ subject: `${biz} cancelled your order`, lead: `${biz} cancelled this order. Do not pay for it.` }),
-  complete: (biz) => ({ subject: `${biz} completed your order`, lead: `${biz} has marked your order complete.` }),
-};
+/** Send what a change queued (the trigger queued it with the change). Never fails the request. */
+async function sendQueued(orderId: string) {
+  try {
+    await drainPayNotifications(db, { orderId });
+  } catch (err) {
+    console.error("pay-manage: send queued messages failed:", err instanceof Error ? err.message : String(err));
+  }
+}
 
 async function act(userId: string, body: Record<string, unknown>) {
   const action = body.action_name as BusinessAction;
@@ -143,19 +142,7 @@ async function act(userId: string, body: Record<string, unknown>) {
   if (error) throw error;
   if (!updated?.length) throw new Refusal("This order has moved on since you opened it. Refresh to see where it is.", 409);
 
-  const news = CUSTOMER_NEWS[action]?.(a.biz.name);
-  if (news && order.customer_email) {
-    const link = `${BRAND_ORIGIN}${orderPagePath(order.reference)}`;
-    await sendEmail(
-      order.customer_email,
-      `${news.subject} — ${order.reference}`,
-      emailShell(news.subject, `
-        <p>${escapeHtml(news.lead)}</p>
-        <p>Order: <strong>${order.reference}</strong><br>Amount: <strong>${escapeHtml(formatMinor(order.amount_minor, order.currency))}</strong></p>
-        ${note ? `<p><strong>Note from ${escapeHtml(a.biz.name)}:</strong> ${escapeHtml(note)}</p>` : ""}
-        <p><a href="${link}">${link}</a></p>`),
-    ).catch(() => undefined);
-  }
+  await sendQueued(order.id);
 
   return { ok: true, status: rule.to };
 }
@@ -196,9 +183,10 @@ async function createRequest(userId: string, body: Record<string, unknown>) {
   if (Object.keys(errors).length || !customer.ok || !amount.ok) throw new Refusal("Some details need fixing.", 422, errors);
 
   let reference = "";
+  let orderId = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     reference = generatePayReference();
-    const { error } = await db.from("pay_orders").insert({
+    const { data: created, error } = await db.from("pay_orders").insert({
       reference,
       business_id: a.biz.id,
       source: "request",
@@ -212,34 +200,28 @@ async function createRequest(userId: string, body: Record<string, unknown>) {
       currency,
       last_actor_id: userId,
       last_actor_role: "business",
-    });
-    if (!error) break;
+    }).select("id").single();
+    if (!error) { orderId = created.id; break; }
     if (error.code !== "23505" || attempt === 2) throw error;
   }
 
   const link = `${BRAND_ORIGIN}${orderPagePath(reference)}`;
-  const total = formatMinor(amount.value, currency);
-  let emailed = false;
-  if (customer.value.email && body.sendEmail !== false) {
-    const sent = await sendEmail(
-      customer.value.email,
-      `${a.biz.name} sent you a payment request — ${total}`,
-      emailShell(`Payment request from ${a.biz.name}`, `
-        <p>${escapeHtml(a.biz.name)} has asked you to pay <strong>${escapeHtml(total)}</strong> for: ${escapeHtml(description ?? "")}.</p>
-        <p>Your order number is <strong>${reference}</strong>. The payment details are on your order page:</p>
-        <p><a href="${link}">${link}</a></p>
-        <p>Pay only to the account shown on that page, and check the account name before you send money. If you weren't expecting this, contact ${escapeHtml(a.biz.name)} on a number you already know.</p>`),
-    ).catch(() => ({ ok: false }));
-    emailed = Boolean((sent as { ok?: boolean }).ok);
+  // The owner's "request issued" notice is queued by the database trigger.
+  // The customer's email is queued here, and only when the team chose to send it.
+  const wantsEmail = Boolean(customer.value.email) && body.sendEmail !== false;
+  if (wantsEmail) {
+    try {
+      await queueRequestEmail(db, { id: orderId, business_id: a.biz.id, email: customer.value.email as string });
+    } catch (err) {
+      console.error("pay-manage: could not queue the request message:", err instanceof Error ? err.message : String(err));
+    }
   }
-  if (a.biz.user_id && a.biz.user_id !== userId) {
-    await createNotification(db, {
-      userId: a.biz.user_id,
-      title: `Payment request ${reference} issued`,
-      body: `${customer.value.name} · ${total}`,
-      type: "booking",
-      link: businessOrdersPath(a.biz.id, reference),
-    }).catch(() => undefined);
+  await sendQueued(orderId);
+  let emailed = false;
+  if (wantsEmail) {
+    const { data: row } = await db.from("pay_notifications").select("status")
+      .eq("idempotency_key", `request:${orderId}:email:customer`).maybeSingle();
+    emailed = row?.status === "sent";
   }
   return { reference, link, emailed };
 }

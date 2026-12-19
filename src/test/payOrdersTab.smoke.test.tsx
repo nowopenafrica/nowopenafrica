@@ -36,6 +36,11 @@ const owner: OrderAccess = { owner: true, roles: [], admin: false, can_request: 
 const detail = {
   receipts: [{ id: 'r1', mime_type: 'image/jpeg', payer_name: 'Ada Obi', amount_minor: 4_500_000, paid_on: '2026-12-19', note: null, created_at: '2026-12-19T11:00:00Z' }],
   events: [{ id: 'e1', from_status: null, to_status: 'awaiting_payment', actor_role: 'customer', note: null, created_at: '2026-12-19T10:00:00Z' }],
+  messages: [
+    { id: 'm1', kind: 'order_started', channel: 'email', status: 'sent', attempts: 1, delivery: 'delivered', created_at: '2026-12-19T10:00:01Z', sent_at: '2026-12-19T10:00:02Z' },
+    { id: 'm2', kind: 'payment_rejected', channel: 'email', status: 'queued', attempts: 1, delivery: null, created_at: '2026-12-19T12:00:00Z', sent_at: null },
+    { id: 'm3', kind: 'cancelled', channel: 'email', status: 'sent', attempts: 1, delivery: 'bounced', created_at: '2026-12-19T13:00:00Z', sent_at: '2026-12-19T13:00:01Z' },
+  ],
 };
 
 beforeEach(() => {
@@ -95,6 +100,22 @@ describe('OrderPanel', () => {
     await waitFor(() => expect(win.location.href).toBe('https://signed.example/r1'));
     expect(win.opener).toBeNull();
     open.mockRestore();
+  });
+
+  it('shows the business what was sent to the customer, and whether it arrived', async () => {
+    mount();
+    await screen.findByText('Messages to the customer');
+    expect(screen.getByText(/Order link · Email ·/)).toBeTruthy();
+    expect(screen.getByText('Delivered')).toBeTruthy();
+    expect(screen.getByText('Retrying')).toBeTruthy();
+    expect(screen.getByText(/Bounced — the address may be wrong/)).toBeTruthy();
+  });
+
+  it('still opens the order when there are no messages to show', async () => {
+    api.orderDetail.mockResolvedValue({ ...detail, messages: [] });
+    mount();
+    await screen.findByText(/Paid from/);
+    expect(screen.queryByText('Messages to the customer')).toBeNull();
   });
 
   it('reloads the history when the same order changes status (found live 12-19)', async () => {

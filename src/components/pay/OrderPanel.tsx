@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ExternalLink, FileText, Image as ImageIcon, Loader2, Mail, Phone, ShieldCheck, X } from 'lucide-react';
 import {
-  actOnOrder, orderDetail, receiptLinks, type OrderAccess, type OrderEvent, type TeamOrder, type TeamReceipt,
+  actOnOrder, orderDetail, receiptLinks, type CustomerMessage, type OrderAccess, type OrderEvent, type TeamOrder, type TeamReceipt,
 } from '../../lib/pay/payManage';
 import { PayOrderError } from '../../lib/pay/payOrders';
 import { formatMinor } from '../../../supabase/functions/_shared/pay/money';
 import { ACTIONS, actionsFor, BUSINESS_LABELS, type BusinessAction } from '../../../supabase/functions/_shared/pay/manage';
+import { CUSTOMER_MESSAGE_LABELS } from '../../../supabase/functions/_shared/pay/messages';
 import StatusPill from './StatusPill';
 
 const SOURCE_LABELS = { request: 'Payment request you sent', buy_now: 'Pay now from your profile', customer: 'Amount entered by the customer' } as const;
@@ -82,8 +83,25 @@ function ActionDialog({ order, action, onDone, onCancel }: {
   );
 }
 
+/** What happened to one message, in the business's words. "Sent" means the provider took it, not that it arrived. */
+function messageState(m: CustomerMessage): string {
+  if (m.delivery === 'delivered') return 'Delivered';
+  if (m.delivery === 'bounced') return 'Bounced — the address may be wrong';
+  if (m.delivery === 'complained') return 'Marked as spam';
+  if (m.status === 'sent') return m.channel === 'email' ? 'Sent' : 'Shown in their notifications';
+  if (m.status === 'failed') return 'Could not send';
+  if (m.status === 'skipped') return 'Not sent';
+  return m.attempts > 0 ? 'Retrying' : 'Sending';
+}
+
+function messageTone(m: CustomerMessage): string {
+  if (m.delivery === 'bounced' || m.delivery === 'complained' || m.status === 'failed') return 'text-red-600 dark:text-red-400';
+  if (m.delivery === 'delivered' || m.status === 'sent') return 'text-emerald-700 dark:text-emerald-400';
+  return 'text-amber-700 dark:text-amber-400';
+}
+
 export default function OrderPanel({ order, access, onClose, onChanged }: Props) {
-  const [detail, setDetail] = useState<{ receipts: TeamReceipt[]; events: OrderEvent[] } | null>(null);
+  const [detail, setDetail] = useState<{ receipts: TeamReceipt[]; events: OrderEvent[]; messages: CustomerMessage[] } | null>(null);
   const [loadError, setLoadError] = useState('');
   const [acting, setActing] = useState<BusinessAction | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -235,6 +253,21 @@ export default function OrderPanel({ order, access, onClose, onChanged }: Props)
               </li>
             ))}
           </ol>
+        </div>
+      )}
+
+      {detail && detail.messages.length > 0 && (
+        <div className="mt-5">
+          <h4 className="text-sm font-bold text-gray-900 dark:text-white">Messages to the customer</h4>
+          <ul className="mt-1 space-y-1.5">
+            {detail.messages.map((m) => (
+              <li key={m.id} className="text-xs text-gray-600 dark:text-gray-300">
+                <span className="text-gray-400">{when(m.sent_at ?? m.created_at)}</span> · {CUSTOMER_MESSAGE_LABELS[m.kind] ?? m.kind}
+                {' · '}{m.channel === 'email' ? 'Email' : 'NowOpen notification'}
+                {' · '}<span className={messageTone(m)}>{messageState(m)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>

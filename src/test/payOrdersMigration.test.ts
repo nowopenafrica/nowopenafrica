@@ -164,3 +164,55 @@ describe('pay-manage function', () => {
     expect(d).toMatch(/initialReference=\{searchParams\.get\('order'\)\}/);
   });
 });
+
+describe('Pay notifications migration (phase E)', () => {
+  const n = readFileSync('supabase/migrations/20261219040000_nowopen_pay_notifications.sql', 'utf8');
+  const o = readFileSync('supabase/functions/pay-order/index.ts', 'utf8');
+  const m = readFileSync('supabase/functions/pay-manage/index.ts', 'utf8');
+  const notify = readFileSync('supabase/functions/pay-notify/index.ts', 'utf8');
+  const hook = readFileSync('supabase/functions/resend-webhook/index.ts', 'utf8');
+
+  it('cannot queue the same message twice', () => {
+    expect(n).toMatch(/idempotency_key\s+text NOT NULL UNIQUE/);
+    expect(n.match(/ON CONFLICT \(idempotency_key\) DO NOTHING/g)!.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('lets the team read only what was sent to its customers, and nobody write', () => {
+    expect(n).toMatch(/REVOKE ALL ON public\.pay_notifications FROM anon, authenticated;/);
+    expect(n).toMatch(/GRANT SELECT ON public\.pay_notifications TO authenticated;/);
+    expect(n).toMatch(/USING \(audience = 'customer'/);
+    expect(n).not.toMatch(/CREATE POLICY[^;]*FOR (INSERT|UPDATE|DELETE|ALL)/);
+  });
+
+  it('keeps the sender functions away from browsers', () => {
+    for (const fn of ['pay_notifications_claim\\(integer, uuid\\)', 'pay_notification_delivery\\(text, text, text\\)']) {
+      expect(n).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn} FROM PUBLIC, anon, authenticated;`));
+      expect(n).toMatch(new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${fn} TO service_role;`));
+    }
+    expect(n).toMatch(/FOR UPDATE SKIP LOCKED/);
+  });
+
+  it('never lets a message block a payment status change', () => {
+    expect(n.match(/EXCEPTION WHEN OTHERS THEN\s+(--[^\n]*\n\s*)*RAISE WARNING/g)!.length).toBe(2);
+  });
+
+  it('wakes the retry sender only when something is due, with the automation key', () => {
+    expect(n).toMatch(/IF NOT EXISTS \(\s*SELECT 1 FROM public\.pay_notifications/);
+    expect(n).toMatch(/cron\.schedule\('nowopen-pay-notifications'/);
+    expect(notify).toMatch(/if \(!AUTOMATION_SECRET\) return json\([^\n]*, 503\);/);
+    expect(notify).toMatch(/sameSecret\(req\.headers\.get\("x-automation-key"\)/);
+  });
+
+  it('pay-order and pay-manage no longer send email inline', () => {
+    for (const src of [o, m]) {
+      expect(src).not.toMatch(/sendEmail\(/);
+      expect(src).not.toMatch(/createNotification\(/);
+      expect(src).toMatch(/drainPayNotifications\(db, \{ orderId \}\)/);
+    }
+    expect(m).toMatch(/queueRequestEmail\(db,/);
+  });
+
+  it('resend-webhook records Pay deliveries too', () => {
+    expect(hook).toMatch(/db\.rpc\("pay_notification_delivery"/);
+  });
+});

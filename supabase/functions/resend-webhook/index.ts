@@ -44,5 +44,10 @@ Deno.serve(async (req) => {
     p_provider_id: ev.providerId, p_kind: ev.kind, p_detail: ev.detail,
   });
   if (error) return json({ ok: false, reason: error.message }, 500);   // 5xx: Resend retries
-  return json({ ok: true, applied: data === true });
+  // NowOpen Pay messages (phase E) carry their own Resend ids.
+  const pay = await db.rpc("pay_notification_delivery", {
+    p_provider_id: ev.providerId, p_kind: ev.kind, p_detail: ev.detail,
+  });
+  if (pay.error) return json({ ok: false, reason: pay.error.message }, 500);
+  return json({ ok: true, applied: data === true || pay.data === true });
 });

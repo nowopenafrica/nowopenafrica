@@ -1,14 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { BRAND_ORIGIN, createNotification, emailShell, sendEmail } from "../_shared/notify.ts";
 import { decryptAccount } from "../_shared/pay/accountCrypto.ts";
 import { cleanText, recentlyChanged } from "../_shared/pay/methods.ts";
-import { formatMinor } from "../_shared/pay/money.ts";
 import { generatePayReference, normalisePayReference, PAY_REFERENCE_PATTERN } from "../_shared/pay/reference.ts";
 import { isOpen } from "../_shared/pay/orderStatus.ts";
 import { customerAmount, priceCart, validateCustomer, type CatalogueRow } from "../_shared/pay/orderInput.ts";
-import { businessOrdersPath, escapeHtml, orderPagePath } from "../_shared/pay/links.ts";
+import { drainPayNotifications } from "../_shared/pay/outbox.ts";
 import {
   isReceiptPathFor, MAX_RECEIPT_BYTES, MAX_RECEIPTS, mimeForPath, RECEIPT_BUCKET, RECEIPT_TYPES, receiptPath,
   sniffReceipt, takesReceipts, validateReceipt,
@@ -80,44 +78,17 @@ async function payCurrencies(businessId: string): Promise<string[]> {
   return (data as string[] | null) ?? [];
 }
 
-async function notifyBusiness(biz: Biz, reference: string, amount: string, customerName: string, what: string) {
-  if (!biz.user_id) return;
-  const path = businessOrdersPath(biz.id, reference);
-  await createNotification(db, {
-    userId: biz.user_id,
-    title: `New order ${reference}`,
-    body: `${customerName} · ${amount} · ${what}`,
-    type: "booking",
-    link: path,
-  });
-  const { data } = await db.auth.admin.getUserById(biz.user_id);
-  const to = data?.user?.email;
-  if (!to) return;
-  await sendEmail(
-    to,
-    `New order ${reference} — ${amount}`,
-    emailShell("New order on NowOpen Pay", `
-      <p><strong>${escapeHtml(customerName)}</strong> has started an order with <strong>${escapeHtml(biz.name)}</strong>.</p>
-      <p>Order: <strong>${reference}</strong><br>Amount: <strong>${escapeHtml(amount)}</strong><br>For: ${escapeHtml(what)}</p>
-      <p>They have been shown your payment details. <strong>Nothing has been paid yet.</strong> Check your account for a transfer
-      with this order number before you fulfil it.</p>
-      <p><a href="${BRAND_ORIGIN}${path}">Open the order</a></p>`),
-  );
-}
-
-async function emailCustomer(to: string | null, biz: Biz, reference: string, amount: string) {
-  if (!to) return;
-  const link = `${BRAND_ORIGIN}${orderPagePath(reference)}`;
-  await sendEmail(
-    to,
-    `Your order ${reference} with ${biz.name}`,
-    emailShell("Your NowOpen Pay order", `
-      <p>Your order with <strong>${escapeHtml(biz.name)}</strong> is ready to pay.</p>
-      <p>Order: <strong>${reference}</strong><br>Amount: <strong>${escapeHtml(amount)}</strong></p>
-      <p>The payment details and what to do next are on your order page. Keep this email: the link is how you get back to it.</p>
-      <p><a href="${link}">${link}</a></p>
-      <p>Pay only to the account shown on that page, and check the account name before you send money.</p>`),
-  );
+/**
+ * Send the messages this change queued (phase E). The database trigger queued
+ * them with the status change itself; this only speeds them up. A failure
+ * here never fails the customer's request: pay-notify retries.
+ */
+async function sendQueued(orderId: string) {
+  try {
+    await drainPayNotifications(db, { orderId });
+  } catch (err) {
+    console.error("pay-order: send queued messages failed:", err instanceof Error ? err.message : String(err));
+  }
 }
 
 async function start(req: Request, body: Record<string, unknown>) {
@@ -177,9 +148,10 @@ async function start(req: Request, body: Record<string, unknown>) {
 
   const customerUserId = await callerId(req);
   let reference = "";
+  let orderId = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     reference = generatePayReference();
-    const { error } = await db.from("pay_orders").insert({
+    const { data: created, error } = await db.from("pay_orders").insert({
       reference,
       business_id: biz.id,
       source,
@@ -194,16 +166,12 @@ async function start(req: Request, body: Record<string, unknown>) {
       currency,
       last_actor_id: customerUserId,
       last_actor_role: "customer",
-    });
-    if (!error) break;
+    }).select("id").single();
+    if (!error) { orderId = created.id; break; }
     if (error.code !== "23505" || attempt === 2) throw error;
   }
 
-  const amount = formatMinor(amountMinor, currency);
-  await Promise.allSettled([
-    notifyBusiness(biz, reference, amount, customer.value.name, description ?? ""),
-    emailCustomer(customer.value.email, biz, reference, amount),
-  ]);
+  await sendQueued(orderId);
 
   return { reference };
 }
@@ -295,35 +263,7 @@ async function submitReceipt(req: Request, body: Record<string, unknown>) {
     status = "confirmation_submitted";
   }
 
-  const { data: biz } = await db.from("businesses").select("id,name,username,user_id,logo_url").eq("id", order.business_id).maybeSingle();
-  if (biz?.user_id) {
-    const amount = formatMinor(order.amount_minor, order.currency);
-    const sent = checked.value.amount_minor ? formatMinor(checked.value.amount_minor, order.currency) : null;
-    const link = businessOrdersPath(biz.id, order.reference);
-    await Promise.allSettled([
-      createNotification(db, {
-        userId: biz.user_id,
-        title: `Payment confirmation for ${order.reference}`,
-        body: `${checked.value.payer_name} says they paid${sent ? ` ${sent}` : ""}. Check your account before you confirm.`,
-        type: "booking",
-        link,
-      }),
-      (async () => {
-        const { data } = await db.auth.admin.getUserById(biz.user_id);
-        const to = data?.user?.email;
-        if (!to) return;
-        await sendEmail(
-          to,
-          `Payment confirmation for ${order.reference} — check your account`,
-          emailShell("A customer says they have paid", `
-            <p>The customer on order <strong>${order.reference}</strong> (${escapeHtml(amount)}) has sent a receipt.</p>
-            <p>Paid from: <strong>${escapeHtml(checked.value.payer_name)}</strong>${sent ? `<br>Amount they sent: <strong>${escapeHtml(sent)}</strong>` : ""}${checked.value.paid_on ? `<br>Date: ${escapeHtml(checked.value.paid_on)}` : ""}</p>
-            <p><strong>A receipt is not proof the money arrived.</strong> Screenshots can be edited. Check your bank or wallet for the transfer before you confirm the order or hand anything over.</p>
-            <p><a href="${BRAND_ORIGIN}${link}">Open the order</a></p>`),
-        );
-      })(),
-    ]);
-  }
+  await sendQueued(order.id);
 
   return { ok: true, status };
 }
