@@ -1,14 +1,14 @@
 import type { ArtKind, Motif } from './art.ts';
 
-// Ten industries for the launch-campaign designs. Every brand, product, price
+// Industries for the launch-campaign designs. Every brand, product, price
 // and address here is invented and is only a default for the customer to type
 // over: no real company, product, logo or slogan is used or imitated. Prices
-// are examples in naira; banks, telecoms and car dealers must replace rates,
-// prices and the small print with their own published terms.
+// are examples in naira; banks, telecoms, car dealers, pharmacies and airlines
+// must replace rates, prices and the small print with their own published terms.
 
 export type Archetype = 'launch' | 'billboard' | 'offer' | 'features' | 'teaser' | 'lifestyle' | 'lineup' | 'bignum' | 'event' | 'story';
 
-export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion';
+export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion' | 'pharmacy' | 'electronics' | 'airline';
 
 export interface Industry {
   id: IndustryId;
@@ -352,6 +352,103 @@ export const INDUSTRIES: Industry[] = [
       bignum: { kicker: 'End of season', figure: '30%', label: 'OFF', headline: 'Selected styles', terms: 'Ends 31 October. Selected styles only, while stocks last.', cta: 'Shop the sale', contact: 'maisonadire.example' },
       event: { kicker: 'Pop-up', headline: 'Maison Adire Pop-Up', date: '18–19 October', time: '11am – 7pm', venue: 'The Courtyard, Victoria Island, Lagos', details: 'Shop the full collection\nMeet the dyers\nFree styling sessions', cta: 'RSVP', contact: 'maisonadire.example/popup' },
       story: { beat1: 'Looking for something different?', beat2: 'The Adire Edit: hand-dyed indigo', beat3: 'Totes from ₦35,000', cta: 'Tap to shop', contact: 'maisonadire.example', legal: '' },
+    },
+  },
+  {
+    id: 'pharmacy',
+    label: 'Pharmacies & health stores',
+    short: 'Pharmacy',
+    brand: 'Wellora',
+    art: 'bottle',
+    motif: 'care',
+    bg: '#E6F4EE',
+    accent: '#0B8A5F',
+    alt: '#1E63D6',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: 'Vitamin C', color: '#F28C28' },
+      { name: 'Multivitamin', color: '#0B8A5F' },
+      { name: 'Omega-3', color: '#1E63D6' },
+      { name: 'Zinc', color: '#7A4FC9' },
+    ],
+    // No pharmacy or health-retail family in the catalogue: generic deliverables only.
+    alsoFits: ['digital.digital-campaign-advertising.animated-promotional-offer'],
+    copy: {
+      launch: { kicker: 'Now at Wellora', headline: 'Wellora Vitamin C', tagline: 'One a day. 60 tablets.', date: 'In every branch from 1 June', cta: 'Ask in store', contact: 'wellora.example', legal: 'Food supplement. Do not exceed the stated dose. Not a substitute for a varied diet.' },
+      billboard: { headline: 'Your health, close to home.', line2: 'Open late. Pharmacist on duty.', cta: 'wellora.example', legal: '' },
+      offer: { title: 'Health essentials deals', items: 'Vitamin C 1000mg, 60 — ₦4,500 — One a day\nDigital thermometer — ₦6,000 — Fast reading\nFirst aid kit — ₦12,500 — Home and car\nHand sanitiser 500ml — ₦2,200 — 70% alcohol\nSunscreen SPF 50 — ₦8,900 — Face and body\nBaby wipes, 3-pack — ₦3,600 — Fragrance free', valid: 'Until 30 June, while stocks last', cta: 'Shop in store or online', contact: '0800 000 0000 · wellora.example', legal: 'Prices include VAT. Always read the label.' },
+      features: { headline: 'Wellora Multivitamin', features: '23 nutrients — Vitamins and minerals in one\nOne a day — With breakfast\nVegetarian — No gelatin\n90 tablets — Three months’ supply', price: '₦7,800', cta: 'Ask our pharmacist', legal: 'Food supplement. Do not exceed the stated dose.' },
+      teaser: { kicker: 'Coming to Lekki', headline: 'A new Wellora pharmacy opens soon', date: '15.07', days: '12', cta: 'Follow for opening-day offers', contact: '@wellorapharmacy' },
+      lifestyle: { headline: 'Here for the whole family', sub: 'Prescriptions, advice and everyday health, open until 10pm.', cta: 'Find your branch', contact: 'wellora.example', legal: '' },
+      lineup: { headline: 'The Wellora vitamin range', items: 'Vitamin C — 1000mg, 60 tablets\nMultivitamin — 90 tablets\nOmega-3 — 60 capsules\nZinc — 15mg, 60 tablets', sub: 'Own brand, everyday prices', cta: 'Ask in store', contact: 'wellora.example' },
+      bignum: { kicker: 'Wellness week', figure: '20%', label: 'OFF', headline: 'vitamins and supplements', terms: 'Own-brand and selected vitamins and supplements, 1–7 June, while stocks last. Not on prescription medicines.', cta: 'Shop the offer', contact: 'wellora.example' },
+      event: { kicker: 'Free community event', headline: 'Family Health Day', date: '22 June', time: '9am – 3pm', venue: 'Wellora Pharmacy, Admiralty Way, Lekki, Lagos', details: 'Free blood pressure and sugar checks\nAsk-a-pharmacist sessions\nHealthy-living tips for kids', cta: 'Register free', contact: 'wellora.example/healthday' },
+      story: { beat1: 'Run out of the basics again?', beat2: 'Wellora delivers health essentials', beat3: 'Delivered in 2 hours in Lagos', cta: 'Tap to order', contact: 'wellora.example', legal: 'Delivery areas and fees apply.' },
+    },
+  },
+  {
+    id: 'electronics',
+    label: 'Electronics stores',
+    short: 'Electronics',
+    brand: 'Lumexa',
+    art: 'tv',
+    motif: 'pixels',
+    bg: '#07090F',
+    accent: '#00D1FF',
+    alt: '#7C3AED',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: '43"', color: '#00A3CC' },
+      { name: '55"', color: '#7C3AED' },
+      { name: '65"', color: '#E0336F' },
+      { name: '75"', color: '#E09A00' },
+    ],
+    alsoFits: ['product.industry-specific-product-motion.electronics-product-commercial'],
+    copy: {
+      launch: { kicker: 'New in store', headline: 'Lumexa 65" 4K TV', tagline: 'Cinema colour for your living room.', date: 'Available from 1 November', cta: 'See it in store', contact: 'lumexa.example', legal: 'Screen image simulated.' },
+      billboard: { headline: 'Bigger screens. Better prices.', line2: 'TVs, laptops and more at Lumexa.', cta: 'lumexa.example', legal: '' },
+      offer: { title: 'Black Friday deals', items: '65" 4K TV — ₦685,000 — Was ₦799,000\n14" laptop, 16GB — ₦720,000 — Free bag\nSoundbar 2.1 — ₦185,000 — Wireless sub\nSplit AC 1.5HP — ₦495,000 — Inverter\nFridge, 300L — ₦560,000 — Frost free\nPower bank 20,000mAh — ₦28,000 — Fast charge', valid: 'Fri 28 Nov – Mon 1 Dec', cta: 'Shop the deals', contact: '0700 000 0000 · lumexa.example', legal: 'While stocks last. Was prices charged 1–27 November.' },
+      features: { headline: 'Lumexa 65" 4K TV', features: '4K HDR — Sharp, bright picture\nSmart TV — Your apps built in\nVoltage guard — Protects against surges\n2-year warranty — Repairs in store', price: '₦685,000', cta: 'Buy now, pay monthly', legal: 'Screen image simulated. Warranty and instalment terms apply.' },
+      teaser: { kicker: 'The biggest sale of the year', headline: 'Black Friday is coming', date: '28.11', days: '9', cta: 'Get deal alerts', contact: '@lumexastores' },
+      lifestyle: { headline: 'Match night, sorted', sub: 'Big-screen 4K TVs from ₦245,000.', cta: 'Find your screen', contact: 'lumexa.example', legal: '' },
+      lineup: { headline: 'A screen for every room', items: '43" — Bedroom\n55" — Living room\n65" — Family room\n75" — Home cinema', sub: 'All 4K, all smart', cta: 'Compare TVs', contact: 'lumexa.example' },
+      bignum: { kicker: 'Black Friday', figure: '40%', label: 'OFF', headline: 'selected TVs and audio', terms: 'Up to 40% off selected models, 28 Nov – 1 Dec, while stocks last. Against prices charged 1–27 November.', cta: 'Shop the sale', contact: 'lumexa.example' },
+      event: { kicker: 'Grand opening', headline: 'Lumexa Ikeja Megastore', date: '15 November', time: '10am – 8pm', venue: 'Lumexa, Allen Avenue, Ikeja, Lagos', details: 'Opening-day deals on TVs and laptops\nA gift for the first 200 shoppers\nLive gaming demos', cta: 'Get directions', contact: 'lumexa.example/ikeja' },
+      story: { beat1: 'Still squinting at a small screen?', beat2: 'Lumexa 4K TVs, 43" to 75"', beat3: 'Pay monthly from ₦25,000', cta: 'Tap to shop', contact: 'lumexa.example', legal: 'Subject to approval. Terms apply.' },
+    },
+  },
+  {
+    id: 'airline',
+    label: 'Airlines',
+    short: 'Airline',
+    brand: 'Kestra Air',
+    art: 'plane',
+    motif: 'sky',
+    bg: '#0B2A5B',
+    accent: '#FFB400',
+    alt: '#4FC3F7',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: 'ACC', color: '#E89F00' },
+      { name: 'NBO', color: '#E4572E' },
+      { name: 'DKR', color: '#1FA89C' },
+      { name: 'JNB', color: '#8B5CF6' },
+    ],
+    alsoFits: ['lifestyle.travel-and-tourism.tourism-campaign'],
+    copy: {
+      launch: { kicker: 'New route', headline: 'Lagos to Nairobi, direct', tagline: 'Four flights a week.', date: 'From 1 March', cta: 'Book your seat', contact: 'kestra.example', legal: 'Schedules can change. Fares and conditions at kestra.example.' },
+      billboard: { headline: 'Lagos to Nairobi. Direct.', line2: 'Four flights a week from 1 March.', cta: 'kestra.example', legal: '' },
+      offer: { title: 'Fare sale', items: 'Lagos to Accra — ₦145,000 — One way\nLagos to Abuja — ₦89,000 — One way\nAbuja to Nairobi — ₦410,000 — One way\nLagos to Dakar — ₦298,000 — One way\nLagos to Johannesburg — ₦520,000 — One way', valid: 'Book by 15 Feb, travel by 31 May', cta: 'Book now', contact: 'kestra.example', legal: 'Economy fares including taxes and charges. Limited seats. Bags extra on some fares.' },
+      features: { headline: 'Kestra Comfort', features: 'Extra legroom — In every row\nHot meals — On flights over 2 hours\n2 bags included — 23kg each, international\nWi-Fi — On selected aircraft', price: 'Fares from ₦89,000', cta: 'Book now', legal: 'One-way economy fares including taxes and charges. Conditions apply.' },
+      teaser: { kicker: 'Something new is taking off', headline: 'New routes, coming soon', date: '01.03', days: '20', cta: 'Get fare alerts', contact: '@kestraair' },
+      lifestyle: { headline: 'Weekend in Accra?', sub: 'Fly from Lagos in 1 hour 10 minutes.', cta: 'Find a fare', contact: 'kestra.example', legal: '' },
+      lineup: { headline: 'Four new routes', items: 'Accra — From ₦145,000\nNairobi — From ₦410,000\nDakar — From ₦298,000\nJohannesburg — From ₦520,000', sub: 'One-way economy fares including taxes', cta: 'Book a route', contact: 'kestra.example' },
+      bignum: { kicker: 'Flash sale', figure: '30%', label: 'OFF', headline: 'all West Africa routes', terms: 'Off base fares, economy, booked 10–12 Feb for travel by 30 April. Taxes and charges still apply. Limited seats.', cta: 'Book the sale', contact: 'kestra.example' },
+      event: { kicker: 'First flight', headline: 'Lagos – Nairobi takes off', date: '1 March', time: 'Departs 9:40am', venue: 'International terminal, Lagos', details: 'Celebration at the gate\nA gift for every passenger\nLaunch fares still on sale', cta: 'Book the first flight', contact: 'kestra.example/nairobi' },
+      story: { beat1: 'Missing family in Accra?', beat2: 'Kestra flies Lagos to Accra daily', beat3: 'From ₦145,000 one way', cta: 'Tap to book', contact: 'kestra.example', legal: 'Including taxes and charges. Limited seats.' },
     },
   },
 ];

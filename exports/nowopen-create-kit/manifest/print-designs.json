@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "cf1e2d1"
+    "commit": "7c6ffb8"
   },
-  "generatedAt": "2026-12-19T19:21:19.771Z",
-  "count": 100,
+  "generatedAt": "2026-12-19T22:38:14.580Z",
+  "count": 130,
   "note": "Static print designs (not motion content). Sizes: ISO 216 A-series, or custom sizes typed by the customer from their printer or media owner. Output: PNG (with dpi) and a one-page RGB PDF with bleed; no CMYK conversion, no crop marks.",
   "designs": [
     {
@@ -9255,6 +9255,2781 @@
           "label": "Background",
           "type": "color",
           "default": "#F2EDE4"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-launch-poster",
+      "name": "Pharmacy Launch poster",
+      "description": "A print launch poster for pharmacies & health stores, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Now at Wellora",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Wellora Vitamin C",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "One a day. 60 tablets.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "In every branch from 1 June",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Ask in store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Food supplement. Do not exceed the stated dose. Not a substitute for a varied diet.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-billboard",
+      "name": "Pharmacy Billboard",
+      "description": "A print billboard for pharmacies & health stores, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "pharmacy-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Your health, close to home.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-offer-flyer",
+      "name": "Pharmacy Offer flyer",
+      "description": "A print offer flyer for pharmacies & health stores, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Health essentials deals",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Vitamin C 1000mg, 60 — ₦4,500 — One a day\nDigital thermometer — ₦6,000 — Fast reading\nFirst aid kit — ₦12,500 — Home and car\nHand sanitiser 500ml — ₦2,200 — 70% alcohol\nSunscreen SPF 50 — ₦8,900 — Face and body\nBaby wipes, 3-pack — ₦3,600 — Fragrance free",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Until 30 June, while stocks last",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop in store or online",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "0800 000 0000 · wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Prices include VAT. Always read the label.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-feature-poster",
+      "name": "Pharmacy Feature poster",
+      "description": "A print feature poster for pharmacies & health stores, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Wellora Multivitamin",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "23 nutrients — Vitamins and minerals in one\nOne a day — With breakfast\nVegetarian — No gelatin\n90 tablets — Three months’ supply",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦7,800",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Ask our pharmacist",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Food supplement. Do not exceed the stated dose.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-teaser",
+      "name": "Pharmacy Teaser poster",
+      "description": "A print teaser poster for pharmacies & health stores, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Coming to Lekki",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "A new Wellora pharmacy opens soon",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "15.07",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "12",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Follow for opening-day offers",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@wellorapharmacy",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-lifestyle-ad",
+      "name": "Pharmacy Lifestyle poster",
+      "description": "A print lifestyle poster for pharmacies & health stores, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Here for the whole family",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Prescriptions, advice and everyday health, open until 10pm.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find your branch",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-range-lineup",
+      "name": "Pharmacy Range poster",
+      "description": "A print range poster for pharmacies & health stores, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "pharmacy-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Wellora vitamin range",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Own brand, everyday prices",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Vitamin C — 1000mg, 60 tablets\nMultivitamin — 90 tablets\nOmega-3 — 60 capsules\nZinc — 15mg, 60 tablets",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Ask in store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-big-offer",
+      "name": "Pharmacy Big offer poster",
+      "description": "A print big offer poster for pharmacies & health stores, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Wellness week",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "20%",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "vitamins and supplements",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "Own-brand and selected vitamins and supplements, 1–7 June, while stocks last. Not on prescription medicines.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the offer",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-launch-event",
+      "name": "Pharmacy Event flyer",
+      "description": "A print event flyer for pharmacies & health stores, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "pharmacy-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Free community event",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Family Health Day",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "22 June",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "9am – 3pm",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Wellora Pharmacy, Admiralty Way, Lekki, Lagos",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Free blood pressure and sugar checks\nAsk-a-pharmacist sessions\nHealthy-living tips for kids",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Register free",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example/healthday",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-story-ad",
+      "name": "Pharmacy Street pole banner",
+      "description": "A print street pole banner for pharmacies & health stores, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "pharmacy",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "pharmacy-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Wellora",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Run out of the basics again?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Wellora delivers health essentials",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "Delivered in 2 hours in Lagos",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to order",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "wellora.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Delivery areas and fees apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0B8A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E6F4EE"
+        }
+      ]
+    },
+    {
+      "id": "electronics-launch-poster",
+      "name": "Electronics Launch poster",
+      "description": "A print launch poster for electronics stores, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New in store",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lumexa 65\" 4K TV",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Cinema colour for your living room.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "Available from 1 November",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "See it in store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Screen image simulated.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-billboard",
+      "name": "Electronics Billboard",
+      "description": "A print billboard for electronics stores, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "electronics-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Bigger screens. Better prices.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-offer-flyer",
+      "name": "Electronics Offer flyer",
+      "description": "A print offer flyer for electronics stores, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Black Friday deals",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "65\" 4K TV — ₦685,000 — Was ₦799,000\n14\" laptop, 16GB — ₦720,000 — Free bag\nSoundbar 2.1 — ₦185,000 — Wireless sub\nSplit AC 1.5HP — ₦495,000 — Inverter\nFridge, 300L — ₦560,000 — Frost free\nPower bank 20,000mAh — ₦28,000 — Fast charge",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Fri 28 Nov – Mon 1 Dec",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the deals",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "0700 000 0000 · lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "While stocks last. Was prices charged 1–27 November.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-feature-poster",
+      "name": "Electronics Feature poster",
+      "description": "A print feature poster for electronics stores, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lumexa 65\" 4K TV",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "4K HDR — Sharp, bright picture\nSmart TV — Your apps built in\nVoltage guard — Protects against surges\n2-year warranty — Repairs in store",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦685,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Buy now, pay monthly",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Screen image simulated. Warranty and instalment terms apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-teaser",
+      "name": "Electronics Teaser poster",
+      "description": "A print teaser poster for electronics stores, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "The biggest sale of the year",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Black Friday is coming",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "28.11",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "9",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get deal alerts",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@lumexastores",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-lifestyle-ad",
+      "name": "Electronics Lifestyle poster",
+      "description": "A print lifestyle poster for electronics stores, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Match night, sorted",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Big-screen 4K TVs from ₦245,000.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find your screen",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-range-lineup",
+      "name": "Electronics Range poster",
+      "description": "A print range poster for electronics stores, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "electronics-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "A screen for every room",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "All 4K, all smart",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "43\" — Bedroom\n55\" — Living room\n65\" — Family room\n75\" — Home cinema",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Compare TVs",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-big-offer",
+      "name": "Electronics Big offer poster",
+      "description": "A print big offer poster for electronics stores, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Black Friday",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "40%",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "selected TVs and audio",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "Up to 40% off selected models, 28 Nov – 1 Dec, while stocks last. Against prices charged 1–27 November.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the sale",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-launch-event",
+      "name": "Electronics Event flyer",
+      "description": "A print event flyer for electronics stores, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "electronics-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Grand opening",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lumexa Ikeja Megastore",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "15 November",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "10am – 8pm",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Lumexa, Allen Avenue, Ikeja, Lagos",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Opening-day deals on TVs and laptops\nA gift for the first 200 shoppers\nLive gaming demos",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get directions",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example/ikeja",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "electronics-story-ad",
+      "name": "Electronics Street pole banner",
+      "description": "A print street pole banner for electronics stores, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "electronics",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "electronics-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Lumexa",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Still squinting at a small screen?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Lumexa 4K TVs, 43\" to 75\"",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "Pay monthly from ₦25,000",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to shop",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "lumexa.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Subject to approval. Terms apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#00D1FF"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#07090F"
+        }
+      ]
+    },
+    {
+      "id": "airline-launch-poster",
+      "name": "Airline Launch poster",
+      "description": "A print launch poster for airlines, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New route",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lagos to Nairobi, direct",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Four flights a week.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "From 1 March",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your seat",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Schedules can change. Fares and conditions at kestra.example.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-billboard",
+      "name": "Airline Billboard",
+      "description": "A print billboard for airlines, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "airline-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lagos to Nairobi. Direct.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-offer-flyer",
+      "name": "Airline Offer flyer",
+      "description": "A print offer flyer for airlines, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Fare sale",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Lagos to Accra — ₦145,000 — One way\nLagos to Abuja — ₦89,000 — One way\nAbuja to Nairobi — ₦410,000 — One way\nLagos to Dakar — ₦298,000 — One way\nLagos to Johannesburg — ₦520,000 — One way",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Book by 15 Feb, travel by 31 May",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book now",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Economy fares including taxes and charges. Limited seats. Bags extra on some fares.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-feature-poster",
+      "name": "Airline Feature poster",
+      "description": "A print feature poster for airlines, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Kestra Comfort",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "Extra legroom — In every row\nHot meals — On flights over 2 hours\n2 bags included — 23kg each, international\nWi-Fi — On selected aircraft",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "Fares from ₦89,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book now",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "One-way economy fares including taxes and charges. Conditions apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-teaser",
+      "name": "Airline Teaser poster",
+      "description": "A print teaser poster for airlines, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Something new is taking off",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "New routes, coming soon",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "01.03",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "20",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get fare alerts",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@kestraair",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-lifestyle-ad",
+      "name": "Airline Lifestyle poster",
+      "description": "A print lifestyle poster for airlines, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Weekend in Accra?",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Fly from Lagos in 1 hour 10 minutes.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find a fare",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-range-lineup",
+      "name": "Airline Range poster",
+      "description": "A print range poster for airlines, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "airline-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Four new routes",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "One-way economy fares including taxes",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Accra — From ₦145,000\nNairobi — From ₦410,000\nDakar — From ₦298,000\nJohannesburg — From ₦520,000",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a route",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-big-offer",
+      "name": "Airline Big offer poster",
+      "description": "A print big offer poster for airlines, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Flash sale",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "30%",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "all West Africa routes",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "Off base fares, economy, booked 10–12 Feb for travel by 30 April. Taxes and charges still apply. Limited seats.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book the sale",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-launch-event",
+      "name": "Airline Event flyer",
+      "description": "A print event flyer for airlines, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "airline-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "First flight",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Lagos – Nairobi takes off",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "1 March",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "Departs 9:40am",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "International terminal, Lagos",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Celebration at the gate\nA gift for every passenger\nLaunch fares still on sale",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book the first flight",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example/nairobi",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
+        }
+      ]
+    },
+    {
+      "id": "airline-story-ad",
+      "name": "Airline Street pole banner",
+      "description": "A print street pole banner for airlines, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "airline",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "airline-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kestra Air",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Missing family in Accra?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Kestra flies Lagos to Accra daily",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "From ₦145,000 one way",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to book",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kestra.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Including taxes and charges. Limited seats.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available)."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFB400"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B2A5B"
         }
       ]
     }

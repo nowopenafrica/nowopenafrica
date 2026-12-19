@@ -1,6 +1,6 @@
 # Print designs (static posters, flyers, billboards, banners)
 
-The kit has 100 **print designs**, listed in `manifest/print-designs.json`. The code is in `src/print/`.
+The kit has **print designs**, listed in `manifest/print-designs.json` (its `count` is the real number). The code is in `src/print/`.
 
 They are **static print deliverables, not motion content.** Keep them apart from motion templates:
 - Do not add them to the template browser as video items.
@@ -9,7 +9,7 @@ They are **static print deliverables, not motion content.** Keep them apart from
 
 ## What they are
 
-The ten launch-campaign designs exist for each of ten industries (`src/ads/`): drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars and fashion.
+The ten launch-campaign designs exist for each industry in `src/ads/`: drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores and airlines.
 
 - Every design has an **animated template** with the same id. It is in `manifest/templates.json`, in the group "Launch campaigns: <industry>".
 - Every design also has a **print design** with that id, drawn by the same layout at its finished frame.

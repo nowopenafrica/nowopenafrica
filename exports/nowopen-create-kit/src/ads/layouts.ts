@@ -139,7 +139,7 @@ function product(f: AdFrame, b: Box, o: { p?: number; variant?: number; photoKey
   ctx.translate(-cx, -cy);
   if (photo) drawPhoto(ctx, photo, b);
   else {
-    const label = ind.art === 'can' || ind.art === 'card' || o.mode === 'range' ? variant.name : undefined;
+    const label = ind.art === 'can' || ind.art === 'card' || ind.art === 'bottle' || o.mode === 'range' ? variant.name : undefined;
     drawArt(ctx, o.kind ?? ind.art, b, { color, accent: pal(f).accent, brand: f.v.brand || ind.brand, label: ind.art === 'sim' && o.mode !== 'range' ? undefined : label, t, mode: o.mode, side: o.side });
   }
   ctx.restore();
@@ -229,8 +229,9 @@ const launch: Layout = (f) => {
     pill(f, v.date, x, y, cw, show(t, 2, 0.5), { fill: rgba(ink, 0.12), color: ink, size: 28 });
     y += 70 * u + 26 * u;
     cta(f, x, y, cw, seg(t, 2.4, 0.6));
-    text(ctx, v.contact, x, S.y + S.h - 70 * u, { size: 26 * u, weight: 600, color: ink, align: 'left', alpha: 0.8 * show(t, 2.6) });
-    legal(f, v.legal, x, S.y + S.h, cw, 'left', show(t, 2.6));
+    // Small print first, so the contact line sits clear above it however many lines it takes.
+    const lh = legal(f, v.legal, x, S.y + S.h, cw, 'left', show(t, 2.6));
+    text(ctx, v.contact, x, S.y + S.h - Math.max(70 * u, lh + 26 * u), { size: 26 * u, weight: 600, color: ink, align: 'left', alpha: 0.8 * show(t, 2.6) });
     return;
   }
   // Stacked: brand, product, then the words.
@@ -713,7 +714,7 @@ const lineup: Layout = (f) => {
 // the terms in plain view.
 // ---------------------------------------------------------------------------
 
-const BOLD: Industry['id'][] = ['drinks', 'supermarket', 'food', 'sportswear', 'telecom'];
+const BOLD: Industry['id'][] = ['drinks', 'supermarket', 'food', 'sportswear', 'telecom', 'electronics'];
 
 const bignum: Layout = (f) => {
   const { ctx, t, v, ind, S } = f;

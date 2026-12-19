@@ -4430,6 +4430,633 @@
         "height": 1920,
         "duration": 10
       }
+    },
+    "pharmacy-launch-poster": {
+      "portrait": {
+        "file": "pharmacy-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-launch-poster/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-billboard": {
+      "landscape": {
+        "file": "pharmacy-billboard/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "pharmacy-offer-flyer": {
+      "portrait": {
+        "file": "pharmacy-offer-flyer/portrait.scene.json",
+        "layers": 32,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-offer-flyer/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-offer-flyer/square.scene.json",
+        "layers": 31,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-feature-poster": {
+      "portrait": {
+        "file": "pharmacy-feature-poster/portrait.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-feature-poster/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "pharmacy-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-teaser": {
+      "vertical": {
+        "file": "pharmacy-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "pharmacy-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-teaser/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-lifestyle-ad": {
+      "portrait": {
+        "file": "pharmacy-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "pharmacy-range-lineup": {
+      "square": {
+        "file": "pharmacy-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "pharmacy-range-lineup/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "pharmacy-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-big-offer": {
+      "portrait": {
+        "file": "pharmacy-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-big-offer/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-launch-event": {
+      "portrait": {
+        "file": "pharmacy-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "pharmacy-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "pharmacy-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "pharmacy-story-ad": {
+      "vertical": {
+        "file": "pharmacy-story-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "electronics-launch-poster": {
+      "portrait": {
+        "file": "electronics-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-billboard": {
+      "landscape": {
+        "file": "electronics-billboard/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "electronics-offer-flyer": {
+      "portrait": {
+        "file": "electronics-offer-flyer/portrait.scene.json",
+        "layers": 29,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-offer-flyer/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-offer-flyer/square.scene.json",
+        "layers": 28,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-feature-poster": {
+      "portrait": {
+        "file": "electronics-feature-poster/portrait.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-feature-poster/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "electronics-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-teaser": {
+      "vertical": {
+        "file": "electronics-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "electronics-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-lifestyle-ad": {
+      "portrait": {
+        "file": "electronics-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "electronics-range-lineup": {
+      "square": {
+        "file": "electronics-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "electronics-range-lineup/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "electronics-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-big-offer": {
+      "portrait": {
+        "file": "electronics-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-big-offer/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-launch-event": {
+      "portrait": {
+        "file": "electronics-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "electronics-launch-event/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "electronics-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "electronics-story-ad": {
+      "vertical": {
+        "file": "electronics-story-ad/vertical.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "airline-launch-poster": {
+      "portrait": {
+        "file": "airline-launch-poster/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-billboard": {
+      "landscape": {
+        "file": "airline-billboard/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "airline-offer-flyer": {
+      "portrait": {
+        "file": "airline-offer-flyer/portrait.scene.json",
+        "layers": 28,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-offer-flyer/vertical.scene.json",
+        "layers": 23,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-offer-flyer/square.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-feature-poster": {
+      "portrait": {
+        "file": "airline-feature-poster/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-feature-poster/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "airline-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-teaser": {
+      "vertical": {
+        "file": "airline-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "airline-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-lifestyle-ad": {
+      "portrait": {
+        "file": "airline-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "airline-range-lineup": {
+      "square": {
+        "file": "airline-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "airline-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "airline-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-big-offer": {
+      "portrait": {
+        "file": "airline-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-big-offer/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-launch-event": {
+      "portrait": {
+        "file": "airline-launch-event/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "airline-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "airline-launch-event/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "airline-story-ad": {
+      "vertical": {
+        "file": "airline-story-ad/vertical.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
     }
   }
 }

@@ -3,7 +3,7 @@ import type { Box } from '../templates/videoKit.ts';
 import { type Archetype, type Industry, INDUSTRIES } from './industries.ts';
 import { LAYOUTS } from './layouts.ts';
 
-// Launch campaigns: ten layouts × ten industries = 100 designs. Each design is
+// Launch campaigns: ten layouts for every industry in industries.ts. Each design is
 // a motion template (animated, for social and digital screens) and, through
 // src/print, a print design (posters, flyers, billboards, banners). The same
 // layout draws both, so the printed piece and the animation match.
@@ -159,7 +159,12 @@ const LABEL: Record<string, [string, number, string?]> = {
   colors: ['Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)', 60],
 };
 
-const REGULATED: Industry['id'][] = ['bank', 'telecom', 'cars'];
+const REGULATED: Industry['id'][] = ['bank', 'telecom', 'cars', 'pharmacy', 'airline'];
+/** Extra help on the small print for industries with advertising rules. */
+const REG_HELP: Partial<Record<Industry['id'], string>> = {
+  pharmacy: 'Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required.',
+  airline: 'Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available).',
+};
 
 function fieldsFor(a: ArchetypeDef, ind: Industry): TemplateField[] {
   const media: TemplateField[] =
@@ -176,7 +181,7 @@ function fieldsFor(a: ArchetypeDef, ind: Industry): TemplateField[] {
     const [label, maxLength, help0] = LABEL[k];
     const longtext = k === 'items' || k === 'features' || k === 'details';
     let help = help0;
-    if ((k === 'legal' || k === 'terms') && REGULATED.includes(ind.id)) help = `${help0 ?? ''} Use your own published rates, prices and terms, and your licence statement where the law asks for it.`.trim();
+    if ((k === 'legal' || k === 'terms') && REGULATED.includes(ind.id)) help = `${help0 ?? ''} Use your own published rates, prices and terms, and your licence statement where the law asks for it. ${REG_HELP[ind.id] ?? ''}`.trim();
     if (k === 'figure') help = 'Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms.';
     return { key: k, label, type: longtext ? 'longtext' : 'text', default: copy[k] ?? '', maxLength, ...(help ? { help } : {}) };
   });
@@ -210,6 +215,9 @@ const ART_NOUN: Record<Industry['art'], string> = {
   lipstick: 'lipstick',
   car: 'car',
   handbag: 'tote bag',
+  bottle: 'vitamin bottle',
+  tv: 'TV',
+  plane: 'plane',
 };
 
 export interface AdDesign {

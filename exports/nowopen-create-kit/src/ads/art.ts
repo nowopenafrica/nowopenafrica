@@ -7,7 +7,7 @@ import type { Box } from '../templates/videoKit.ts';
 // can, phone, shoe, card and so on are generic shapes with the customer's
 // brand name on them. A customer's own product photo replaces the drawing.
 
-export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag';
+export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag' | 'bottle' | 'tv' | 'plane';
 
 /** Width / height of each drawing, so it can be fitted inside a box. */
 export const ART_ASPECT: Record<ArtKind, number> = {
@@ -21,6 +21,9 @@ export const ART_ASPECT: Record<ArtKind, number> = {
   lipstick: 0.34,
   car: 2.3,
   handbag: 1.2,
+  bottle: 0.56,
+  tv: 1.62,
+  plane: 2.4,
 };
 
 /** In a range line-up, some products read better as a labelled pack. */
@@ -109,6 +112,16 @@ export function drawArt(ctx: CanvasRenderingContext2D, kind: ArtKind, box: Box, 
       break;
     case 'handbag':
       handbag(ctx, b, o);
+      break;
+    case 'bottle':
+      bottle(ctx, b, o);
+      break;
+    case 'tv':
+      tv(ctx, b, o);
+      break;
+    case 'plane':
+      if (o.mode === 'range') boardingPass(ctx, b, o);
+      else plane(ctx, b, o);
       break;
   }
   ctx.restore();
@@ -899,7 +912,309 @@ function handbag(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
 // length `d`, so the billboard versions loop without a jump.
 // ---------------------------------------------------------------------------
 
-export type Motif = 'bubbles' | 'glow' | 'speed' | 'produce' | 'trust' | 'signal' | 'flame' | 'bokeh' | 'trails' | 'editorial';
+/** Fit a one-line label to `maxW`, at most `size`. */
+function fitText(ctx: CanvasRenderingContext2D, s: string, size: number, weight: number, maxW: number) {
+  ctx.font = font(size, weight);
+  return Math.min(size, (maxW * size) / Math.max(1, ctx.measureText(s).width));
+}
+
+function bottle(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A plastic supplement bottle: screw cap, white body, coloured wrap label.
+  const { x, y, w, h } = b;
+  const capX = x + w * 0.14;
+  const capW = w * 0.72;
+  roundRect(ctx, capX, y, capW, h * 0.17, w * 0.06);
+  ctx.fillStyle = cylinderFill(ctx, capX, capW, o.color);
+  ctx.fill();
+  ctx.strokeStyle = rgba('#000000', 0.18);
+  ctx.lineWidth = Math.max(1, w * 0.012);
+  for (let i = 1; i < 12; i++) {
+    const xx = capX + (capW * i) / 12;
+    ctx.beginPath();
+    ctx.moveTo(xx, y + h * 0.025);
+    ctx.lineTo(xx, y + h * 0.15);
+    ctx.stroke();
+  }
+  ctx.fillStyle = cylinderFill(ctx, x + w * 0.18, w * 0.64, '#E9ECEE');
+  ctx.fillRect(x + w * 0.18, y + h * 0.165, w * 0.64, h * 0.04);
+  // Shoulders and body.
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.16, y + h * 0.2);
+  ctx.lineTo(x + w * 0.84, y + h * 0.2);
+  ctx.quadraticCurveTo(x + w, y + h * 0.22, x + w, y + h * 0.3);
+  ctx.lineTo(x + w, y + h * 0.95);
+  ctx.quadraticCurveTo(x + w, y + h, x + w * 0.92, y + h);
+  ctx.lineTo(x + w * 0.08, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h * 0.95);
+  ctx.lineTo(x, y + h * 0.3);
+  ctx.quadraticCurveTo(x, y + h * 0.22, x + w * 0.16, y + h * 0.2);
+  ctx.closePath();
+  ctx.fillStyle = cylinderFill(ctx, x, w, '#F4F5F4');
+  ctx.fill();
+  // Wrap label.
+  const ly = y + h * 0.36;
+  const lh = h * 0.5;
+  ctx.fillStyle = cylinderFill(ctx, x, w, o.color);
+  ctx.fillRect(x, ly, w, lh);
+  ctx.fillStyle = rgba('#ffffff', 0.9);
+  ctx.fillRect(x, ly + lh * 0.7, w, lh * 0.3);
+  const ink = isLight(o.color) ? '#1a1a1a' : '#ffffff';
+  // A plain plus in a circle (a general health sign, not any company's mark).
+  const r = w * 0.09;
+  const cx = x + w / 2;
+  const cy = ly + lh * 0.16;
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = o.color;
+  ctx.fillRect(cx - r * 0.55, cy - r * 0.18, r * 1.1, r * 0.36);
+  ctx.fillRect(cx - r * 0.18, cy - r * 0.55, r * 0.36, r * 1.1);
+  const brand = o.brand.split(/\s+/)[0];
+  text(ctx, brand, cx, ly + lh * 0.36, { size: fitText(ctx, brand, w * 0.15, 900, w * 0.8), weight: 900, color: ink });
+  const label = o.label ?? '';
+  if (label) text(ctx, label, cx, ly + lh * 0.55, { size: fitText(ctx, label, w * 0.13, 800, w * 0.82), weight: 800, color: ink });
+  text(ctx, '60 TABLETS', cx, ly + lh * 0.85, { size: w * 0.075, weight: 700, color: '#333333', spacing: w * 0.006 });
+  // Shine.
+  ctx.fillStyle = rgba('#ffffff', 0.25);
+  ctx.fillRect(x + w * 0.2, y + h * 0.24, w * 0.06, h * 0.7);
+}
+
+function tv(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A flat TV on two feet, showing a simulated landscape picture.
+  const { x, y, w, h } = b;
+  const sh = h * 0.86;
+  roundRect(ctx, x, y, w, sh, h * 0.02);
+  ctx.fillStyle = '#121418';
+  ctx.fill();
+  const bz = w * 0.012;
+  const sx = x + bz;
+  const sy = y + bz;
+  const sw = w - 2 * bz;
+  const sH = sh - bz * 2.6;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(sx, sy, sw, sH);
+  ctx.clip();
+  const sky = ctx.createLinearGradient(0, sy, 0, sy + sH);
+  sky.addColorStop(0, shade(o.color, 0.55));
+  sky.addColorStop(0.55, tint(o.color, 0.25));
+  sky.addColorStop(1, mixHex(o.accent, '#ffffff', 0.3));
+  ctx.fillStyle = sky;
+  ctx.fillRect(sx, sy, sw, sH);
+  // Sun and three layers of hills.
+  const sun = ctx.createRadialGradient(sx + sw * 0.66, sy + sH * 0.55, 0, sx + sw * 0.66, sy + sH * 0.55, sH * 0.3);
+  sun.addColorStop(0, rgba('#FFF4D6', 1));
+  sun.addColorStop(0.35, rgba(o.accent, 0.8));
+  sun.addColorStop(1, rgba(o.accent, 0));
+  ctx.fillStyle = sun;
+  ctx.fillRect(sx, sy, sw, sH);
+  [0.62, 0.72, 0.84].forEach((base, i) => {
+    ctx.fillStyle = shade(o.color, 0.35 + i * 0.2);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + sH);
+    for (let k = 0; k <= 24; k++) {
+      const fx = k / 24;
+      ctx.lineTo(sx + sw * fx, sy + sH * (base - 0.08 * Math.sin(fx * Math.PI * (2 + i) + i * 1.7)));
+    }
+    ctx.lineTo(sx + sw, sy + sH);
+    ctx.closePath();
+    ctx.fill();
+  });
+  // Glass sheen that slides across.
+  const k = ((o.t * 0.25) % 1.6) - 0.3;
+  const g = ctx.createLinearGradient(sx + sw * k, sy, sx + sw * (k + 0.25), sy + sH);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(sx, sy, sw, sH);
+  if (o.label) text(ctx, o.label, sx + sw / 2, sy + sH * 0.4, { size: sH * 0.3, weight: 900, color: '#ffffff', alpha: 0.95 });
+  ctx.restore();
+  text(ctx, o.brand.split(/\s+/)[0].toUpperCase(), x + w / 2, y + sh - bz * 0.85, { size: bz * 1.1, weight: 800, color: '#9aa0a8', spacing: bz * 0.2 });
+  // Feet.
+  ctx.fillStyle = '#23262b';
+  for (const fx of [0.16, 0.84]) {
+    ctx.beginPath();
+    ctx.moveTo(x + w * fx - w * 0.01, y + sh);
+    ctx.lineTo(x + w * fx + w * 0.01, y + sh);
+    ctx.lineTo(x + w * fx + w * 0.05, y + h);
+    ctx.lineTo(x + w * fx - w * 0.05, y + h);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function plane(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A generic twin-engine airliner, side view facing right, tail in the livery colour.
+  const { x, y, w, h } = b;
+  const P = (fx: number, fy: number): [number, number] => [x + fx * w, y + fy * h];
+  // Tail fin.
+  ctx.beginPath();
+  ctx.moveTo(...P(0.05, 0.42));
+  ctx.lineTo(...P(0.01, 0.04));
+  ctx.lineTo(...P(0.08, 0.04));
+  ctx.lineTo(...P(0.21, 0.4));
+  ctx.closePath();
+  const tg = ctx.createLinearGradient(...P(0, 0), ...P(0.2, 0.4));
+  tg.addColorStop(0, tint(o.color, 0.15));
+  tg.addColorStop(1, shade(o.color, 0.2));
+  ctx.fillStyle = tg;
+  ctx.fill();
+  // Far wing (behind the body).
+  ctx.beginPath();
+  ctx.moveTo(...P(0.46, 0.5));
+  ctx.lineTo(...P(0.56, 0.5));
+  ctx.lineTo(...P(0.64, 0.28));
+  ctx.lineTo(...P(0.6, 0.28));
+  ctx.closePath();
+  ctx.fillStyle = '#9AA6B2';
+  ctx.fill();
+  // Fuselage.
+  ctx.beginPath();
+  ctx.moveTo(...P(0.03, 0.42));
+  ctx.lineTo(...P(0.14, 0.38));
+  ctx.lineTo(...P(0.84, 0.38));
+  ctx.bezierCurveTo(...P(0.93, 0.38), ...P(0.99, 0.48), ...P(0.995, 0.54));
+  ctx.bezierCurveTo(...P(0.99, 0.6), ...P(0.95, 0.63), ...P(0.88, 0.63));
+  ctx.lineTo(...P(0.2, 0.63));
+  ctx.bezierCurveTo(...P(0.12, 0.63), ...P(0.06, 0.56), ...P(0.03, 0.42));
+  ctx.closePath();
+  const fg = ctx.createLinearGradient(0, y + h * 0.38, 0, y + h * 0.63);
+  fg.addColorStop(0, '#FFFFFF');
+  fg.addColorStop(0.6, '#E6EAEE');
+  fg.addColorStop(1, '#B7C0C9');
+  ctx.fillStyle = fg;
+  ctx.fill();
+  // Cheatline and belly in the livery colour.
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = o.color;
+  ctx.fillRect(...P(0, 0.565), w, h * 0.025);
+  ctx.fillStyle = shade(o.color, 0.25);
+  ctx.fillRect(...P(0, 0.6), w, h * 0.05);
+  ctx.restore();
+  // Windows and cockpit.
+  ctx.fillStyle = '#2A3440';
+  for (let fx = 0.2; fx < 0.82; fx += 0.022) {
+    roundRect(ctx, x + fx * w, y + h * 0.45, w * 0.009, h * 0.045, w * 0.004);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(...P(0.905, 0.44));
+  ctx.lineTo(...P(0.95, 0.44));
+  ctx.lineTo(...P(0.975, 0.49));
+  ctx.lineTo(...P(0.91, 0.49));
+  ctx.closePath();
+  ctx.fill();
+  // Door.
+  ctx.strokeStyle = rgba('#5b6672', 0.7);
+  ctx.lineWidth = Math.max(1, w * 0.002);
+  roundRect(ctx, x + w * 0.86, y + h * 0.43, w * 0.02, h * 0.13, w * 0.004);
+  ctx.stroke();
+  // Brand on the fuselage.
+  const brand = o.brand.toUpperCase();
+  text(ctx, brand, x + w * 0.5, y + h * 0.415, { size: fitText(ctx, brand, h * 0.06, 900, w * 0.4), weight: 900, color: shade(o.color, 0.1), spacing: h * 0.006 });
+  // Tailplane.
+  ctx.beginPath();
+  ctx.moveTo(...P(0.03, 0.44));
+  ctx.lineTo(...P(0.16, 0.47));
+  ctx.lineTo(...P(0.06, 0.52));
+  ctx.closePath();
+  ctx.fillStyle = shade(o.color, 0.1);
+  ctx.fill();
+  // Near wing and engine.
+  ctx.beginPath();
+  ctx.moveTo(...P(0.4, 0.58));
+  ctx.lineTo(...P(0.57, 0.58));
+  ctx.lineTo(...P(0.44, 0.93));
+  ctx.lineTo(...P(0.38, 0.93));
+  ctx.closePath();
+  const wg = ctx.createLinearGradient(0, y + h * 0.58, 0, y + h * 0.93);
+  wg.addColorStop(0, '#D5DCE3');
+  wg.addColorStop(1, '#8E9AA6');
+  ctx.fillStyle = wg;
+  ctx.fill();
+  roundRect(ctx, x + w * 0.44, y + h * 0.64, w * 0.13, h * 0.13, h * 0.06);
+  const eg = ctx.createLinearGradient(0, y + h * 0.64, 0, y + h * 0.77);
+  eg.addColorStop(0, '#F2F4F6');
+  eg.addColorStop(1, '#9099A3');
+  ctx.fillStyle = eg;
+  ctx.fill();
+  ctx.fillStyle = '#3A434D';
+  ctx.beginPath();
+  ctx.ellipse(x + w * 0.57, y + h * 0.705, w * 0.008, h * 0.055, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = o.color;
+  ctx.fillRect(x + w * 0.465, y + h * 0.64, w * 0.02, h * 0.13);
+}
+
+function boardingPass(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // For a range of routes: a boarding pass with the destination code.
+  const { x, y, w, h } = b;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = h * 0.08;
+  ctx.shadowOffsetY = h * 0.03;
+  roundRect(ctx, x, y, w, h, h * 0.08);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, x, y, w, h, h * 0.08);
+  ctx.clip();
+  ctx.fillStyle = o.color;
+  ctx.fillRect(x, y, w, h * 0.26);
+  ctx.restore();
+  const ink = isLight(o.color) ? '#1a1a1a' : '#ffffff';
+  text(ctx, o.brand.toUpperCase(), x + w * 0.05, y + h * 0.13, { size: fitText(ctx, o.brand.toUpperCase(), h * 0.12, 900, w * 0.3), weight: 900, color: ink, align: 'left' });
+  text(ctx, 'BOARDING PASS', x + w * 0.95, y + h * 0.13, { size: fitText(ctx, 'BOARDING PASS', h * 0.08, 700, w * 0.28), weight: 700, color: ink, align: 'right', alpha: 0.85 });
+  // Route: from a dot, a dashed line with a plane mark, to the code.
+  const code = (o.label ?? '').slice(0, 4);
+  text(ctx, code, x + w * 0.5, y + h * 0.6, { size: fitText(ctx, code, h * 0.38, 900, w * 0.3), weight: 900, color: '#16202A' });
+  ctx.strokeStyle = rgba('#16202A', 0.35);
+  ctx.lineWidth = Math.max(1, h * 0.015);
+  ctx.setLineDash([h * 0.04, h * 0.04]);
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.08, y + h * 0.6);
+  ctx.lineTo(x + w * 0.26, y + h * 0.6);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = o.color;
+  ctx.beginPath();
+  ctx.arc(x + w * 0.07, y + h * 0.6, h * 0.03, 0, Math.PI * 2);
+  ctx.fill();
+  // A simple plane mark.
+  const px = x + w * 0.27;
+  const py = y + h * 0.6;
+  const s = h * 0.06;
+  ctx.beginPath();
+  ctx.moveTo(px + s * 1.4, py);
+  ctx.lineTo(px - s * 1.2, py - s * 0.25);
+  ctx.lineTo(px - s * 1.2, py + s * 0.25);
+  ctx.closePath();
+  ctx.moveTo(px + s * 0.2, py);
+  ctx.lineTo(px - s * 0.4, py - s * 1.1);
+  ctx.lineTo(px - s * 0.7, py - s * 1.1);
+  ctx.lineTo(px - s * 0.4, py);
+  ctx.lineTo(px - s * 0.7, py + s * 1.1);
+  ctx.lineTo(px - s * 0.4, py + s * 1.1);
+  ctx.closePath();
+  ctx.fill();
+  // Tear line and stub barcode.
+  ctx.strokeStyle = rgba('#16202A', 0.25);
+  ctx.setLineDash([h * 0.03, h * 0.03]);
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.72, y + h * 0.3);
+  ctx.lineTo(x + w * 0.72, y + h * 0.96);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#16202A';
+  const r = rng(code.length * 7 + 3);
+  for (let bx = x + w * 0.77; bx < x + w * 0.95; bx += w * 0.012) ctx.fillRect(bx, y + h * 0.36, w * (0.003 + r() * 0.005), h * 0.5);
+}
+
+export type Motif = 'bubbles' | 'glow' | 'speed' | 'produce' | 'trust' | 'signal' | 'flame' | 'bokeh' | 'trails' | 'editorial' | 'care' | 'pixels' | 'sky';
 
 export function drawMotif(ctx: CanvasRenderingContext2D, m: Motif, w: number, h: number, t: number, d: number, accent: string, alt: string, bg: string) {
   const ph = d > 0 ? t / d : 0;
@@ -1120,7 +1435,81 @@ export function drawMotif(ctx: CanvasRenderingContext2D, m: Motif, w: number, h:
       }
       break;
     }
+    case 'care': {
+      // Light and calm: soft plus signs drift upwards.
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, mixHex(bg, '#ffffff', 0.5));
+      g.addColorStop(1, bg);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 16; i++) {
+        const px = r() * w;
+        const base = r();
+        const size = u * (0.025 + r() * 0.05);
+        const py = (((base - ph) % 1) + 1) % 1;
+        ctx.save();
+        ctx.translate(px, py * (h + size * 4) - size * 2);
+        ctx.rotate((r() - 0.5) * 0.5);
+        ctx.fillStyle = rgba(i % 3 ? accent : alt, 0.08);
+        roundRect(ctx, -size / 2, -size * 0.16, size, size * 0.32, size * 0.08);
+        ctx.fill();
+        roundRect(ctx, -size * 0.16, -size / 2, size * 0.32, size, size * 0.08);
+        ctx.fill();
+        ctx.restore();
+      }
+      break;
+    }
+    case 'pixels': {
+      // Dark showroom: a dot grid with a light sweep and two colour glows.
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      for (const [cx, cy, c] of [[0.15, 0.2, accent], [0.9, 0.85, alt]] as const) {
+        const gg = ctx.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, Math.max(w, h) * 0.55);
+        gg.addColorStop(0, rgba(c, 0.22));
+        gg.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, w, h);
+      }
+      const step = u * 0.045;
+      // Starts and ends off-screen, so the loop is seamless.
+      const sweep = -u * 0.4 + ph * (w + h * 0.6 + u * 0.8);
+      for (let yy = step / 2; yy < h; yy += step)
+        for (let xx = step / 2; xx < w; xx += step) {
+          const dd = Math.abs(xx + yy * 0.6 - sweep);
+          const a = 0.06 + 0.3 * Math.max(0, 1 - dd / (u * 0.25));
+          ctx.fillStyle = rgba(accent, a);
+          ctx.fillRect(xx, yy, u * 0.004, u * 0.004);
+        }
+      break;
+    }
+    case 'sky': {
+      // Open sky: deep blue fading lighter, slow clouds and a contrail.
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, mixHex(bg, '#000000', 0.2));
+      g.addColorStop(0.6, bg);
+      g.addColorStop(1, mixHex(bg, alt, 0.45));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 7; i++) {
+        const base = r();
+        const cy = h * (0.15 + r() * 0.75);
+        const cw = u * (0.25 + r() * 0.35);
+        const cx = ((((base + ph) % 1) + 1) % 1) * (w + cw * 2) - cw;
+        ctx.fillStyle = rgba('#ffffff', 0.06 + r() * 0.05);
+        for (let k = 0; k < 4; k++) {
+          ctx.beginPath();
+          ctx.ellipse(cx + (k - 1.5) * cw * 0.25, cy - (k % 2) * cw * 0.06, cw * 0.22, cw * 0.1, 0, 0, tau);
+          ctx.fill();
+        }
+      }
+      ctx.strokeStyle = rgba('#ffffff', 0.12);
+      ctx.lineWidth = u * 0.006;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.1, h * 0.95);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.55, w * 1.1, h * 0.12);
+      ctx.stroke();
+      break;
+    }
   }
   ctx.restore();
 }
-
