@@ -9,9 +9,9 @@ They are **static print deliverables, not motion content.** Keep them apart from
 
 ## What they are
 
-The ten launch-campaign designs exist for each industry in `src/ads/`: drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores and airlines.
+The ten launch-campaign designs exist for each industry in `src/ads/`: drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores, airlines, hospitals, insurance and real estate developers. Two of the five product-showcase layouts (Product Spotlight and Side-by-side Compare) also have print versions; the other three are motion only.
 
-- Every design has an **animated template** with the same id. It is in `manifest/templates.json`, in the group "Launch campaigns: <industry>".
+- Every design has an **animated template** with the same id. It is in `manifest/templates.json`, in the group "Launch campaigns: <industry>" or "Product showcase: <layout>".
 - Every design also has a **print design** with that id, drawn by the same layout at its finished frame.
 - Brands, products and words are **fictional placeholders**. There are no real brand names, logos or slogans. The products are drawn shapes, not copies of real products. Customers replace everything with their own.
 
@@ -33,6 +33,8 @@ Each print design names:
 | Big offer poster | Printed poster | A4–A2 |
 | Event flyer | Printed flyer | A5, A4 |
 | Street pole banner | Printed lamppost banner | Customer types the size |
+| Product spotlight poster (product showcase) | Printed poster | A4–A2 |
+| Comparison poster (product showcase) | Printed poster | A4–A2 |
 
 ## Sizes and output
 

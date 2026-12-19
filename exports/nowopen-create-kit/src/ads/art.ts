@@ -1,4 +1,4 @@
-import { font, hexToRgb, rgba, rng, roundRect, text } from '../engine.ts';
+import { font, hexToRgb, onColor, rgba, rng, roundRect, text } from '../engine.ts';
 import { mixHex } from '../templates/adKit.ts';
 import type { Box } from '../templates/videoKit.ts';
 
@@ -7,7 +7,7 @@ import type { Box } from '../templates/videoKit.ts';
 // can, phone, shoe, card and so on are generic shapes with the customer's
 // brand name on them. A customer's own product photo replaces the drawing.
 
-export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag' | 'bottle' | 'tv' | 'plane';
+export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag' | 'bottle' | 'tv' | 'plane' | 'hospital' | 'shield' | 'tower';
 
 /** Width / height of each drawing, so it can be fitted inside a box. */
 export const ART_ASPECT: Record<ArtKind, number> = {
@@ -24,6 +24,9 @@ export const ART_ASPECT: Record<ArtKind, number> = {
   bottle: 0.56,
   tv: 1.62,
   plane: 2.4,
+  hospital: 1.5,
+  shield: 0.82,
+  tower: 0.62,
 };
 
 /** In a range line-up, some products read better as a labelled pack. */
@@ -122,6 +125,18 @@ export function drawArt(ctx: CanvasRenderingContext2D, kind: ArtKind, box: Box, 
     case 'plane':
       if (o.mode === 'range') boardingPass(ctx, b, o);
       else plane(ctx, b, o);
+      break;
+    case 'hospital':
+      if (o.mode === 'range') planCard(ctx, b, o, 'plus');
+      else hospital(ctx, b, o);
+      break;
+    case 'shield':
+      if (o.mode === 'range') planCard(ctx, b, o, 'shield');
+      else shield(ctx, b, o);
+      break;
+    case 'tower':
+      if (o.mode === 'range') floorPlan(ctx, b, o);
+      else tower(ctx, b, o);
       break;
   }
   ctx.restore();
@@ -1170,7 +1185,7 @@ function boardingPass(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
   text(ctx, o.brand.toUpperCase(), x + w * 0.05, y + h * 0.13, { size: fitText(ctx, o.brand.toUpperCase(), h * 0.12, 900, w * 0.3), weight: 900, color: ink, align: 'left' });
   text(ctx, 'BOARDING PASS', x + w * 0.95, y + h * 0.13, { size: fitText(ctx, 'BOARDING PASS', h * 0.08, 700, w * 0.28), weight: 700, color: ink, align: 'right', alpha: 0.85 });
   // Route: from a dot, a dashed line with a plane mark, to the code.
-  const code = (o.label ?? '').slice(0, 4);
+  const code = o.label ?? '';
   text(ctx, code, x + w * 0.5, y + h * 0.6, { size: fitText(ctx, code, h * 0.38, 900, w * 0.3), weight: 900, color: '#16202A' });
   ctx.strokeStyle = rgba('#16202A', 0.35);
   ctx.lineWidth = Math.max(1, h * 0.015);
@@ -1212,6 +1227,306 @@ function boardingPass(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
   ctx.fillStyle = '#16202A';
   const r = rng(code.length * 7 + 3);
   for (let bx = x + w * 0.77; bx < x + w * 0.95; bx += w * 0.012) ctx.fillRect(bx, y + h * 0.36, w * (0.003 + r() * 0.005), h * 0.5);
+}
+
+/**
+ * Points of interest on each drawing (fractions of its box), visited by the
+ * magnifier in the close-up layout. Photos use the generic set.
+ */
+export const ZOOM_POINTS: Record<ArtKind | 'photo', [number, number][]> = {
+  can: [[0.5, 0.05], [0.5, 0.45], [0.5, 0.93]],
+  phone: [[0.3, 0.12], [0.5, 0.5], [0.5, 0.93]],
+  sneaker: [[0.3, 0.35], [0.55, 0.62], [0.5, 0.9]],
+  bag: [[0.5, 0.15], [0.5, 0.55], [0.3, 0.85]],
+  card: [[0.17, 0.45], [0.3, 0.7], [0.86, 0.83]],
+  sim: [[0.5, 0.5], [0.5, 0.18], [0.5, 0.82]],
+  burger: [[0.5, 0.15], [0.5, 0.5], [0.5, 0.82]],
+  lipstick: [[0.5, 0.12], [0.5, 0.55], [0.5, 0.85]],
+  car: [[0.92, 0.52], [0.3, 0.3], [0.2, 0.82]],
+  handbag: [[0.5, 0.12], [0.5, 0.5], [0.5, 0.75]],
+  bottle: [[0.5, 0.08], [0.5, 0.55], [0.5, 0.85]],
+  tv: [[0.3, 0.4], [0.66, 0.55], [0.2, 0.92]],
+  plane: [[0.93, 0.47], [0.5, 0.7], [0.06, 0.2]],
+  hospital: [[0.5, 0.2], [0.3, 0.55], [0.5, 0.9]],
+  shield: [[0.5, 0.18], [0.5, 0.52], [0.5, 0.85]],
+  tower: [[0.5, 0.08], [0.5, 0.45], [0.5, 0.94]],
+  photo: [[0.5, 0.25], [0.35, 0.55], [0.6, 0.8]],
+};
+
+function hospital(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A modern hospital: two wings, a taller centre block with a plain plus sign, an entrance canopy.
+  const { x, y, w, h } = b;
+  const facade = (bx: number, by: number, bw: number, bh: number) => {
+    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    g.addColorStop(0, '#E9EEF3');
+    g.addColorStop(0.5, '#FFFFFF');
+    g.addColorStop(1, '#C9D3DD');
+    ctx.fillStyle = g;
+    ctx.fillRect(bx, by, bw, bh);
+  };
+  const windows = (bx: number, by: number, bw: number, bh: number, cols: number, rows: number) => {
+    const gw = bw / cols;
+    const gh = bh / rows;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const g = ctx.createLinearGradient(0, by + r * gh, 0, by + (r + 1) * gh);
+        g.addColorStop(0, '#7FA7C9');
+        g.addColorStop(1, '#3E6A8F');
+        ctx.fillStyle = g;
+        ctx.fillRect(bx + c * gw + gw * 0.15, by + r * gh + gh * 0.2, gw * 0.7, gh * 0.6);
+      }
+  };
+  // Wings.
+  facade(x, y + h * 0.38, w * 0.36, h * 0.6);
+  facade(x + w * 0.64, y + h * 0.38, w * 0.36, h * 0.6);
+  windows(x + w * 0.02, y + h * 0.42, w * 0.32, h * 0.42, 4, 3);
+  windows(x + w * 0.66, y + h * 0.42, w * 0.32, h * 0.42, 4, 3);
+  // Centre block.
+  facade(x + w * 0.33, y + h * 0.14, w * 0.34, h * 0.84);
+  windows(x + w * 0.35, y + h * 0.3, w * 0.3, h * 0.46, 3, 4);
+  ctx.fillStyle = shade(o.color, 0.1);
+  ctx.fillRect(x + w * 0.33, y + h * 0.14, w * 0.34, h * 0.025);
+  // Sign: a plain plus in a circle (a general health sign, not any organisation's emblem).
+  const cx = x + w / 2;
+  const cy = y + h * 0.08;
+  const r = h * 0.075;
+  ctx.fillStyle = o.color;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(cx - r * 0.55, cy - r * 0.17, r * 1.1, r * 0.34);
+  ctx.fillRect(cx - r * 0.17, cy - r * 0.55, r * 0.34, r * 1.1);
+  // Entrance canopy with the brand, glass doors.
+  ctx.fillStyle = '#3E6A8F';
+  ctx.fillRect(x + w * 0.42, y + h * 0.84, w * 0.16, h * 0.14);
+  ctx.fillStyle = o.color;
+  roundRect(ctx, x + w * 0.31, y + h * 0.78, w * 0.38, h * 0.065, h * 0.01);
+  ctx.fill();
+  const brand = o.brand.toUpperCase();
+  text(ctx, brand, cx, y + h * 0.813, { size: fitText(ctx, brand, h * 0.04, 800, w * 0.34), weight: 800, color: onColor(o.color), spacing: h * 0.004 });
+  // Ground and a few trees.
+  ctx.fillStyle = '#9AA6B2';
+  ctx.fillRect(x - w * 0.02, y + h * 0.98, w * 1.04, h * 0.02);
+  for (const fx of [0.06, 0.25, 0.75, 0.94]) {
+    ctx.fillStyle = '#5E7F5B';
+    ctx.fillRect(x + w * fx - w * 0.004, y + h * 0.9, w * 0.008, h * 0.08);
+    ctx.fillStyle = '#7FA56F';
+    ctx.beginPath();
+    ctx.arc(x + w * fx, y + h * 0.88, h * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function shield(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A plain protective shield with a check mark.
+  const { x, y, w, h } = b;
+  const path = (inset: number) => {
+    const ix = w * inset;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y + ix * 0.9);
+    ctx.quadraticCurveTo(x + w * 0.78, y + h * 0.1 + ix * 0.4, x + w - ix, y + h * 0.12 + ix * 0.4);
+    ctx.bezierCurveTo(x + w - ix, y + h * 0.55, x + w * 0.8 - ix * 0.5, y + h * 0.82, x + w / 2, y + h - ix * 1.2);
+    ctx.bezierCurveTo(x + w * 0.2 + ix * 0.5, y + h * 0.82, x + ix, y + h * 0.55, x + ix, y + h * 0.12 + ix * 0.4);
+    ctx.quadraticCurveTo(x + w * 0.22, y + h * 0.1 + ix * 0.4, x + w / 2, y + ix * 0.9);
+    ctx.closePath();
+  };
+  path(0);
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, tint(o.color, 0.25));
+  g.addColorStop(0.6, o.color);
+  g.addColorStop(1, shade(o.color, 0.35));
+  ctx.fillStyle = g;
+  ctx.fill();
+  path(0.07);
+  ctx.strokeStyle = rgba('#ffffff', 0.55);
+  ctx.lineWidth = w * 0.025;
+  ctx.stroke();
+  // Sheen on the left half.
+  ctx.save();
+  path(0);
+  ctx.clip();
+  const k = ((o.t * 0.25) % 1.8) - 0.4;
+  const sg = ctx.createLinearGradient(x + w * k, y, x + w * (k + 0.35), y + h);
+  sg.addColorStop(0, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.5, 'rgba(255,255,255,0.2)');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  const ink = isLight(o.color) ? '#1a1a1a' : '#ffffff';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = w * 0.09;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.3, y + h * 0.5);
+  ctx.lineTo(x + w * 0.45, y + h * 0.63);
+  ctx.lineTo(x + w * 0.72, y + h * 0.36);
+  ctx.stroke();
+  const brand = o.brand.split(/\s+/)[0].toUpperCase();
+  text(ctx, brand, x + w / 2, y + h * 0.82, { size: fitText(ctx, brand, w * 0.09, 900, w * 0.4), weight: 900, color: ink, spacing: w * 0.01 });
+}
+
+function tower(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // A residential tower with balconies, two lower wings, a roof garden and trees.
+  const { x, y, w, h } = b;
+  const glass = (bx: number, by: number, bw: number, bh: number) => {
+    const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    g.addColorStop(0, '#9CC3DE');
+    g.addColorStop(0.5, '#4E7A9C');
+    g.addColorStop(1, '#2C4A63');
+    ctx.fillStyle = g;
+    ctx.fillRect(bx, by, bw, bh);
+  };
+  const concrete = (bx: number, by: number, bw: number, bh: number) => {
+    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    g.addColorStop(0, '#E8E4DC');
+    g.addColorStop(0.6, '#F7F4EE');
+    g.addColorStop(1, '#C9C3B8');
+    ctx.fillStyle = g;
+    ctx.fillRect(bx, by, bw, bh);
+  };
+  // Wings.
+  concrete(x, y + h * 0.56, w * 0.3, h * 0.42);
+  concrete(x + w * 0.7, y + h * 0.64, w * 0.3, h * 0.34);
+  for (let r = 0; r < 4; r++) glass(x + w * 0.03, y + h * (0.59 + r * 0.095), w * 0.24, h * 0.06);
+  for (let r = 0; r < 3; r++) glass(x + w * 0.73, y + h * (0.67 + r * 0.095), w * 0.24, h * 0.06);
+  // Tower.
+  concrete(x + w * 0.22, y + h * 0.06, w * 0.56, h * 0.92);
+  const floors = 14;
+  const fh = (h * 0.86) / floors;
+  for (let r = 0; r < floors; r++) {
+    const fy = y + h * 0.1 + r * fh;
+    glass(x + w * 0.25, fy + fh * 0.12, w * 0.5, fh * 0.6);
+    // Balcony slab and glass fin in the accent colour, alternating sides.
+    ctx.fillStyle = '#FFFFFF';
+    const left = r % 2 === 0;
+    ctx.fillRect(x + w * (left ? 0.19 : 0.5), fy + fh * 0.72, w * 0.31, fh * 0.12);
+    ctx.fillStyle = rgba(o.color, 0.75);
+    ctx.fillRect(x + w * (left ? 0.19 : 0.5), fy + fh * 0.5, w * 0.31, fh * 0.22);
+  }
+  // Roof garden.
+  ctx.fillStyle = '#6F9A63';
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.arc(x + w * (0.28 + i * 0.11), y + h * 0.055, h * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = shade(o.color, 0.15);
+  ctx.fillRect(x + w * 0.2, y + h * 0.06, w * 0.6, h * 0.012);
+  // Ground and trees.
+  ctx.fillStyle = '#8E8A80';
+  ctx.fillRect(x - w * 0.02, y + h * 0.98, w * 1.04, h * 0.02);
+  for (const fx of [0.05, 0.16, 0.84, 0.95]) {
+    ctx.fillStyle = '#5E7F5B';
+    ctx.fillRect(x + w * fx - w * 0.006, y + h * 0.93, w * 0.012, h * 0.05);
+    ctx.fillStyle = '#7FA56F';
+    ctx.beginPath();
+    ctx.arc(x + w * fx, y + h * 0.92, w * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function planCard(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts, icon: 'plus' | 'shield') {
+  // For a range of packages or plans: a card with a coloured header and the plan name.
+  const { x, y, w, h } = b;
+  const m = Math.min(w, h);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.22)';
+  ctx.shadowBlur = m * 0.08;
+  ctx.shadowOffsetY = m * 0.03;
+  roundRect(ctx, x, y, w, h, m * 0.08);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, x, y, w, h, m * 0.08);
+  ctx.clip();
+  const g = ctx.createLinearGradient(x, y, x + w, y + h * 0.45);
+  g.addColorStop(0, tint(o.color, 0.1));
+  g.addColorStop(1, shade(o.color, 0.2));
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h * 0.45);
+  ctx.restore();
+  const ink = isLight(o.color) ? '#1a1a1a' : '#ffffff';
+  const brand = o.brand.split(/\s+/)[0].toUpperCase();
+  text(ctx, brand, x + w / 2, y + h * 0.1, { size: fitText(ctx, brand, m * 0.09, 800, w * 0.8), weight: 800, color: ink, alpha: 0.9, spacing: m * 0.008 });
+  // Icon.
+  const cx = x + w / 2;
+  const cy = y + h * 0.28;
+  const r = m * 0.12;
+  ctx.fillStyle = rgba('#ffffff', 0.92);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = o.color;
+  if (icon === 'plus') {
+    ctx.fillRect(cx - r * 0.5, cy - r * 0.16, r, r * 0.32);
+    ctx.fillRect(cx - r * 0.16, cy - r * 0.5, r * 0.32, r);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.6);
+    ctx.lineTo(cx + r * 0.5, cy - r * 0.4);
+    ctx.quadraticCurveTo(cx + r * 0.5, cy + r * 0.35, cx, cy + r * 0.62);
+    ctx.quadraticCurveTo(cx - r * 0.5, cy + r * 0.35, cx - r * 0.5, cy - r * 0.4);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const label = o.label ?? '';
+  text(ctx, label, cx, y + h * 0.62, { size: fitText(ctx, label, m * 0.17, 900, w * 0.84), weight: 900, color: '#16202A' });
+  // Placeholder lines for the details.
+  ctx.fillStyle = rgba('#16202A', 0.12);
+  for (let i = 0; i < 2; i++) {
+    roundRect(ctx, x + w * 0.18, y + h * (0.76 + i * 0.09), w * (i ? 0.44 : 0.64), h * 0.035, h * 0.017);
+    ctx.fill();
+  }
+}
+
+function floorPlan(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  // For a range of apartment types: a simple floor plan sheet with the type name.
+  const { x, y, w, h } = b;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = w * 0.06;
+  ctx.shadowOffsetY = w * 0.02;
+  ctx.fillStyle = '#FBFAF7';
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  const px = x + w * 0.1;
+  const py = y + h * 0.08;
+  const pw = w * 0.8;
+  const ph = h * 0.66;
+  // Rooms: living (accent tint), bedroom, kitchen, bath.
+  ctx.fillStyle = rgba(o.color, 0.28);
+  ctx.fillRect(px, py + ph * 0.45, pw, ph * 0.55);
+  ctx.fillStyle = rgba(o.color, 0.12);
+  ctx.fillRect(px, py, pw * 0.6, ph * 0.45);
+  ctx.strokeStyle = '#2B2B2B';
+  ctx.lineWidth = Math.max(1.5, w * 0.025);
+  ctx.strokeRect(px, py, pw, ph);
+  ctx.lineWidth = Math.max(1, w * 0.012);
+  ctx.beginPath();
+  ctx.moveTo(px, py + ph * 0.45);
+  ctx.lineTo(px + pw * 0.4, py + ph * 0.45);
+  ctx.moveTo(px + pw * 0.55, py + ph * 0.45);
+  ctx.lineTo(px + pw, py + ph * 0.45);
+  ctx.moveTo(px + pw * 0.6, py);
+  ctx.lineTo(px + pw * 0.6, py + ph * 0.45);
+  ctx.moveTo(px + pw * 0.6, py + ph * 0.22);
+  ctx.lineTo(px + pw, py + ph * 0.22);
+  ctx.stroke();
+  // Door swing.
+  ctx.strokeStyle = rgba('#2B2B2B', 0.5);
+  ctx.beginPath();
+  ctx.arc(px + pw * 0.4, py + ph * 0.45, pw * 0.15, 0, Math.PI / 2);
+  ctx.stroke();
+  // Balcony.
+  ctx.setLineDash([w * 0.02, w * 0.015]);
+  ctx.strokeRect(px + pw * 0.15, py + ph, pw * 0.7, h * 0.06);
+  ctx.setLineDash([]);
+  const label = o.label ?? '';
+  text(ctx, label, x + w / 2, y + h * 0.88, { size: fitText(ctx, label, w * 0.14, 900, w * 0.84), weight: 900, color: '#1B1B1B' });
 }
 
 export type Motif = 'bubbles' | 'glow' | 'speed' | 'produce' | 'trust' | 'signal' | 'flame' | 'bokeh' | 'trails' | 'editorial' | 'care' | 'pixels' | 'sky';

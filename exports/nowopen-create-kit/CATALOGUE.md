@@ -1,6 +1,111 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not edit by hand.
+GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not edit by hand.
+
+## Product showcase: Product Spotlight (16)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Product Spotlight** `drinks-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Phone Product Spotlight** `phones-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Sportswear Product Spotlight** `sportswear-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Supermarket Product Spotlight** `supermarket-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Bank Product Spotlight** `bank-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Telecom Product Spotlight** `telecom-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Fast food Product Spotlight** `food-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Beauty Product Spotlight** `beauty-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Car Product Spotlight** `cars-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Fashion Product Spotlight** `fashion-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Pharmacy Product Spotlight** `pharmacy-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Electronics Product Spotlight** `electronics-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Airline Product Spotlight** `airline-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Hospital Product Spotlight** `hospital-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Insurance Product Spotlight** `insurance-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Developer Product Spotlight** `realestate-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+
+## Product showcase: Detail Close-up (16)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Detail Close-up** `drinks-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Phone Detail Close-up** `phones-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Sportswear Detail Close-up** `sportswear-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Supermarket Detail Close-up** `supermarket-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Bank Detail Close-up** `bank-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Telecom Detail Close-up** `telecom-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Fast food Detail Close-up** `food-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Beauty Detail Close-up** `beauty-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Car Detail Close-up** `cars-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Fashion Detail Close-up** `fashion-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Pharmacy Detail Close-up** `pharmacy-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Electronics Detail Close-up** `electronics-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Airline Detail Close-up** `airline-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Hospital Detail Close-up** `hospital-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Insurance Detail Close-up** `insurance-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Developer Detail Close-up** `realestate-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+
+## Product showcase: Colours & Options (16)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Colours & Options** `drinks-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Phone Colours & Options** `phones-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Sportswear Colours & Options** `sportswear-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Supermarket Colours & Options** `supermarket-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Bank Colours & Options** `bank-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Telecom Colours & Options** `telecom-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Fast food Colours & Options** `food-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Beauty Colours & Options** `beauty-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Car Colours & Options** `cars-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Fashion Colours & Options** `fashion-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Pharmacy Colours & Options** `pharmacy-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Electronics Colours & Options** `electronics-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Airline Colours & Options** `airline-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Hospital Colours & Options** `hospital-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Insurance Colours & Options** `insurance-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Developer Colours & Options** `realestate-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+
+## Product showcase: Shop Card (16)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Shop Card** `drinks-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Phone Shop Card** `phones-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Sportswear Shop Card** `sportswear-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Supermarket Shop Card** `supermarket-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Bank Shop Card** `bank-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Telecom Shop Card** `telecom-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Fast food Shop Card** `food-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Beauty Shop Card** `beauty-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Car Shop Card** `cars-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Fashion Shop Card** `fashion-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Pharmacy Shop Card** `pharmacy-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Electronics Shop Card** `electronics-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Airline Shop Card** `airline-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Hospital Shop Card** `hospital-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Insurance Shop Card** `insurance-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Developer Shop Card** `realestate-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+
+## Product showcase: Side-by-side Compare (16)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Side-by-side Compare** `drinks-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Phone Side-by-side Compare** `phones-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Sportswear Side-by-side Compare** `sportswear-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Supermarket Side-by-side Compare** `supermarket-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Bank Side-by-side Compare** `bank-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Telecom Side-by-side Compare** `telecom-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Fast food Side-by-side Compare** `food-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Beauty Side-by-side Compare** `beauty-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Car Side-by-side Compare** `cars-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Fashion Side-by-side Compare** `fashion-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Pharmacy Side-by-side Compare** `pharmacy-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Electronics Side-by-side Compare** `electronics-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Airline Side-by-side Compare** `airline-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Hospital Side-by-side Compare** `hospital-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Insurance Side-by-side Compare** `insurance-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Developer Side-by-side Compare** `realestate-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
 
 ## Launch campaigns: Drinks & beverages (10)
 
@@ -196,6 +301,51 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 | **Airline Big Offer** `airline-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
 | **Airline Launch Event Flyer** `airline-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
 | **Airline Story Ad** `airline-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Hospitals & clinics (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Hospital Launch Poster** `hospital-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Hospital Billboard** `hospital-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Hospital Offer Flyer** `hospital-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Hospital Feature Poster** `hospital-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Hospital Coming Soon Teaser** `hospital-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Hospital Lifestyle Ad** `hospital-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Hospital Range Line-up** `hospital-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Hospital Big Offer** `hospital-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Hospital Launch Event Flyer** `hospital-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Hospital Story Ad** `hospital-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Insurance (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Insurance Launch Poster** `insurance-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Insurance Billboard** `insurance-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Insurance Offer Flyer** `insurance-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Insurance Feature Poster** `insurance-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Insurance Coming Soon Teaser** `insurance-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Insurance Lifestyle Ad** `insurance-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Insurance Range Line-up** `insurance-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Insurance Big Offer** `insurance-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Insurance Launch Event Flyer** `insurance-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Insurance Story Ad** `insurance-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Real estate developers (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Developer Launch Poster** `realestate-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Developer Billboard** `realestate-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Developer Offer Flyer** `realestate-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Developer Feature Poster** `realestate-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Developer Coming Soon Teaser** `realestate-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Developer Lifestyle Ad** `realestate-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Developer Range Line-up** `realestate-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Developer Big Offer** `realestate-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Developer Launch Event Flyer** `realestate-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Developer Story Ad** `realestate-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
 
 ## Product showcase & e-commerce (7)
 
@@ -924,6 +1074,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/drinks-story-ad--vertical.jpg" alt="Drinks Story Ad, vertical" height="120">
 
+**Drinks Product Spotlight** `drinks-spotlight` — For drinks & beverages: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-spotlight--portrait.jpg" alt="Drinks Product Spotlight, portrait" height="120"> <img src="thumbs/drinks-spotlight--vertical.jpg" alt="Drinks Product Spotlight, vertical" height="120"> <img src="thumbs/drinks-spotlight--landscape.jpg" alt="Drinks Product Spotlight, landscape" height="120">
+
+**Drinks Detail Close-up** `drinks-closeup` — For drinks & beverages: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/drinks-closeup--portrait.jpg" alt="Drinks Detail Close-up, portrait" height="120"> <img src="thumbs/drinks-closeup--square.jpg" alt="Drinks Detail Close-up, square" height="120"> <img src="thumbs/drinks-closeup--vertical.jpg" alt="Drinks Detail Close-up, vertical" height="120">
+
+**Drinks Colours & Options** `drinks-colours` — For drinks & beverages: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn cans in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/drinks-colours--square.jpg" alt="Drinks Colours & Options, square" height="120"> <img src="thumbs/drinks-colours--portrait.jpg" alt="Drinks Colours & Options, portrait" height="120"> <img src="thumbs/drinks-colours--vertical.jpg" alt="Drinks Colours & Options, vertical" height="120">
+
+**Drinks Shop Card** `drinks-shop-card` — For drinks & beverages: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/drinks-shop-card--square.jpg" alt="Drinks Shop Card, square" height="120"> <img src="thumbs/drinks-shop-card--portrait.jpg" alt="Drinks Shop Card, portrait" height="120"> <img src="thumbs/drinks-shop-card--vertical.jpg" alt="Drinks Shop Card, vertical" height="120">
+
+**Drinks Side-by-side Compare** `drinks-compare` — For drinks & beverages: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn cans. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-compare--portrait.jpg" alt="Drinks Side-by-side Compare, portrait" height="120"> <img src="thumbs/drinks-compare--vertical.jpg" alt="Drinks Side-by-side Compare, vertical" height="120"> <img src="thumbs/drinks-compare--landscape.jpg" alt="Drinks Side-by-side Compare, landscape" height="120">
+
 **Phone Launch Poster** `phones-launch-poster` — For phones & electronics: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/phones-launch-poster--portrait.jpg" alt="Phone Launch Poster, portrait" height="120"> <img src="thumbs/phones-launch-poster--vertical.jpg" alt="Phone Launch Poster, vertical" height="120"> <img src="thumbs/phones-launch-poster--square.jpg" alt="Phone Launch Poster, square" height="120">
@@ -963,6 +1133,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Phone Story Ad** `phones-story-ad` — For phones & electronics: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/phones-story-ad--vertical.jpg" alt="Phone Story Ad, vertical" height="120">
+
+**Phone Product Spotlight** `phones-spotlight` — For phones & electronics: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-spotlight--portrait.jpg" alt="Phone Product Spotlight, portrait" height="120"> <img src="thumbs/phones-spotlight--vertical.jpg" alt="Phone Product Spotlight, vertical" height="120"> <img src="thumbs/phones-spotlight--landscape.jpg" alt="Phone Product Spotlight, landscape" height="120">
+
+**Phone Detail Close-up** `phones-closeup` — For phones & electronics: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/phones-closeup--portrait.jpg" alt="Phone Detail Close-up, portrait" height="120"> <img src="thumbs/phones-closeup--square.jpg" alt="Phone Detail Close-up, square" height="120"> <img src="thumbs/phones-closeup--vertical.jpg" alt="Phone Detail Close-up, vertical" height="120">
+
+**Phone Colours & Options** `phones-colours` — For phones & electronics: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn phones in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/phones-colours--square.jpg" alt="Phone Colours & Options, square" height="120"> <img src="thumbs/phones-colours--portrait.jpg" alt="Phone Colours & Options, portrait" height="120"> <img src="thumbs/phones-colours--vertical.jpg" alt="Phone Colours & Options, vertical" height="120">
+
+**Phone Shop Card** `phones-shop-card` — For phones & electronics: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/phones-shop-card--square.jpg" alt="Phone Shop Card, square" height="120"> <img src="thumbs/phones-shop-card--portrait.jpg" alt="Phone Shop Card, portrait" height="120"> <img src="thumbs/phones-shop-card--vertical.jpg" alt="Phone Shop Card, vertical" height="120">
+
+**Phone Side-by-side Compare** `phones-compare` — For phones & electronics: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn phones. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-compare--portrait.jpg" alt="Phone Side-by-side Compare, portrait" height="120"> <img src="thumbs/phones-compare--vertical.jpg" alt="Phone Side-by-side Compare, vertical" height="120"> <img src="thumbs/phones-compare--landscape.jpg" alt="Phone Side-by-side Compare, landscape" height="120">
 
 **Sportswear Launch Poster** `sportswear-launch-poster` — For sportswear & sneakers: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
@@ -1004,6 +1194,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/sportswear-story-ad--vertical.jpg" alt="Sportswear Story Ad, vertical" height="120">
 
+**Sportswear Product Spotlight** `sportswear-spotlight` — For sportswear & sneakers: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-spotlight--portrait.jpg" alt="Sportswear Product Spotlight, portrait" height="120"> <img src="thumbs/sportswear-spotlight--vertical.jpg" alt="Sportswear Product Spotlight, vertical" height="120"> <img src="thumbs/sportswear-spotlight--landscape.jpg" alt="Sportswear Product Spotlight, landscape" height="120">
+
+**Sportswear Detail Close-up** `sportswear-closeup` — For sportswear & sneakers: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/sportswear-closeup--portrait.jpg" alt="Sportswear Detail Close-up, portrait" height="120"> <img src="thumbs/sportswear-closeup--square.jpg" alt="Sportswear Detail Close-up, square" height="120"> <img src="thumbs/sportswear-closeup--vertical.jpg" alt="Sportswear Detail Close-up, vertical" height="120">
+
+**Sportswear Colours & Options** `sportswear-colours` — For sportswear & sneakers: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn running shoes in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/sportswear-colours--square.jpg" alt="Sportswear Colours & Options, square" height="120"> <img src="thumbs/sportswear-colours--portrait.jpg" alt="Sportswear Colours & Options, portrait" height="120"> <img src="thumbs/sportswear-colours--vertical.jpg" alt="Sportswear Colours & Options, vertical" height="120">
+
+**Sportswear Shop Card** `sportswear-shop-card` — For sportswear & sneakers: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/sportswear-shop-card--square.jpg" alt="Sportswear Shop Card, square" height="120"> <img src="thumbs/sportswear-shop-card--portrait.jpg" alt="Sportswear Shop Card, portrait" height="120"> <img src="thumbs/sportswear-shop-card--vertical.jpg" alt="Sportswear Shop Card, vertical" height="120">
+
+**Sportswear Side-by-side Compare** `sportswear-compare` — For sportswear & sneakers: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn running shoes. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-compare--portrait.jpg" alt="Sportswear Side-by-side Compare, portrait" height="120"> <img src="thumbs/sportswear-compare--vertical.jpg" alt="Sportswear Side-by-side Compare, vertical" height="120"> <img src="thumbs/sportswear-compare--landscape.jpg" alt="Sportswear Side-by-side Compare, landscape" height="120">
+
 **Supermarket Launch Poster** `supermarket-launch-poster` — For supermarkets & groceries: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/supermarket-launch-poster--portrait.jpg" alt="Supermarket Launch Poster, portrait" height="120"> <img src="thumbs/supermarket-launch-poster--vertical.jpg" alt="Supermarket Launch Poster, vertical" height="120"> <img src="thumbs/supermarket-launch-poster--square.jpg" alt="Supermarket Launch Poster, square" height="120">
@@ -1043,6 +1253,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Supermarket Story Ad** `supermarket-story-ad` — For supermarkets & groceries: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/supermarket-story-ad--vertical.jpg" alt="Supermarket Story Ad, vertical" height="120">
+
+**Supermarket Product Spotlight** `supermarket-spotlight` — For supermarkets & groceries: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-spotlight--portrait.jpg" alt="Supermarket Product Spotlight, portrait" height="120"> <img src="thumbs/supermarket-spotlight--vertical.jpg" alt="Supermarket Product Spotlight, vertical" height="120"> <img src="thumbs/supermarket-spotlight--landscape.jpg" alt="Supermarket Product Spotlight, landscape" height="120">
+
+**Supermarket Detail Close-up** `supermarket-closeup` — For supermarkets & groceries: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/supermarket-closeup--portrait.jpg" alt="Supermarket Detail Close-up, portrait" height="120"> <img src="thumbs/supermarket-closeup--square.jpg" alt="Supermarket Detail Close-up, square" height="120"> <img src="thumbs/supermarket-closeup--vertical.jpg" alt="Supermarket Detail Close-up, vertical" height="120">
+
+**Supermarket Colours & Options** `supermarket-colours` — For supermarkets & groceries: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn grocery bags in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/supermarket-colours--square.jpg" alt="Supermarket Colours & Options, square" height="120"> <img src="thumbs/supermarket-colours--portrait.jpg" alt="Supermarket Colours & Options, portrait" height="120"> <img src="thumbs/supermarket-colours--vertical.jpg" alt="Supermarket Colours & Options, vertical" height="120">
+
+**Supermarket Shop Card** `supermarket-shop-card` — For supermarkets & groceries: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/supermarket-shop-card--square.jpg" alt="Supermarket Shop Card, square" height="120"> <img src="thumbs/supermarket-shop-card--portrait.jpg" alt="Supermarket Shop Card, portrait" height="120"> <img src="thumbs/supermarket-shop-card--vertical.jpg" alt="Supermarket Shop Card, vertical" height="120">
+
+**Supermarket Side-by-side Compare** `supermarket-compare` — For supermarkets & groceries: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn grocery bags. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-compare--portrait.jpg" alt="Supermarket Side-by-side Compare, portrait" height="120"> <img src="thumbs/supermarket-compare--vertical.jpg" alt="Supermarket Side-by-side Compare, vertical" height="120"> <img src="thumbs/supermarket-compare--landscape.jpg" alt="Supermarket Side-by-side Compare, landscape" height="120">
 
 **Bank Launch Poster** `bank-launch-poster` — For banks & finance: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
@@ -1084,6 +1314,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/bank-story-ad--vertical.jpg" alt="Bank Story Ad, vertical" height="120">
 
+**Bank Product Spotlight** `bank-spotlight` — For banks & finance: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-spotlight--portrait.jpg" alt="Bank Product Spotlight, portrait" height="120"> <img src="thumbs/bank-spotlight--vertical.jpg" alt="Bank Product Spotlight, vertical" height="120"> <img src="thumbs/bank-spotlight--landscape.jpg" alt="Bank Product Spotlight, landscape" height="120">
+
+**Bank Detail Close-up** `bank-closeup` — For banks & finance: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/bank-closeup--portrait.jpg" alt="Bank Detail Close-up, portrait" height="120"> <img src="thumbs/bank-closeup--square.jpg" alt="Bank Detail Close-up, square" height="120"> <img src="thumbs/bank-closeup--vertical.jpg" alt="Bank Detail Close-up, vertical" height="120">
+
+**Bank Colours & Options** `bank-colours` — For banks & finance: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn bank cards in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/bank-colours--square.jpg" alt="Bank Colours & Options, square" height="120"> <img src="thumbs/bank-colours--portrait.jpg" alt="Bank Colours & Options, portrait" height="120"> <img src="thumbs/bank-colours--vertical.jpg" alt="Bank Colours & Options, vertical" height="120">
+
+**Bank Shop Card** `bank-shop-card` — For banks & finance: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/bank-shop-card--square.jpg" alt="Bank Shop Card, square" height="120"> <img src="thumbs/bank-shop-card--portrait.jpg" alt="Bank Shop Card, portrait" height="120"> <img src="thumbs/bank-shop-card--vertical.jpg" alt="Bank Shop Card, vertical" height="120">
+
+**Bank Side-by-side Compare** `bank-compare` — For banks & finance: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn bank cards. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-compare--portrait.jpg" alt="Bank Side-by-side Compare, portrait" height="120"> <img src="thumbs/bank-compare--vertical.jpg" alt="Bank Side-by-side Compare, vertical" height="120"> <img src="thumbs/bank-compare--landscape.jpg" alt="Bank Side-by-side Compare, landscape" height="120">
+
 **Telecom Launch Poster** `telecom-launch-poster` — For telecoms & mobile networks: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/telecom-launch-poster--portrait.jpg" alt="Telecom Launch Poster, portrait" height="120"> <img src="thumbs/telecom-launch-poster--vertical.jpg" alt="Telecom Launch Poster, vertical" height="120"> <img src="thumbs/telecom-launch-poster--square.jpg" alt="Telecom Launch Poster, square" height="120">
@@ -1123,6 +1373,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Telecom Story Ad** `telecom-story-ad` — For telecoms & mobile networks: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/telecom-story-ad--vertical.jpg" alt="Telecom Story Ad, vertical" height="120">
+
+**Telecom Product Spotlight** `telecom-spotlight` — For telecoms & mobile networks: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-spotlight--portrait.jpg" alt="Telecom Product Spotlight, portrait" height="120"> <img src="thumbs/telecom-spotlight--vertical.jpg" alt="Telecom Product Spotlight, vertical" height="120"> <img src="thumbs/telecom-spotlight--landscape.jpg" alt="Telecom Product Spotlight, landscape" height="120">
+
+**Telecom Detail Close-up** `telecom-closeup` — For telecoms & mobile networks: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/telecom-closeup--portrait.jpg" alt="Telecom Detail Close-up, portrait" height="120"> <img src="thumbs/telecom-closeup--square.jpg" alt="Telecom Detail Close-up, square" height="120"> <img src="thumbs/telecom-closeup--vertical.jpg" alt="Telecom Detail Close-up, vertical" height="120">
+
+**Telecom Colours & Options** `telecom-colours` — For telecoms & mobile networks: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn SIM cards in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/telecom-colours--square.jpg" alt="Telecom Colours & Options, square" height="120"> <img src="thumbs/telecom-colours--portrait.jpg" alt="Telecom Colours & Options, portrait" height="120"> <img src="thumbs/telecom-colours--vertical.jpg" alt="Telecom Colours & Options, vertical" height="120">
+
+**Telecom Shop Card** `telecom-shop-card` — For telecoms & mobile networks: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/telecom-shop-card--square.jpg" alt="Telecom Shop Card, square" height="120"> <img src="thumbs/telecom-shop-card--portrait.jpg" alt="Telecom Shop Card, portrait" height="120"> <img src="thumbs/telecom-shop-card--vertical.jpg" alt="Telecom Shop Card, vertical" height="120">
+
+**Telecom Side-by-side Compare** `telecom-compare` — For telecoms & mobile networks: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn SIM cards. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-compare--portrait.jpg" alt="Telecom Side-by-side Compare, portrait" height="120"> <img src="thumbs/telecom-compare--vertical.jpg" alt="Telecom Side-by-side Compare, vertical" height="120"> <img src="thumbs/telecom-compare--landscape.jpg" alt="Telecom Side-by-side Compare, landscape" height="120">
 
 **Fast food Launch Poster** `food-launch-poster` — For fast food & restaurants: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
@@ -1164,6 +1434,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/food-story-ad--vertical.jpg" alt="Fast food Story Ad, vertical" height="120">
 
+**Fast food Product Spotlight** `food-spotlight` — For fast food & restaurants: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-spotlight--portrait.jpg" alt="Fast food Product Spotlight, portrait" height="120"> <img src="thumbs/food-spotlight--vertical.jpg" alt="Fast food Product Spotlight, vertical" height="120"> <img src="thumbs/food-spotlight--landscape.jpg" alt="Fast food Product Spotlight, landscape" height="120">
+
+**Fast food Detail Close-up** `food-closeup` — For fast food & restaurants: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/food-closeup--portrait.jpg" alt="Fast food Detail Close-up, portrait" height="120"> <img src="thumbs/food-closeup--square.jpg" alt="Fast food Detail Close-up, square" height="120"> <img src="thumbs/food-closeup--vertical.jpg" alt="Fast food Detail Close-up, vertical" height="120">
+
+**Fast food Colours & Options** `food-colours` — For fast food & restaurants: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn burgers in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/food-colours--square.jpg" alt="Fast food Colours & Options, square" height="120"> <img src="thumbs/food-colours--portrait.jpg" alt="Fast food Colours & Options, portrait" height="120"> <img src="thumbs/food-colours--vertical.jpg" alt="Fast food Colours & Options, vertical" height="120">
+
+**Fast food Shop Card** `food-shop-card` — For fast food & restaurants: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/food-shop-card--square.jpg" alt="Fast food Shop Card, square" height="120"> <img src="thumbs/food-shop-card--portrait.jpg" alt="Fast food Shop Card, portrait" height="120"> <img src="thumbs/food-shop-card--vertical.jpg" alt="Fast food Shop Card, vertical" height="120">
+
+**Fast food Side-by-side Compare** `food-compare` — For fast food & restaurants: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn burgers. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-compare--portrait.jpg" alt="Fast food Side-by-side Compare, portrait" height="120"> <img src="thumbs/food-compare--vertical.jpg" alt="Fast food Side-by-side Compare, vertical" height="120"> <img src="thumbs/food-compare--landscape.jpg" alt="Fast food Side-by-side Compare, landscape" height="120">
+
 **Beauty Launch Poster** `beauty-launch-poster` — For beauty & cosmetics: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/beauty-launch-poster--portrait.jpg" alt="Beauty Launch Poster, portrait" height="120"> <img src="thumbs/beauty-launch-poster--vertical.jpg" alt="Beauty Launch Poster, vertical" height="120"> <img src="thumbs/beauty-launch-poster--square.jpg" alt="Beauty Launch Poster, square" height="120">
@@ -1203,6 +1493,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Beauty Story Ad** `beauty-story-ad` — For beauty & cosmetics: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/beauty-story-ad--vertical.jpg" alt="Beauty Story Ad, vertical" height="120">
+
+**Beauty Product Spotlight** `beauty-spotlight` — For beauty & cosmetics: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-spotlight--portrait.jpg" alt="Beauty Product Spotlight, portrait" height="120"> <img src="thumbs/beauty-spotlight--vertical.jpg" alt="Beauty Product Spotlight, vertical" height="120"> <img src="thumbs/beauty-spotlight--landscape.jpg" alt="Beauty Product Spotlight, landscape" height="120">
+
+**Beauty Detail Close-up** `beauty-closeup` — For beauty & cosmetics: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/beauty-closeup--portrait.jpg" alt="Beauty Detail Close-up, portrait" height="120"> <img src="thumbs/beauty-closeup--square.jpg" alt="Beauty Detail Close-up, square" height="120"> <img src="thumbs/beauty-closeup--vertical.jpg" alt="Beauty Detail Close-up, vertical" height="120">
+
+**Beauty Colours & Options** `beauty-colours` — For beauty & cosmetics: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn lipsticks in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/beauty-colours--square.jpg" alt="Beauty Colours & Options, square" height="120"> <img src="thumbs/beauty-colours--portrait.jpg" alt="Beauty Colours & Options, portrait" height="120"> <img src="thumbs/beauty-colours--vertical.jpg" alt="Beauty Colours & Options, vertical" height="120">
+
+**Beauty Shop Card** `beauty-shop-card` — For beauty & cosmetics: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/beauty-shop-card--square.jpg" alt="Beauty Shop Card, square" height="120"> <img src="thumbs/beauty-shop-card--portrait.jpg" alt="Beauty Shop Card, portrait" height="120"> <img src="thumbs/beauty-shop-card--vertical.jpg" alt="Beauty Shop Card, vertical" height="120">
+
+**Beauty Side-by-side Compare** `beauty-compare` — For beauty & cosmetics: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn lipsticks. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-compare--portrait.jpg" alt="Beauty Side-by-side Compare, portrait" height="120"> <img src="thumbs/beauty-compare--vertical.jpg" alt="Beauty Side-by-side Compare, vertical" height="120"> <img src="thumbs/beauty-compare--landscape.jpg" alt="Beauty Side-by-side Compare, landscape" height="120">
 
 **Car Launch Poster** `cars-launch-poster` — For cars & automotive: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
@@ -1244,6 +1554,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/cars-story-ad--vertical.jpg" alt="Car Story Ad, vertical" height="120">
 
+**Car Product Spotlight** `cars-spotlight` — For cars & automotive: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-spotlight--portrait.jpg" alt="Car Product Spotlight, portrait" height="120"> <img src="thumbs/cars-spotlight--vertical.jpg" alt="Car Product Spotlight, vertical" height="120"> <img src="thumbs/cars-spotlight--landscape.jpg" alt="Car Product Spotlight, landscape" height="120">
+
+**Car Detail Close-up** `cars-closeup` — For cars & automotive: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/cars-closeup--portrait.jpg" alt="Car Detail Close-up, portrait" height="120"> <img src="thumbs/cars-closeup--square.jpg" alt="Car Detail Close-up, square" height="120"> <img src="thumbs/cars-closeup--vertical.jpg" alt="Car Detail Close-up, vertical" height="120">
+
+**Car Colours & Options** `cars-colours` — For cars & automotive: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn cars in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/cars-colours--square.jpg" alt="Car Colours & Options, square" height="120"> <img src="thumbs/cars-colours--portrait.jpg" alt="Car Colours & Options, portrait" height="120"> <img src="thumbs/cars-colours--vertical.jpg" alt="Car Colours & Options, vertical" height="120">
+
+**Car Shop Card** `cars-shop-card` — For cars & automotive: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/cars-shop-card--square.jpg" alt="Car Shop Card, square" height="120"> <img src="thumbs/cars-shop-card--portrait.jpg" alt="Car Shop Card, portrait" height="120"> <img src="thumbs/cars-shop-card--vertical.jpg" alt="Car Shop Card, vertical" height="120">
+
+**Car Side-by-side Compare** `cars-compare` — For cars & automotive: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn cars. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-compare--portrait.jpg" alt="Car Side-by-side Compare, portrait" height="120"> <img src="thumbs/cars-compare--vertical.jpg" alt="Car Side-by-side Compare, vertical" height="120"> <img src="thumbs/cars-compare--landscape.jpg" alt="Car Side-by-side Compare, landscape" height="120">
+
 **Fashion Launch Poster** `fashion-launch-poster` — For fashion & accessories: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/fashion-launch-poster--portrait.jpg" alt="Fashion Launch Poster, portrait" height="120"> <img src="thumbs/fashion-launch-poster--vertical.jpg" alt="Fashion Launch Poster, vertical" height="120"> <img src="thumbs/fashion-launch-poster--square.jpg" alt="Fashion Launch Poster, square" height="120">
@@ -1283,6 +1613,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Fashion Story Ad** `fashion-story-ad` — For fashion & accessories: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/fashion-story-ad--vertical.jpg" alt="Fashion Story Ad, vertical" height="120">
+
+**Fashion Product Spotlight** `fashion-spotlight` — For fashion & accessories: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-spotlight--portrait.jpg" alt="Fashion Product Spotlight, portrait" height="120"> <img src="thumbs/fashion-spotlight--vertical.jpg" alt="Fashion Product Spotlight, vertical" height="120"> <img src="thumbs/fashion-spotlight--landscape.jpg" alt="Fashion Product Spotlight, landscape" height="120">
+
+**Fashion Detail Close-up** `fashion-closeup` — For fashion & accessories: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/fashion-closeup--portrait.jpg" alt="Fashion Detail Close-up, portrait" height="120"> <img src="thumbs/fashion-closeup--square.jpg" alt="Fashion Detail Close-up, square" height="120"> <img src="thumbs/fashion-closeup--vertical.jpg" alt="Fashion Detail Close-up, vertical" height="120">
+
+**Fashion Colours & Options** `fashion-colours` — For fashion & accessories: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn tote bags in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/fashion-colours--square.jpg" alt="Fashion Colours & Options, square" height="120"> <img src="thumbs/fashion-colours--portrait.jpg" alt="Fashion Colours & Options, portrait" height="120"> <img src="thumbs/fashion-colours--vertical.jpg" alt="Fashion Colours & Options, vertical" height="120">
+
+**Fashion Shop Card** `fashion-shop-card` — For fashion & accessories: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/fashion-shop-card--square.jpg" alt="Fashion Shop Card, square" height="120"> <img src="thumbs/fashion-shop-card--portrait.jpg" alt="Fashion Shop Card, portrait" height="120"> <img src="thumbs/fashion-shop-card--vertical.jpg" alt="Fashion Shop Card, vertical" height="120">
+
+**Fashion Side-by-side Compare** `fashion-compare` — For fashion & accessories: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn tote bags. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-compare--portrait.jpg" alt="Fashion Side-by-side Compare, portrait" height="120"> <img src="thumbs/fashion-compare--vertical.jpg" alt="Fashion Side-by-side Compare, vertical" height="120"> <img src="thumbs/fashion-compare--landscape.jpg" alt="Fashion Side-by-side Compare, landscape" height="120">
 
 **Pharmacy Launch Poster** `pharmacy-launch-poster` — For pharmacies & health stores: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn vitamin bottle. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
@@ -1324,6 +1674,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/pharmacy-story-ad--vertical.jpg" alt="Pharmacy Story Ad, vertical" height="120">
 
+**Pharmacy Product Spotlight** `pharmacy-spotlight` — For pharmacies & health stores: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn vitamin bottle. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/pharmacy-spotlight--portrait.jpg" alt="Pharmacy Product Spotlight, portrait" height="120"> <img src="thumbs/pharmacy-spotlight--vertical.jpg" alt="Pharmacy Product Spotlight, vertical" height="120"> <img src="thumbs/pharmacy-spotlight--landscape.jpg" alt="Pharmacy Product Spotlight, landscape" height="120">
+
+**Pharmacy Detail Close-up** `pharmacy-closeup` — For pharmacies & health stores: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn vitamin bottle. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/pharmacy-closeup--portrait.jpg" alt="Pharmacy Detail Close-up, portrait" height="120"> <img src="thumbs/pharmacy-closeup--square.jpg" alt="Pharmacy Detail Close-up, square" height="120"> <img src="thumbs/pharmacy-closeup--vertical.jpg" alt="Pharmacy Detail Close-up, vertical" height="120">
+
+**Pharmacy Colours & Options** `pharmacy-colours` — For pharmacies & health stores: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn vitamin bottles in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/pharmacy-colours--square.jpg" alt="Pharmacy Colours & Options, square" height="120"> <img src="thumbs/pharmacy-colours--portrait.jpg" alt="Pharmacy Colours & Options, portrait" height="120"> <img src="thumbs/pharmacy-colours--vertical.jpg" alt="Pharmacy Colours & Options, vertical" height="120">
+
+**Pharmacy Shop Card** `pharmacy-shop-card` — For pharmacies & health stores: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn vitamin bottle. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/pharmacy-shop-card--square.jpg" alt="Pharmacy Shop Card, square" height="120"> <img src="thumbs/pharmacy-shop-card--portrait.jpg" alt="Pharmacy Shop Card, portrait" height="120"> <img src="thumbs/pharmacy-shop-card--vertical.jpg" alt="Pharmacy Shop Card, vertical" height="120">
+
+**Pharmacy Side-by-side Compare** `pharmacy-compare` — For pharmacies & health stores: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn vitamin bottles. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/pharmacy-compare--portrait.jpg" alt="Pharmacy Side-by-side Compare, portrait" height="120"> <img src="thumbs/pharmacy-compare--vertical.jpg" alt="Pharmacy Side-by-side Compare, vertical" height="120"> <img src="thumbs/pharmacy-compare--landscape.jpg" alt="Pharmacy Side-by-side Compare, landscape" height="120">
+
 **Electronics Launch Poster** `electronics-launch-poster` — For electronics stores: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn TV. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/electronics-launch-poster--portrait.jpg" alt="Electronics Launch Poster, portrait" height="120"> <img src="thumbs/electronics-launch-poster--vertical.jpg" alt="Electronics Launch Poster, vertical" height="120"> <img src="thumbs/electronics-launch-poster--square.jpg" alt="Electronics Launch Poster, square" height="120">
@@ -1364,6 +1734,26 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 
 <img src="thumbs/electronics-story-ad--vertical.jpg" alt="Electronics Story Ad, vertical" height="120">
 
+**Electronics Product Spotlight** `electronics-spotlight` — For electronics stores: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn TV. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/electronics-spotlight--portrait.jpg" alt="Electronics Product Spotlight, portrait" height="120"> <img src="thumbs/electronics-spotlight--vertical.jpg" alt="Electronics Product Spotlight, vertical" height="120"> <img src="thumbs/electronics-spotlight--landscape.jpg" alt="Electronics Product Spotlight, landscape" height="120">
+
+**Electronics Detail Close-up** `electronics-closeup` — For electronics stores: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn TV. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/electronics-closeup--portrait.jpg" alt="Electronics Detail Close-up, portrait" height="120"> <img src="thumbs/electronics-closeup--square.jpg" alt="Electronics Detail Close-up, square" height="120"> <img src="thumbs/electronics-closeup--vertical.jpg" alt="Electronics Detail Close-up, vertical" height="120">
+
+**Electronics Colours & Options** `electronics-colours` — For electronics stores: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn TVs in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/electronics-colours--square.jpg" alt="Electronics Colours & Options, square" height="120"> <img src="thumbs/electronics-colours--portrait.jpg" alt="Electronics Colours & Options, portrait" height="120"> <img src="thumbs/electronics-colours--vertical.jpg" alt="Electronics Colours & Options, vertical" height="120">
+
+**Electronics Shop Card** `electronics-shop-card` — For electronics stores: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn TV. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/electronics-shop-card--square.jpg" alt="Electronics Shop Card, square" height="120"> <img src="thumbs/electronics-shop-card--portrait.jpg" alt="Electronics Shop Card, portrait" height="120"> <img src="thumbs/electronics-shop-card--vertical.jpg" alt="Electronics Shop Card, vertical" height="120">
+
+**Electronics Side-by-side Compare** `electronics-compare` — For electronics stores: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn TVs. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/electronics-compare--portrait.jpg" alt="Electronics Side-by-side Compare, portrait" height="120"> <img src="thumbs/electronics-compare--vertical.jpg" alt="Electronics Side-by-side Compare, vertical" height="120"> <img src="thumbs/electronics-compare--landscape.jpg" alt="Electronics Side-by-side Compare, landscape" height="120">
+
 **Airline Launch Poster** `airline-launch-poster` — For airlines: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn plane. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/airline-launch-poster--portrait.jpg" alt="Airline Launch Poster, portrait" height="120"> <img src="thumbs/airline-launch-poster--vertical.jpg" alt="Airline Launch Poster, vertical" height="120"> <img src="thumbs/airline-launch-poster--square.jpg" alt="Airline Launch Poster, square" height="120">
@@ -1403,3 +1793,203 @@ GENERATED from `manifest/templates.json` (246 templates, commit 7c6ffb8). Do not
 **Airline Story Ad** `airline-story-ad` — For airlines: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn plane. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/airline-story-ad--vertical.jpg" alt="Airline Story Ad, vertical" height="120">
+
+**Airline Product Spotlight** `airline-spotlight` — For airlines: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn plane. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/airline-spotlight--portrait.jpg" alt="Airline Product Spotlight, portrait" height="120"> <img src="thumbs/airline-spotlight--vertical.jpg" alt="Airline Product Spotlight, vertical" height="120"> <img src="thumbs/airline-spotlight--landscape.jpg" alt="Airline Product Spotlight, landscape" height="120">
+
+**Airline Detail Close-up** `airline-closeup` — For airlines: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn plane. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/airline-closeup--portrait.jpg" alt="Airline Detail Close-up, portrait" height="120"> <img src="thumbs/airline-closeup--square.jpg" alt="Airline Detail Close-up, square" height="120"> <img src="thumbs/airline-closeup--vertical.jpg" alt="Airline Detail Close-up, vertical" height="120">
+
+**Airline Colours & Options** `airline-colours` — For airlines: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn planes in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/airline-colours--square.jpg" alt="Airline Colours & Options, square" height="120"> <img src="thumbs/airline-colours--portrait.jpg" alt="Airline Colours & Options, portrait" height="120"> <img src="thumbs/airline-colours--vertical.jpg" alt="Airline Colours & Options, vertical" height="120">
+
+**Airline Shop Card** `airline-shop-card` — For airlines: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn plane. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/airline-shop-card--square.jpg" alt="Airline Shop Card, square" height="120"> <img src="thumbs/airline-shop-card--portrait.jpg" alt="Airline Shop Card, portrait" height="120"> <img src="thumbs/airline-shop-card--vertical.jpg" alt="Airline Shop Card, vertical" height="120">
+
+**Airline Side-by-side Compare** `airline-compare` — For airlines: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn planes. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/airline-compare--portrait.jpg" alt="Airline Side-by-side Compare, portrait" height="120"> <img src="thumbs/airline-compare--vertical.jpg" alt="Airline Side-by-side Compare, vertical" height="120"> <img src="thumbs/airline-compare--landscape.jpg" alt="Airline Side-by-side Compare, landscape" height="120">
+
+**Hospital Launch Poster** `hospital-launch-poster` — For hospitals & clinics: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-launch-poster--portrait.jpg" alt="Hospital Launch Poster, portrait" height="120"> <img src="thumbs/hospital-launch-poster--vertical.jpg" alt="Hospital Launch Poster, vertical" height="120"> <img src="thumbs/hospital-launch-poster--square.jpg" alt="Hospital Launch Poster, square" height="120">
+
+**Hospital Billboard** `hospital-billboard` — For hospitals & clinics: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-billboard--landscape.jpg" alt="Hospital Billboard, landscape" height="120"> <img src="thumbs/hospital-billboard--vertical.jpg" alt="Hospital Billboard, vertical" height="120">
+
+**Hospital Offer Flyer** `hospital-offer-flyer` — For hospitals & clinics: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-offer-flyer--portrait.jpg" alt="Hospital Offer Flyer, portrait" height="120"> <img src="thumbs/hospital-offer-flyer--vertical.jpg" alt="Hospital Offer Flyer, vertical" height="120"> <img src="thumbs/hospital-offer-flyer--square.jpg" alt="Hospital Offer Flyer, square" height="120">
+
+**Hospital Feature Poster** `hospital-feature-poster` — For hospitals & clinics: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-feature-poster--portrait.jpg" alt="Hospital Feature Poster, portrait" height="120"> <img src="thumbs/hospital-feature-poster--vertical.jpg" alt="Hospital Feature Poster, vertical" height="120"> <img src="thumbs/hospital-feature-poster--landscape.jpg" alt="Hospital Feature Poster, landscape" height="120">
+
+**Hospital Coming Soon Teaser** `hospital-teaser` — For hospitals & clinics: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-teaser--vertical.jpg" alt="Hospital Coming Soon Teaser, vertical" height="120"> <img src="thumbs/hospital-teaser--portrait.jpg" alt="Hospital Coming Soon Teaser, portrait" height="120"> <img src="thumbs/hospital-teaser--square.jpg" alt="Hospital Coming Soon Teaser, square" height="120">
+
+**Hospital Lifestyle Ad** `hospital-lifestyle-ad` — For hospitals & clinics: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-lifestyle-ad--portrait.jpg" alt="Hospital Lifestyle Ad, portrait" height="120"> <img src="thumbs/hospital-lifestyle-ad--square.jpg" alt="Hospital Lifestyle Ad, square" height="120"> <img src="thumbs/hospital-lifestyle-ad--vertical.jpg" alt="Hospital Lifestyle Ad, vertical" height="120">
+
+**Hospital Range Line-up** `hospital-range-lineup` — For hospitals & clinics: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn hospitals in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-range-lineup--square.jpg" alt="Hospital Range Line-up, square" height="120"> <img src="thumbs/hospital-range-lineup--portrait.jpg" alt="Hospital Range Line-up, portrait" height="120"> <img src="thumbs/hospital-range-lineup--landscape.jpg" alt="Hospital Range Line-up, landscape" height="120">
+
+**Hospital Big Offer** `hospital-big-offer` — For hospitals & clinics: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-big-offer--portrait.jpg" alt="Hospital Big Offer, portrait" height="120"> <img src="thumbs/hospital-big-offer--vertical.jpg" alt="Hospital Big Offer, vertical" height="120"> <img src="thumbs/hospital-big-offer--square.jpg" alt="Hospital Big Offer, square" height="120">
+
+**Hospital Launch Event Flyer** `hospital-launch-event` — For hospitals & clinics: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-launch-event--portrait.jpg" alt="Hospital Launch Event Flyer, portrait" height="120"> <img src="thumbs/hospital-launch-event--vertical.jpg" alt="Hospital Launch Event Flyer, vertical" height="120"> <img src="thumbs/hospital-launch-event--square.jpg" alt="Hospital Launch Event Flyer, square" height="120">
+
+**Hospital Story Ad** `hospital-story-ad` — For hospitals & clinics: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-story-ad--vertical.jpg" alt="Hospital Story Ad, vertical" height="120">
+
+**Hospital Product Spotlight** `hospital-spotlight` — For hospitals & clinics: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-spotlight--portrait.jpg" alt="Hospital Product Spotlight, portrait" height="120"> <img src="thumbs/hospital-spotlight--vertical.jpg" alt="Hospital Product Spotlight, vertical" height="120"> <img src="thumbs/hospital-spotlight--landscape.jpg" alt="Hospital Product Spotlight, landscape" height="120">
+
+**Hospital Detail Close-up** `hospital-closeup` — For hospitals & clinics: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/hospital-closeup--portrait.jpg" alt="Hospital Detail Close-up, portrait" height="120"> <img src="thumbs/hospital-closeup--square.jpg" alt="Hospital Detail Close-up, square" height="120"> <img src="thumbs/hospital-closeup--vertical.jpg" alt="Hospital Detail Close-up, vertical" height="120">
+
+**Hospital Colours & Options** `hospital-colours` — For hospitals & clinics: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn hospitals in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/hospital-colours--square.jpg" alt="Hospital Colours & Options, square" height="120"> <img src="thumbs/hospital-colours--portrait.jpg" alt="Hospital Colours & Options, portrait" height="120"> <img src="thumbs/hospital-colours--vertical.jpg" alt="Hospital Colours & Options, vertical" height="120">
+
+**Hospital Shop Card** `hospital-shop-card` — For hospitals & clinics: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn hospital. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/hospital-shop-card--square.jpg" alt="Hospital Shop Card, square" height="120"> <img src="thumbs/hospital-shop-card--portrait.jpg" alt="Hospital Shop Card, portrait" height="120"> <img src="thumbs/hospital-shop-card--vertical.jpg" alt="Hospital Shop Card, vertical" height="120">
+
+**Hospital Side-by-side Compare** `hospital-compare` — For hospitals & clinics: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn hospitals. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/hospital-compare--portrait.jpg" alt="Hospital Side-by-side Compare, portrait" height="120"> <img src="thumbs/hospital-compare--vertical.jpg" alt="Hospital Side-by-side Compare, vertical" height="120"> <img src="thumbs/hospital-compare--landscape.jpg" alt="Hospital Side-by-side Compare, landscape" height="120">
+
+**Insurance Launch Poster** `insurance-launch-poster` — For insurance: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-launch-poster--portrait.jpg" alt="Insurance Launch Poster, portrait" height="120"> <img src="thumbs/insurance-launch-poster--vertical.jpg" alt="Insurance Launch Poster, vertical" height="120"> <img src="thumbs/insurance-launch-poster--square.jpg" alt="Insurance Launch Poster, square" height="120">
+
+**Insurance Billboard** `insurance-billboard` — For insurance: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-billboard--landscape.jpg" alt="Insurance Billboard, landscape" height="120"> <img src="thumbs/insurance-billboard--vertical.jpg" alt="Insurance Billboard, vertical" height="120">
+
+**Insurance Offer Flyer** `insurance-offer-flyer` — For insurance: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-offer-flyer--portrait.jpg" alt="Insurance Offer Flyer, portrait" height="120"> <img src="thumbs/insurance-offer-flyer--vertical.jpg" alt="Insurance Offer Flyer, vertical" height="120"> <img src="thumbs/insurance-offer-flyer--square.jpg" alt="Insurance Offer Flyer, square" height="120">
+
+**Insurance Feature Poster** `insurance-feature-poster` — For insurance: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-feature-poster--portrait.jpg" alt="Insurance Feature Poster, portrait" height="120"> <img src="thumbs/insurance-feature-poster--vertical.jpg" alt="Insurance Feature Poster, vertical" height="120"> <img src="thumbs/insurance-feature-poster--landscape.jpg" alt="Insurance Feature Poster, landscape" height="120">
+
+**Insurance Coming Soon Teaser** `insurance-teaser` — For insurance: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-teaser--vertical.jpg" alt="Insurance Coming Soon Teaser, vertical" height="120"> <img src="thumbs/insurance-teaser--portrait.jpg" alt="Insurance Coming Soon Teaser, portrait" height="120"> <img src="thumbs/insurance-teaser--square.jpg" alt="Insurance Coming Soon Teaser, square" height="120">
+
+**Insurance Lifestyle Ad** `insurance-lifestyle-ad` — For insurance: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-lifestyle-ad--portrait.jpg" alt="Insurance Lifestyle Ad, portrait" height="120"> <img src="thumbs/insurance-lifestyle-ad--square.jpg" alt="Insurance Lifestyle Ad, square" height="120"> <img src="thumbs/insurance-lifestyle-ad--vertical.jpg" alt="Insurance Lifestyle Ad, vertical" height="120">
+
+**Insurance Range Line-up** `insurance-range-lineup` — For insurance: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn shields in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-range-lineup--square.jpg" alt="Insurance Range Line-up, square" height="120"> <img src="thumbs/insurance-range-lineup--portrait.jpg" alt="Insurance Range Line-up, portrait" height="120"> <img src="thumbs/insurance-range-lineup--landscape.jpg" alt="Insurance Range Line-up, landscape" height="120">
+
+**Insurance Big Offer** `insurance-big-offer` — For insurance: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-big-offer--portrait.jpg" alt="Insurance Big Offer, portrait" height="120"> <img src="thumbs/insurance-big-offer--vertical.jpg" alt="Insurance Big Offer, vertical" height="120"> <img src="thumbs/insurance-big-offer--square.jpg" alt="Insurance Big Offer, square" height="120">
+
+**Insurance Launch Event Flyer** `insurance-launch-event` — For insurance: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-launch-event--portrait.jpg" alt="Insurance Launch Event Flyer, portrait" height="120"> <img src="thumbs/insurance-launch-event--vertical.jpg" alt="Insurance Launch Event Flyer, vertical" height="120"> <img src="thumbs/insurance-launch-event--square.jpg" alt="Insurance Launch Event Flyer, square" height="120">
+
+**Insurance Story Ad** `insurance-story-ad` — For insurance: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-story-ad--vertical.jpg" alt="Insurance Story Ad, vertical" height="120">
+
+**Insurance Product Spotlight** `insurance-spotlight` — For insurance: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-spotlight--portrait.jpg" alt="Insurance Product Spotlight, portrait" height="120"> <img src="thumbs/insurance-spotlight--vertical.jpg" alt="Insurance Product Spotlight, vertical" height="120"> <img src="thumbs/insurance-spotlight--landscape.jpg" alt="Insurance Product Spotlight, landscape" height="120">
+
+**Insurance Detail Close-up** `insurance-closeup` — For insurance: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/insurance-closeup--portrait.jpg" alt="Insurance Detail Close-up, portrait" height="120"> <img src="thumbs/insurance-closeup--square.jpg" alt="Insurance Detail Close-up, square" height="120"> <img src="thumbs/insurance-closeup--vertical.jpg" alt="Insurance Detail Close-up, vertical" height="120">
+
+**Insurance Colours & Options** `insurance-colours` — For insurance: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn shields in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/insurance-colours--square.jpg" alt="Insurance Colours & Options, square" height="120"> <img src="thumbs/insurance-colours--portrait.jpg" alt="Insurance Colours & Options, portrait" height="120"> <img src="thumbs/insurance-colours--vertical.jpg" alt="Insurance Colours & Options, vertical" height="120">
+
+**Insurance Shop Card** `insurance-shop-card` — For insurance: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn shield. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/insurance-shop-card--square.jpg" alt="Insurance Shop Card, square" height="120"> <img src="thumbs/insurance-shop-card--portrait.jpg" alt="Insurance Shop Card, portrait" height="120"> <img src="thumbs/insurance-shop-card--vertical.jpg" alt="Insurance Shop Card, vertical" height="120">
+
+**Insurance Side-by-side Compare** `insurance-compare` — For insurance: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn shields. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/insurance-compare--portrait.jpg" alt="Insurance Side-by-side Compare, portrait" height="120"> <img src="thumbs/insurance-compare--vertical.jpg" alt="Insurance Side-by-side Compare, vertical" height="120"> <img src="thumbs/insurance-compare--landscape.jpg" alt="Insurance Side-by-side Compare, landscape" height="120">
+
+**Developer Launch Poster** `realestate-launch-poster` — For real estate developers: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-launch-poster--portrait.jpg" alt="Developer Launch Poster, portrait" height="120"> <img src="thumbs/realestate-launch-poster--vertical.jpg" alt="Developer Launch Poster, vertical" height="120"> <img src="thumbs/realestate-launch-poster--square.jpg" alt="Developer Launch Poster, square" height="120">
+
+**Developer Billboard** `realestate-billboard` — For real estate developers: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-billboard--landscape.jpg" alt="Developer Billboard, landscape" height="120"> <img src="thumbs/realestate-billboard--vertical.jpg" alt="Developer Billboard, vertical" height="120">
+
+**Developer Offer Flyer** `realestate-offer-flyer` — For real estate developers: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-offer-flyer--portrait.jpg" alt="Developer Offer Flyer, portrait" height="120"> <img src="thumbs/realestate-offer-flyer--vertical.jpg" alt="Developer Offer Flyer, vertical" height="120"> <img src="thumbs/realestate-offer-flyer--square.jpg" alt="Developer Offer Flyer, square" height="120">
+
+**Developer Feature Poster** `realestate-feature-poster` — For real estate developers: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-feature-poster--portrait.jpg" alt="Developer Feature Poster, portrait" height="120"> <img src="thumbs/realestate-feature-poster--vertical.jpg" alt="Developer Feature Poster, vertical" height="120"> <img src="thumbs/realestate-feature-poster--landscape.jpg" alt="Developer Feature Poster, landscape" height="120">
+
+**Developer Coming Soon Teaser** `realestate-teaser` — For real estate developers: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-teaser--vertical.jpg" alt="Developer Coming Soon Teaser, vertical" height="120"> <img src="thumbs/realestate-teaser--portrait.jpg" alt="Developer Coming Soon Teaser, portrait" height="120"> <img src="thumbs/realestate-teaser--square.jpg" alt="Developer Coming Soon Teaser, square" height="120">
+
+**Developer Lifestyle Ad** `realestate-lifestyle-ad` — For real estate developers: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-lifestyle-ad--portrait.jpg" alt="Developer Lifestyle Ad, portrait" height="120"> <img src="thumbs/realestate-lifestyle-ad--square.jpg" alt="Developer Lifestyle Ad, square" height="120"> <img src="thumbs/realestate-lifestyle-ad--vertical.jpg" alt="Developer Lifestyle Ad, vertical" height="120">
+
+**Developer Range Line-up** `realestate-range-lineup` — For real estate developers: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn apartment towers in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-range-lineup--square.jpg" alt="Developer Range Line-up, square" height="120"> <img src="thumbs/realestate-range-lineup--portrait.jpg" alt="Developer Range Line-up, portrait" height="120"> <img src="thumbs/realestate-range-lineup--landscape.jpg" alt="Developer Range Line-up, landscape" height="120">
+
+**Developer Big Offer** `realestate-big-offer` — For real estate developers: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-big-offer--portrait.jpg" alt="Developer Big Offer, portrait" height="120"> <img src="thumbs/realestate-big-offer--vertical.jpg" alt="Developer Big Offer, vertical" height="120"> <img src="thumbs/realestate-big-offer--square.jpg" alt="Developer Big Offer, square" height="120">
+
+**Developer Launch Event Flyer** `realestate-launch-event` — For real estate developers: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-launch-event--portrait.jpg" alt="Developer Launch Event Flyer, portrait" height="120"> <img src="thumbs/realestate-launch-event--vertical.jpg" alt="Developer Launch Event Flyer, vertical" height="120"> <img src="thumbs/realestate-launch-event--square.jpg" alt="Developer Launch Event Flyer, square" height="120">
+
+**Developer Story Ad** `realestate-story-ad` — For real estate developers: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-story-ad--vertical.jpg" alt="Developer Story Ad, vertical" height="120">
+
+**Developer Product Spotlight** `realestate-spotlight` — For real estate developers: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-spotlight--portrait.jpg" alt="Developer Product Spotlight, portrait" height="120"> <img src="thumbs/realestate-spotlight--vertical.jpg" alt="Developer Product Spotlight, vertical" height="120"> <img src="thumbs/realestate-spotlight--landscape.jpg" alt="Developer Product Spotlight, landscape" height="120">
+
+**Developer Detail Close-up** `realestate-closeup` — For real estate developers: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/realestate-closeup--portrait.jpg" alt="Developer Detail Close-up, portrait" height="120"> <img src="thumbs/realestate-closeup--square.jpg" alt="Developer Detail Close-up, square" height="120"> <img src="thumbs/realestate-closeup--vertical.jpg" alt="Developer Detail Close-up, vertical" height="120">
+
+**Developer Colours & Options** `realestate-colours` — For real estate developers: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn apartment towers in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/realestate-colours--square.jpg" alt="Developer Colours & Options, square" height="120"> <img src="thumbs/realestate-colours--portrait.jpg" alt="Developer Colours & Options, portrait" height="120"> <img src="thumbs/realestate-colours--vertical.jpg" alt="Developer Colours & Options, vertical" height="120">
+
+**Developer Shop Card** `realestate-shop-card` — For real estate developers: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn apartment tower. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/realestate-shop-card--square.jpg" alt="Developer Shop Card, square" height="120"> <img src="thumbs/realestate-shop-card--portrait.jpg" alt="Developer Shop Card, portrait" height="120"> <img src="thumbs/realestate-shop-card--vertical.jpg" alt="Developer Shop Card, vertical" height="120">
+
+**Developer Side-by-side Compare** `realestate-compare` — For real estate developers: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn apartment towers. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/realestate-compare--portrait.jpg" alt="Developer Side-by-side Compare, portrait" height="120"> <img src="thumbs/realestate-compare--vertical.jpg" alt="Developer Side-by-side Compare, vertical" height="120"> <img src="thumbs/realestate-compare--landscape.jpg" alt="Developer Side-by-side Compare, landscape" height="120">

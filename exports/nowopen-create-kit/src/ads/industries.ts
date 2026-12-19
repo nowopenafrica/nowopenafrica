@@ -3,12 +3,16 @@ import type { ArtKind, Motif } from './art.ts';
 // Industries for the launch-campaign designs. Every brand, product, price
 // and address here is invented and is only a default for the customer to type
 // over: no real company, product, logo or slogan is used or imitated. Prices
-// are examples in naira; banks, telecoms, car dealers, pharmacies and airlines
-// must replace rates, prices and the small print with their own published terms.
+// are examples in naira; banks, telecoms, car dealers, pharmacies, airlines,
+// hospitals, insurers and property developers must replace rates, prices and
+// the small print with their own published terms.
 
-export type Archetype = 'launch' | 'billboard' | 'offer' | 'features' | 'teaser' | 'lifestyle' | 'lineup' | 'bignum' | 'event' | 'story';
+export type LaunchArchetype = 'launch' | 'billboard' | 'offer' | 'features' | 'teaser' | 'lifestyle' | 'lineup' | 'bignum' | 'event' | 'story';
+/** Product showcase layouts (copy in showcaseCopy.ts). */
+export type ShowcaseArchetype = 'spotlight' | 'closeup' | 'colours' | 'shopcard' | 'compare';
+export type Archetype = LaunchArchetype | ShowcaseArchetype;
 
-export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion' | 'pharmacy' | 'electronics' | 'airline';
+export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion' | 'pharmacy' | 'electronics' | 'airline' | 'hospital' | 'insurance' | 'realestate';
 
 export interface Industry {
   id: IndustryId;
@@ -28,7 +32,7 @@ export interface Industry {
   variants: { name: string; color: string }[];
   /** Catalogue deliverables this industry's designs also serve. */
   alsoFits: string[];
-  copy: Record<Archetype, Record<string, string>>;
+  copy: Record<LaunchArchetype, Record<string, string>>;
 }
 
 const TERMS = 'Terms apply.';
@@ -449,6 +453,104 @@ export const INDUSTRIES: Industry[] = [
       bignum: { kicker: 'Flash sale', figure: '30%', label: 'OFF', headline: 'all West Africa routes', terms: 'Off base fares, economy, booked 10–12 Feb for travel by 30 April. Taxes and charges still apply. Limited seats.', cta: 'Book the sale', contact: 'kestra.example' },
       event: { kicker: 'First flight', headline: 'Lagos – Nairobi takes off', date: '1 March', time: 'Departs 9:40am', venue: 'International terminal, Lagos', details: 'Celebration at the gate\nA gift for every passenger\nLaunch fares still on sale', cta: 'Book the first flight', contact: 'kestra.example/nairobi' },
       story: { beat1: 'Missing family in Accra?', beat2: 'Kestra flies Lagos to Accra daily', beat3: 'From ₦145,000 one way', cta: 'Tap to book', contact: 'kestra.example', legal: 'Including taxes and charges. Limited seats.' },
+    },
+  },
+  {
+    id: 'hospital',
+    label: 'Hospitals & clinics',
+    short: 'Hospital',
+    brand: 'Avenmed Hospital',
+    art: 'hospital',
+    motif: 'care',
+    bg: '#E8F1FB',
+    accent: '#1565C0',
+    alt: '#00A896',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: 'Basic', color: '#00A896' },
+      { name: 'Standard', color: '#1565C0' },
+      { name: 'Executive', color: '#0B2545' },
+      { name: 'Senior', color: '#7B3FA0' },
+    ],
+    // No hospital or health-care family in the catalogue: generic deliverables only.
+    alsoFits: ['digital.digital-campaign-advertising.animated-promotional-offer'],
+    copy: {
+      launch: { kicker: 'Now open', headline: 'Avenmed Heart Centre', tagline: 'Specialist heart care in Abuja.', date: 'Open from 3 March', cta: 'Book a consultation', contact: 'avenmed.example', legal: 'Add your facility registration details.' },
+      billboard: { headline: 'Care you can count on.', line2: '24-hour emergency in Lekki and Abuja.', cta: 'avenmed.example', legal: '' },
+      offer: { title: 'Health check packages', items: 'Basic check — ₦45,000 — 15 tests\nWomen’s health — ₦95,000 — With a scan\nMen’s health — ₦95,000 — With PSA test\nExecutive check — ₦185,000 — 40+ tests\nSenior check — ₦120,000 — 60 and over', valid: 'Book by 31 May', cta: 'Book a check', contact: '0800 000 0000 · avenmed.example', legal: 'Prices include a doctor’s review. Results are a guide; your doctor will advise.' },
+      features: { headline: 'Avenmed Hospital', features: '24-hour emergency — Always open\nSpecialists — 20 clinics, one place\nLab and scans — On site, fast results\nHMO partners — Most plans accepted', price: 'Consultations from ₦25,000', cta: 'Book online', legal: 'Check that your HMO plan covers your visit.' },
+      teaser: { kicker: 'Coming to Lekki', headline: 'A new Avenmed hospital opens soon', date: '01.09', days: '30', cta: 'Follow for updates', contact: '@avenmedhospital' },
+      lifestyle: { headline: 'Care for every stage of life', sub: 'From first scans to senior check-ups, all under one roof.', cta: 'Find a clinic', contact: 'avenmed.example', legal: '' },
+      lineup: { headline: 'Health check packages', items: 'Basic — 15 tests\nStandard — 25 tests and ECG\nExecutive — 40+ tests\nSenior — 60 and over', sub: 'Every result reviewed by a doctor', cta: 'Book a check', contact: 'avenmed.example' },
+      bignum: { kicker: 'Heart month', figure: '30%', label: 'OFF', headline: 'heart health checks', terms: 'Standard heart check booked and taken 1–28 February. Not with other offers.', cta: 'Book now', contact: 'avenmed.example' },
+      event: { kicker: 'Free health screening', headline: 'Community Health Day', date: '12 April', time: '8am – 2pm', venue: 'Avenmed Hospital, Wuse 2, Abuja', details: 'Free blood pressure and sugar checks\nTalk to a doctor\nBlood donation drive', cta: 'Register free', contact: 'avenmed.example/healthday' },
+      story: { beat1: 'Putting off your check-up?', beat2: 'Avenmed health checks, results in 48 hours', beat3: 'From ₦45,000', cta: 'Tap to book', contact: 'avenmed.example', legal: 'Results are a guide; your doctor will advise.' },
+    },
+  },
+  {
+    id: 'insurance',
+    label: 'Insurance',
+    short: 'Insurance',
+    brand: 'Covara',
+    art: 'shield',
+    motif: 'trust',
+    bg: '#10233F',
+    accent: '#F5B700',
+    alt: '#3FA7D6',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: 'Car', color: '#3FA7D6' },
+      { name: 'Health', color: '#2BB673' },
+      { name: 'Home', color: '#F5B700' },
+      { name: 'Life', color: '#C2185B' },
+    ],
+    // No insurance family in the catalogue: generic deliverables only.
+    alsoFits: ['digital.digital-campaign-advertising.animated-promotional-offer'],
+    copy: {
+      launch: { kicker: 'New', headline: 'Covara Health Plan', tagline: 'Hospital cover for the whole family.', date: 'Cover starts in 30 days', cta: 'Get a quote', contact: 'covara.example', legal: 'Cover subject to policy terms and exclusions. Add your licence statement.' },
+      billboard: { headline: 'Covered. Whatever comes.', line2: 'Car, health, home and life cover.', cta: 'covara.example', legal: '' },
+      offer: { title: 'Cover from', items: 'Car — ₦4,500 — a month\nHealth — ₦9,500 — a month\nHome — ₦3,000 — a month\nLife — ₦2,500 — a month\nTravel — ₦6,000 — per trip', valid: 'Example prices. Get your own quote.', cta: 'Get a quote', contact: '0700 000 0000 · covara.example', legal: 'Your price depends on your details. Cover subject to policy terms.' },
+      features: { headline: 'Covara Car Cover', features: 'Claims in the app — Snap, send, done\nRoadside help — 24 hours a day\nCourtesy car — While yours is fixed\nNo-claims bonus — Up to 30% off', price: 'From ₦4,500 a month', cta: 'Get a quote', legal: 'Depends on the cover you choose. Policy terms apply.' },
+      teaser: { kicker: 'Something new is coming', headline: 'Insurance, made simple', date: '01.05', days: '10', cta: 'Join the waitlist', contact: '@covara' },
+      lifestyle: { headline: 'Protect what you’ve built', sub: 'Home cover from ₦3,000 a month.', cta: 'Get a quote', contact: 'covara.example', legal: 'Policy terms apply.' },
+      lineup: { headline: 'Cover for every part of life', items: 'Car — Comprehensive or third party\nHealth — Family plans\nHome — Building and contents\nLife — Protect your family', sub: 'Quotes in 2 minutes', cta: 'Get a quote', contact: 'covara.example' },
+      bignum: { kicker: 'Switch and save', figure: '20%', label: 'OFF', headline: 'your first year of car cover', terms: 'New car policies bought by 30 June. First year only. Policy terms apply.', cta: 'Get a quote', contact: 'covara.example' },
+      event: { kicker: 'Free webinar', headline: 'Insurance Explained', date: '15 May', time: '6pm – 7pm', venue: 'Online; the link comes when you register', details: 'What cover you actually need\nHow claims work\nLive questions', cta: 'Register free', contact: 'covara.example/webinar' },
+      story: { beat1: 'What if the worst happens?', beat2: 'Covara: car, health and home cover', beat3: 'Quotes in 2 minutes', cta: 'Tap for a quote', contact: 'covara.example', legal: 'Policy terms apply.' },
+    },
+  },
+  {
+    id: 'realestate',
+    label: 'Real estate developers',
+    short: 'Developer',
+    brand: 'Havenridge Homes',
+    art: 'tower',
+    motif: 'glow',
+    bg: '#13241D',
+    accent: '#C8A45D',
+    alt: '#7FB69A',
+    serif: true,
+    slant: false,
+    variants: [
+      { name: 'Studio', color: '#C8A45D' },
+      { name: '1-bed', color: '#7FB69A' },
+      { name: '2-bed', color: '#5B8DB8' },
+      { name: '3-bed', color: '#B86F52' },
+    ],
+    alsoFits: ['property.property-marketing.development-project-introduction', 'property.property-marketing.property-launch-announcement'],
+    copy: {
+      launch: { kicker: 'Now selling', headline: 'The Havenridge, Lekki', tagline: '1 to 4-bed apartments by the lagoon.', date: 'Off-plan from ₦85,000,000', cta: 'Book a site visit', contact: 'havenridge.example', legal: 'Artist’s impression. Prices and payment plans subject to contract.' },
+      billboard: { headline: 'Live by the lagoon.', line2: 'The Havenridge, Lekki. Now selling.', cta: 'havenridge.example', legal: 'Artist’s impression.' },
+      offer: { title: 'Payment plans', items: 'Studio — ₦85,000,000 — Over 24 months\n1-bed — ₦120,000,000 — Over 24 months\n2-bed — ₦165,000,000 — Over 36 months\n3-bed — ₦210,000,000 — Over 36 months\nPenthouse — On request — Private viewing', valid: '30% deposit, the rest over 24–36 months', cta: 'Get the brochure', contact: '0800 000 0000 · havenridge.example', legal: 'Subject to contract. Title and approvals available on request.' },
+      features: { headline: 'The Havenridge', features: 'Pool and gym — On the roof\n24/7 power — Solar and backup\nSecurity — Gated, with CCTV\nLagoon views — From every floor', price: 'From ₦85,000,000', cta: 'Book a site visit', legal: 'Artist’s impression. Features subject to final plans.' },
+      teaser: { kicker: 'Coming to Lekki', headline: 'A new landmark by the lagoon', date: '01.06', days: '21', cta: 'Register for launch prices', contact: '@havenridgehomes' },
+      lifestyle: { headline: 'Come home to the lagoon', sub: 'Apartments with space, light and views.', cta: 'Book a viewing', contact: 'havenridge.example', legal: 'Artist’s impression.' },
+      lineup: { headline: 'Find your home', items: 'Studio — 42 m²\n1-bed — 68 m²\n2-bed — 110 m²\n3-bed — 165 m²', sub: 'Every apartment has a balcony', cta: 'See floor plans', contact: 'havenridge.example' },
+      bignum: { kicker: 'Launch offer', figure: '10%', label: 'OFF', headline: 'for the first 20 buyers', terms: 'Off the list price for the first 20 signed contracts with a 30% deposit. Ends 30 June. Subject to contract.', cta: 'Reserve now', contact: 'havenridge.example' },
+      event: { kicker: 'Open house', headline: 'See The Havenridge', date: '14–15 June', time: '10am – 5pm', venue: 'Havenridge Sales Suite, Admiralty Way, Lekki, Lagos', details: 'Tour the show apartment\nMeet the architects\nPayment plan advice on the day', cta: 'Book a slot', contact: 'havenridge.example/openhouse' },
+      story: { beat1: 'Tired of renting?', beat2: 'Own an apartment by the lagoon', beat3: '30% deposit, 36 months to pay', cta: 'Tap to book a visit', contact: 'havenridge.example', legal: 'Subject to contract.' },
     },
   },
 ];

@@ -12,7 +12,7 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `src/templates/*.ts` | One file per template. Each one is a pure `render()` function of time, values and media. |
 | `src/editorAdapter.ts` | **The API an editor uses.** It covers listing templates, creating, checking and saving instances, timing clips, routing audio and drawing frames. |
 | `src/sceneTrace.ts` | Traces an instance into an **editable scene**: every text and media layer, bound to its field or slot, with keyframed boxes. See `SCENES.md`. |
-| `src/ads/` | Launch-campaign layouts for every industry in `src/ads/industries.ts`, with drawn placeholder products (cans, phones, shoes, TVs, planes…). Used by the "Launch campaigns" templates and by the print designs. |
+| `src/ads/` | Launch-campaign layouts for every industry in `src/ads/industries.ts`, with drawn placeholder products (cans, phones, shoes, TVs, planes…). Used by the "Launch campaigns" and "Product showcase" templates (`showcase.ts`, `showcaseCopy.ts`) and by the print designs. |
 | `src/print/` | **Print designs** (static, not motion): sizes, rendering, PNG with dpi and a one-page PDF with bleed. See `PRINT.md`. |
 | `src/player.ts` | The browser player that Template Studio uses: loading media, keeping clips in step, and real-time MP4/WebM export. |
 | `src/index.ts` | Re-exports all of the above. |
