@@ -12,7 +12,7 @@
 import { emailShell } from "../notify.ts";
 import { formatMinor } from "./money.ts";
 import { businessOrdersPath, escapeHtml, orderPagePath } from "./links.ts";
-import { renderEmail, renderInApp, type Audience, type MessageFacts, type PayMessageKind } from "./messages.ts";
+import { renderEmail, renderInApp, type Audience, type EmailCopy, type MessageFacts, type PayMessageKind } from "./messages.ts";
 
 export const MAX_ATTEMPTS = 5;
 const RETRY_MINUTES = [1, 5, 30, 120, 360];
@@ -134,7 +134,25 @@ type Outcome =
   | { status: "skipped"; reason: string }
   | { status: "failed"; error: string; permanent?: boolean };
 
-async function deliver(db: any, row: Row, facts: MessageFacts, sendEmail: typeof sendResendEmail): Promise<Outcome> {
+type Overrides = Map<string, Partial<EmailCopy>>;
+
+/**
+ * Admin-edited subjects and intros (phase F). A missing table or a failed
+ * read falls back to the default wording: an edit is never worth a lost email.
+ */
+async function loadOverrides(db: any): Promise<Overrides> {
+  const map: Overrides = new Map();
+  try {
+    const { data, error } = await db.from("pay_message_templates").select("kind,audience,subject,intro").eq("enabled", true);
+    if (error) return map;
+    for (const t of (data ?? []) as { kind: string; audience: string; subject: string | null; intro: string | null }[]) {
+      map.set(`${t.audience}:${t.kind}`, { subject: t.subject ?? undefined, intro: t.intro ?? undefined });
+    }
+  } catch { /* defaults */ }
+  return map;
+}
+
+async function deliver(db: any, row: Row, facts: MessageFacts, sendEmail: typeof sendResendEmail, overrides: Overrides): Promise<Outcome> {
   if (row.channel === "in_app") {
     const msg = renderInApp(row.kind, row.audience, facts);
     if (!msg) return { status: "skipped", reason: "No in-app message for this event." };
@@ -143,7 +161,7 @@ async function deliver(db: any, row: Row, facts: MessageFacts, sendEmail: typeof
     });
     return error ? { status: "failed", error: `in-app: ${error.message}`.slice(0, 300) } : { status: "sent" };
   }
-  const msg = renderEmail(row.kind, row.audience, facts);
+  const msg = renderEmail(row.kind, row.audience, facts, overrides.get(`${row.audience}:${row.kind}`));
   if (!msg) return { status: "skipped", reason: "No email for this event." };
   const res = await sendEmail({
     to: row.recipient_email ?? "",
@@ -170,12 +188,13 @@ export async function drainPayNotifications(
   out.claimed = rows.length;
   const cache = new Map<string, MessageFacts | null>();
   const send = opts.sendEmail ?? sendResendEmail;
+  const overrides = rows.some((r) => r.channel === "email") ? await loadOverrides(db) : new Map();
 
   for (const row of rows) {
     let outcome: Outcome;
     try {
       const facts = await loadFacts(db, row, cache);
-      outcome = facts ? await deliver(db, row, facts, send) : { status: "skipped", reason: "The order no longer exists." };
+      outcome = facts ? await deliver(db, row, facts, send, overrides) : { status: "skipped", reason: "The order no longer exists." };
     } catch (err) {
       outcome = { status: "failed", error: (err instanceof Error ? err.message : String(err)).slice(0, 300) };
     }

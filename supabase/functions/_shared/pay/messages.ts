@@ -52,99 +52,128 @@ function link(url: string, text = url): string {
   return `<p><a href="${e(url)}">${e(text)}</a></p>`;
 }
 
-const CUSTOMER_STATUS: Record<
-  "payment_verified" | "payment_rejected" | "cancelled" | "processing" | "completed",
-  (f: MessageFacts) => { subject: string; lead: string; extra?: string }
-> = {
-  payment_verified: (f) => ({
-    subject: `${f.businessName} confirmed your payment`,
-    lead: `${f.businessName} checked their account and confirmed your payment arrived.`,
-  }),
-  payment_rejected: (f) => ({
-    subject: `${f.businessName} could not find your payment yet`,
-    lead: `${f.businessName} checked their account and could not match your payment yet.`,
-    extra: "If you paid, check the account number and the order number you used, then send another receipt from your order page.",
-  }),
-  cancelled: (f) => ({
-    subject: `${f.businessName} cancelled your order`,
-    lead: `${f.businessName} cancelled this order. Do not pay for it.`,
-    extra: `If you already paid, contact ${f.businessName} on a number you already know.`,
-  }),
-  processing: (f) => ({
-    subject: `${f.businessName} is preparing your order`,
-    lead: `${f.businessName} has started on your order.`,
-  }),
-  completed: (f) => ({
-    subject: `${f.businessName} completed your order`,
-    lead: `${f.businessName} has marked your order complete.`,
-  }),
+/**
+ * The editable part of each email: its subject and opening line, written as
+ * plain text with {business} {reference} {amount} {customer} placeholders.
+ * Admins may override these (pay_message_templates, phase F). Everything
+ * else in the email (order lines, safety warnings, links) is fixed here and
+ * cannot be edited away.
+ */
+export const EMAIL_PLACEHOLDERS = ["business", "reference", "amount", "customer"] as const;
+export type EmailCopy = { subject: string; intro: string };
+
+export const DEFAULT_EMAIL_COPY: Record<string, EmailCopy> = {
+  "business:order_started": {
+    subject: "New order {reference} — {amount}",
+    intro: "{customer} has started an order with {business}.",
+  },
+  "business:receipt_sent": {
+    subject: "Payment confirmation for {reference} — check your account",
+    intro: "The customer on order {reference} ({amount}) has sent a receipt.",
+  },
+  "customer:order_started": {
+    subject: "Your order {reference} with {business}",
+    intro: "Your order with {business} is ready to pay.",
+  },
+  "customer:request_sent": {
+    subject: "{business} sent you a payment request — {amount}",
+    intro: "{business} has asked you to pay {amount}.",
+  },
+  "customer:payment_verified": {
+    subject: "{business} confirmed your payment — {reference}",
+    intro: "{business} checked their account and confirmed your payment arrived.",
+  },
+  "customer:payment_rejected": {
+    subject: "{business} could not find your payment yet — {reference}",
+    intro: "{business} checked their account and could not match your payment yet.",
+  },
+  "customer:cancelled": {
+    subject: "{business} cancelled your order — {reference}",
+    intro: "{business} cancelled this order.",
+  },
+  "customer:processing": {
+    subject: "{business} is preparing your order — {reference}",
+    intro: "{business} has started on your order.",
+  },
+  "customer:completed": {
+    subject: "{business} completed your order — {reference}",
+    intro: "{business} has marked your order complete.",
+  },
 };
 
-/** The email for one message, or null when this kind has no email for this audience. */
-export function renderEmail(kind: PayMessageKind, audience: Audience, f: MessageFacts): EmailMessage | null {
-  if (audience === "business") {
-    if (kind === "order_started") {
-      return {
-        subject: `New order ${f.reference} — ${f.amount}`,
-        title: "New order on NowOpen Pay",
-        html: `<p><strong>${e(f.customerName)}</strong> has started an order with <strong>${e(f.businessName)}</strong>.</p>
-          ${orderLines(f)}
-          <p>They have been shown your payment details. <strong>Nothing has been paid yet.</strong>
-          Check your account for a transfer with this order number before you hand anything over.</p>
-          ${link(f.teamUrl, "Open the order")}`,
-      };
-    }
-    if (kind === "receipt_sent") {
-      return {
-        subject: `Payment confirmation for ${f.reference} — check your account`,
-        title: "A customer says they have paid",
-        html: `<p>The customer on order <strong>${e(f.reference)}</strong> (${e(f.amount)}) has sent a receipt.</p>
-          <p>Paid from: <strong>${e(f.payerName || f.customerName)}</strong>${
-            f.sentAmount ? `<br>Amount they sent: <strong>${e(f.sentAmount)}</strong>` : ""}${
-            f.paidOn ? `<br>Date: ${e(f.paidOn)}` : ""}</p>
-          <p><strong>A receipt is not proof the money arrived.</strong> Screenshots can be edited.
-          Check your bank or wallet for the transfer before you confirm the order or hand anything over.</p>
-          ${link(f.teamUrl, "Open the order")}`,
-      };
-    }
-    return null;
-  }
+/** Which emails have editable copy: "audience:kind" keys. */
+export const EDITABLE_EMAILS = Object.keys(DEFAULT_EMAIL_COPY);
 
-  if (kind === "order_started") {
-    return {
-      subject: `Your order ${f.reference} with ${f.businessName}`,
-      title: "Your NowOpen Pay order",
-      html: `<p>Your order with <strong>${e(f.businessName)}</strong> is ready to pay.</p>
-        ${orderLines(f)}
+/** Placeholders a template uses that we don't know, e.g. ["{phone}"]. Empty = fine. */
+export function unknownPlaceholders(text: string): string[] {
+  const known = new Set<string>(EMAIL_PLACEHOLDERS);
+  return [...text.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).filter((k) => !known.has(k)).map((k) => `{${k}}`);
+}
+
+/** Fill placeholders with raw values (escaped later, where the text is used). */
+export function fillCopy(text: string, f: MessageFacts): string {
+  const values: Record<string, string> = {
+    business: f.businessName, reference: f.reference, amount: f.amount, customer: f.customerName,
+  };
+  return text.replace(/\{(business|reference|amount|customer)\}/g, (_, k: string) => values[k]);
+}
+
+/** The fixed part of each email, after the intro. Not editable. */
+function fixedBody(key: string, f: MessageFacts): string | null {
+  switch (key) {
+    case "business:order_started":
+      return `${orderLines(f)}
+        <p>They have been shown your payment details. <strong>Nothing has been paid yet.</strong>
+        Check your account for a transfer with this order number before you hand anything over.</p>
+        ${link(f.teamUrl, "Open the order")}`;
+    case "business:receipt_sent":
+      return `<p>Paid from: <strong>${e(f.payerName || f.customerName)}</strong>${
+          f.sentAmount ? `<br>Amount they sent: <strong>${e(f.sentAmount)}</strong>` : ""}${
+          f.paidOn ? `<br>Date: ${e(f.paidOn)}` : ""}</p>
+        <p><strong>A receipt is not proof the money arrived.</strong> Screenshots can be edited.
+        Check your bank or wallet for the transfer before you confirm the order or hand anything over.</p>
+        ${link(f.teamUrl, "Open the order")}`;
+    case "customer:order_started":
+      return `${orderLines(f)}
         <p>The payment details and what to do next are on your order page. Keep this email: the link is how you get back to it.</p>
         ${link(f.orderUrl)}
-        <p>${e(SAFE_PAY)}</p>`,
-    };
-  }
-  if (kind === "request_sent") {
-    return {
-      subject: `${f.businessName} sent you a payment request — ${f.amount}`,
-      title: `Payment request from ${f.businessName}`,
-      html: `<p>${e(f.businessName)} has asked you to pay <strong>${e(f.amount)}</strong>${
-          f.description ? ` for: ${e(f.description)}` : ""}.</p>
-        <p>Your order number is <strong>${e(f.reference)}</strong>. The payment details are on your order page:</p>
+        <p>${e(SAFE_PAY)}</p>`;
+    case "customer:request_sent":
+      return `${orderLines(f)}
+        <p>The payment details are on your order page:</p>
         ${link(f.orderUrl)}
-        <p>${e(SAFE_PAY)} If you weren't expecting this, contact ${e(f.businessName)} on a number you already know.</p>`,
-    };
+        <p>${e(SAFE_PAY)} If you weren't expecting this, contact ${e(f.businessName)} on a number you already know.</p>`;
+    case "customer:payment_rejected":
+      return `${orderLines(f)}${noteLine(f)}
+        <p>If you paid, check the account number and the order number you used, then send another receipt from your order page.</p>
+        ${link(f.orderUrl)}`;
+    case "customer:cancelled":
+      return `${orderLines(f)}${noteLine(f)}
+        <p><strong>Do not pay for it.</strong> If you already paid, contact ${e(f.businessName)} on a number you already know.</p>
+        ${link(f.orderUrl)}`;
+    case "customer:payment_verified":
+    case "customer:processing":
+    case "customer:completed":
+      return `${orderLines(f)}${noteLine(f)}${link(f.orderUrl)}`;
+    default:
+      return null;
   }
-  if (kind in CUSTOMER_STATUS) {
-    const s = CUSTOMER_STATUS[kind as keyof typeof CUSTOMER_STATUS](f);
-    return {
-      subject: `${s.subject} — ${f.reference}`,
-      title: s.subject,
-      html: `<p>${e(s.lead)}</p>
-        ${orderLines(f)}
-        ${noteLine(f)}
-        ${s.extra ? `<p>${e(s.extra)}</p>` : ""}
-        ${link(f.orderUrl)}`,
-    };
-  }
-  return null;
+}
+
+/**
+ * The email for one message, or null when this kind has no email for this
+ * audience. `override` is an admin's edited subject and intro, if any.
+ */
+export function renderEmail(
+  kind: PayMessageKind, audience: Audience, f: MessageFacts, override?: Partial<EmailCopy> | null,
+): EmailMessage | null {
+  const key = `${audience}:${kind}`;
+  const copy = DEFAULT_EMAIL_COPY[key];
+  const body = fixedBody(key, f);
+  if (!copy || body === null) return null;
+  const subject = fillCopy(override?.subject?.trim() || copy.subject, f).slice(0, 200);
+  const intro = fillCopy(override?.intro?.trim() || copy.intro, f);
+  return { subject, title: subject, html: `<p>${e(intro)}</p>\n${body}` };
 }
 
 /** The in-app notification for one message, or null when this kind has none for this audience. */
@@ -169,9 +198,9 @@ export function renderInApp(kind: PayMessageKind, audience: Audience, f: Message
   if (kind === "order_started") {
     return { title: `Your order ${f.reference}`, body: `${f.businessName} · ${f.amount}. Payment details are on your order page.`, link: f.orderPath };
   }
-  if (kind in CUSTOMER_STATUS) {
-    const s = CUSTOMER_STATUS[kind as keyof typeof CUSTOMER_STATUS](f);
-    return { title: s.subject, body: `${f.reference} · ${f.amount}${f.note ? ` · ${f.note}` : ""}`.slice(0, 300), link: f.orderPath };
+  const copy = DEFAULT_EMAIL_COPY[`customer:${kind}`];
+  if (copy && kind !== "request_sent") {
+    return { title: fillCopy(copy.subject, f).slice(0, 200), body: `${f.reference} · ${f.amount}${f.note ? ` · ${f.note}` : ""}`.slice(0, 300), link: f.orderPath };
   }
   return null;
 }

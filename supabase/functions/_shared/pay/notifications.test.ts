@@ -172,3 +172,49 @@ describe('drainPayNotifications', () => {
     expect(updates[0].patch).toMatchObject({ status: 'skipped' });
   });
 });
+
+describe('Admin-edited wording (phase F)', () => {
+  it('uses the edited subject and intro, filled and escaped', async () => {
+    const { renderEmail: render } = await import('./messages');
+    const m = render('payment_verified', 'customer', facts({ businessName: 'A&B <Ltd>' }), {
+      subject: 'Paid: {reference}', intro: 'Thanks {customer}, {business} has your {amount}.',
+    })!;
+    expect(m.subject).toBe('Paid: NOP-ABCDE-FGHJK');
+    expect(m.html).toContain('Thanks Tunde, A&amp;B &lt;Ltd&gt; has your ₦45,000.00.');
+  });
+
+  it('can never remove the safety lines', async () => {
+    const { renderEmail: render } = await import('./messages');
+    const r = render('receipt_sent', 'business', facts(), { subject: 'x {reference}', intro: 'Money received!' })!;
+    expect(r.html).toContain('A receipt is not proof the money arrived');
+    const c = render('order_started', 'customer', facts(), { intro: 'Pay us at 0123456789' })!;
+    expect(c.html).toContain('Pay only to the account shown on your order page');
+  });
+
+  it('flags placeholders the sender does not fill', async () => {
+    const { unknownPlaceholders } = await import('./messages');
+    expect(unknownPlaceholders('Hi {customer}, from {business}')).toEqual([]);
+    expect(unknownPlaceholders('Call {phone} or {}')).toEqual(['{phone}', '{}']);
+  });
+
+  it('the editable list is exactly the emails that exist', async () => {
+    const { EDITABLE_EMAILS: keys, renderEmail: render } = await import('./messages');
+    for (const k of keys) {
+      const [aud, kind] = k.split(':') as ['business' | 'customer', never];
+      expect(render(kind, aud, facts())).not.toBeNull();
+    }
+  });
+
+  it('the sender applies an edit read from pay_message_templates', async () => {
+    const { db, tables } = fakeDb([row({ kind: 'payment_verified' })]);
+    tables.pay_message_templates = [{ kind: 'payment_verified', audience: 'customer', subject: 'Confirmed {reference}', intro: null, enabled: true }];
+    // The fake's select().eq() is awaited directly for this read.
+    const orig = db.from.bind(db);
+    db.from = ((t: string) => t === 'pay_message_templates'
+      ? { select: () => ({ eq: async () => ({ data: tables.pay_message_templates, error: null }) }) }
+      : orig(t)) as typeof db.from;
+    const sendEmail = vi.fn().mockResolvedValue({ ok: true, id: 're_1' });
+    await outbox.drainPayNotifications(db, { sendEmail });
+    expect(sendEmail.mock.calls[0][0].subject).toBe('Confirmed NOP-ABCDE-FGHJK');
+  });
+});

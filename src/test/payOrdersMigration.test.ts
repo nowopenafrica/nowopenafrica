@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NEXT_STATUS, ORDER_STATUSES } from '../../supabase/functions/_shared/pay/orderStatus';
 import { PAY_REFERENCE_PATTERN } from '../../supabase/functions/_shared/pay/reference';
 import { payableTotal, type CartLine } from '../components/CartModal';
+import { EDITABLE_EMAILS } from '../../supabase/functions/_shared/pay/messages';
 
 const sql = readFileSync('supabase/migrations/20261219020000_nowopen_pay_orders.sql', 'utf8');
 const fn = readFileSync('supabase/functions/pay-order/index.ts', 'utf8');
@@ -214,5 +215,48 @@ describe('Pay notifications migration (phase E)', () => {
 
   it('resend-webhook records Pay deliveries too', () => {
     expect(hook).toMatch(/db\.rpc\("pay_notification_delivery"/);
+  });
+});
+
+describe('Pay admin migration (phase F)', () => {
+  const f = readFileSync('supabase/migrations/20261219050000_nowopen_pay_admin.sql', 'utf8');
+  const fns = [...f.matchAll(/CREATE OR REPLACE FUNCTION public\.(pay_admin_\w+)\(/g)].map((m) => m[1]);
+
+  it('every admin function refuses anyone who is not an admin', () => {
+    expect(fns.length).toBe(8);
+    for (const name of fns) {
+      const body = f.slice(f.indexOf(`FUNCTION public.${name}(`)).split(/END \$\$;/)[0];
+      expect(body, name).toMatch(/IF NOT public\.is_admin\(\) THEN RAISE EXCEPTION 'Admins only\.' USING ERRCODE = '42501'/);
+      expect(body, name).toMatch(/SECURITY DEFINER/);
+      expect(body, name).toMatch(/SET search_path = public, pg_temp/);
+    }
+  });
+
+  it('never returns an encrypted account or a full number', () => {
+    expect(f.replace(/--[^\n]*/g, '')).not.toMatch(/account_ct/);   // code, not comments
+    expect(f).toMatch(/'•••• ' \|\| m\.account_last4/);
+    expect(f).toMatch(/public\.pay_mask_email\(o\.customer_email\)/);
+    expect(f).toMatch(/public\.pay_mask_email\(n\.recipient_email\)/);
+  });
+
+  it('anon can call none of them', () => {
+    expect(f).toMatch(/REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon/);
+    for (const name of fns) expect(f).toContain(`'public.${name}(`);
+  });
+
+  it('writes are audited', () => {
+    for (const a of ['pay_template_saved', 'pay_template_reset', 'pay_message_requeued']) expect(f).toContain(`'${a}'`);
+  });
+
+  it('the database accepts wording for exactly the emails the code can send', () => {
+    const list = f.match(/CONSTRAINT pay_message_templates_known CHECK \(\(audience \|\| ':' \|\| kind\) IN \(([^)]*)\)\)/)![1];
+    const sqlKeys = [...list.matchAll(/'([a-z_]+:[a-z_]+)'/g)].map((m) => m[1]).sort();
+    expect(sqlKeys).toEqual([...EDITABLE_EMAILS].sort());
+  });
+
+  it('the admin page is admins only and linked from the admin dashboard', () => {
+    const app = readFileSync('src/App.tsx', 'utf8');
+    expect(app).toMatch(/<Route path="\/admin\/pay" element=\{\s*<AdminRoute adminOnly>/);
+    expect(readFileSync('src/pages/AdminDashboard.tsx', 'utf8')).toMatch(/to="\/admin\/pay"/);
   });
 });
