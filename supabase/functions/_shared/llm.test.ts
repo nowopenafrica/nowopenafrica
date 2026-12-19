@@ -76,7 +76,7 @@ describe('resolveProvider', () => {
     env = { GROQ_API_KEY: 'g', ANTHROPIC_API_KEY: 'a', ASSISTANT_MODEL: 'llama-3.1-8b-instant' };
     const [first, second] = resolveProviders();
     expect(first.model).toBe('llama-3.1-8b-instant');
-    expect(second.model).toBe('claude-opus-4-8');
+    expect(second.model).toBe('claude-opus-5-5');
   });
 
   it('adds OpenCode Zen last, only when its key is set', () => {
@@ -91,7 +91,7 @@ describe('resolveProvider', () => {
 
 describe('runAgent', () => {
   it('names "no_provider" rather than throwing or inventing a reply', async () => {
-    expect(await runAgent('sys', [{ role: 'user', content: 'hi' }], [TOOL], async () => ({}))).toEqual({ ok: false, reason: 'no_provider' });
+    expect(await runAgent('sys', [{ role: 'user', content: 'hi' }], [TOOL], async () => ({}))).toEqual({ ok: false, reason: 'no_provider', attempts: [] });
   });
 
   it('completes a tool round-trip on an OpenAI-compatible provider', async () => {

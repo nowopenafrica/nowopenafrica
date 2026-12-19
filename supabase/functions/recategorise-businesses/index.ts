@@ -44,7 +44,7 @@ import {
   allowedCategories, buildCategoryPrompt, CATEGORY_SYSTEM_PROMPT,
   parseCategoryAnswer, worthAsking,
 } from "../_shared/categoryModel.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
   for (const row of unread.slice(0, MODEL_BUDGET)) {
     let outcome;
     try {
-      outcome = await runAgent(
+      outcome = await taskAgent("business.recategorise")(
         CATEGORY_SYSTEM_PROMPT,
         [{ role: "user", content: buildCategoryPrompt(row.name, row.description, categories) }],
         [],

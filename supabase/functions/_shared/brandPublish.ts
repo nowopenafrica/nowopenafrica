@@ -65,6 +65,35 @@ export function isDue(i: DueInput): DueVerdict {
   return { due: true };
 }
 
+// ── Missed posts and stale claims ────────────────────────────────────────────
+
+/**
+ * What happens to a post whose time passed while nothing could publish it.
+ * Evergreen posts go back to the planner for the next free slot; anything
+ * dated (or expired) is parked as missed for a person to decide.
+ */
+export function missedAction(i: { evergreen: boolean; expiresAt: string | null; now: Date }): 'replan' | 'missed' {
+  if (!i.evergreen) return 'missed';
+  if (i.expiresAt && new Date(i.expiresAt).getTime() <= i.now.getTime()) return 'missed';
+  return 'replan';
+}
+
+/** A claim older than this means the tick that took it died mid-publish. */
+export const STALE_SENDING_MINUTES = 15;
+
+export function isStaleSending(updatedAt: string, now: Date): boolean {
+  return now.getTime() - new Date(updatedAt).getTime() > STALE_SENDING_MINUTES * 60_000;
+}
+
+/**
+ * A stale claim may have reached the network before the tick died, so it is
+ * never put back to pending: it becomes UNCERTAIN, which waits for a lookup
+ * on the channel (or a person) before any new attempt.
+ */
+export function settleStale(): { dispatchStatus: 'failed'; lastError: string; nextAttemptAt: null } {
+  return { dispatchStatus: 'failed', lastError: 'UNCERTAIN: the publishing run ended mid-post. Check the channel before retrying.', nextAttemptAt: null };
+}
+
 // ── Formats ──────────────────────────────────────────────────────────────────
 
 export type PostFormat = 'post' | 'reel' | 'story' | 'carousel';
@@ -90,8 +119,8 @@ export const FORMATS_BY_CHANNEL: Record<string, PostFormat[]> = {
 };
 
 /** The OAuth account a direct channel publishes with. */
-export function providerForChannel(channel: string): 'x' | 'linkedin' | 'tiktok' | 'youtube' | null {
-  if (channel === 'x' || channel === 'tiktok' || channel === 'youtube') return channel;
+export function providerForChannel(channel: string): 'x' | 'linkedin' | 'tiktok' | 'youtube' | 'threads' | null {
+  if (channel === 'x' || channel === 'tiktok' || channel === 'youtube' || channel === 'threads') return channel;
   if (channel === 'linkedin_company' || channel === 'linkedin_profile') return 'linkedin';
   return null;
 }

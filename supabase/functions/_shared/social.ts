@@ -15,7 +15,7 @@
 // TikTok cannot take image posts), publish() returns ok:false with a clear
 // message and the caller simulates the delivery instead.
 
-export type ProviderKey = "instagram" | "facebook" | "linkedin" | "x" | "tiktok" | "youtube";
+export type ProviderKey = "instagram" | "facebook" | "linkedin" | "x" | "tiktok" | "youtube" | "threads";
 
 export const PROVIDER_LABELS: Record<ProviderKey, string> = {
   instagram: "Instagram",
@@ -24,6 +24,7 @@ export const PROVIDER_LABELS: Record<ProviderKey, string> = {
   x: "X",
   tiktok: "TikTok",
   youtube: "YouTube",
+  threads: "Threads",
 };
 
 /**
@@ -784,6 +785,54 @@ export async function youtubeRefresh(conn: ProviderConnection): Promise<Provider
 }
 
 // ---------------------------------------------------------------------------
+// Threads (Meta's Threads API). Brand use only: brand-social-publish posts.
+// The code gives a 1-hour token; it is swapped at once for a 60-day token,
+// which can be refreshed (th_refresh_token) while still valid.
+// ---------------------------------------------------------------------------
+
+const THREADS_HOST = "https://graph.threads.net";
+
+export function threadsConfigured(): boolean {
+  return isConfigured("THREADS_APP_ID") && isConfigured("THREADS_APP_SECRET");
+}
+
+export function threadsAuthorizeUrl(redirectUri: string, state: string): string {
+  const scope = encodeURIComponent("threads_basic,threads_content_publish");
+  return `https://threads.net/oauth/authorize?client_id=${encodeURIComponent(env("THREADS_APP_ID"))}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scope}&response_type=code&state=${encodeURIComponent(state)}`;
+}
+
+export async function threadsExchangeCode(code: string, redirectUri: string): Promise<ExchangeResult> {
+  const short = await formPost(`${THREADS_HOST}/oauth/access_token`, {
+    client_id: env("THREADS_APP_ID"), client_secret: env("THREADS_APP_SECRET"),
+    grant_type: "authorization_code", redirect_uri: redirectUri, code,
+  });
+  if (!short.ok || !short.json.access_token) throw new Error(`Threads exchange failed (${short.json.error_message ?? short.json.error?.message ?? "unknown error"})`);
+  const long = await jsonGet(`${THREADS_HOST}/access_token?grant_type=th_exchange_token&client_secret=${encodeURIComponent(env("THREADS_APP_SECRET"))}&access_token=${encodeURIComponent(short.json.access_token)}`);
+  if (!long.ok || !long.json.access_token) throw new Error(`Threads long-lived token failed (${long.json.error?.message ?? "unknown error"})`);
+  const me = await jsonGet(`${THREADS_HOST}/v1.0/me?fields=id,username&access_token=${encodeURIComponent(long.json.access_token)}`);
+  if (!me.ok || !me.json.id) throw new Error(`Threads profile lookup failed (${me.json.error?.message ?? "unknown error"})`);
+  return {
+    account: {
+      provider: "threads",
+      accountId: String(me.json.id),
+      accountName: me.json.username ? `@${me.json.username}` : undefined,
+      accessToken: long.json.access_token,
+      expiresAt: long.json.expires_in ? new Date(Date.now() + Number(long.json.expires_in) * 1000) : undefined,
+      scope: "threads_basic,threads_content_publish",
+    },
+  };
+}
+
+export async function threadsRefresh(conn: ProviderConnection): Promise<ProviderAuth> {
+  const r = await jsonGet(`${THREADS_HOST}/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(conn.accessToken)}`);
+  if (!r.ok || !r.json.access_token) throw new Error(`Threads refresh failed (${r.json.error?.message ?? "unknown error"}); reconnect Threads.`);
+  return {
+    accessToken: r.json.access_token,
+    expiresAt: r.json.expires_in ? new Date(Date.now() + Number(r.json.expires_in) * 1000) : undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Provider registry
 // ---------------------------------------------------------------------------
 
@@ -853,6 +902,16 @@ export const PROVIDERS: Record<ProviderKey, Provider> = {
     // Businesses do not publish to YouTube from the Studio; the brand publisher
     // has its own resumable upload.
     publish: async () => ({ ok: false, error: "YouTube uploads run through brand-social-publish only." }),
+  },
+  threads: {
+    key: "threads",
+    configured: threadsConfigured,
+    authorizeUrl: threadsAuthorizeUrl,
+    needsPkce: false,
+    exchangeCode: threadsExchangeCode,
+    refresh: threadsRefresh,
+    // Businesses do not publish to Threads from the Studio.
+    publish: async () => ({ ok: false, error: "Threads posts run through brand-social-publish only." }),
   },
 };
 

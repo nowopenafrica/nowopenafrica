@@ -253,6 +253,14 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+[functions.brand-social-monitor]
+enabled = true
+verify_jwt = false
+
+[functions.brand-social-planner]
+enabled = true
+verify_jwt = false
+
 # promote-url-import: admin pastes placement links; drafts land in
 # promote_url_imports. verify_jwt is the outer gate; is_admin() the inner one.
 [functions.promote-url-import]

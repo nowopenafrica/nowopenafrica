@@ -21,7 +21,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   PROVIDERS, PROVIDER_LABELS, providerFor,
   signState, verifyState, randomNonce, pkcePair, metaConfigured,
-  linkedinConfigured, xConfigured, tiktokConfigured, youtubeConfigured, ProviderAccount,
+  linkedinConfigured, xConfigured, tiktokConfigured, youtubeConfigured, threadsConfigured, ProviderAccount,
 } from "../_shared/social.ts";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
 import { encryptToken, tokenEncryptionEnabled } from "../_shared/tokenCrypto.ts";
@@ -31,7 +31,7 @@ import { encryptToken, tokenEncryptionEnabled } from "../_shared/tokenCrypto.ts"
 // sentinel, which no real business can have. Admins only; tokens go to
 // brand_social_connections, never social_connections.
 const BRAND_ID = "00000000-0000-0000-0000-000000000000";
-const BRAND_PROVIDERS = ["x", "linkedin", "tiktok", "youtube"];
+const BRAND_PROVIDERS = ["x", "linkedin", "tiktok", "youtube", "threads"];
 // YouTube is brand-only: the Studio has no YouTube publishing for businesses.
 const BUSINESS_PROVIDERS = ["instagram", "facebook", "linkedin", "x", "tiktok"];
 
@@ -311,13 +311,14 @@ function handleCapabilities(): Response {
   // Brand social's view: its four OAuth channels, YouTube included.
   const brand = {
     supported: BRAND_PROVIDERS,
-    configured: { x: xConfigured(), linkedin: linkedinConfigured(), tiktok: tiktokConfigured(), youtube: youtubeConfigured() },
+    configured: { x: xConfigured(), linkedin: linkedinConfigured(), tiktok: tiktokConfigured(), youtube: youtubeConfigured(), threads: threadsConfigured() },
     redirectUris: Object.fromEntries(BRAND_PROVIDERS.map((k) => [k, redirectUri(k)])),
     requiredSecrets: {
       x: ["X_CLIENT_ID", "X_CLIENT_SECRET"],
       linkedin: ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"],
       tiktok: ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"],
       youtube: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+      threads: ["THREADS_APP_ID", "THREADS_APP_SECRET"],
     },
   };
 

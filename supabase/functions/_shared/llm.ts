@@ -60,7 +60,8 @@ const DEFAULTS: Record<Exclude<ProviderName, "none">, string> = {
   // calling — the capability the assistant depends on.
   groq: "openai/gpt-oss-120b",
   openrouter: "meta-llama/llama-3.3-70b-instruct:free",
-  anthropic: "claude-opus-4-8",
+  // Current Opus (2026-12-19). Thinks adaptively by default; see runAnthropic.
+  anthropic: "claude-opus-5-5",
   /*
    * OpenAI's cheap tool-calling workhorse, which is the role this router
    * gives a provider. NOT verified from here: nobody on this machine holds an
@@ -111,6 +112,42 @@ export function resolveProviders(): ProviderConfig[] {
   if (override && out.length) out[0] = { ...out[0], model: override };
   return out;
 }
+
+/**
+ * The secret that holds a provider's key. OpenAI used to fall through to
+ * OPENROUTER_API_KEY here, so an OpenAI route would have sent the wrong key.
+ */
+export function keyNameFor(name: ProviderName): string {
+  switch (name) {
+    case "groq": return "GROQ_API_KEY";
+    case "zen": return "OPENCODE_API_KEY";
+    case "openai": return "OPENAI_API_KEY";
+    case "anthropic": return "ANTHROPIC_API_KEY";
+    default: return "OPENROUTER_API_KEY";
+  }
+}
+
+/** True when the provider's key is set in this deployment. */
+export function hasKey(name: ProviderName): boolean {
+  return name !== "none" && !!Deno.env.get(keyNameFor(name));
+}
+
+/**
+ * Claude 5-generation models (Opus/Sonnet/Haiku 5.x, Fable) think adaptively
+ * and the thinking is billed and counted inside max_tokens. A small ceiling
+ * that suited Opus 4.8 can be spent entirely on thinking and return no text.
+ */
+export function isThinkingClaude(model: string): boolean {
+  return /^claude-(opus|sonnet|haiku|fable|mythos)-5/.test(model);
+}
+
+/** Opus and Sonnet 5.5 can hand a refused request to another model server-side; Haiku cannot. */
+export function supportsServerFallback(model: string): boolean {
+  return /^claude-(opus|sonnet)-5-5$/.test(model);
+}
+
+/** Smallest max_tokens a thinking Claude call gets, whatever the caller asked. */
+export const THINKING_MIN_TOKENS = 4096;
 
 /** The provider that will be tried first, or a "none" placeholder. */
 export function resolveProvider(): ProviderConfig {
@@ -297,11 +334,7 @@ async function runOpenAICompatible(
   diag: Diag,
   retry: RetryPolicy = CHAT_RETRY,
 ): Promise<AgentResult | null> {
-  const key = Deno.env.get(
-    cfg.name === "groq" ? "GROQ_API_KEY"
-      : cfg.name === "zen" ? "OPENCODE_API_KEY"
-        : "OPENROUTER_API_KEY",
-  ) || "";
+  const key = Deno.env.get(keyNameFor(cfg.name)) || "";
   const url = OPENAI_BASE[cfg.name];
 
   const messages: any[] = [{ role: "system", content: system }, ...turns];
@@ -417,7 +450,12 @@ async function runAnthropic(
   maxTokens: number,
   diag: Diag,
   retry: RetryPolicy = CHAT_RETRY,
+  effort?: Effort,
 ): Promise<AgentResult | null> {
+  const thinking = isThinkingClaude(cfg.model);
+  // No temperature/top_p is ever sent: Claude 5 models reject them.
+  const ceiling = thinking ? Math.max(maxTokens, THINKING_MIN_TOKENS) : maxTokens;
+  const serverFallback = supportsServerFallback(cfg.model);
   const messages: any[] = [...turns];
   const toolSpec = tools.map((t) => ({
     name: t.name,
@@ -432,12 +470,17 @@ async function runAnthropic(
         "Content-Type": "application/json",
         "x-api-key": Deno.env.get("ANTHROPIC_API_KEY") || "",
         "anthropic-version": "2023-06-01",
+        // A refused request is retried server-side on a model Anthropic picks
+        // for the refusal category, instead of coming back empty.
+        ...(serverFallback ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {}),
       },
       body: JSON.stringify({
         model: cfg.model,
-        max_tokens: maxTokens,
+        max_tokens: ceiling,
         system,
         ...(withTools && toolSpec.length ? { tools: toolSpec } : {}),
+        ...(thinking && effort ? { output_config: { effort } } : {}),
+        ...(serverFallback ? { fallbacks: "default" } : {}),
         messages,
       }),
     }, "anthropic", retry);
@@ -465,6 +508,13 @@ async function runAnthropic(
     usage = addUsage(usage, readUsage(data));
     if (!data) return null;
 
+    if (data.stop_reason === "refusal") {
+      // HTTP 200 with no usable answer: say so, so the next provider is tried
+      // and the reason is recorded rather than an empty "error".
+      const category = data.stop_details?.category ?? "unknown";
+      note(diag, "error", 200, `refusal (${category})`);
+      return null;
+    }
     if (data.stop_reason !== "tool_use") {
       return { text: textOf(data), provider: cfg.name, model: cfg.model, usedTool, usage };
     }
@@ -538,11 +588,7 @@ async function probeOne(cfg: ProviderConfig): Promise<ProbeResult> {
         : { ...base, status: res.status, error: (await res.text()).slice(0, 400) };
     }
 
-    const key = Deno.env.get(
-      cfg.name === "groq" ? "GROQ_API_KEY"
-        : cfg.name === "zen" ? "OPENCODE_API_KEY"
-          : "OPENROUTER_API_KEY",
-    ) || "";
+    const key = Deno.env.get(keyNameFor(cfg.name)) || "";
     const res = await fetch(OPENAI_BASE[cfg.name], {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -572,9 +618,21 @@ async function probeOne(cfg: ProviderConfig): Promise<ProbeResult> {
 
 // --- entry point -------------------------------------------------------------
 
+export type Effort = "low" | "medium" | "high";
+
+/** One provider tried during a turn, for the usage ledger. */
+export interface Attempt {
+  provider: ProviderName;
+  model: string;
+  ok: boolean;
+  ms: number;
+  status?: number;
+  detail?: string;
+}
+
 export type AgentOutcome =
-  | ({ ok: true } & AgentResult)
-  | { ok: false; reason: FailureReason; status?: number; detail?: string };
+  | ({ ok: true; attempts: Attempt[] } & AgentResult)
+  | { ok: false; reason: FailureReason; status?: number; detail?: string; attempts: Attempt[] };
 
 /**
  * Run one assistant turn against whichever providers are configured, in order.
@@ -588,37 +646,61 @@ export async function runAgent(
   turns: AgentTurn[],
   tools: ToolDef[] = [],
   runTool: RunTool = async () => ({ error: "no tools" }),
-  opts: { maxTokens?: number; model?: string; retry?: RetryPolicy } = {},
+  opts: {
+    maxTokens?: number;
+    model?: string;
+    retry?: RetryPolicy;
+    /**
+     * An explicit, ordered provider list (the gateway's task route). When
+     * given it replaces the default order entirely; ASSISTANT_MODEL and the
+     * opencode pin do not apply.
+     */
+    providers?: ProviderConfig[];
+    effort?: Effort;
+  } = {},
 ): Promise<AgentOutcome> {
   const maxTokens = opts.maxTokens ?? 1024;
-  let providers = resolveProviders();
+  let providers = opts.providers ?? resolveProviders();
 
   // The AI Command Center forwards opencode/:* ids from its model picker. Those
   // ids only exist on OpenCode Zen, so a picked id pins the provider list to
   // Zen — and when no Zen key is configured the other providers still serve, so
   // an honest configured-provider reply comes back rather than a picker that
   // silently means nothing.
-  if (opts.model?.startsWith("opencode/")) {
+  if (!opts.providers && opts.model?.startsWith("opencode/")) {
     const zen = providers.find((p) => p.name === "zen");
     if (zen) providers = [{ ...zen, model: opts.model }];
   }
 
-  if (!providers.length) return { ok: false, reason: "no_provider" };
+  const attempts: Attempt[] = [];
+  if (!providers.length) return { ok: false, reason: "no_provider", attempts };
 
   const diag: Diag = {};
 
   for (const cfg of providers) {
+    const started = Date.now();
+    // Per-attempt diagnosis, separate from `diag` which keeps the FIRST failure.
+    const own: Diag = {};
     try {
       const result = cfg.name === "anthropic"
-        ? await runAnthropic(cfg, system, turns, tools, runTool, maxTokens, diag, opts.retry)
-        : await runOpenAICompatible(cfg, system, turns, tools, runTool, maxTokens, diag, opts.retry);
-      if (result?.text) return { ok: true, ...result };
+        ? await runAnthropic(cfg, system, turns, tools, runTool, maxTokens, own, opts.retry, opts.effort)
+        : await runOpenAICompatible(cfg, system, turns, tools, runTool, maxTokens, own, opts.retry);
+      if (result?.text) {
+        attempts.push({ provider: cfg.name, model: cfg.model, ok: true, ms: Date.now() - started });
+        return { ok: true, attempts, ...result };
+      }
+      if (!own.reason) note(own, "error", undefined, "empty answer");
       console.warn(`Provider ${cfg.name} gave no answer — trying the next one.`);
     } catch (e) {
-      note(diag, "error");
+      note(own, "error", undefined, String(e).slice(0, 200));
       console.error(`Provider ${cfg.name} threw:`, e);
     }
+    attempts.push({
+      provider: cfg.name, model: cfg.model, ok: false, ms: Date.now() - started,
+      status: own.status, detail: own.detail,
+    });
+    if (own.reason) note(diag, own.reason, own.status, own.detail);
   }
 
-  return { ok: false, reason: diag.reason ?? "error", status: diag.status, detail: diag.detail };
+  return { ok: false, reason: diag.reason ?? "error", status: diag.status, detail: diag.detail, attempts };
 }

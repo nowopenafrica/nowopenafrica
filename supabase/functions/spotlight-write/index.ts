@@ -10,7 +10,8 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { PATIENT_RETRY, runAgent } from "../_shared/llm.ts";
+import { PATIENT_RETRY } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 import {
   sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SECTIONS, SPOTLIGHT_SYSTEM, spotlightUserPrompt,
   type SpotlightSection,
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
   const section = SPOTLIGHT_SECTIONS.includes(body.section as SpotlightSection) ? (body.section as SpotlightSection) : null;
   const tone = typeof body.tone === "string" ? body.tone : null;
 
-  const outcome = await runAgent(
+  const outcome = await taskAgent("media.spotlight_write")(
     SPOTLIGHT_SYSTEM,
     [{ role: "user", content: spotlightUserPrompt(facts, section, tone) }],
     // Someone pressed Write and is watching a progress message: wait out a busy free tier.

@@ -11,6 +11,10 @@ import BrandDirectPublish from './BrandDirectPublish';
 import BrandConnections from './BrandConnections';
 import BrandDriveLibrary from './BrandDriveLibrary';
 import ContentCommandCentre from './ContentCommandCentre';
+import MediaEngineFailed from './MediaEngineFailed';
+import MediaEngineCalendar from './MediaEngineCalendar';
+import MediaEngineSettings from './MediaEngineSettings';
+import MediaEngineOverview from './MediaEngineOverview';
 import {
   CHANNEL_RULES, checkVariant, countChars, findNearDuplicates, formatLagos, isBlocked, isSensitive,
   lagosLocalToUtc, postsThatDay, trackedUrl, utcToLagosLocal,
@@ -132,7 +136,7 @@ function CheckList({ checks }: { checks: RuleCheck[] }) {
 }
 
 export default function BrandSocialPanel() {
-  const [tab, setTab] = useState<'queue' | 'new' | 'command' | 'drive' | 'autopilot' | 'baseline' | 'channels'>('queue');
+  const [tab, setTab] = useState<'overview' | 'failed' | 'calendar' | 'engine-settings' | 'queue' | 'new' | 'command' | 'drive' | 'autopilot' | 'baseline' | 'channels'>('overview');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -308,6 +312,10 @@ export default function BrandSocialPanel() {
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Brand social sections">
         {([
+          ['overview', 'Overview'],
+          ['failed', 'Failed'],
+          ['calendar', 'Calendar'],
+          ['engine-settings', 'Engine settings'],
           ['queue', `Queue${counts.review ? ` · ${counts.review} to approve` : ''}`],
           ['new', editing ? `Editing ${editing.code}` : 'New post'],
           ['command', 'Command Centre'],
@@ -323,6 +331,16 @@ export default function BrandSocialPanel() {
         ))}
       </div>
 
+      {tab === 'overview' && <MediaEngineOverview />}
+      {tab === 'failed' && <MediaEngineFailed />}
+      {tab === 'calendar' && (
+        <MediaEngineCalendar onOpen={(id) => {
+          const c = content.find((x) => x.id === id);
+          if (!c) { toast.error('That post is not in the list loaded here. Find it in the Queue.'); return; }
+          setEditing(c); setTab('new');
+        }} />
+      )}
+      {tab === 'engine-settings' && <MediaEngineSettings />}
       {tab === 'command' && <ContentCommandCentre />}
 
       {tab === 'drive' && <BrandDriveLibrary onDrafted={() => void load()} />}
