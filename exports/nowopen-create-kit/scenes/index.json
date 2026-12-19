@@ -2340,6 +2340,2096 @@
         "height": 1920,
         "duration": 15
       }
+    },
+    "drinks-launch-poster": {
+      "portrait": {
+        "file": "drinks-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-billboard": {
+      "landscape": {
+        "file": "drinks-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "drinks-offer-flyer": {
+      "portrait": {
+        "file": "drinks-offer-flyer/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-offer-flyer/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-offer-flyer/square.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-feature-poster": {
+      "portrait": {
+        "file": "drinks-feature-poster/portrait.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-feature-poster/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "drinks-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-teaser": {
+      "vertical": {
+        "file": "drinks-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "drinks-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-lifestyle-ad": {
+      "portrait": {
+        "file": "drinks-lifestyle-ad/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-lifestyle-ad/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-lifestyle-ad/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "drinks-range-lineup": {
+      "square": {
+        "file": "drinks-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "drinks-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "drinks-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-big-offer": {
+      "portrait": {
+        "file": "drinks-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-launch-event": {
+      "portrait": {
+        "file": "drinks-launch-event/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "drinks-launch-event/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "drinks-launch-event/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "drinks-story-ad": {
+      "vertical": {
+        "file": "drinks-story-ad/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "phones-launch-poster": {
+      "portrait": {
+        "file": "phones-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-launch-poster/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-billboard": {
+      "landscape": {
+        "file": "phones-billboard/landscape.scene.json",
+        "layers": 11,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "phones-offer-flyer": {
+      "portrait": {
+        "file": "phones-offer-flyer/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-offer-flyer/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-offer-flyer/square.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-feature-poster": {
+      "portrait": {
+        "file": "phones-feature-poster/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-feature-poster/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "phones-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-teaser": {
+      "vertical": {
+        "file": "phones-teaser/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "phones-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-lifestyle-ad": {
+      "portrait": {
+        "file": "phones-lifestyle-ad/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-lifestyle-ad/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-lifestyle-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "phones-range-lineup": {
+      "square": {
+        "file": "phones-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "phones-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "phones-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-big-offer": {
+      "portrait": {
+        "file": "phones-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-big-offer/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-launch-event": {
+      "portrait": {
+        "file": "phones-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "phones-launch-event/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "phones-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "phones-story-ad": {
+      "vertical": {
+        "file": "phones-story-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "sportswear-launch-poster": {
+      "portrait": {
+        "file": "sportswear-launch-poster/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-launch-poster/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-launch-poster/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-billboard": {
+      "landscape": {
+        "file": "sportswear-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "sportswear-offer-flyer": {
+      "portrait": {
+        "file": "sportswear-offer-flyer/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-offer-flyer/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-offer-flyer/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-feature-poster": {
+      "portrait": {
+        "file": "sportswear-feature-poster/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-feature-poster/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "sportswear-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-teaser": {
+      "vertical": {
+        "file": "sportswear-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "sportswear-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-lifestyle-ad": {
+      "portrait": {
+        "file": "sportswear-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "sportswear-range-lineup": {
+      "square": {
+        "file": "sportswear-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "sportswear-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "sportswear-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-big-offer": {
+      "portrait": {
+        "file": "sportswear-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-launch-event": {
+      "portrait": {
+        "file": "sportswear-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sportswear-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "sportswear-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "sportswear-story-ad": {
+      "vertical": {
+        "file": "sportswear-story-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "supermarket-launch-poster": {
+      "portrait": {
+        "file": "supermarket-launch-poster/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-billboard": {
+      "landscape": {
+        "file": "supermarket-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "supermarket-offer-flyer": {
+      "portrait": {
+        "file": "supermarket-offer-flyer/portrait.scene.json",
+        "layers": 30,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-offer-flyer/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-offer-flyer/square.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-feature-poster": {
+      "portrait": {
+        "file": "supermarket-feature-poster/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-feature-poster/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "supermarket-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-teaser": {
+      "vertical": {
+        "file": "supermarket-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "supermarket-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-lifestyle-ad": {
+      "portrait": {
+        "file": "supermarket-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "supermarket-range-lineup": {
+      "square": {
+        "file": "supermarket-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "supermarket-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "supermarket-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-big-offer": {
+      "portrait": {
+        "file": "supermarket-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-launch-event": {
+      "portrait": {
+        "file": "supermarket-launch-event/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "supermarket-launch-event/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "supermarket-launch-event/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "supermarket-story-ad": {
+      "vertical": {
+        "file": "supermarket-story-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "bank-launch-poster": {
+      "portrait": {
+        "file": "bank-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-launch-poster/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-billboard": {
+      "landscape": {
+        "file": "bank-billboard/landscape.scene.json",
+        "layers": 11,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-billboard/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "bank-offer-flyer": {
+      "portrait": {
+        "file": "bank-offer-flyer/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-offer-flyer/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-offer-flyer/square.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-feature-poster": {
+      "portrait": {
+        "file": "bank-feature-poster/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-feature-poster/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "bank-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-teaser": {
+      "vertical": {
+        "file": "bank-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "bank-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-lifestyle-ad": {
+      "portrait": {
+        "file": "bank-lifestyle-ad/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-lifestyle-ad/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-lifestyle-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "bank-range-lineup": {
+      "square": {
+        "file": "bank-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "bank-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "bank-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-big-offer": {
+      "portrait": {
+        "file": "bank-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-big-offer/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-launch-event": {
+      "portrait": {
+        "file": "bank-launch-event/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "bank-launch-event/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "bank-launch-event/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "bank-story-ad": {
+      "vertical": {
+        "file": "bank-story-ad/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "telecom-launch-poster": {
+      "portrait": {
+        "file": "telecom-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-launch-poster/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-billboard": {
+      "landscape": {
+        "file": "telecom-billboard/landscape.scene.json",
+        "layers": 11,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-billboard/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "telecom-offer-flyer": {
+      "portrait": {
+        "file": "telecom-offer-flyer/portrait.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-offer-flyer/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-offer-flyer/square.scene.json",
+        "layers": 23,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-feature-poster": {
+      "portrait": {
+        "file": "telecom-feature-poster/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-feature-poster/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "telecom-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-teaser": {
+      "vertical": {
+        "file": "telecom-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "telecom-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-lifestyle-ad": {
+      "portrait": {
+        "file": "telecom-lifestyle-ad/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-lifestyle-ad/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-lifestyle-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "telecom-range-lineup": {
+      "square": {
+        "file": "telecom-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "telecom-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "telecom-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-big-offer": {
+      "portrait": {
+        "file": "telecom-big-offer/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-big-offer/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-big-offer/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-launch-event": {
+      "portrait": {
+        "file": "telecom-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "telecom-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "telecom-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "telecom-story-ad": {
+      "vertical": {
+        "file": "telecom-story-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "food-launch-poster": {
+      "portrait": {
+        "file": "food-launch-poster/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-launch-poster/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-launch-poster/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-billboard": {
+      "landscape": {
+        "file": "food-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "food-offer-flyer": {
+      "portrait": {
+        "file": "food-offer-flyer/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-offer-flyer/vertical.scene.json",
+        "layers": 23,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-offer-flyer/square.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-feature-poster": {
+      "portrait": {
+        "file": "food-feature-poster/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-feature-poster/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "food-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-teaser": {
+      "vertical": {
+        "file": "food-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "food-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-lifestyle-ad": {
+      "portrait": {
+        "file": "food-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "food-range-lineup": {
+      "square": {
+        "file": "food-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "food-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "food-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-big-offer": {
+      "portrait": {
+        "file": "food-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-big-offer/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-launch-event": {
+      "portrait": {
+        "file": "food-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "food-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "food-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "food-story-ad": {
+      "vertical": {
+        "file": "food-story-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "beauty-launch-poster": {
+      "portrait": {
+        "file": "beauty-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-launch-poster/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-launch-poster/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-billboard": {
+      "landscape": {
+        "file": "beauty-billboard/landscape.scene.json",
+        "layers": 8,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-billboard/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "beauty-offer-flyer": {
+      "portrait": {
+        "file": "beauty-offer-flyer/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-offer-flyer/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-offer-flyer/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-feature-poster": {
+      "portrait": {
+        "file": "beauty-feature-poster/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-feature-poster/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "beauty-feature-poster/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-teaser": {
+      "vertical": {
+        "file": "beauty-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "beauty-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-lifestyle-ad": {
+      "portrait": {
+        "file": "beauty-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "beauty-range-lineup": {
+      "square": {
+        "file": "beauty-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "beauty-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "beauty-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-big-offer": {
+      "portrait": {
+        "file": "beauty-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-launch-event": {
+      "portrait": {
+        "file": "beauty-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "beauty-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "beauty-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "beauty-story-ad": {
+      "vertical": {
+        "file": "beauty-story-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "cars-launch-poster": {
+      "portrait": {
+        "file": "cars-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-launch-poster/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-billboard": {
+      "landscape": {
+        "file": "cars-billboard/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "cars-offer-flyer": {
+      "portrait": {
+        "file": "cars-offer-flyer/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-offer-flyer/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-offer-flyer/square.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-feature-poster": {
+      "portrait": {
+        "file": "cars-feature-poster/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-feature-poster/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "cars-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-teaser": {
+      "vertical": {
+        "file": "cars-teaser/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "cars-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-lifestyle-ad": {
+      "portrait": {
+        "file": "cars-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-lifestyle-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "cars-range-lineup": {
+      "square": {
+        "file": "cars-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "cars-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "cars-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-big-offer": {
+      "portrait": {
+        "file": "cars-big-offer/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-big-offer/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-launch-event": {
+      "portrait": {
+        "file": "cars-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "cars-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "cars-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "cars-story-ad": {
+      "vertical": {
+        "file": "cars-story-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "fashion-launch-poster": {
+      "portrait": {
+        "file": "fashion-launch-poster/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-launch-poster/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-launch-poster/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-billboard": {
+      "landscape": {
+        "file": "fashion-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "fashion-offer-flyer": {
+      "portrait": {
+        "file": "fashion-offer-flyer/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-offer-flyer/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-offer-flyer/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-feature-poster": {
+      "portrait": {
+        "file": "fashion-feature-poster/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-feature-poster/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "fashion-feature-poster/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-teaser": {
+      "vertical": {
+        "file": "fashion-teaser/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "fashion-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-lifestyle-ad": {
+      "portrait": {
+        "file": "fashion-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-lifestyle-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "fashion-range-lineup": {
+      "square": {
+        "file": "fashion-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "fashion-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "fashion-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-big-offer": {
+      "portrait": {
+        "file": "fashion-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-launch-event": {
+      "portrait": {
+        "file": "fashion-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "fashion-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "fashion-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "fashion-story-ad": {
+      "vertical": {
+        "file": "fashion-story-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
     }
   }
 }

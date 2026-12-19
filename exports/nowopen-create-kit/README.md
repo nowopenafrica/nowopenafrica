@@ -12,9 +12,12 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `src/templates/*.ts` | One file per template. Each one is a pure `render()` function of time, values and media. |
 | `src/editorAdapter.ts` | **The API an editor uses.** It covers listing templates, creating, checking and saving instances, timing clips, routing audio and drawing frames. |
 | `src/sceneTrace.ts` | Traces an instance into an **editable scene**: every text and media layer, bound to its field or slot, with keyframed boxes. See `SCENES.md`. |
+| `src/ads/` | Launch-campaign layouts for ten industries, with drawn placeholder products (cans, phones, shoes…). Used by the "Launch campaigns" templates and by the print designs. |
+| `src/print/` | **Print designs** (static, not motion): sizes, rendering, PNG with dpi and a one-page PDF with bleed. See `PRINT.md`. |
 | `src/player.ts` | The browser player that Template Studio uses: loading media, keeping clips in step, and real-time MP4/WebM export. |
 | `src/index.ts` | Re-exports all of the above. |
 | `manifest/templates.json` | A machine-readable list of every template with its fields, media slots, sizes, lengths, deliverable and thumbnails. The format is in `manifest/templates.schema.json`. |
+| `manifest/print-designs.json` | The 100 print designs, each with its catalogue static product and deliverable. These are separate from motion templates. |
 | `manifest/templates.csv` | The same list as a spreadsheet, for review and bulk import. |
 | `manifest/scene.schema.json` | The format of scene files. |
 | `scenes/` | One editable scene per template per size (`scenes/<id>/<size>.scene.json`), plus `scenes/index.json`. |
@@ -23,6 +26,7 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `demo/index.html` | A standalone gallery and player. |
 | `examples/` | Integration examples: a timeline clip, frame-accurate rendering and a React inspector. |
 | `CATALOGUE.md` | Every template with its sizes, lengths, media and purpose. |
+| `PRINT.md` | Print designs: what they are, sizes, bleed, PDF limits, and keeping them out of motion content. |
 | `SCENES.md` | Editable scenes: on-canvas selection, layer tracks and snapping, and what scenes are not. |
 | `ONBOARDING.md` | Step-by-step plan for adding the templates to NowOpen Create. |
 | `INTEGRATION.md` | The rendering contract and the adapter API in detail. |

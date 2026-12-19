@@ -1,6 +1,156 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (116 templates, commit b26d386). Do not edit by hand.
+GENERATED from `manifest/templates.json` (216 templates, commit cf1e2d1). Do not edit by hand.
+
+## Launch campaigns: Drinks & beverages (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Drinks Launch Poster** `drinks-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Drinks Billboard** `drinks-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Drinks Offer Flyer** `drinks-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Drinks Feature Poster** `drinks-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Drinks Coming Soon Teaser** `drinks-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Drinks Lifestyle Ad** `drinks-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Drinks Range Line-up** `drinks-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Drinks Big Offer** `drinks-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Drinks Launch Event Flyer** `drinks-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Drinks Story Ad** `drinks-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Phones & electronics (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Phone Launch Poster** `phones-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Phone Billboard** `phones-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Phone Offer Flyer** `phones-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Phone Feature Poster** `phones-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Phone Coming Soon Teaser** `phones-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Phone Lifestyle Ad** `phones-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Phone Range Line-up** `phones-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Phone Big Offer** `phones-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Phone Launch Event Flyer** `phones-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Phone Story Ad** `phones-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Sportswear & sneakers (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Sportswear Launch Poster** `sportswear-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Sportswear Billboard** `sportswear-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Sportswear Offer Flyer** `sportswear-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Sportswear Feature Poster** `sportswear-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Sportswear Coming Soon Teaser** `sportswear-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Sportswear Lifestyle Ad** `sportswear-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Sportswear Range Line-up** `sportswear-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Sportswear Big Offer** `sportswear-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Sportswear Launch Event Flyer** `sportswear-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Sportswear Story Ad** `sportswear-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Supermarkets & groceries (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Supermarket Launch Poster** `supermarket-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Supermarket Billboard** `supermarket-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Supermarket Offer Flyer** `supermarket-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Supermarket Feature Poster** `supermarket-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Supermarket Coming Soon Teaser** `supermarket-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Supermarket Lifestyle Ad** `supermarket-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Supermarket Range Line-up** `supermarket-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Supermarket Big Offer** `supermarket-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Supermarket Launch Event Flyer** `supermarket-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Supermarket Story Ad** `supermarket-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Banks & finance (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Bank Launch Poster** `bank-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Bank Billboard** `bank-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Bank Offer Flyer** `bank-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Bank Feature Poster** `bank-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Bank Coming Soon Teaser** `bank-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Bank Lifestyle Ad** `bank-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Bank Range Line-up** `bank-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Bank Big Offer** `bank-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Offer |
+| **Bank Launch Event Flyer** `bank-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Bank Story Ad** `bank-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Telecoms & mobile networks (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Telecom Launch Poster** `telecom-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Telecom Billboard** `telecom-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Telecom Offer Flyer** `telecom-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Telecom Feature Poster** `telecom-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Telecom Coming Soon Teaser** `telecom-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Telecom Lifestyle Ad** `telecom-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Telecom Range Line-up** `telecom-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Telecom Big Offer** `telecom-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Offer |
+| **Telecom Launch Event Flyer** `telecom-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Telecom Story Ad** `telecom-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Fast food & restaurants (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Fast food Launch Poster** `food-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Fast food Billboard** `food-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Fast food Offer Flyer** `food-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Fast food Feature Poster** `food-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Fast food Coming Soon Teaser** `food-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Fast food Lifestyle Ad** `food-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Fast food Range Line-up** `food-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Fast food Big Offer** `food-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Fast food Launch Event Flyer** `food-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Fast food Story Ad** `food-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Beauty & cosmetics (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Beauty Launch Poster** `beauty-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Beauty Billboard** `beauty-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Beauty Offer Flyer** `beauty-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Beauty Feature Poster** `beauty-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Beauty Coming Soon Teaser** `beauty-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Beauty Lifestyle Ad** `beauty-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Beauty Range Line-up** `beauty-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Beauty Big Offer** `beauty-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Beauty Launch Event Flyer** `beauty-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Beauty Story Ad** `beauty-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Cars & automotive (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Car Launch Poster** `cars-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Car Billboard** `cars-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Car Offer Flyer** `cars-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Car Feature Poster** `cars-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Car Coming Soon Teaser** `cars-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Car Lifestyle Ad** `cars-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Car Range Line-up** `cars-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Car Big Offer** `cars-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Offer |
+| **Car Launch Event Flyer** `cars-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Car Story Ad** `cars-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Fashion & accessories (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Fashion Launch Poster** `fashion-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Fashion Billboard** `fashion-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Fashion Offer Flyer** `fashion-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Fashion Feature Poster** `fashion-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Fashion Coming Soon Teaser** `fashion-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Fashion Lifestyle Ad** `fashion-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Fashion Range Line-up** `fashion-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Fashion Big Offer** `fashion-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Fashion Launch Event Flyer** `fashion-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Fashion Story Ad** `fashion-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
 
 ## Product showcase & e-commerce (7)
 
@@ -688,3 +838,403 @@ GENERATED from `manifest/templates.json` (116 templates, commit b26d386). Do not
 **Departure Board** `departure-board` — A split-flap timetable for a bus, coach or ferry terminal: time, destination, bay and days in flap panels that ripple over once each loop, with a notice scrolling along the bottom. Shows the timetable you type, not live status. Loops seamlessly with no sound. Landscape screen and portrait screen. Choose 10 or 15 seconds.
 
 <img src="thumbs/departure-board--landscape.jpg" alt="Departure Board, landscape" height="120"> <img src="thumbs/departure-board--vertical.jpg" alt="Departure Board, vertical" height="120">
+
+**Drinks Launch Poster** `drinks-launch-poster` — For drinks & beverages: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-launch-poster--portrait.jpg" alt="Drinks Launch Poster, portrait" height="120"> <img src="thumbs/drinks-launch-poster--vertical.jpg" alt="Drinks Launch Poster, vertical" height="120"> <img src="thumbs/drinks-launch-poster--square.jpg" alt="Drinks Launch Poster, square" height="120">
+
+**Drinks Billboard** `drinks-billboard` — For drinks & beverages: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-billboard--landscape.jpg" alt="Drinks Billboard, landscape" height="120"> <img src="thumbs/drinks-billboard--vertical.jpg" alt="Drinks Billboard, vertical" height="120">
+
+**Drinks Offer Flyer** `drinks-offer-flyer` — For drinks & beverages: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-offer-flyer--portrait.jpg" alt="Drinks Offer Flyer, portrait" height="120"> <img src="thumbs/drinks-offer-flyer--vertical.jpg" alt="Drinks Offer Flyer, vertical" height="120"> <img src="thumbs/drinks-offer-flyer--square.jpg" alt="Drinks Offer Flyer, square" height="120">
+
+**Drinks Feature Poster** `drinks-feature-poster` — For drinks & beverages: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-feature-poster--portrait.jpg" alt="Drinks Feature Poster, portrait" height="120"> <img src="thumbs/drinks-feature-poster--vertical.jpg" alt="Drinks Feature Poster, vertical" height="120"> <img src="thumbs/drinks-feature-poster--landscape.jpg" alt="Drinks Feature Poster, landscape" height="120">
+
+**Drinks Coming Soon Teaser** `drinks-teaser` — For drinks & beverages: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-teaser--vertical.jpg" alt="Drinks Coming Soon Teaser, vertical" height="120"> <img src="thumbs/drinks-teaser--portrait.jpg" alt="Drinks Coming Soon Teaser, portrait" height="120"> <img src="thumbs/drinks-teaser--square.jpg" alt="Drinks Coming Soon Teaser, square" height="120">
+
+**Drinks Lifestyle Ad** `drinks-lifestyle-ad` — For drinks & beverages: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-lifestyle-ad--portrait.jpg" alt="Drinks Lifestyle Ad, portrait" height="120"> <img src="thumbs/drinks-lifestyle-ad--square.jpg" alt="Drinks Lifestyle Ad, square" height="120"> <img src="thumbs/drinks-lifestyle-ad--vertical.jpg" alt="Drinks Lifestyle Ad, vertical" height="120">
+
+**Drinks Range Line-up** `drinks-range-lineup` — For drinks & beverages: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn cans in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-range-lineup--square.jpg" alt="Drinks Range Line-up, square" height="120"> <img src="thumbs/drinks-range-lineup--portrait.jpg" alt="Drinks Range Line-up, portrait" height="120"> <img src="thumbs/drinks-range-lineup--landscape.jpg" alt="Drinks Range Line-up, landscape" height="120">
+
+**Drinks Big Offer** `drinks-big-offer` — For drinks & beverages: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-big-offer--portrait.jpg" alt="Drinks Big Offer, portrait" height="120"> <img src="thumbs/drinks-big-offer--vertical.jpg" alt="Drinks Big Offer, vertical" height="120"> <img src="thumbs/drinks-big-offer--square.jpg" alt="Drinks Big Offer, square" height="120">
+
+**Drinks Launch Event Flyer** `drinks-launch-event` — For drinks & beverages: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-launch-event--portrait.jpg" alt="Drinks Launch Event Flyer, portrait" height="120"> <img src="thumbs/drinks-launch-event--vertical.jpg" alt="Drinks Launch Event Flyer, vertical" height="120"> <img src="thumbs/drinks-launch-event--square.jpg" alt="Drinks Launch Event Flyer, square" height="120">
+
+**Drinks Story Ad** `drinks-story-ad` — For drinks & beverages: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn can. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/drinks-story-ad--vertical.jpg" alt="Drinks Story Ad, vertical" height="120">
+
+**Phone Launch Poster** `phones-launch-poster` — For phones & electronics: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-launch-poster--portrait.jpg" alt="Phone Launch Poster, portrait" height="120"> <img src="thumbs/phones-launch-poster--vertical.jpg" alt="Phone Launch Poster, vertical" height="120"> <img src="thumbs/phones-launch-poster--square.jpg" alt="Phone Launch Poster, square" height="120">
+
+**Phone Billboard** `phones-billboard` — For phones & electronics: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/phones-billboard--landscape.jpg" alt="Phone Billboard, landscape" height="120"> <img src="thumbs/phones-billboard--vertical.jpg" alt="Phone Billboard, vertical" height="120">
+
+**Phone Offer Flyer** `phones-offer-flyer` — For phones & electronics: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-offer-flyer--portrait.jpg" alt="Phone Offer Flyer, portrait" height="120"> <img src="thumbs/phones-offer-flyer--vertical.jpg" alt="Phone Offer Flyer, vertical" height="120"> <img src="thumbs/phones-offer-flyer--square.jpg" alt="Phone Offer Flyer, square" height="120">
+
+**Phone Feature Poster** `phones-feature-poster` — For phones & electronics: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-feature-poster--portrait.jpg" alt="Phone Feature Poster, portrait" height="120"> <img src="thumbs/phones-feature-poster--vertical.jpg" alt="Phone Feature Poster, vertical" height="120"> <img src="thumbs/phones-feature-poster--landscape.jpg" alt="Phone Feature Poster, landscape" height="120">
+
+**Phone Coming Soon Teaser** `phones-teaser` — For phones & electronics: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-teaser--vertical.jpg" alt="Phone Coming Soon Teaser, vertical" height="120"> <img src="thumbs/phones-teaser--portrait.jpg" alt="Phone Coming Soon Teaser, portrait" height="120"> <img src="thumbs/phones-teaser--square.jpg" alt="Phone Coming Soon Teaser, square" height="120">
+
+**Phone Lifestyle Ad** `phones-lifestyle-ad` — For phones & electronics: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-lifestyle-ad--portrait.jpg" alt="Phone Lifestyle Ad, portrait" height="120"> <img src="thumbs/phones-lifestyle-ad--square.jpg" alt="Phone Lifestyle Ad, square" height="120"> <img src="thumbs/phones-lifestyle-ad--vertical.jpg" alt="Phone Lifestyle Ad, vertical" height="120">
+
+**Phone Range Line-up** `phones-range-lineup` — For phones & electronics: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn phones in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-range-lineup--square.jpg" alt="Phone Range Line-up, square" height="120"> <img src="thumbs/phones-range-lineup--portrait.jpg" alt="Phone Range Line-up, portrait" height="120"> <img src="thumbs/phones-range-lineup--landscape.jpg" alt="Phone Range Line-up, landscape" height="120">
+
+**Phone Big Offer** `phones-big-offer` — For phones & electronics: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-big-offer--portrait.jpg" alt="Phone Big Offer, portrait" height="120"> <img src="thumbs/phones-big-offer--vertical.jpg" alt="Phone Big Offer, vertical" height="120"> <img src="thumbs/phones-big-offer--square.jpg" alt="Phone Big Offer, square" height="120">
+
+**Phone Launch Event Flyer** `phones-launch-event` — For phones & electronics: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-launch-event--portrait.jpg" alt="Phone Launch Event Flyer, portrait" height="120"> <img src="thumbs/phones-launch-event--vertical.jpg" alt="Phone Launch Event Flyer, vertical" height="120"> <img src="thumbs/phones-launch-event--square.jpg" alt="Phone Launch Event Flyer, square" height="120">
+
+**Phone Story Ad** `phones-story-ad` — For phones & electronics: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn phone. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/phones-story-ad--vertical.jpg" alt="Phone Story Ad, vertical" height="120">
+
+**Sportswear Launch Poster** `sportswear-launch-poster` — For sportswear & sneakers: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-launch-poster--portrait.jpg" alt="Sportswear Launch Poster, portrait" height="120"> <img src="thumbs/sportswear-launch-poster--vertical.jpg" alt="Sportswear Launch Poster, vertical" height="120"> <img src="thumbs/sportswear-launch-poster--square.jpg" alt="Sportswear Launch Poster, square" height="120">
+
+**Sportswear Billboard** `sportswear-billboard` — For sportswear & sneakers: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-billboard--landscape.jpg" alt="Sportswear Billboard, landscape" height="120"> <img src="thumbs/sportswear-billboard--vertical.jpg" alt="Sportswear Billboard, vertical" height="120">
+
+**Sportswear Offer Flyer** `sportswear-offer-flyer` — For sportswear & sneakers: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-offer-flyer--portrait.jpg" alt="Sportswear Offer Flyer, portrait" height="120"> <img src="thumbs/sportswear-offer-flyer--vertical.jpg" alt="Sportswear Offer Flyer, vertical" height="120"> <img src="thumbs/sportswear-offer-flyer--square.jpg" alt="Sportswear Offer Flyer, square" height="120">
+
+**Sportswear Feature Poster** `sportswear-feature-poster` — For sportswear & sneakers: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-feature-poster--portrait.jpg" alt="Sportswear Feature Poster, portrait" height="120"> <img src="thumbs/sportswear-feature-poster--vertical.jpg" alt="Sportswear Feature Poster, vertical" height="120"> <img src="thumbs/sportswear-feature-poster--landscape.jpg" alt="Sportswear Feature Poster, landscape" height="120">
+
+**Sportswear Coming Soon Teaser** `sportswear-teaser` — For sportswear & sneakers: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-teaser--vertical.jpg" alt="Sportswear Coming Soon Teaser, vertical" height="120"> <img src="thumbs/sportswear-teaser--portrait.jpg" alt="Sportswear Coming Soon Teaser, portrait" height="120"> <img src="thumbs/sportswear-teaser--square.jpg" alt="Sportswear Coming Soon Teaser, square" height="120">
+
+**Sportswear Lifestyle Ad** `sportswear-lifestyle-ad` — For sportswear & sneakers: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-lifestyle-ad--portrait.jpg" alt="Sportswear Lifestyle Ad, portrait" height="120"> <img src="thumbs/sportswear-lifestyle-ad--square.jpg" alt="Sportswear Lifestyle Ad, square" height="120"> <img src="thumbs/sportswear-lifestyle-ad--vertical.jpg" alt="Sportswear Lifestyle Ad, vertical" height="120">
+
+**Sportswear Range Line-up** `sportswear-range-lineup` — For sportswear & sneakers: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn running shoes in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-range-lineup--square.jpg" alt="Sportswear Range Line-up, square" height="120"> <img src="thumbs/sportswear-range-lineup--portrait.jpg" alt="Sportswear Range Line-up, portrait" height="120"> <img src="thumbs/sportswear-range-lineup--landscape.jpg" alt="Sportswear Range Line-up, landscape" height="120">
+
+**Sportswear Big Offer** `sportswear-big-offer` — For sportswear & sneakers: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-big-offer--portrait.jpg" alt="Sportswear Big Offer, portrait" height="120"> <img src="thumbs/sportswear-big-offer--vertical.jpg" alt="Sportswear Big Offer, vertical" height="120"> <img src="thumbs/sportswear-big-offer--square.jpg" alt="Sportswear Big Offer, square" height="120">
+
+**Sportswear Launch Event Flyer** `sportswear-launch-event` — For sportswear & sneakers: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-launch-event--portrait.jpg" alt="Sportswear Launch Event Flyer, portrait" height="120"> <img src="thumbs/sportswear-launch-event--vertical.jpg" alt="Sportswear Launch Event Flyer, vertical" height="120"> <img src="thumbs/sportswear-launch-event--square.jpg" alt="Sportswear Launch Event Flyer, square" height="120">
+
+**Sportswear Story Ad** `sportswear-story-ad` — For sportswear & sneakers: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn running shoe. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/sportswear-story-ad--vertical.jpg" alt="Sportswear Story Ad, vertical" height="120">
+
+**Supermarket Launch Poster** `supermarket-launch-poster` — For supermarkets & groceries: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-launch-poster--portrait.jpg" alt="Supermarket Launch Poster, portrait" height="120"> <img src="thumbs/supermarket-launch-poster--vertical.jpg" alt="Supermarket Launch Poster, vertical" height="120"> <img src="thumbs/supermarket-launch-poster--square.jpg" alt="Supermarket Launch Poster, square" height="120">
+
+**Supermarket Billboard** `supermarket-billboard` — For supermarkets & groceries: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-billboard--landscape.jpg" alt="Supermarket Billboard, landscape" height="120"> <img src="thumbs/supermarket-billboard--vertical.jpg" alt="Supermarket Billboard, vertical" height="120">
+
+**Supermarket Offer Flyer** `supermarket-offer-flyer` — For supermarkets & groceries: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-offer-flyer--portrait.jpg" alt="Supermarket Offer Flyer, portrait" height="120"> <img src="thumbs/supermarket-offer-flyer--vertical.jpg" alt="Supermarket Offer Flyer, vertical" height="120"> <img src="thumbs/supermarket-offer-flyer--square.jpg" alt="Supermarket Offer Flyer, square" height="120">
+
+**Supermarket Feature Poster** `supermarket-feature-poster` — For supermarkets & groceries: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-feature-poster--portrait.jpg" alt="Supermarket Feature Poster, portrait" height="120"> <img src="thumbs/supermarket-feature-poster--vertical.jpg" alt="Supermarket Feature Poster, vertical" height="120"> <img src="thumbs/supermarket-feature-poster--landscape.jpg" alt="Supermarket Feature Poster, landscape" height="120">
+
+**Supermarket Coming Soon Teaser** `supermarket-teaser` — For supermarkets & groceries: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-teaser--vertical.jpg" alt="Supermarket Coming Soon Teaser, vertical" height="120"> <img src="thumbs/supermarket-teaser--portrait.jpg" alt="Supermarket Coming Soon Teaser, portrait" height="120"> <img src="thumbs/supermarket-teaser--square.jpg" alt="Supermarket Coming Soon Teaser, square" height="120">
+
+**Supermarket Lifestyle Ad** `supermarket-lifestyle-ad` — For supermarkets & groceries: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-lifestyle-ad--portrait.jpg" alt="Supermarket Lifestyle Ad, portrait" height="120"> <img src="thumbs/supermarket-lifestyle-ad--square.jpg" alt="Supermarket Lifestyle Ad, square" height="120"> <img src="thumbs/supermarket-lifestyle-ad--vertical.jpg" alt="Supermarket Lifestyle Ad, vertical" height="120">
+
+**Supermarket Range Line-up** `supermarket-range-lineup` — For supermarkets & groceries: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn grocery bags in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-range-lineup--square.jpg" alt="Supermarket Range Line-up, square" height="120"> <img src="thumbs/supermarket-range-lineup--portrait.jpg" alt="Supermarket Range Line-up, portrait" height="120"> <img src="thumbs/supermarket-range-lineup--landscape.jpg" alt="Supermarket Range Line-up, landscape" height="120">
+
+**Supermarket Big Offer** `supermarket-big-offer` — For supermarkets & groceries: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-big-offer--portrait.jpg" alt="Supermarket Big Offer, portrait" height="120"> <img src="thumbs/supermarket-big-offer--vertical.jpg" alt="Supermarket Big Offer, vertical" height="120"> <img src="thumbs/supermarket-big-offer--square.jpg" alt="Supermarket Big Offer, square" height="120">
+
+**Supermarket Launch Event Flyer** `supermarket-launch-event` — For supermarkets & groceries: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-launch-event--portrait.jpg" alt="Supermarket Launch Event Flyer, portrait" height="120"> <img src="thumbs/supermarket-launch-event--vertical.jpg" alt="Supermarket Launch Event Flyer, vertical" height="120"> <img src="thumbs/supermarket-launch-event--square.jpg" alt="Supermarket Launch Event Flyer, square" height="120">
+
+**Supermarket Story Ad** `supermarket-story-ad` — For supermarkets & groceries: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn grocery bag. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/supermarket-story-ad--vertical.jpg" alt="Supermarket Story Ad, vertical" height="120">
+
+**Bank Launch Poster** `bank-launch-poster` — For banks & finance: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-launch-poster--portrait.jpg" alt="Bank Launch Poster, portrait" height="120"> <img src="thumbs/bank-launch-poster--vertical.jpg" alt="Bank Launch Poster, vertical" height="120"> <img src="thumbs/bank-launch-poster--square.jpg" alt="Bank Launch Poster, square" height="120">
+
+**Bank Billboard** `bank-billboard` — For banks & finance: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/bank-billboard--landscape.jpg" alt="Bank Billboard, landscape" height="120"> <img src="thumbs/bank-billboard--vertical.jpg" alt="Bank Billboard, vertical" height="120">
+
+**Bank Offer Flyer** `bank-offer-flyer` — For banks & finance: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-offer-flyer--portrait.jpg" alt="Bank Offer Flyer, portrait" height="120"> <img src="thumbs/bank-offer-flyer--vertical.jpg" alt="Bank Offer Flyer, vertical" height="120"> <img src="thumbs/bank-offer-flyer--square.jpg" alt="Bank Offer Flyer, square" height="120">
+
+**Bank Feature Poster** `bank-feature-poster` — For banks & finance: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-feature-poster--portrait.jpg" alt="Bank Feature Poster, portrait" height="120"> <img src="thumbs/bank-feature-poster--vertical.jpg" alt="Bank Feature Poster, vertical" height="120"> <img src="thumbs/bank-feature-poster--landscape.jpg" alt="Bank Feature Poster, landscape" height="120">
+
+**Bank Coming Soon Teaser** `bank-teaser` — For banks & finance: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-teaser--vertical.jpg" alt="Bank Coming Soon Teaser, vertical" height="120"> <img src="thumbs/bank-teaser--portrait.jpg" alt="Bank Coming Soon Teaser, portrait" height="120"> <img src="thumbs/bank-teaser--square.jpg" alt="Bank Coming Soon Teaser, square" height="120">
+
+**Bank Lifestyle Ad** `bank-lifestyle-ad` — For banks & finance: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-lifestyle-ad--portrait.jpg" alt="Bank Lifestyle Ad, portrait" height="120"> <img src="thumbs/bank-lifestyle-ad--square.jpg" alt="Bank Lifestyle Ad, square" height="120"> <img src="thumbs/bank-lifestyle-ad--vertical.jpg" alt="Bank Lifestyle Ad, vertical" height="120">
+
+**Bank Range Line-up** `bank-range-lineup` — For banks & finance: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn bank cards in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-range-lineup--square.jpg" alt="Bank Range Line-up, square" height="120"> <img src="thumbs/bank-range-lineup--portrait.jpg" alt="Bank Range Line-up, portrait" height="120"> <img src="thumbs/bank-range-lineup--landscape.jpg" alt="Bank Range Line-up, landscape" height="120">
+
+**Bank Big Offer** `bank-big-offer` — For banks & finance: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-big-offer--portrait.jpg" alt="Bank Big Offer, portrait" height="120"> <img src="thumbs/bank-big-offer--vertical.jpg" alt="Bank Big Offer, vertical" height="120"> <img src="thumbs/bank-big-offer--square.jpg" alt="Bank Big Offer, square" height="120">
+
+**Bank Launch Event Flyer** `bank-launch-event` — For banks & finance: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-launch-event--portrait.jpg" alt="Bank Launch Event Flyer, portrait" height="120"> <img src="thumbs/bank-launch-event--vertical.jpg" alt="Bank Launch Event Flyer, vertical" height="120"> <img src="thumbs/bank-launch-event--square.jpg" alt="Bank Launch Event Flyer, square" height="120">
+
+**Bank Story Ad** `bank-story-ad` — For banks & finance: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn bank card. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/bank-story-ad--vertical.jpg" alt="Bank Story Ad, vertical" height="120">
+
+**Telecom Launch Poster** `telecom-launch-poster` — For telecoms & mobile networks: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-launch-poster--portrait.jpg" alt="Telecom Launch Poster, portrait" height="120"> <img src="thumbs/telecom-launch-poster--vertical.jpg" alt="Telecom Launch Poster, vertical" height="120"> <img src="thumbs/telecom-launch-poster--square.jpg" alt="Telecom Launch Poster, square" height="120">
+
+**Telecom Billboard** `telecom-billboard` — For telecoms & mobile networks: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-billboard--landscape.jpg" alt="Telecom Billboard, landscape" height="120"> <img src="thumbs/telecom-billboard--vertical.jpg" alt="Telecom Billboard, vertical" height="120">
+
+**Telecom Offer Flyer** `telecom-offer-flyer` — For telecoms & mobile networks: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-offer-flyer--portrait.jpg" alt="Telecom Offer Flyer, portrait" height="120"> <img src="thumbs/telecom-offer-flyer--vertical.jpg" alt="Telecom Offer Flyer, vertical" height="120"> <img src="thumbs/telecom-offer-flyer--square.jpg" alt="Telecom Offer Flyer, square" height="120">
+
+**Telecom Feature Poster** `telecom-feature-poster` — For telecoms & mobile networks: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-feature-poster--portrait.jpg" alt="Telecom Feature Poster, portrait" height="120"> <img src="thumbs/telecom-feature-poster--vertical.jpg" alt="Telecom Feature Poster, vertical" height="120"> <img src="thumbs/telecom-feature-poster--landscape.jpg" alt="Telecom Feature Poster, landscape" height="120">
+
+**Telecom Coming Soon Teaser** `telecom-teaser` — For telecoms & mobile networks: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-teaser--vertical.jpg" alt="Telecom Coming Soon Teaser, vertical" height="120"> <img src="thumbs/telecom-teaser--portrait.jpg" alt="Telecom Coming Soon Teaser, portrait" height="120"> <img src="thumbs/telecom-teaser--square.jpg" alt="Telecom Coming Soon Teaser, square" height="120">
+
+**Telecom Lifestyle Ad** `telecom-lifestyle-ad` — For telecoms & mobile networks: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-lifestyle-ad--portrait.jpg" alt="Telecom Lifestyle Ad, portrait" height="120"> <img src="thumbs/telecom-lifestyle-ad--square.jpg" alt="Telecom Lifestyle Ad, square" height="120"> <img src="thumbs/telecom-lifestyle-ad--vertical.jpg" alt="Telecom Lifestyle Ad, vertical" height="120">
+
+**Telecom Range Line-up** `telecom-range-lineup` — For telecoms & mobile networks: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn SIM cards in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-range-lineup--square.jpg" alt="Telecom Range Line-up, square" height="120"> <img src="thumbs/telecom-range-lineup--portrait.jpg" alt="Telecom Range Line-up, portrait" height="120"> <img src="thumbs/telecom-range-lineup--landscape.jpg" alt="Telecom Range Line-up, landscape" height="120">
+
+**Telecom Big Offer** `telecom-big-offer` — For telecoms & mobile networks: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-big-offer--portrait.jpg" alt="Telecom Big Offer, portrait" height="120"> <img src="thumbs/telecom-big-offer--vertical.jpg" alt="Telecom Big Offer, vertical" height="120"> <img src="thumbs/telecom-big-offer--square.jpg" alt="Telecom Big Offer, square" height="120">
+
+**Telecom Launch Event Flyer** `telecom-launch-event` — For telecoms & mobile networks: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-launch-event--portrait.jpg" alt="Telecom Launch Event Flyer, portrait" height="120"> <img src="thumbs/telecom-launch-event--vertical.jpg" alt="Telecom Launch Event Flyer, vertical" height="120"> <img src="thumbs/telecom-launch-event--square.jpg" alt="Telecom Launch Event Flyer, square" height="120">
+
+**Telecom Story Ad** `telecom-story-ad` — For telecoms & mobile networks: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn SIM card. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/telecom-story-ad--vertical.jpg" alt="Telecom Story Ad, vertical" height="120">
+
+**Fast food Launch Poster** `food-launch-poster` — For fast food & restaurants: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-launch-poster--portrait.jpg" alt="Fast food Launch Poster, portrait" height="120"> <img src="thumbs/food-launch-poster--vertical.jpg" alt="Fast food Launch Poster, vertical" height="120"> <img src="thumbs/food-launch-poster--square.jpg" alt="Fast food Launch Poster, square" height="120">
+
+**Fast food Billboard** `food-billboard` — For fast food & restaurants: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/food-billboard--landscape.jpg" alt="Fast food Billboard, landscape" height="120"> <img src="thumbs/food-billboard--vertical.jpg" alt="Fast food Billboard, vertical" height="120">
+
+**Fast food Offer Flyer** `food-offer-flyer` — For fast food & restaurants: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-offer-flyer--portrait.jpg" alt="Fast food Offer Flyer, portrait" height="120"> <img src="thumbs/food-offer-flyer--vertical.jpg" alt="Fast food Offer Flyer, vertical" height="120"> <img src="thumbs/food-offer-flyer--square.jpg" alt="Fast food Offer Flyer, square" height="120">
+
+**Fast food Feature Poster** `food-feature-poster` — For fast food & restaurants: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-feature-poster--portrait.jpg" alt="Fast food Feature Poster, portrait" height="120"> <img src="thumbs/food-feature-poster--vertical.jpg" alt="Fast food Feature Poster, vertical" height="120"> <img src="thumbs/food-feature-poster--landscape.jpg" alt="Fast food Feature Poster, landscape" height="120">
+
+**Fast food Coming Soon Teaser** `food-teaser` — For fast food & restaurants: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-teaser--vertical.jpg" alt="Fast food Coming Soon Teaser, vertical" height="120"> <img src="thumbs/food-teaser--portrait.jpg" alt="Fast food Coming Soon Teaser, portrait" height="120"> <img src="thumbs/food-teaser--square.jpg" alt="Fast food Coming Soon Teaser, square" height="120">
+
+**Fast food Lifestyle Ad** `food-lifestyle-ad` — For fast food & restaurants: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-lifestyle-ad--portrait.jpg" alt="Fast food Lifestyle Ad, portrait" height="120"> <img src="thumbs/food-lifestyle-ad--square.jpg" alt="Fast food Lifestyle Ad, square" height="120"> <img src="thumbs/food-lifestyle-ad--vertical.jpg" alt="Fast food Lifestyle Ad, vertical" height="120">
+
+**Fast food Range Line-up** `food-range-lineup` — For fast food & restaurants: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn burgers in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-range-lineup--square.jpg" alt="Fast food Range Line-up, square" height="120"> <img src="thumbs/food-range-lineup--portrait.jpg" alt="Fast food Range Line-up, portrait" height="120"> <img src="thumbs/food-range-lineup--landscape.jpg" alt="Fast food Range Line-up, landscape" height="120">
+
+**Fast food Big Offer** `food-big-offer` — For fast food & restaurants: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-big-offer--portrait.jpg" alt="Fast food Big Offer, portrait" height="120"> <img src="thumbs/food-big-offer--vertical.jpg" alt="Fast food Big Offer, vertical" height="120"> <img src="thumbs/food-big-offer--square.jpg" alt="Fast food Big Offer, square" height="120">
+
+**Fast food Launch Event Flyer** `food-launch-event` — For fast food & restaurants: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-launch-event--portrait.jpg" alt="Fast food Launch Event Flyer, portrait" height="120"> <img src="thumbs/food-launch-event--vertical.jpg" alt="Fast food Launch Event Flyer, vertical" height="120"> <img src="thumbs/food-launch-event--square.jpg" alt="Fast food Launch Event Flyer, square" height="120">
+
+**Fast food Story Ad** `food-story-ad` — For fast food & restaurants: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn burger. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/food-story-ad--vertical.jpg" alt="Fast food Story Ad, vertical" height="120">
+
+**Beauty Launch Poster** `beauty-launch-poster` — For beauty & cosmetics: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-launch-poster--portrait.jpg" alt="Beauty Launch Poster, portrait" height="120"> <img src="thumbs/beauty-launch-poster--vertical.jpg" alt="Beauty Launch Poster, vertical" height="120"> <img src="thumbs/beauty-launch-poster--square.jpg" alt="Beauty Launch Poster, square" height="120">
+
+**Beauty Billboard** `beauty-billboard` — For beauty & cosmetics: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-billboard--landscape.jpg" alt="Beauty Billboard, landscape" height="120"> <img src="thumbs/beauty-billboard--vertical.jpg" alt="Beauty Billboard, vertical" height="120">
+
+**Beauty Offer Flyer** `beauty-offer-flyer` — For beauty & cosmetics: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-offer-flyer--portrait.jpg" alt="Beauty Offer Flyer, portrait" height="120"> <img src="thumbs/beauty-offer-flyer--vertical.jpg" alt="Beauty Offer Flyer, vertical" height="120"> <img src="thumbs/beauty-offer-flyer--square.jpg" alt="Beauty Offer Flyer, square" height="120">
+
+**Beauty Feature Poster** `beauty-feature-poster` — For beauty & cosmetics: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-feature-poster--portrait.jpg" alt="Beauty Feature Poster, portrait" height="120"> <img src="thumbs/beauty-feature-poster--vertical.jpg" alt="Beauty Feature Poster, vertical" height="120"> <img src="thumbs/beauty-feature-poster--landscape.jpg" alt="Beauty Feature Poster, landscape" height="120">
+
+**Beauty Coming Soon Teaser** `beauty-teaser` — For beauty & cosmetics: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-teaser--vertical.jpg" alt="Beauty Coming Soon Teaser, vertical" height="120"> <img src="thumbs/beauty-teaser--portrait.jpg" alt="Beauty Coming Soon Teaser, portrait" height="120"> <img src="thumbs/beauty-teaser--square.jpg" alt="Beauty Coming Soon Teaser, square" height="120">
+
+**Beauty Lifestyle Ad** `beauty-lifestyle-ad` — For beauty & cosmetics: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-lifestyle-ad--portrait.jpg" alt="Beauty Lifestyle Ad, portrait" height="120"> <img src="thumbs/beauty-lifestyle-ad--square.jpg" alt="Beauty Lifestyle Ad, square" height="120"> <img src="thumbs/beauty-lifestyle-ad--vertical.jpg" alt="Beauty Lifestyle Ad, vertical" height="120">
+
+**Beauty Range Line-up** `beauty-range-lineup` — For beauty & cosmetics: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn lipsticks in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-range-lineup--square.jpg" alt="Beauty Range Line-up, square" height="120"> <img src="thumbs/beauty-range-lineup--portrait.jpg" alt="Beauty Range Line-up, portrait" height="120"> <img src="thumbs/beauty-range-lineup--landscape.jpg" alt="Beauty Range Line-up, landscape" height="120">
+
+**Beauty Big Offer** `beauty-big-offer` — For beauty & cosmetics: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-big-offer--portrait.jpg" alt="Beauty Big Offer, portrait" height="120"> <img src="thumbs/beauty-big-offer--vertical.jpg" alt="Beauty Big Offer, vertical" height="120"> <img src="thumbs/beauty-big-offer--square.jpg" alt="Beauty Big Offer, square" height="120">
+
+**Beauty Launch Event Flyer** `beauty-launch-event` — For beauty & cosmetics: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-launch-event--portrait.jpg" alt="Beauty Launch Event Flyer, portrait" height="120"> <img src="thumbs/beauty-launch-event--vertical.jpg" alt="Beauty Launch Event Flyer, vertical" height="120"> <img src="thumbs/beauty-launch-event--square.jpg" alt="Beauty Launch Event Flyer, square" height="120">
+
+**Beauty Story Ad** `beauty-story-ad` — For beauty & cosmetics: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn lipstick. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/beauty-story-ad--vertical.jpg" alt="Beauty Story Ad, vertical" height="120">
+
+**Car Launch Poster** `cars-launch-poster` — For cars & automotive: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-launch-poster--portrait.jpg" alt="Car Launch Poster, portrait" height="120"> <img src="thumbs/cars-launch-poster--vertical.jpg" alt="Car Launch Poster, vertical" height="120"> <img src="thumbs/cars-launch-poster--square.jpg" alt="Car Launch Poster, square" height="120">
+
+**Car Billboard** `cars-billboard` — For cars & automotive: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/cars-billboard--landscape.jpg" alt="Car Billboard, landscape" height="120"> <img src="thumbs/cars-billboard--vertical.jpg" alt="Car Billboard, vertical" height="120">
+
+**Car Offer Flyer** `cars-offer-flyer` — For cars & automotive: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-offer-flyer--portrait.jpg" alt="Car Offer Flyer, portrait" height="120"> <img src="thumbs/cars-offer-flyer--vertical.jpg" alt="Car Offer Flyer, vertical" height="120"> <img src="thumbs/cars-offer-flyer--square.jpg" alt="Car Offer Flyer, square" height="120">
+
+**Car Feature Poster** `cars-feature-poster` — For cars & automotive: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-feature-poster--portrait.jpg" alt="Car Feature Poster, portrait" height="120"> <img src="thumbs/cars-feature-poster--vertical.jpg" alt="Car Feature Poster, vertical" height="120"> <img src="thumbs/cars-feature-poster--landscape.jpg" alt="Car Feature Poster, landscape" height="120">
+
+**Car Coming Soon Teaser** `cars-teaser` — For cars & automotive: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-teaser--vertical.jpg" alt="Car Coming Soon Teaser, vertical" height="120"> <img src="thumbs/cars-teaser--portrait.jpg" alt="Car Coming Soon Teaser, portrait" height="120"> <img src="thumbs/cars-teaser--square.jpg" alt="Car Coming Soon Teaser, square" height="120">
+
+**Car Lifestyle Ad** `cars-lifestyle-ad` — For cars & automotive: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-lifestyle-ad--portrait.jpg" alt="Car Lifestyle Ad, portrait" height="120"> <img src="thumbs/cars-lifestyle-ad--square.jpg" alt="Car Lifestyle Ad, square" height="120"> <img src="thumbs/cars-lifestyle-ad--vertical.jpg" alt="Car Lifestyle Ad, vertical" height="120">
+
+**Car Range Line-up** `cars-range-lineup` — For cars & automotive: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn cars in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-range-lineup--square.jpg" alt="Car Range Line-up, square" height="120"> <img src="thumbs/cars-range-lineup--portrait.jpg" alt="Car Range Line-up, portrait" height="120"> <img src="thumbs/cars-range-lineup--landscape.jpg" alt="Car Range Line-up, landscape" height="120">
+
+**Car Big Offer** `cars-big-offer` — For cars & automotive: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-big-offer--portrait.jpg" alt="Car Big Offer, portrait" height="120"> <img src="thumbs/cars-big-offer--vertical.jpg" alt="Car Big Offer, vertical" height="120"> <img src="thumbs/cars-big-offer--square.jpg" alt="Car Big Offer, square" height="120">
+
+**Car Launch Event Flyer** `cars-launch-event` — For cars & automotive: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-launch-event--portrait.jpg" alt="Car Launch Event Flyer, portrait" height="120"> <img src="thumbs/cars-launch-event--vertical.jpg" alt="Car Launch Event Flyer, vertical" height="120"> <img src="thumbs/cars-launch-event--square.jpg" alt="Car Launch Event Flyer, square" height="120">
+
+**Car Story Ad** `cars-story-ad` — For cars & automotive: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn car. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/cars-story-ad--vertical.jpg" alt="Car Story Ad, vertical" height="120">
+
+**Fashion Launch Poster** `fashion-launch-poster` — For fashion & accessories: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-launch-poster--portrait.jpg" alt="Fashion Launch Poster, portrait" height="120"> <img src="thumbs/fashion-launch-poster--vertical.jpg" alt="Fashion Launch Poster, vertical" height="120"> <img src="thumbs/fashion-launch-poster--square.jpg" alt="Fashion Launch Poster, square" height="120">
+
+**Fashion Billboard** `fashion-billboard` — For fashion & accessories: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-billboard--landscape.jpg" alt="Fashion Billboard, landscape" height="120"> <img src="thumbs/fashion-billboard--vertical.jpg" alt="Fashion Billboard, vertical" height="120">
+
+**Fashion Offer Flyer** `fashion-offer-flyer` — For fashion & accessories: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-offer-flyer--portrait.jpg" alt="Fashion Offer Flyer, portrait" height="120"> <img src="thumbs/fashion-offer-flyer--vertical.jpg" alt="Fashion Offer Flyer, vertical" height="120"> <img src="thumbs/fashion-offer-flyer--square.jpg" alt="Fashion Offer Flyer, square" height="120">
+
+**Fashion Feature Poster** `fashion-feature-poster` — For fashion & accessories: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-feature-poster--portrait.jpg" alt="Fashion Feature Poster, portrait" height="120"> <img src="thumbs/fashion-feature-poster--vertical.jpg" alt="Fashion Feature Poster, vertical" height="120"> <img src="thumbs/fashion-feature-poster--landscape.jpg" alt="Fashion Feature Poster, landscape" height="120">
+
+**Fashion Coming Soon Teaser** `fashion-teaser` — For fashion & accessories: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-teaser--vertical.jpg" alt="Fashion Coming Soon Teaser, vertical" height="120"> <img src="thumbs/fashion-teaser--portrait.jpg" alt="Fashion Coming Soon Teaser, portrait" height="120"> <img src="thumbs/fashion-teaser--square.jpg" alt="Fashion Coming Soon Teaser, square" height="120">
+
+**Fashion Lifestyle Ad** `fashion-lifestyle-ad` — For fashion & accessories: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-lifestyle-ad--portrait.jpg" alt="Fashion Lifestyle Ad, portrait" height="120"> <img src="thumbs/fashion-lifestyle-ad--square.jpg" alt="Fashion Lifestyle Ad, square" height="120"> <img src="thumbs/fashion-lifestyle-ad--vertical.jpg" alt="Fashion Lifestyle Ad, vertical" height="120">
+
+**Fashion Range Line-up** `fashion-range-lineup` — For fashion & accessories: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn tote bags in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-range-lineup--square.jpg" alt="Fashion Range Line-up, square" height="120"> <img src="thumbs/fashion-range-lineup--portrait.jpg" alt="Fashion Range Line-up, portrait" height="120"> <img src="thumbs/fashion-range-lineup--landscape.jpg" alt="Fashion Range Line-up, landscape" height="120">
+
+**Fashion Big Offer** `fashion-big-offer` — For fashion & accessories: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-big-offer--portrait.jpg" alt="Fashion Big Offer, portrait" height="120"> <img src="thumbs/fashion-big-offer--vertical.jpg" alt="Fashion Big Offer, vertical" height="120"> <img src="thumbs/fashion-big-offer--square.jpg" alt="Fashion Big Offer, square" height="120">
+
+**Fashion Launch Event Flyer** `fashion-launch-event` — For fashion & accessories: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-launch-event--portrait.jpg" alt="Fashion Launch Event Flyer, portrait" height="120"> <img src="thumbs/fashion-launch-event--vertical.jpg" alt="Fashion Launch Event Flyer, vertical" height="120"> <img src="thumbs/fashion-launch-event--square.jpg" alt="Fashion Launch Event Flyer, square" height="120">
+
+**Fashion Story Ad** `fashion-story-ad` — For fashion & accessories: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn tote bag. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/fashion-story-ad--vertical.jpg" alt="Fashion Story Ad, vertical" height="120">

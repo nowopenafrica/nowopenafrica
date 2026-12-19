@@ -119,6 +119,7 @@ import { logisticsPromo } from './logisticsPromo.ts';
 import { deliveryCoverage } from './deliveryCoverage.ts';
 import { logisticsStats } from './logisticsStats.ts';
 import { departureBoard } from './departureBoard.ts';
+import { AD_TEMPLATES } from '../ads/index.ts';
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
   flashSale,
@@ -260,6 +261,8 @@ export const TEMPLATES: MotionTemplate[] = [
   deliveryCoverage,
   logisticsStats,
   departureBoard,
+  // Launch campaigns: ten layouts for each of ten industries (src/motion/ads).
+  ...AD_TEMPLATES,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
