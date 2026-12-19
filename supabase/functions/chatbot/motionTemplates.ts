@@ -4471,5 +4471,620 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "digital.digital-campaign-advertising.animated-promotional-offer",
       "digital.digital-campaign-advertising.product-launch-advertisement"
     ]
+  },
+  {
+    "id": "pharmacy-launch-poster",
+    "name": "Pharmacy Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-billboard",
+    "name": "Pharmacy Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "pharmacy-offer-flyer",
+    "name": "Pharmacy Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-feature-poster",
+    "name": "Pharmacy Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-teaser",
+    "name": "Pharmacy Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "pharmacy-lifestyle-ad",
+    "name": "Pharmacy Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-range-lineup",
+    "name": "Pharmacy Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-big-offer",
+    "name": "Pharmacy Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "pharmacy-launch-event",
+    "name": "Pharmacy Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "pharmacy-story-ad",
+    "name": "Pharmacy Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "electronics-launch-poster",
+    "name": "Electronics Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.electronics-product-commercial"
+    ]
+  },
+  {
+    "id": "electronics-billboard",
+    "name": "Electronics Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "electronics-offer-flyer",
+    "name": "Electronics Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "electronics-feature-poster",
+    "name": "Electronics Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.industry-specific-product-motion.electronics-product-commercial"
+    ]
+  },
+  {
+    "id": "electronics-teaser",
+    "name": "Electronics Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "electronics-lifestyle-ad",
+    "name": "Electronics Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.industry-specific-product-motion.electronics-product-commercial"
+    ]
+  },
+  {
+    "id": "electronics-range-lineup",
+    "name": "Electronics Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.electronics-product-commercial"
+    ]
+  },
+  {
+    "id": "electronics-big-offer",
+    "name": "Electronics Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "electronics-launch-event",
+    "name": "Electronics Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "electronics-story-ad",
+    "name": "Electronics Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "airline-launch-poster",
+    "name": "Airline Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "airline-billboard",
+    "name": "Airline Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "airline-offer-flyer",
+    "name": "Airline Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "airline-feature-poster",
+    "name": "Airline Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "airline-teaser",
+    "name": "Airline Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "airline-lifestyle-ad",
+    "name": "Airline Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "airline-range-lineup",
+    "name": "Airline Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.travel-and-tourism.tourism-campaign"
+    ]
+  },
+  {
+    "id": "airline-big-offer",
+    "name": "Airline Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "airline-launch-event",
+    "name": "Airline Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "airline-story-ad",
+    "name": "Airline Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
   }
 ];

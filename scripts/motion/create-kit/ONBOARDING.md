@@ -55,7 +55,7 @@ Add a timeline item, for example:
 - For each card show:
   - the thumbnail for the current project size (`thumbs/<id>--<size>.jpg`)
   - name, lengths and the clip count
-  - the group: Launch campaigns: <industry> (ten groups: Drinks & beverages, Phones & electronics, Sportswear & sneakers, Supermarkets & groceries, Banks & finance, Telecoms & mobile networks, Fast food & restaurants, Beauty & cosmetics, Cars & automotive, Fashion & accessories), Product showcase & e-commerce, Photo & clip collages, Weddings & birthdays, Hotels & hospitality, Travel & tourism, Logistics & transport, Restaurants & food, Events & celebrations, Church & faith, Real estate, Schools & education, Salons & beauty, Fashion, Services, Healthcare, Gyms & fitness, Animated, Industry advertising, Business & brand, Multi-clip, Social video
+  - the group: Launch campaigns: <industry> (one group per industry: Drinks & beverages, Phones & electronics, Sportswear & sneakers, Supermarkets & groceries, Banks & finance, Telecoms & mobile networks, Fast food & restaurants, Beauty & cosmetics, Cars & automotive, Fashion & accessories, Pharmacies & health stores, Electronics stores, Airlines), Product showcase & e-commerce, Photo & clip collages, Weddings & birthdays, Hotels & hospitality, Travel & tourism, Logistics & transport, Restaurants & food, Events & celebrations, Church & faith, Real estate, Schools & education, Salons & beauty, Fashion, Services, Healthcare, Gyms & fitness, Animated, Industry advertising, Business & brand, Multi-clip, Social video
 - **Filters:** size or aspect, and "uses your video" or "animated only". The demo page shows these working.
 - **Visibility:**
   - Customers see only templates whose `motion_templates.status = 'published'`. Read it with the user's session; the public RLS policy already returns only published rows.
@@ -118,7 +118,7 @@ Everything in `QA.md` passes. In short:
 
 ## 8. Print designs (optional, separate)
 
-The kit also has 100 static print designs. Read `PRINT.md`. They are print deliverables, not motion content: give them their own browser and export (PNG, PDF), or leave them out. Never mix them into the motion template list or counts.
+The kit also has static print designs (count them from `manifest/print-designs.json`). Read `PRINT.md`. They are print deliverables, not motion content: give them their own browser and export (PNG, PDF), or leave them out. Never mix them into the motion template list or counts.
 
 ## Suggested order of work
 

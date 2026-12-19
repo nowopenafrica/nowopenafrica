@@ -37,7 +37,7 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(join(OUT, 'src/templates'), { recursive: true });
 for (const f of ['engine.ts', 'player.ts', 'editorAdapter.ts', 'sceneTrace.ts']) cpSync(join(ROOT, 'src/motion', f), join(OUT, 'src', f));
 for (const f of readdirSync(join(ROOT, 'src/motion/templates'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/templates', f), join(OUT, 'src/templates', f));
-// Launch-campaign designs (ten industries): layouts and drawn products, in src/ads.
+// Launch-campaign designs (ten per industry): layouts and drawn products, in src/ads.
 mkdirSync(join(OUT, 'src/ads'), { recursive: true });
 for (const f of readdirSync(join(ROOT, 'src/motion/ads'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/ads', f), join(OUT, 'src/ads', f));
 // Print designs (static posters, flyers, billboards, banners): src/print, imports moved to the kit's layout.
