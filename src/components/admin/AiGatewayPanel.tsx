@@ -58,7 +58,8 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
     setBusy(true);
     setErr(null);
     const budget = draft.daily_budget_usd === '' || draft.daily_budget_usd === null ? null : Number(draft.daily_budget_usd);
-    const { data: who } = await supabase.auth.getUser();
+    const { data: who, error: whoError } = await supabase.auth.getUser();
+    if (whoError) { setBusy(false); setErr(`Could not confirm who is signed in: ${whoError.message}`); return; }
     const { error } = await supabase.from('ai_task_routes').update({
       models: [...new Set(draft.models.filter(Boolean))],
       max_tokens: draft.max_tokens,
