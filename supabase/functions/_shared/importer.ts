@@ -159,16 +159,23 @@ export function classifyStructured(s: PageSignals): Classification | null {
   try { path = new URL(s.url).pathname; } catch { /* keep */ }
   const isHome = /^\/?(index\.(html?|php))?$/i.test(path);
 
+  // Articles talk about formats and sizes without offering anything: never listings.
+  if (types.some((t) => t === 'article' || t === 'blogposting' || t === 'newsarticle')
+    || /\/(blog|news|articles?|insights|press|stories)\/[^/]+/i.test(path)) {
+    return { kind: 'other', module: 'none', category: null, confidence: 0.85, basis: 'structured', reason: 'an article, not an offer' };
+  }
+  // A page's own Product markup outranks link counts: menus and footers on
+  // listing pages often link to dozens of other listings.
+  if (types.some((t) => t === 'product' || t === 'individualproduct' || t === 'productmodel')) {
+    return adHits >= 1
+      ? { kind: 'listing', module: 'promote', category: null, confidence: hasSize ? 0.9 : 0.8, basis: 'structured', reason: 'Product markup describing advertising space' }
+      : { kind: 'listing', module: 'product', category: null, confidence: 0.85, basis: 'structured', reason: 'Product markup' };
+  }
   if (!isHome && s.listingLinks >= 8 && s.text.length < 6000) {
     return { kind: 'collection', module: 'none', category: null, confidence: 0.8, basis: 'structured', reason: `${s.listingLinks} listing links and little text of its own` };
   }
   if (!isHome && adHits >= 2 && hasSize) {
     return { kind: 'listing', module: 'promote', category: null, confidence: 0.85, basis: 'structured', reason: 'advertising format words and a size on the page' };
-  }
-  if (types.some((t) => t === 'product' || t === 'individualproduct' || t === 'productmodel')) {
-    return adHits >= 1
-      ? { kind: 'listing', module: 'promote', category: null, confidence: 0.75, basis: 'structured', reason: 'Product markup describing advertising space' }
-      : { kind: 'listing', module: 'product', category: null, confidence: 0.85, basis: 'structured', reason: 'Product markup' };
   }
   if (types.includes('service') || types.includes('offercatalog')) {
     return { kind: 'listing', module: 'service', category: null, confidence: 0.8, basis: 'structured', reason: 'Service markup' };

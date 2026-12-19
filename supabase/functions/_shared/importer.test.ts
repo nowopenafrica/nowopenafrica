@@ -80,8 +80,19 @@ describe('classifyStructured', () => {
     expect(classifyStructured({ ...base, url: 'https://studio.example/services/logo', ldTypes: ['Service'] })?.module).toBe('service');
     expect(classifyStructured({ ...base, url: 'https://studio.example/', ldTypes: ['Organization'] })).toMatchObject({ kind: 'vendor', module: 'business' });
   });
+  it('treats a page with its own Product markup as a listing even when menus link to many listings', () => {
+    // xlbillboardsng.com/inventory/<id>: Product + Offer, ~30 menu/footer links to billboard pages.
+    const c = classifyStructured({ ...base, url: 'https://xl-example.com/inventory/cmsstqsq70000', title: 'Medical Road Junction Walldrape — Wall Drape Billboard, Ikeja', ldTypes: ['Organization', 'Product', 'Offer', 'BreadcrumbList'], listingLinks: 30, text: 'Structure Wall Drape Size 2.4M X 30M Daily Impressions 700,000 - 1,000,000 Price Range Contact for pricing' });
+    expect(c).toMatchObject({ kind: 'listing', module: 'promote' });
+    expect(c!.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+  it('never sends a blog article to Promote, however many sizes it mentions', () => {
+    const text = 'Unipole billboards (40ft x 20ft) and LED screens cost more on Lekki. Backlit portrait billboards 10m x 5m are cheaper.';
+    expect(classifyStructured({ ...base, url: 'https://xl-example.com/blog/billboard-advertising-cost-lagos', title: 'Billboard costs in Lagos', text })).toMatchObject({ kind: 'other', module: 'none' });
+    expect(classifyStructured({ ...base, url: 'https://xl-example.com/lagos-guide', ldTypes: ['BlogPosting'], title: 'Guide', text })).toMatchObject({ kind: 'other', module: 'none' });
+  });
   it('says nothing about an ordinary page', () => {
-    expect(classifyStructured({ ...base, url: 'https://xl-example.com/blog/our-year', text: 'We had a great year.' })).toBeNull();
+    expect(classifyStructured({ ...base, url: 'https://xl-example.com/our-year', text: 'We had a great year.' })).toBeNull();
   });
 });
 
