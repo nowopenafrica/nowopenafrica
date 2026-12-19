@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  DEFAULT_QUAD, isPublishable, isStale, quadColumns, toSurface, type SurfaceRow,
+  DEFAULT_QUAD, isPublishable, isStale, quadColumns, squareCoverToPhoto, toSurface, type SurfaceRow,
 } from './adSurfaces';
 import { isUsableQuad, matrix3dFor, type Quad } from './surface';
 
@@ -93,5 +93,43 @@ describe('what may be published', () => {
     expect(out.ok).toBe(false);
     if (out.ok) return;
     expect(out.why).toMatch(/tiny/);
+  });
+});
+
+describe('which picture space the corners are in', () => {
+  it('reads the frame, defaulting to the whole photograph', () => {
+    expect(toSurface(row()).frame).toBe('photo');
+    expect(toSurface(row({ frame: 'square_cover' })).frame).toBe('square_cover');
+    expect(toSurface(row({ frame: 'nonsense' as never })).frame).toBe('photo');
+  });
+
+  /*
+   * The nine surfaces marked before 2026-12-19 were drawn on a centre-cropped
+   * square. Opened in the new editor they must land on the same board.
+   */
+  it('maps a square-crop corner on a wide photo back onto the whole photo', () => {
+    // A 2:1 photo: the square shows the middle half of the width.
+    const q = squareCoverToPhoto({
+      tl: { x: 0, y: 0 }, tr: { x: 1, y: 0 }, br: { x: 1, y: 1 }, bl: { x: 0, y: 1 },
+    }, 2);
+    expect(q.tl.x).toBeCloseTo(0.25);
+    expect(q.tr.x).toBeCloseTo(0.75);
+    expect(q.tl.y).toBeCloseTo(0);
+    expect(q.br.y).toBeCloseTo(1);
+  });
+
+  it('maps a square-crop corner on a tall photo back onto the whole photo', () => {
+    // A 1:2 photo: the square shows the middle half of the height.
+    const q = squareCoverToPhoto({
+      tl: { x: 0.5, y: 0.5 }, tr: { x: 1, y: 0 }, br: { x: 1, y: 1 }, bl: { x: 0, y: 1 },
+    }, 0.5);
+    expect(q.tl).toEqual({ x: 0.5, y: 0.5 });
+    expect(q.tr.y).toBeCloseTo(0.25);
+    expect(q.br.y).toBeCloseTo(0.75);
+  });
+
+  it('leaves corners alone when the aspect is unknown', () => {
+    expect(squareCoverToPhoto(DEFAULT_QUAD, 0)).toEqual(DEFAULT_QUAD);
+    expect(squareCoverToPhoto(DEFAULT_QUAD, Number.NaN)).toEqual(DEFAULT_QUAD);
   });
 });

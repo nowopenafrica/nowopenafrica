@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Crop, Image as ImageIcon, Link2, Maximize2, Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import {
+  AlertTriangle, Crop, Download, Image as ImageIcon, Link2, Loader2, Maximize2, Pencil, RotateCcw, Send, Trash2, Upload, X,
+} from 'lucide-react';
 
 import { MOCKUP_SCENES } from '../../lib/promote/mockupScenes';
 import {
@@ -8,7 +11,13 @@ import {
 import {
   describeDimensions, readAdDimensions, requiredPixels, ratioOf,
 } from '../../lib/promote/adDimensions';
-import { fetchSurface, isStale, type AdSurface } from '../../lib/promote/adSurfaces';
+import {
+  DEFAULT_QUAD, fetchSurface, fetchSurfaceAnyStatus, isPublishable, isStale, quadColumns, squareCoverToPhoto,
+  type AdSurface,
+} from '../../lib/promote/adSurfaces';
+import type { Quad } from '../../lib/promote/surface';
+import { supabase } from '../../lib/supabase';
+import CornerHandles from './CornerHandles';
 import { classifyArtworkFile, classifyArtworkUrl, type ArtworkKind } from '../../lib/promote/artworkSource';
 import { isStockPlaceholder } from '../../lib/stockImage';
 
@@ -76,7 +85,14 @@ export default function AdPreviewStudio({
   placement,
   initialScene,
   initialArtwork,
+  canEdit = false,
 }: {
+  /**
+   * Staff only: mark and adjust where the board is on this placement's own
+   * photo, right here on the preview. RLS refuses the write for anyone else;
+   * this flag only decides whether the controls are drawn.
+   */
+  canEdit?: boolean;
   /** The real inventory row, when the preview was opened from one. */
   placement?: {
     id?: string;
@@ -114,13 +130,21 @@ export default function AdPreviewStudio({
    */
   const [site, setSite] = useState<AdSurface | null>(null);
   const [useSite, setUseSite] = useState(true);
+  /** Staff: the stored surface even when it is a draft or stale, to edit. */
+  const [stored, setStored] = useState<AdSurface | null>(null);
+  const [reloadSurface, setReloadSurface] = useState(0);
+
+  /** The placement's own photo, when it is one (not stock) and can carry a surface. */
+  const photoUrl = placement?.imageUrl && !isStockPlaceholder(placement.imageUrl) ? placement.imageUrl : null;
 
   useEffect(() => {
     let cancelled = false;
     setSite(null);
+    setStored(null);
     if (!placement?.id) return undefined;
-    void fetchSurface(placement.id).then((read) => {
+    void (canEdit ? fetchSurfaceAnyStatus(placement.id) : fetchSurface(placement.id)).then((read) => {
       if (cancelled || read.state !== 'ready' || !read.surface) return;
+      setStored(read.surface);
       /* Corners drawn on a photograph that has since been replaced
          describe a board that is not there. */
       if (isStale(read.surface, placement.imageUrl)) return;
@@ -131,10 +155,92 @@ export default function AdPreviewStudio({
       setSite(read.surface);
     });
     return () => { cancelled = true; };
-  }, [placement?.id, placement?.imageUrl]);
+  }, [placement?.id, placement?.imageUrl, canEdit, reloadSurface]);
+
+  /*
+   * The photo's own shape. The preview frame takes exactly this shape, so
+   * the whole photograph shows (nothing cropped off the sides of a wide
+   * gantry shot) and a corner fraction means the same point at any width.
+   */
+  const [photoAspect, setPhotoAspect] = useState<number | null>(null);
+  useEffect(() => {
+    setPhotoAspect(null);
+    if (!photoUrl) return undefined;
+    let cancelled = false;
+    measure(photoUrl, 'image')
+      .then(({ width, height }) => { if (!cancelled && width > 0 && height > 0) setPhotoAspect(width / height); })
+      .catch(() => { /* the frame falls back to 3:2 */ });
+    return () => { cancelled = true; };
+  }, [photoUrl]);
+
+  /* ── staff editing ─────────────────────────────────────────────── */
+  const [editing, setEditing] = useState(false);
+  const [draftQuad, setDraftQuad] = useState<Quad>(DEFAULT_QUAD);
+  const [editNote, setEditNote] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const startEditing = () => {
+    const from = stored && !isStale(stored, placement?.imageUrl) ? stored : null;
+    setDraftQuad(from
+      ? (from.frame === 'square_cover' ? squareCoverToPhoto(from.quad, photoAspect ?? 1) : from.quad)
+      : DEFAULT_QUAD);
+    setEditNote(stored?.note ?? '');
+    setEditing(true);
+  };
+
+  const saveSurface = async (status: 'draft' | 'published') => {
+    if (!placement?.id || !photoUrl) return;
+    if (status === 'published') {
+      const check = isPublishable(draftQuad);
+      if (!check.ok) { toast.error(check.why); return; }
+    }
+    setBusy(true);
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError || !auth.user?.id) {
+      setBusy(false);
+      toast.error('We could not confirm who you are signed in as. Sign in again.');
+      return;
+    }
+    /* No `.select()` after the write: on an RLS table that turns a
+       successful write into a failed read and blames the write. */
+    const { error } = await supabase.from('ad_mockup_surfaces').upsert({
+      advert_id: placement.id,
+      image_url: photoUrl,
+      ...quadColumns(draftQuad),
+      frame: 'photo',
+      note: editNote.trim() || null,
+      status,
+      created_by: auth.user.id,
+      published_at: status === 'published' ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'advert_id' });
+    setBusy(false);
+    if (error) { toast.error(`Could not save that: ${error.message}`); return; }
+    toast.success(status === 'published'
+      ? 'Published. Customers now preview their artwork on this photo.'
+      : 'Saved as a draft. Only staff see it.');
+    setEditing(false);
+    setUseSite(true);
+    setReloadSurface((n) => n + 1);
+  };
+
+  const removeSurface = async () => {
+    if (!placement?.id) return;
+    if (!window.confirm('Remove the marked board area? Customers will see the drawn scene instead.')) return;
+    setBusy(true);
+    const { error } = await supabase.from('ad_mockup_surfaces').delete().eq('advert_id', placement.id);
+    setBusy(false);
+    if (error) { toast.error(`Could not remove that: ${error.message}`); return; }
+    toast.success('Removed. This placement previews on the drawn scene.');
+    setEditing(false);
+    setReloadSurface((n) => n + 1);
+  };
 
   /** Whether the preview is standing on a real photo or a drawn scene. */
-  const onSite = Boolean(site) && useSite;
+  const onSite = editing || (Boolean(site) && useSite);
+  /** The photo shown whole at its own shape (every surface marked since 12-19, and editing). */
+  const photoFrame = editing || site?.frame === 'photo';
+  const frameAspect = photoAspect ?? 1.5;
 
   /* Artwork handed in by the caller is measured through the same element path as a pasted link. */
   useEffect(() => {
@@ -180,9 +286,9 @@ export default function AdPreviewStudio({
    * transform is solved against whichever is in use, and the renderer below
    * does not care which it got.
    */
-  const surfaceQuad = onSite && site ? site.quad : scene.surface;
+  const surfaceQuad = editing ? draftQuad : onSite && site ? site.quad : scene.surface;
   const spaceW = onSite ? 1000 : scene.width;
-  const spaceH = onSite ? 1000 : scene.height;
+  const spaceH = onSite ? (photoFrame ? 1000 / frameAspect : 1000) : scene.height;
 
   /*
    * The transform is solved in the SAME units the element is laid out in.
@@ -207,6 +313,20 @@ export default function AdPreviewStudio({
     setFrameW(el.getBoundingClientRect().width);
     return () => observer.disconnect();
   }, []);
+
+  const required = requiredPixels(dims);
+  const downloadTemplate = useCallback(() => {
+    if (!required) return;
+    const url = makeTemplate(required.width, required.height, placement?.title ?? 'Your advert');
+    if (!url) { toast.error('This browser could not draw the template.'); return; }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nowopen-artwork-template-${required.width}x${required.height}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }, [required, placement?.title]);
 
   const frameH = frameW * (spaceH / spaceW);
   /** The surface rect, in the frame's own pixels. */
@@ -270,13 +390,14 @@ export default function AdPreviewStudio({
         <div
           ref={frameRef}
           className="relative w-full overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200 dark:ring-gray-700"
-          style={{ aspectRatio: onSite ? '1 / 1' : `${scene.width} / ${scene.height}` }}
+          style={{ aspectRatio: onSite ? (photoFrame ? `${frameAspect}` : '1 / 1') : `${scene.width} / ${scene.height}` }}
         >
           {onSite ? (
             <img
               src={placement?.imageUrl ?? site?.imageUrl}
               alt={`${placement?.title ?? 'This placement'}, photographed on site`}
-              className="absolute inset-0 h-full w-full object-cover"
+              className={`absolute inset-0 h-full w-full ${photoFrame ? 'object-fill' : 'object-cover'}`}
+              draggable={false}
             />
           ) : (
             <svg
@@ -335,7 +456,25 @@ export default function AdPreviewStudio({
             </div>
           )}
 
-          {!artwork && (
+          {/* While marking: a stand-in advert at the real shape, so the
+              surface is judged with something on it. */}
+          {editing && !artwork && transform && (
+            <div className="pointer-events-none absolute inset-0" style={{ clipPath: clipPathFor(surfaceQuad) }}>
+              <div
+                className="absolute left-0 top-0 grid place-items-center bg-blue-600/80"
+                style={{ width: `${boxW}px`, height: `${boxH}px`, transform, transformOrigin: '0 0' }}
+              >
+                <span className="text-center text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+                  YOUR ADVERT
+                  {required && <span className="block text-base font-bold opacity-80 sm:text-xl">{required.width} × {required.height}px</span>}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {editing && <CornerHandles frameRef={frameRef} quad={draftQuad} onQuad={setDraftQuad} />}
+
+          {!artwork && !editing && (
             <div className="absolute inset-0 grid place-items-center">
               <button
                 type="button"
@@ -367,12 +506,14 @@ export default function AdPreviewStudio({
         */}
         <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-snug text-gray-500">
           <AlertTriangle size={12} className="mt-0.5 shrink-0" />
-          {onSite
-            ? `This placement’s own photograph, with the advertising surface marked by our team.${site?.note ? ` ${site.note}.` : ''} Final artwork is approved with the media owner.`
-            : scene.caption}
+          {editing
+            ? 'Marking the board: drag each corner onto a corner of the advertising face, or drag the middle to move it. Arrow keys nudge a focused corner (shift for more).'
+            : onSite
+              ? `This placement’s own photograph, with the advertising surface marked by our team.${site?.note ? ` ${site.note}.` : ''}${canEdit && site?.status === 'draft' ? ' Draft: only staff see this.' : ''} Final artwork is approved with the media owner.`
+              : scene.caption}
         </p>
 
-        {site && (
+        {site && !editing && (
           <button
             type="button"
             onClick={() => setUseSite((v) => !v)}
@@ -380,6 +521,100 @@ export default function AdPreviewStudio({
           >
             {onSite ? 'Show a generic scene instead' : 'Show this placement’s own photograph'}
           </button>
+        )}
+
+        {canEdit && placement?.id && (
+          <div className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50/60 p-3 dark:border-cyan-900 dark:bg-cyan-950/30">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300">Staff · board area</p>
+              <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                !stored ? 'bg-amber-100 text-amber-800'
+                  : isStale(stored, placement.imageUrl) ? 'bg-red-100 text-red-700'
+                    : stored.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-700'
+              }`}
+              >
+                {!stored ? 'Not marked' : isStale(stored, placement.imageUrl) ? 'Photo changed' : stored.status === 'published' ? 'Live' : 'Draft'}
+              </span>
+            </div>
+            {!photoUrl ? (
+              <p className="mt-1.5 text-[11px] text-gray-600 dark:text-gray-400">
+                This placement has no photo of its own yet, so there is nothing to mark. Add the site photo first.
+              </p>
+            ) : !editing ? (
+              <>
+                <p className="mt-1.5 text-[11px] text-gray-600 dark:text-gray-400">
+                  {stored && isStale(stored, placement.imageUrl)
+                    ? 'The photo was replaced after the corners were set. Mark the board again on the new photo.'
+                    : stored?.frame === 'square_cover'
+                      ? 'Marked on the old square crop. Open it once and publish to switch it to the whole photo.'
+                      : 'Drag four corners onto the advertising face on this photo. Customers then see their artwork on the real board.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={startEditing}
+                  className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-gray-900 px-3 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900"
+                >
+                  <Pencil size={13} /> {stored ? 'Adjust board area' : 'Mark board area'}
+                </button>
+              </>
+            ) : (
+              <div className="mt-2 space-y-2">
+                <input
+                  value={editNote}
+                  onChange={(e) => setEditNote(e.target.value)}
+                  placeholder="Note shown under the preview, e.g. left face only"
+                  aria-label="Note about this board area"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                />
+                {(() => {
+                  const check = isPublishable(draftQuad);
+                  return !check.ok ? <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">{check.why}</p> : null;
+                })()}
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void saveSurface('published')}
+                    disabled={busy || !isPublishable(draftQuad).ok}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-40"
+                  >
+                    {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} Publish
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void saveSurface('draft')}
+                    disabled={busy}
+                    className="min-h-[36px] rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 disabled:opacity-40 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
+                  >
+                    Save draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDraftQuad(DEFAULT_QUAD)}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-gray-600 hover:bg-white dark:text-gray-300"
+                  >
+                    <RotateCcw size={12} /> Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditing(false)}
+                    className="min-h-[36px] rounded-lg px-2.5 text-xs font-semibold text-gray-600 hover:bg-white dark:text-gray-300"
+                  >
+                    Cancel
+                  </button>
+                  {stored && (
+                    <button
+                      type="button"
+                      onClick={() => void removeSurface()}
+                      disabled={busy}
+                      className="ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                    >
+                      <Trash2 size={12} /> Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -406,6 +641,31 @@ export default function AdPreviewStudio({
           </div>
           <p className="mt-1.5 text-[11px] text-gray-500">{scene.blurb}</p>
         </div>
+
+        {placement && (
+          <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-blue-950/30">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300">Recommended artwork</p>
+            {required ? (
+              <>
+                <p className="mt-1 text-sm font-bold text-gray-900 dark:text-white">{required.width} × {required.height}px</p>
+                <p className="text-[11px] text-gray-600 dark:text-gray-400">
+                  {describeDimensions(dims)} · {realRatio ? `${realRatio.toFixed(2)} : 1` : ''} · 400 px per metre. JPG or PNG, RGB. The printer will confirm the final file.
+                </p>
+                <button
+                  type="button"
+                  onClick={downloadTemplate}
+                  className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:bg-gray-900 dark:text-blue-300"
+                >
+                  <Download size={13} /> Blank template at this size
+                </button>
+              </>
+            ) : (
+              <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-400">
+                This placement’s exact size is not confirmed yet. Ask for the artwork size in your quote request.
+              </p>
+            )}
+          </div>
+        )}
 
         <div>
           <label className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white hover:bg-blue-700">
@@ -576,4 +836,49 @@ function Row({ label, value }: { label: string; value: string }) {
       <dd className="min-w-0 flex-1 font-medium text-gray-900 dark:text-gray-100">{value}</dd>
     </div>
   );
+}
+
+/**
+ * A blank PNG at the recommended artwork size, with a safe-area line.
+ *
+ * Drawn in the browser, so nothing is uploaded or stored. Very large boards
+ * are drawn at a reduced size with the true size printed on them, since a
+ * canvas past ~12,000px fails in some browsers.
+ */
+function makeTemplate(width: number, height: number, title: string): string | null {
+  const scale = Math.min(1, 12000 / Math.max(width, height));
+  const w = Math.max(1, Math.round(width * scale));
+  const h = Math.max(1, Math.round(height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  const m = Math.round(Math.min(w, h) * 0.05);
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = Math.max(2, Math.round(Math.min(w, h) / 300));
+  ctx.setLineDash([ctx.lineWidth * 6, ctx.lineWidth * 4]);
+  ctx.strokeRect(m, m, w - 2 * m, h - 2 * m);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#9ca3af';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const big = Math.round(Math.min(h * 0.12, w * 0.05));
+  ctx.font = `bold ${big}px sans-serif`;
+  ctx.fillText(`${width} × ${height} px`, w / 2, h / 2 - big * 0.7);
+  ctx.font = `${Math.round(big * 0.45)}px sans-serif`;
+  ctx.fillText(`${title} · keep words and logos inside the dashed line`, w / 2, h / 2 + big * 0.5);
+  const data = canvas.toDataURL('image/png');
+  /* A data: URL, not a blob: one: no fetch() and nothing for the CSP to refuse. */
+  return data.startsWith('data:image/png') ? dataUrlToObjectUrl(data) : null;
+}
+
+function dataUrlToObjectUrl(dataUrl: string): string {
+  const [, b64] = dataUrl.split(',');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
 }

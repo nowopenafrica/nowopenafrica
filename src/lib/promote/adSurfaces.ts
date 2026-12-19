@@ -25,6 +25,16 @@ import { isUsableQuad, type Quad } from './surface';
 
 export type SurfaceStatus = 'draft' | 'published';
 
+/**
+ * Which picture space the corners are fractions of.
+ *
+ * 'photo': the whole photograph, shown uncropped at its own shape (since
+ * 2026-12-19). 'square_cover': the centre-cropped square the first editor
+ * showed, which cut the sides off every wide billboard photo; the rows
+ * marked that way keep rendering that way until somebody re-saves them.
+ */
+export type SurfaceFrame = 'photo' | 'square_cover';
+
 export interface AdSurface {
   id: string;
   advertId: string;
@@ -32,6 +42,7 @@ export interface AdSurface {
   quad: Quad;
   note: string | null;
   status: SurfaceStatus;
+  frame: SurfaceFrame;
 }
 
 /** The shape the table stores, flat because SQL has no nested columns. */
@@ -45,9 +56,10 @@ export interface SurfaceRow {
   bl_x: number; bl_y: number;
   note: string | null;
   status: SurfaceStatus;
+  frame?: SurfaceFrame | null;
 }
 
-export const COLUMNS = 'id,advert_id,image_url,tl_x,tl_y,tr_x,tr_y,br_x,br_y,bl_x,bl_y,note,status';
+export const COLUMNS = 'id,advert_id,image_url,tl_x,tl_y,tr_x,tr_y,br_x,br_y,bl_x,bl_y,note,status,frame';
 
 const n = (v: unknown): number => {
   const parsed = typeof v === 'number' ? v : Number.parseFloat(String(v ?? ''));
@@ -67,7 +79,23 @@ export function toSurface(row: SurfaceRow): AdSurface {
     },
     note: row.note ?? null,
     status: row.status === 'published' ? 'published' : 'draft',
+    frame: row.frame === 'square_cover' ? 'square_cover' : 'photo',
   };
+}
+
+/**
+ * Corners marked on the centre-cropped square, moved onto the whole photo.
+ *
+ * `aspect` is the photo's width over its height. A wide photo's square shows
+ * the middle 1/aspect of its width; a tall photo's shows the middle aspect
+ * of its height. Unknown aspect: the corners are returned as they are.
+ */
+export function squareCoverToPhoto(quad: Quad, aspect: number): Quad {
+  if (!Number.isFinite(aspect) || aspect <= 0) return quad;
+  const map = (c: { x: number; y: number }) => (aspect >= 1
+    ? { x: (1 - 1 / aspect) / 2 + c.x / aspect, y: c.y }
+    : { x: c.x, y: (1 - aspect) / 2 + c.y * aspect });
+  return { tl: map(quad.tl), tr: map(quad.tr), br: map(quad.br), bl: map(quad.bl) };
 }
 
 /** The flat columns a quad writes to. */
@@ -142,6 +170,24 @@ export async function fetchSurface(advertId: string): Promise<SurfaceRead> {
     };
   }
 
+  return { state: 'ready', surface: data ? toSurface(data as unknown as SurfaceRow) : null };
+}
+
+/**
+ * The surface for one placement whatever its status, for staff editing it
+ * on the placement page. RLS returns drafts to staff only; for anyone else
+ * this is the published row or nothing.
+ */
+export async function fetchSurfaceAnyStatus(advertId: string): Promise<SurfaceRead> {
+  if (!advertId) return { state: 'ready', surface: null };
+  const { data, error } = await supabase
+    .from('ad_mockup_surfaces')
+    .select(COLUMNS)
+    .eq('advert_id', advertId)
+    .maybeSingle();
+  if (error) {
+    return { state: 'unavailable', reason: 'We could not check for a site preview just now.' };
+  }
   return { state: 'ready', surface: data ? toSurface(data as unknown as SurfaceRow) : null };
 }
 

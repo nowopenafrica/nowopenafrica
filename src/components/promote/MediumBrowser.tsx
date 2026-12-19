@@ -4,7 +4,7 @@ import { ArrowRight, Award, BadgeInfo, Globe2, Loader2, Megaphone, Plus, Ruler, 
 
 import LocationAutocomplete from '../LocationAutocomplete';
 import SuggestInput from '../SuggestInput';
-import SmartImg from '../SmartImg';
+import FullPhoto from '../FullPhoto';
 import StockPhotoCaption from '../StockPhotoCaption';
 import { ADVERT_CATEGORY_GROUPS, groupForAdvertCategory } from '../../data/advertCategories';
 import { AFRICAN_PLACES } from '../../data/locations';
@@ -37,17 +37,19 @@ function PlacementCard({
       data-category={advert.category ?? ''}
       className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:border-orange-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:hover:border-orange-700"
     >
-      <Link to={`/adverts/${advert.id}`} tabIndex={-1} aria-hidden className="relative block h-28 overflow-hidden">
+      <Link to={`/adverts/${advert.id}`} tabIndex={-1} aria-hidden className="relative block h-36 overflow-hidden">
         {/* 16 of the 97 placement photos are hotlinked from an operator's site
             that blocks them. A missing photograph should look like a plain
             card, not a page that failed to load, and it must not depend on a
             third party's URL staying alive. */}
         {advert.image_url ? (
           <>
-            <SmartImg
+            {/* Whole photo, blurred fill behind: a cropped card hid the board on wide and tall shots. */}
+            <FullPhoto
               src={advert.image_url}
               alt=""
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              className="h-full w-full"
+              imgClassName="transition duration-300 group-hover:scale-[1.03]"
             />
             {/* Every placement photo was stock when this was written; say so on the picture. */}
             <StockPhotoCaption url={advert.image_url} />

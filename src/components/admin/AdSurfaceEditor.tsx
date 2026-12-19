@@ -4,10 +4,11 @@ import { CheckCircle2, Loader2, RotateCcw, Send, Trash2 } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
 import {
-  DEFAULT_QUAD, fetchAllSurfaces, isPublishable, isStale, quadColumns,
+  DEFAULT_QUAD, fetchAllSurfaces, isPublishable, isStale, quadColumns, squareCoverToPhoto,
   type AdSurface,
 } from '../../lib/promote/adSurfaces';
-import { clipPathFor, matrix3dFor, type Corner, type Quad } from '../../lib/promote/surface';
+import { clipPathFor, matrix3dFor, type Quad } from '../../lib/promote/surface';
+import CornerHandles from '../promote/CornerHandles';
 import { describeDimensions, readAdDimensions } from '../../lib/promote/adDimensions';
 
 /**
@@ -96,6 +97,8 @@ export default function AdSurfaceEditor() {
       advert_id: selected.id,
       image_url: selected.image_url,
       ...quadColumns(quad),
+      /* Corners are fractions of the whole photo, shown uncropped. */
+      frame: 'photo',
       note: note.trim() || null,
       status,
       created_by: auth.user.id,
@@ -202,11 +205,6 @@ interface Advert {
   status: string | null;
 }
 
-const HANDLES: (keyof Quad)[] = ['tl', 'tr', 'br', 'bl'];
-const HANDLE_LABEL: Record<keyof Quad, string> = {
-  tl: 'Top left', tr: 'Top right', br: 'Bottom right', bl: 'Bottom left',
-};
-
 function Editor({
   advert, quad, onQuad, note, onNote, existing, busy, onClose, onSave, onRemove,
 }: {
@@ -222,51 +220,44 @@ function Editor({
   onRemove: () => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState<keyof Quad | null>(null);
 
   const dims = useMemo(() => readAdDimensions(advert.dimensions), [advert.dimensions]);
   const check = isPublishable(quad);
   const stale = existing ? isStale(existing, advert.image_url) : false;
 
-  /* A sample artwork, so the surface is judged with something on it. */
-  const SURFACE_W = 1000;
-  const SURFACE_H = Math.round(SURFACE_W / (dims.kind === 'size' ? dims.ratio : 2));
-  const transform = matrix3dFor(SURFACE_W, SURFACE_H, quad, 1000, 1000);
-
-  const place = useCallback((corner: keyof Quad, clientX: number, clientY: number) => {
-    const box = frame.current?.getBoundingClientRect();
-    if (!box) return;
-    const next: Corner = {
-      x: Math.min(1, Math.max(0, (clientX - box.left) / box.width)),
-      y: Math.min(1, Math.max(0, (clientY - box.top) / box.height)),
-    };
-    onQuad({ ...quad, [corner]: next });
-  }, [onQuad, quad]);
-
+  /* The photo's own shape: the frame takes it, so the whole picture shows. */
+  const [aspect, setAspect] = useState<number | null>(null);
   useEffect(() => {
-    if (!dragging) return undefined;
-    const move = (e: PointerEvent) => { e.preventDefault(); place(dragging, e.clientX, e.clientY); };
-    const up = () => setDragging(null);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-  }, [dragging, place]);
+    setAspect(null);
+    const img = new Image();
+    img.onload = () => { if (img.naturalWidth > 0 && img.naturalHeight > 0) setAspect(img.naturalWidth / img.naturalHeight); };
+    img.src = advert.image_url;
+  }, [advert.image_url]);
 
-  /* The keyboard path, because a corner is a position and a mouse is not
-     the only way to specify one. */
-  const nudge = (corner: keyof Quad, dx: number, dy: number) => {
-    const c = quad[corner];
-    onQuad({
-      ...quad,
-      [corner]: {
-        x: Math.min(1, Math.max(0, c.x + dx)),
-        y: Math.min(1, Math.max(0, c.y + dy)),
-      },
-    });
-  };
+  /* Corners marked on the old square crop move onto the whole photo once its shape is known. */
+  const converted = useRef(false);
+  useEffect(() => {
+    if (converted.current || !aspect || existing?.frame !== 'square_cover') return;
+    converted.current = true;
+    onQuad(squareCoverToPhoto(existing.quad, aspect));
+  }, [aspect, existing, onQuad]);
+
+  /* Solved in the frame's own pixels, so the test artwork sits where the public preview puts it. */
+  const [frameW, setFrameW] = useState(0);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => setFrameW(entry.contentRect.width));
+    observer.observe(el);
+    setFrameW(el.getBoundingClientRect().width);
+    return () => observer.disconnect();
+  }, []);
+  const frameAspect = aspect ?? 1.5;
+  const frameH = frameW / frameAspect;
+  const ratio = dims.kind === 'size' ? dims.ratio : 2;
+  const boxW = frameW;
+  const boxH = frameW / ratio;
+  const transform = frameW > 0 ? matrix3dFor(boxW, boxH, quad, frameW, frameH) : null;
 
   return (
     <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
@@ -293,9 +284,9 @@ function Editor({
         <div
           ref={frame}
           className="relative w-full select-none overflow-hidden rounded-xl bg-gray-900"
-          style={{ aspectRatio: '1 / 1', touchAction: 'none' }}
+          style={{ aspectRatio: `${frameAspect}`, touchAction: 'none' }}
         >
-          <img src={advert.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={advert.image_url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-fill" />
 
           {/* The test artwork, projected exactly as the public preview will. */}
           {transform && (
@@ -303,8 +294,8 @@ function Editor({
               <div
                 className="absolute left-0 top-0 grid place-items-center bg-blue-600/85"
                 style={{
-                  width: `${(SURFACE_W / 1000) * 100}%`,
-                  height: `${(SURFACE_H / 1000) * 100}%`,
+                  width: `${boxW}px`,
+                  height: `${boxH}px`,
                   transform,
                   transformOrigin: '0 0',
                 }}
@@ -314,38 +305,7 @@ function Editor({
             </div>
           )}
 
-          {/* The outline, so the shape is readable even before artwork. */}
-          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polygon
-              points={HANDLES.map((h) => `${quad[h].x * 100},${quad[h].y * 100}`).join(' ')}
-              fill="none"
-              stroke="#22d3ee"
-              strokeWidth="0.4"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          {HANDLES.map((h) => (
-            <button
-              key={h}
-              type="button"
-              aria-label={`${HANDLE_LABEL[h]} corner`}
-              onPointerDown={(e) => { e.preventDefault(); setDragging(h); }}
-              onKeyDown={(e) => {
-                const step = e.shiftKey ? 0.05 : 0.005;
-                const moves: Record<string, [number, number]> = {
-                  ArrowLeft: [-step, 0], ArrowRight: [step, 0],
-                  ArrowUp: [0, -step], ArrowDown: [0, step],
-                };
-                const move = moves[e.key];
-                if (move) { e.preventDefault(); nudge(h, move[0], move[1]); }
-              }}
-              className="absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cyan-400 text-[9px] font-bold text-gray-900 shadow ring-2 ring-white focus:outline-none focus:ring-4 focus:ring-cyan-300"
-              style={{ left: `${quad[h].x * 100}%`, top: `${quad[h].y * 100}%`, cursor: 'grab' }}
-            >
-              {h.toUpperCase()}
-            </button>
-          ))}
+          <CornerHandles frameRef={frame} quad={quad} onQuad={onQuad} />
         </div>
 
         <div className="space-y-3">
