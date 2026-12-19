@@ -84,6 +84,7 @@ const AdminDashboard = lazyRoute(() => import('./pages/AdminDashboard'));
 const AdminCreator = lazyRoute(() => import('./pages/AdminCreator'));
 const BusinessIntelligence = lazyRoute(() => import('./pages/BusinessIntelligence'));
 const AdminCredits = lazyRoute(() => import('./pages/AdminCredits'));
+const AdminPay = lazyRoute(() => import('./pages/AdminPay'));
 const Wallet = lazyRoute(() => import('./pages/Wallet'));
 const DigitalForms = lazyRoute(() => import('./pages/DigitalForms'));
 const Pricing = lazyRoute(() => import('./pages/Pricing'));
@@ -385,6 +386,13 @@ function App() {
               <Route path="/admin/importer" element={
                 <AdminRoute adminOnly>
                   <AdminIntelligentImporter />
+                </AdminRoute>
+              } />
+              {/* NowOpen Pay operations: admins only (every read is a pay_admin_*
+                  function that checks is_admin(); account numbers are masked). */}
+              <Route path="/admin/pay" element={
+                <AdminRoute adminOnly>
+                  <AdminPay />
                 </AdminRoute>
               } />
               <Route path="/wallet" element={

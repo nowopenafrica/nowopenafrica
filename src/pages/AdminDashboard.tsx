@@ -37,7 +37,7 @@ import { Business, Advertisement, MediaService, User as UserProfile } from '../t
 import {
   Shield, Users, ShoppingBag, Award, Film, Trash2, Search, SearchCode, ArrowLeft, RefreshCw, BadgeCheck,
   CalendarCheck, CreditCard, ListChecks, FileText, MessageSquare, Upload, Video, LayoutGrid, ShieldCheck,
-  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2, LifeBuoy, Layers, MonitorPlay, Sparkles } from 'lucide-react';
+  Crown, Eye, Inbox, History, ClipboardList, Plus, Power, PenSquare, Target, Send, Radio, Pencil, Lock, CheckSquare, Square, Copy, ChevronLeft, ChevronRight, MessageCircle, Tag, Megaphone, Building2, LifeBuoy, Layers, MonitorPlay, Sparkles, Wallet } from 'lucide-react';
 import { APPLICATION_STATUS_LABELS, hubRelationshipById } from '../lib/formsEngine';
 import { NOWOPEN_ORG_ID } from '../lib/workforce';
 import TrustPanel from '../components/dashboard/TrustPanel';
@@ -911,6 +911,15 @@ export default function AdminDashboard() {
               >
                 <Megaphone size={14} />
                 Promote integrations
+              </Link>
+            )}
+            {role === 'admin' && (
+              <Link
+                to="/admin/pay"
+                className="inline-flex items-center gap-2 px-4 min-h-[44px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm font-medium"
+              >
+                <Wallet size={14} />
+                NowOpen Pay
               </Link>
             )}
             {role === 'admin' && (
