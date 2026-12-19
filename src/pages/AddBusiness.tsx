@@ -891,6 +891,19 @@ function Done({ result, draft, onAnother }: {
           </p>
         )}
 
+        {!isRecommendation && result.business_id && (
+          <p className="mt-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 text-left text-[12px] text-gray-700 dark:text-gray-200">
+            <strong className="font-bold">Get paid on NowOpen: </strong>
+            once the listing is yours, add your bank account so customers can pay you for orders. Money goes straight to you.{' '}
+            <Link
+              to={`/dashboard?tab=businesses&open=payments&business=${result.business_id}`}
+              className="font-semibold text-nowopen-600 dark:text-nowopen-300 underline"
+            >
+              Payment settings
+            </Link>
+          </p>
+        )}
+
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           {url && (
             <Link to={`/${result.username}`}

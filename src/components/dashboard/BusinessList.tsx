@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { SERVER_ROW_CAP } from '../../lib/fetchAllBusinesses';
 import { useAuth } from '../../contexts/AuthContext';
 import { Business } from '../../types';
-import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users, Ticket, Megaphone, MoreHorizontal } from 'lucide-react';
+import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users, Ticket, Megaphone, MoreHorizontal, Wallet } from 'lucide-react';
 import TrustBadge from '../TrustBadge';
 import ConfirmDialog from '../ConfirmDialog';
 import { roleLabel } from '../../data/roles';
@@ -24,6 +24,8 @@ interface BusinessListProps {
   onManageOffers?: (business: Business) => void;
   /** Open the Business Updates manager (24-hour updates) for a business */
   onManageUpdates?: (business: Business) => void;
+  /** Open NowOpen Pay settings (how the business receives payments) */
+  onManagePayments?: (business: Business) => void;
 }
 
 const ACTION_BTN =
@@ -137,7 +139,7 @@ function MenuItem({ onSelect, label, tone, children }: { onSelect: () => void; l
   );
 }
 
-export default function BusinessList({ onEdit, onManageContent, onGoLive, onManageTrust, onManageTeam, onManageOffers, onManageUpdates }: BusinessListProps) {
+export default function BusinessList({ onEdit, onManageContent, onGoLive, onManageTrust, onManageTeam, onManageOffers, onManageUpdates, onManagePayments }: BusinessListProps) {
   const { user } = useAuth();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [shared, setShared] = useState<{ business: Business; role: string }[]>([]);
@@ -352,6 +354,11 @@ export default function BusinessList({ onEdit, onManageContent, onGoLive, onMana
                         {onManageOffers && (
                           <MenuItem onSelect={() => { close(); onManageOffers(business); }} label={`Manage offers for ${business.name}`}>
                             <Ticket size={15} aria-hidden="true" /> Offers
+                          </MenuItem>
+                        )}
+                        {onManagePayments && (
+                          <MenuItem onSelect={() => { close(); onManagePayments(business); }} label={`Payments and payout details for ${business.name}`}>
+                            <Wallet size={15} aria-hidden="true" /> Payments &amp; payout details
                           </MenuItem>
                         )}
                         {onManageTeam && (

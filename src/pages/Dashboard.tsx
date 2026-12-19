@@ -20,6 +20,7 @@ import BusinessContentManager from '../components/dashboard/BusinessContentManag
 import GoLiveModal from '../components/live/GoLiveModal';
 import TrustPanel from '../components/dashboard/TrustPanel';
 import TeamManager from '../components/dashboard/TeamManager';
+import PaymentsManager from '../components/dashboard/PaymentsManager';
 import NotificationsBell from '../components/dashboard/NotificationsBell';
 import AdvertForm from '../components/dashboard/AdvertForm';
 import AdvertList from '../components/dashboard/AdvertList';
@@ -165,6 +166,8 @@ export default function Dashboard() {
   const [trustBusiness, setTrustBusiness] = useState<Business | null>(null);
   // Business whose Team (members) manager is open
   const [teamBusiness, setTeamBusiness] = useState<Business | null>(null);
+  // Business whose NowOpen Pay settings are open
+  const [paymentsBusiness, setPaymentsBusiness] = useState<Business | null>(null);
   const [offersBusiness, setOffersBusiness] = useState<Business | null>(null);
   const [updatesBusiness, setUpdatesBusiness] = useState<Business | null>(null);
   // Bumping this remounts the list components so they refetch after a save
@@ -179,7 +182,7 @@ export default function Dashboard() {
   /*
    * ── OPENING SOMETHING DIRECTLY ─────────────────────────────────────────
    *
-   * `?open=content|offers|live|team|trust|form` opens that panel on arrival,
+   * `?open=content|offers|live|team|trust|payments|form` opens that panel on arrival,
    * and `?panel=services|gallery|locations|…` picks the tab inside the content
    * manager.
    *
@@ -221,6 +224,7 @@ export default function Dashboard() {
       case 'updates': setUpdatesBusiness(target); break;
       case 'live': setGoLiveBusiness(target); break;
       case 'team': setTeamBusiness(target); break;
+      case 'payments': setPaymentsBusiness(target); break;
       case 'trust': setTrustBusiness(target); break;
       case 'form': setEditingId(String(target.id)); setShowForm(true); break;
       // An unknown value is a stale or hand-written link; the business list is
@@ -913,6 +917,7 @@ export default function Dashboard() {
                   onManageTeam={(business) => setTeamBusiness(business)}
                   onManageOffers={(business) => setOffersBusiness(business)}
                   onManageUpdates={(business) => setUpdatesBusiness(business)}
+                  onManagePayments={(business) => setPaymentsBusiness(business)}
                 />
                 {goLiveBusiness && (
                   <GoLiveModal
@@ -939,6 +944,13 @@ export default function Dashboard() {
                     businessId={String(teamBusiness.id)}
                     businessName={teamBusiness.name}
                     onClose={() => setTeamBusiness(null)}
+                  />
+                )}
+                {paymentsBusiness && (
+                  <PaymentsManager
+                    businessId={String(paymentsBusiness.id)}
+                    businessName={paymentsBusiness.name}
+                    onClose={() => setPaymentsBusiness(null)}
                   />
                 )}
               </div>
