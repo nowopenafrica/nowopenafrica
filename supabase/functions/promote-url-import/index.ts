@@ -30,25 +30,15 @@
  *   {"action":"retry","ids":["<uuid>", ...]}
  */
 
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { fetchBusinessPage } from "../_shared/enrichment/safeFetch.ts";
-import { robotsAllowUrl } from "../_shared/discovery/robots.ts";
-import { PATIENT_RETRY, resolveProviders, runAgent } from "../_shared/llm.ts";
-import {
-  buildDraft, buildPageMessage, buildPrompt, domainOf, groundExtraction, overallConfidence, parseModelJson,
-  parseUrlList, readStructured, MAX_URLS_PER_BATCH,
-} from "../_shared/promoteExtract.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { domainOf, parseUrlList, MAX_URLS_PER_BATCH } from "../_shared/promoteExtract.ts";
+import { processQueued } from "../_shared/promoteUrlWorker.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const DAILY_AI_CAP = Number(Deno.env.get("PROMOTE_URL_IMPORT_DAILY_AI_CAP") ?? "200");
-const ROBOTS_UA = "NowOpenAfricaPromote";
-const TIME_BUDGET_MS = 110_000;
-const SAME_DOMAIN_GAP_MS = 1500;
-const PAGE_CHARS = 7000;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -68,151 +58,6 @@ async function adminId(req: Request): Promise<string | null> {
   if (ue || !u.user) return null;
   const { data, error } = await asCaller.rpc("is_admin");
   return !error && data === true ? u.user.id : null;
-}
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-interface ImportRow { id: string; url: string; domain: string; attempts: number }
-
-let subcatCache: { code: string; name: string }[] | null = null;
-async function subcategories(client: SupabaseClient) {
-  if (subcatCache) return subcatCache;
-  const { data, error } = await client.from("promote_media_subcategories").select("code, name").eq("active", true).order("code");
-  if (error) throw new Error(`could not read subcategories: ${error.message}`);
-  subcatCache = (data ?? []) as { code: string; name: string }[];
-  return subcatCache;
-}
-
-async function aiCallsToday(): Promise<number> {
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { count } = await db.from("promote_url_imports").select("id", { count: "exact", head: true })
-    .not("ai_provider", "is", null).gte("processed_at", since);
-  return count ?? 0;
-}
-
-const robotsCache = new Map<string, string | null>();
-async function robotsFor(origin: string): Promise<string | null> {
-  if (robotsCache.has(origin)) return robotsCache.get(origin)!;
-  const r = await fetchBusinessPage(`${origin}/robots.txt`, 5000);
-  const body = r.ok ? r.html : null; // raw body; unreachable or 404 = no objection
-  robotsCache.set(origin, body);
-  return body;
-}
-
-async function finish(id: string, patch: Record<string, unknown>) {
-  const { error } = await db.from("promote_url_imports")
-    .update({ ...patch, processed_at: new Date().toISOString() }).eq("id", id);
-  if (error) console.error("promote-url-import: could not save", id, error.message);
-}
-
-async function processOne(row: ImportRow, aiAllowed: boolean): Promise<boolean> {
-  await db.from("promote_url_imports").update({ status: "fetching", attempts: row.attempts + 1, error: null }).eq("id", row.id);
-
-  let origin: string;
-  try { origin = new URL(row.url).origin; } catch { await finish(row.id, { status: "failed", error: "Not a valid web address." }); return false; }
-
-  const robots = await robotsFor(origin);
-  if (robots) {
-    const verdict = robotsAllowUrl(robots, row.url, ROBOTS_UA);
-    if (!verdict.allow) {
-      await finish(row.id, { status: "blocked", error: "The site's robots.txt asks automated readers not to open this page. Ask the provider for a feed or their rate card and upload it instead." });
-      return false;
-    }
-  }
-
-  const page = await fetchBusinessPage(row.url, 12000);
-  if (!page.ok) {
-    const blocked = /robots|http (401|403|429)/.test(page.reason);
-    await finish(row.id, {
-      status: blocked ? "blocked" : "failed",
-      error: blocked
-        ? `The site refused automated access (${page.reason}). NowOpen does not work round that: use the provider's feed, an upload, or enter it by hand.`
-        : `Could not read the page: ${page.reason}.`,
-    });
-    return false;
-  }
-
-  const st = readStructured(page.html, page.finalUrl);
-  const notes: string[] = [];
-  try {
-    const asked = new URL(row.url); const got = new URL(page.finalUrl);
-    if (asked.hostname.replace(/^www\./, '') !== got.hostname.replace(/^www\./, '') || asked.pathname.replace(/\/$/, '') !== got.pathname.replace(/\/$/, '')) {
-      notes.push(`The link redirected to a different page (${got.hostname}${got.pathname}). The listing may have expired: check it is still this placement.`);
-    }
-  } catch { /* both were parsed before */ }
-  const codes = await subcategories(db);
-  let model: Record<string, unknown> | null = null;
-  let ai: { provider?: string; model?: string; tokens?: number } = {};
-
-  if (aiAllowed && page.text.length >= 200) {
-    const outcome = await runAgent(
-      buildPrompt(codes),
-      [{ role: "user", content: buildPageMessage(page.finalUrl, page.text.slice(0, PAGE_CHARS), st) }],
-      [],
-      undefined,
-      // Reasoning models spend budget before answering (1,200 came back empty
-      // elsewhere), but Groq's free tier counts max_tokens against a per-minute
-      // token limit: MEASURED 2026-12-13, 12k chars of page + 3,500 was refused
-      // as rate_limited on the first call. Nobody is waiting, so retry patiently.
-      { maxTokens: 2500, retry: PATIENT_RETRY },
-    );
-    if (outcome.ok) {
-      model = parseModelJson(outcome.text);
-      ai = { provider: outcome.provider, model: outcome.model, tokens: outcome.usage ? outcome.usage.inputTokens + outcome.usage.outputTokens : undefined };
-      if (!model) notes.push("The AI answer was not valid JSON; only structured data was used.");
-    } else {
-      notes.push(`AI unavailable (${outcome.reason}${outcome.status ? ` ${outcome.status}` : ""}${outcome.detail ? `: ${String(outcome.detail).slice(0, 220)}` : ""}); only structured data was used.`);
-    }
-  } else if (!aiAllowed) {
-    notes.push(resolveProviders().length === 0 ? "No AI provider is configured." : `Daily AI limit (${DAILY_AI_CAP}) reached.`);
-  } else {
-    notes.push(`Only ${page.text.length} characters of readable text (the page is probably built with JavaScript).`);
-  }
-
-  const x = groundExtraction(model, page.text, st, codes.map((c) => c.code));
-  x.notes.unshift(...notes);
-  const draft = buildDraft(x, page.finalUrl);
-
-  await finish(row.id, {
-    status: "extracted",
-    final_url: page.finalUrl,
-    page_title: st.title?.slice(0, 300) ?? null,
-    extraction: x,
-    draft,
-    confidence: overallConfidence(x),
-    ai_provider: ai.provider ?? null,
-    ai_model: ai.model ?? null,
-    ai_tokens: ai.tokens ?? null,
-  });
-  return !!ai.provider;
-}
-
-async function processQueued(filter: { batchId?: string; ids?: string[] }) {
-  const started = Date.now();
-  // Re-queue rows a previous worker left half-done.
-  await db.from("promote_url_imports").update({ status: "queued" })
-    .eq("status", "fetching").lt("updated_at", new Date(Date.now() - 5 * 60_000).toISOString());
-
-  let q = db.from("promote_url_imports").select("id, url, domain, attempts").eq("status", "queued").order("created_at").limit(MAX_URLS_PER_BATCH * 4);
-  if (filter.batchId) q = q.eq("batch_id", filter.batchId);
-  if (filter.ids?.length) q = q.in("id", filter.ids);
-  const { data, error } = await q;
-  if (error) { console.error("promote-url-import: queue read failed", error.message); return; }
-
-  let used = await aiCallsToday();
-  const hasAi = resolveProviders().length > 0;
-  const lastHit = new Map<string, number>();
-  for (const row of (data ?? []) as ImportRow[]) {
-    if (Date.now() - started > TIME_BUDGET_MS) break; // the rest stay queued for "process"
-    const wait = (lastHit.get(row.domain) ?? 0) + SAME_DOMAIN_GAP_MS - Date.now();
-    if (wait > 0) await sleep(wait);
-    lastHit.set(row.domain, Date.now());
-    try {
-      if (await processOne(row, hasAi && used < DAILY_AI_CAP)) used++;
-    } catch (e) {
-      await finish(row.id, { status: "failed", error: `Unexpected error: ${String((e as Error)?.message ?? e).slice(0, 200)}` });
-    }
-  }
 }
 
 function background(p: Promise<unknown>) {

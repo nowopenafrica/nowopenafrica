@@ -266,3 +266,10 @@ verify_jwt = false
 [functions.promote-url-import]
 enabled = true
 verify_jwt = true
+
+# intelligent-importer: admin pastes a website; pg_cron's tick_importer keeps it
+# working in the background (x-automation-key). Admin JWT or automation key,
+# checked inside; verify_jwt stays on because the cron sends the anon key.
+[functions.intelligent-importer]
+enabled = true
+verify_jwt = true

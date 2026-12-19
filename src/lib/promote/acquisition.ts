@@ -42,7 +42,9 @@ export interface PricePreview {
   currency?: string;
   model?: 'reseller' | 'referral' | null;
   provider_subtotal?: number;
-  commission_pct?: number;
+  commission_pct?: number | null;
+  pricing_kind?: 'markup' | 'margin' | 'fixed';
+  status?: 'verified' | 'suggested' | 'request_quote';
   commission_source?: 'agreement' | 'platform_suggested';
   commission_amount?: number;
   commission_paid_by?: 'customer' | 'provider';

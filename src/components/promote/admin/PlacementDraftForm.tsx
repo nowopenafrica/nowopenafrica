@@ -128,7 +128,7 @@ export function PricingPreview({ draft, ownerId }: { draft: ImportDraft; ownerId
     <div className="space-y-1 text-[13px] text-gray-800 dark:text-gray-200">
       <div className="flex justify-between"><span>Provider price{draft.rate_period ? ` (per ${draft.rate_period})` : ''}</span><span>{money(p.provider_subtotal, c)}</span></div>
       <div className="flex justify-between">
-        <span>NowOpen commission {p.commission_pct}% <span className="text-gray-500">({p.commission_source === 'agreement' ? `${p.model} agreement` : 'platform default, suggested'})</span></span>
+        <span>NowOpen commission {p.pricing_kind === 'fixed' ? 'fixed fee' : p.pricing_kind === 'margin' ? `${p.commission_pct}% margin` : `${p.commission_pct}%`} <span className="text-gray-500">({p.commission_source === 'agreement' ? `${p.model} agreement` : 'platform default, suggested'})</span></span>
         <span>{money(p.commission_amount, c)}</span>
       </div>
       {p.extras ? <div className="flex justify-between"><span>Production and installation</span><span>{money(p.extras, c)}</span></div> : null}
