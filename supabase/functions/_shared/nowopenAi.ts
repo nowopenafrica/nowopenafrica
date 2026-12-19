@@ -46,6 +46,8 @@ function adminClient(): SupabaseClient | null {
 
 // Routes and prices change rarely; a minute's cache spares two reads per call.
 const CACHE_MS = 60_000;
+/** PostgREST's per-request row cap on this project. */
+const SPEND_ROWS = 1000;
 let cache: { at: number; routes: Map<string, TaskRouteRow>; models: TextModelRow[] } | null = null;
 
 async function loadConfig(db: SupabaseClient) {
@@ -72,13 +74,18 @@ async function spentToday(db: SupabaseClient, task: string): Promise<number> {
     .select("cost_usd")
     .eq("task", task)
     .gte("created_at", lagosDayStartIso())
-    .limit(5000);
+    .not("cost_usd", "is", null)
+    .limit(SPEND_ROWS);
   if (error) {
     // Unknown spend must not read as zero spend: treat the budget as reached so
     // only free models run until the ledger can be read again.
     console.error("nowopenAi: spend unreadable:", error.message);
     return Number.POSITIVE_INFINITY;
   }
+  // PostgREST returns at most 1000 rows. A full page means the day's spend may
+  // be larger than what was read, so it is treated as unknown (= cap reached)
+  // rather than undercounted. That caps a task at 1000 paid calls a Lagos day.
+  if ((data?.length ?? 0) >= SPEND_ROWS) return Number.POSITIVE_INFINITY;
   return sumSpend(data ?? []).usd;
 }
 
