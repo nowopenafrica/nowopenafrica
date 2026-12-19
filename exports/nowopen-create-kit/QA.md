@@ -20,6 +20,7 @@ Work through `CATALOGUE.md`; every template, every size.
 - [ ] **Sound:**
   - "Keep clip sound" or "Sound from clip N" exports that clip's sound only.
   - "Silent" exports no audio track, or a silent one.
+- [ ] **Scene:** with the scene boxes drawn over the preview (`layersAt`), at the poster time and the end, each box sits on the text or media it names. Clicking it focuses the right field or slot.
 - [ ] **Save and reopen** the project: identical values, media and timing.
 
 ## Platform

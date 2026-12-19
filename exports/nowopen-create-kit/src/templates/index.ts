@@ -94,6 +94,18 @@ import { productSlideshow } from './productSlideshow.ts';
 import { serviceExplainer } from './serviceExplainer.ts';
 import { chatPromo } from './chatPromo.ts';
 
+import { clinicServices } from './clinicServices.ts';
+import { hospitalScreen } from './hospitalScreen.ts';
+import { doctorProfile } from './doctorProfile.ts';
+import { healthTips } from './healthTips.ts';
+import { gymPromo } from './gymPromo.ts';
+import { classTimetable } from './classTimetable.ts';
+import { workoutOfDay } from './workoutOfDay.ts';
+import { fitnessChallenge } from './fitnessChallenge.ts';
+import { churchAnnouncements } from './churchAnnouncements.ts';
+import { churchEventInvite } from './churchEventInvite.ts';
+import { worshipLoop } from './worshipLoop.ts';
+import { testimonyVideo } from './testimonyVideo.ts';
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
   flashSale,
@@ -204,6 +216,21 @@ export const TEMPLATES: MotionTemplate[] = [
   // Services.
   serviceExplainer,
   chatPromo,
+  // Healthcare.
+  clinicServices,
+  hospitalScreen,
+  doctorProfile,
+  healthTips,
+  // Gyms and fitness.
+  gymPromo,
+  classTimetable,
+  workoutOfDay,
+  fitnessChallenge,
+  // Church (more).
+  churchAnnouncements,
+  churchEventInvite,
+  worshipLoop,
+  testimonyVideo,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

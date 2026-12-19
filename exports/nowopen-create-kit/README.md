@@ -11,14 +11,19 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `src/engine.ts` | The template contract (`MotionTemplate`, fields, sizes) and the drawing helpers. |
 | `src/templates/*.ts` | One file per template. Each one is a pure `render()` function of time, values and media. |
 | `src/editorAdapter.ts` | **The API an editor uses.** It covers listing templates, creating, checking and saving instances, timing clips, routing audio and drawing frames. |
+| `src/sceneTrace.ts` | Traces an instance into an **editable scene**: every text and media layer, bound to its field or slot, with keyframed boxes. See `SCENES.md`. |
 | `src/player.ts` | The browser player that Template Studio uses: loading media, keeping clips in step, and real-time MP4/WebM export. |
 | `src/index.ts` | Re-exports all of the above. |
 | `manifest/templates.json` | A machine-readable list of every template with its fields, media slots, sizes, lengths, deliverable and thumbnails. The format is in `manifest/templates.schema.json`. |
+| `manifest/templates.csv` | The same list as a spreadsheet, for review and bulk import. |
+| `manifest/scene.schema.json` | The format of scene files. |
+| `scenes/` | One editable scene per template per size (`scenes/<id>/<size>.scene.json`), plus `scenes/index.json`. |
 | `manifest/specs.json` | The output spec presets the templates are sized for, with size, fps, length range, loop and audio rules. |
 | `thumbs/` | One JPEG per template per size, named `<id>--<size>.jpg`. |
 | `demo/index.html` | A standalone gallery and player. |
 | `examples/` | Integration examples: a timeline clip, frame-accurate rendering and a React inspector. |
 | `CATALOGUE.md` | Every template with its sizes, lengths, media and purpose. |
+| `SCENES.md` | Editable scenes: on-canvas selection, layer tracks and snapping, and what scenes are not. |
 | `ONBOARDING.md` | Step-by-step plan for adding the templates to NowOpen Create. |
 | `INTEGRATION.md` | The rendering contract and the adapter API in detail. |
 | `ADDING_TEMPLATES.md` | How to write a new template that fits the system. |

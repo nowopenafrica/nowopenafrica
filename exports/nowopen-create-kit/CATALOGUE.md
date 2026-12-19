@@ -1,6 +1,6 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not edit by hand.
+GENERATED from `manifest/templates.json` (103 templates, commit 233adf2). Do not edit by hand.
 
 ## Product showcase & e-commerce (7)
 
@@ -59,7 +59,7 @@ GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not 
 | **Award Winner Reveal** `award-winner` | Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Award Winner Announcement |
 | **Memorial Tribute** `memorial-tribute` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | photo | Memorial & Funeral Announcement Animation |
 
-## Church & faith (5)
+## Church & faith (9)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -68,6 +68,10 @@ GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not 
 | **Worship Lyrics** `worship-lyrics` | Landscape 16:9 (1920×1080) | 30 / 60 / 90 s | 1 clip | Worship Lyrics Animation |
 | **Bible Verse** `bible-verse` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Bible Verse Animation |
 | **Service Countdown** `service-countdown` | Landscape 16:9 (1920×1080) | 60 / 300 / 600 s | 1 clip, logo | Sunday Service Countdown |
+| **Church Announcements** `church-announcements` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 / 60 s | logo | Church Announcement |
+| **Church Event Invitation** `church-event-invitation` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Church Event Invitation |
+| **Worship Background Loop** `worship-background-loop` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 10 / 20 / 30 s | none | Worship Background Loop |
+| **Church Testimony** `church-testimony` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 30 / 45 / 60 s | 1 clip, logo | Church Testimony Video |
 
 ## Real estate (5)
 
@@ -115,6 +119,25 @@ GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not 
 | **Service Explainer** `service-explainer` | Landscape 16:9 (1920×1080)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 20 / 30 / 45 s | logo | Service Explainer |
 | **Chat-Style Service Promo** `chat-service-promo` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Animated Service Promotion |
 
+## Healthcare (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Health Awareness** `health-awareness-ad` | Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Public Health Awareness Animation |
+| **Clinic Services Promo** `clinic-services-promo` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Animated Promotional Post |
+| **Hospital Information Screen** `hospital-info-screen` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | logo | Hospital Digital Information Display |
+| **Meet the Doctor** `meet-the-doctor` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | photo, logo | Brand Introduction Story |
+| **Health Tips Countdown** `health-tips-countdown` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | logo | TikTok Explainer |
+
+## Gyms & fitness (4)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Gym Membership Promo** `gym-membership-promo` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Animated Facebook Reel |
+| **Class Timetable** `gym-class-timetable` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Animated Announcement |
+| **Workout of the Day** `workout-of-the-day` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Step-by-Step Tutorial |
+| **Fitness Challenge** `fitness-challenge` | Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | photo, logo | Animated Campaign Post |
+
 ## Animated (no footage) (10)
 
 | Template | Sizes | Lengths | Media | Built for |
@@ -130,14 +153,13 @@ GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not 
 | **Digital Billboard Spot** `digital-billboard-spot` | landscape (1920×1080) | 8 s | photo | Urban Digital Billboard |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 
-## Industry advertising (4)
+## Industry advertising (3)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
 | **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
 | **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
 | **App Launch** `app-launch-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Digital Platform Launch Video |
-| **Health Awareness** `health-awareness-ad` | Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 15 / 20 / 30 s | 1 clip, logo | Public Health Awareness Animation |
 
 ## Business & brand (10)
 
@@ -538,3 +560,51 @@ GENERATED from `manifest/templates.json` (91 templates, commit b6406aa). Do not 
 **Chat-Style Service Promo** `chat-service-promo` — A simple chat screen with your business at the top: a customer’s question pops in, typing dots, then your answers arrive one by one (what you do, prices, how to book), and a card slides up with your button and number. Made for status updates and stories. Vertical, portrait and square. Choose 10, 15 or 20 seconds.
 
 <img src="thumbs/chat-service-promo--vertical.jpg" alt="Chat-Style Service Promo, vertical" height="120"> <img src="thumbs/chat-service-promo--portrait.jpg" alt="Chat-Style Service Promo, portrait" height="120"> <img src="thumbs/chat-service-promo--square.jpg" alt="Chat-Style Service Promo, square" height="120">
+
+**Clinic Services Promo** `clinic-services-promo` — Your clinic footage under a curved edge with a medical cross badge, the clinic name and promise, then a grid of services that tick in one by one, opening hours and the emergency line, ending on a booking card. For clinics, hospitals, labs, dental and eye centres and pharmacies. Portrait, vertical story and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/clinic-services-promo--portrait.jpg" alt="Clinic Services Promo, portrait" height="120"> <img src="thumbs/clinic-services-promo--vertical.jpg" alt="Clinic Services Promo, vertical" height="120"> <img src="thumbs/clinic-services-promo--square.jpg" alt="Clinic Services Promo, square" height="120">
+
+**Hospital Information Screen** `hospital-info-screen` — A calm looping display for waiting rooms and corridors: the hospital name, then three panels in turn — departments and where to find them, a health tip and visiting hours — over a soft pulse line. Loops seamlessly with no sound. Landscape and portrait screens. Choose 10 or 15 seconds.
+
+<img src="thumbs/hospital-info-screen--landscape.jpg" alt="Hospital Information Screen, landscape" height="120"> <img src="thumbs/hospital-info-screen--vertical.jpg" alt="Hospital Information Screen, vertical" height="120">
+
+**Meet the Doctor** `meet-the-doctor` — A heartbeat line draws across the frame and becomes the ring around your doctor’s photo, then their name, specialty and qualifications tick in, with clinic days and a booking button. For clinics and hospitals introducing doctors, dentists, nurses and therapists. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/meet-the-doctor--vertical.jpg" alt="Meet the Doctor, vertical" height="120"> <img src="thumbs/meet-the-doctor--portrait.jpg" alt="Meet the Doctor, portrait" height="120"> <img src="thumbs/meet-the-doctor--square.jpg" alt="Meet the Doctor, square" height="120">
+
+**Health Tips Countdown** `health-tips-countdown` — A title card, then each tip on its own numbered card with an icon, stacking like a deck as the next slides in, and a closing card with the source of the advice and a note to see a doctor. No footage needed. For clinics, pharmacies, gyms and health educators. Vertical, portrait and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/health-tips-countdown--vertical.jpg" alt="Health Tips Countdown, vertical" height="120"> <img src="thumbs/health-tips-countdown--portrait.jpg" alt="Health Tips Countdown, portrait" height="120"> <img src="thumbs/health-tips-countdown--square.jpg" alt="Health Tips Countdown, square" height="120">
+
+**Gym Membership Promo** `gym-membership-promo` — Your training footage in high contrast, three punch words slamming in on the beat between slanted stripes, then your membership plans on cards that flip up side by side, an offer badge and the address. For gyms, boot camps, boxing and dance studios. Vertical, portrait and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/gym-membership-promo--vertical.jpg" alt="Gym Membership Promo, vertical" height="120"> <img src="thumbs/gym-membership-promo--portrait.jpg" alt="Gym Membership Promo, portrait" height="120"> <img src="thumbs/gym-membership-promo--square.jpg" alt="Gym Membership Promo, square" height="120">
+
+**Class Timetable** `gym-class-timetable` — A split-flap board flips from day to day while that day’s classes slide in with a time block, the class and the coach, a day strip shows where you are in the week, and it ends on how to book. For gyms, yoga and dance studios, swimming and sports clubs. Portrait, vertical and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/gym-class-timetable--portrait.jpg" alt="Class Timetable, portrait" height="120"> <img src="thumbs/gym-class-timetable--vertical.jpg" alt="Class Timetable, vertical" height="120"> <img src="thumbs/gym-class-timetable--square.jpg" alt="Class Timetable, square" height="120">
+
+**Workout of the Day** `workout-of-the-day` — Your coach’s footage beside the workout card: the title and format stamp in, then each exercise lights up in turn while a ring fills around its reps, closing with the safety note and the coach’s name. For gyms, personal trainers and fitness creators. Landscape, vertical and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/workout-of-the-day--landscape.jpg" alt="Workout of the Day, landscape" height="120"> <img src="thumbs/workout-of-the-day--vertical.jpg" alt="Workout of the Day, vertical" height="120"> <img src="thumbs/workout-of-the-day--square.jpg" alt="Workout of the Day, square" height="120">
+
+**Fitness Challenge** `fitness-challenge` — The number of days counts up huge over a tinted photo, then a calendar of that many days fills in dot by dot, what’s included ticks in, and the start date and fee land with the sign-up button. For gym challenges, boot camps, weight-loss and step programmes. Square, vertical story and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/fitness-challenge--square.jpg" alt="Fitness Challenge, square" height="120"> <img src="thumbs/fitness-challenge--vertical.jpg" alt="Fitness Challenge, vertical" height="120"> <img src="thumbs/fitness-challenge--portrait.jpg" alt="Fitness Challenge, portrait" height="120">
+
+**Church Announcements** `church-announcements` — This week’s notices one at a time on a large card, each with its title, detail and when, beside an index of all of them that highlights the current one, over slow drifting light. For the screen before or after the service and the church’s social pages. Stage screen 16:9, story and portrait. Choose 15, 20, 30 or 60 seconds.
+
+<img src="thumbs/church-announcements--landscape.jpg" alt="Church Announcements, landscape" height="120"> <img src="thumbs/church-announcements--vertical.jpg" alt="Church Announcements, vertical" height="120"> <img src="thumbs/church-announcements--portrait.jpg" alt="Church Announcements, portrait" height="120">
+
+**Church Event Invitation** `church-event-invitation` — An admission ticket slides up over your photo with “You’re invited”, the event name and a large date stub either side of a perforated line, then the time, venue and guest minister, and the stub tears off as the invitation to bring a friend. For harvests, crusades, conferences, concerts and church picnics. Portrait, vertical story and stage screen. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/church-event-invitation--portrait.jpg" alt="Church Event Invitation, portrait" height="120"> <img src="thumbs/church-event-invitation--vertical.jpg" alt="Church Event Invitation, vertical" height="120"> <img src="thumbs/church-event-invitation--landscape.jpg" alt="Church Event Invitation, landscape" height="120">
+
+**Worship Background Loop** `worship-background-loop` — Slow light rays, rising particles or flowing waves in two colours, with an optional word or line breathing softly in the middle. Every movement completes whole cycles, so it loops seamlessly behind worship, prayer and altar call. Stage screen 16:9, story and portrait. Choose 10, 20 or 30 seconds and let your player repeat it.
+
+<img src="thumbs/worship-background-loop--landscape.jpg" alt="Worship Background Loop, landscape" height="120"> <img src="thumbs/worship-background-loop--vertical.jpg" alt="Worship Background Loop, vertical" height="120"> <img src="thumbs/worship-background-loop--portrait.jpg" alt="Worship Background Loop, portrait" height="120">
+
+**Church Testimony** `church-testimony` — Opens on a title card over the person’s footage with the headline of their testimony, then their name on a lower third while key lines from their story appear as large quotes, closing on the church name, a scripture and service times. Vertical story, portrait and stage screen. Choose 30, 45 or 60 seconds.
+
+<img src="thumbs/church-testimony--vertical.jpg" alt="Church Testimony, vertical" height="120"> <img src="thumbs/church-testimony--portrait.jpg" alt="Church Testimony, portrait" height="120"> <img src="thumbs/church-testimony--landscape.jpg" alt="Church Testimony, landscape" height="120">

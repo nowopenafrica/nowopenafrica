@@ -2,12 +2,13 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "b6406aa"
+    "commit": "233adf2"
   },
-  "generatedAt": "2026-12-15T02:19:43.726Z",
-  "count": 91,
-  "templates": 91,
-  "video": 47,
-  "animated": 44,
+  "generatedAt": "2026-12-19T18:02:41.798Z",
+  "count": 103,
+  "templates": 103,
+  "video": 51,
+  "animated": 52,
+  "scenes": 264,
   "thumbnailsMissing": 0
 }

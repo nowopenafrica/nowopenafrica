@@ -1,0 +1,2060 @@
+{
+  "format": "nowopen.motion-scene",
+  "version": 1,
+  "templates": {
+    "opening-day-story": {
+      "vertical": {
+        "file": "opening-day-story/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "flash-sale-story": {
+      "vertical": {
+        "file": "flash-sale-story/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 8
+      }
+    },
+    "product-spotlight": {
+      "portrait": {
+        "file": "product-spotlight/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      }
+    },
+    "vertical-channel-intro": {
+      "vertical": {
+        "file": "vertical-channel-intro/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 5
+      }
+    },
+    "vertical-follow-outro": {
+      "vertical": {
+        "file": "vertical-follow-outro/vertical.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1920,
+        "duration": 6
+      }
+    },
+    "event-countdown-story": {
+      "vertical": {
+        "file": "event-countdown-story/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 9
+      }
+    },
+    "church-programme-flyer": {
+      "portrait": {
+        "file": "church-programme-flyer/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      }
+    },
+    "birthday-celebration": {
+      "portrait": {
+        "file": "birthday-celebration/portrait.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      }
+    },
+    "wedding-invitation": {
+      "vertical": {
+        "file": "wedding-invitation/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "property-listing-reel": {
+      "vertical": {
+        "file": "property-listing-reel/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "kinetic-quote-post": {
+      "square": {
+        "file": "kinetic-quote-post/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 8
+      }
+    },
+    "digital-billboard-spot": {
+      "landscape": {
+        "file": "digital-billboard-spot/landscape.scene.json",
+        "layers": 7,
+        "width": 1920,
+        "height": 1080,
+        "duration": 8
+      }
+    },
+    "digital-menu-board": {
+      "landscape": {
+        "file": "digital-menu-board/landscape.scene.json",
+        "layers": 23,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "logo-sting": {
+      "landscape": {
+        "file": "logo-sting/landscape.scene.json",
+        "layers": 3,
+        "width": 1920,
+        "height": 1080,
+        "duration": 5
+      }
+    },
+    "speaker-lower-third": {
+      "landscape": {
+        "file": "speaker-lower-third/landscape.scene.json",
+        "layers": 2,
+        "width": 1920,
+        "height": 1080,
+        "duration": 6
+      }
+    },
+    "video-promo-ad": {
+      "vertical": {
+        "file": "video-promo-ad/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "video-promo-ad/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "video-promo-ad/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "video-promo-ad/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "captioned-video": {
+      "vertical": {
+        "file": "captioned-video/vertical.scene.json",
+        "layers": 41,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      },
+      "portrait": {
+        "file": "captioned-video/portrait.scene.json",
+        "layers": 41,
+        "width": 1080,
+        "height": 1350,
+        "duration": 30
+      },
+      "square": {
+        "file": "captioned-video/square.scene.json",
+        "layers": 41,
+        "width": 1080,
+        "height": 1080,
+        "duration": 30
+      },
+      "landscape": {
+        "file": "captioned-video/landscape.scene.json",
+        "layers": 41,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "video-testimonial": {
+      "vertical": {
+        "file": "video-testimonial/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "video-testimonial/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "video-testimonial/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "video-testimonial/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "event-highlights-video": {
+      "vertical": {
+        "file": "event-highlights-video/vertical.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "event-highlights-video/portrait.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "event-highlights-video/square.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "event-highlights-video/landscape.scene.json",
+        "layers": 7,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "app-demo-video": {
+      "vertical": {
+        "file": "app-demo-video/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "app-demo-video/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "app-demo-video/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "app-demo-video/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "news-update-video": {
+      "landscape": {
+        "file": "news-update-video/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "news-update-video/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "news-update-video/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "news-update-video/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "video-collage": {
+      "vertical": {
+        "file": "video-collage/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "video-collage/portrait.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "video-collage/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "video-collage/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "split-screen-video": {
+      "vertical": {
+        "file": "split-screen-video/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "split-screen-video/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "split-screen-video/square.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "split-screen-video/landscape.scene.json",
+        "layers": 7,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "before-after-video": {
+      "vertical": {
+        "file": "before-after-video/vertical.scene.json",
+        "layers": 7,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "before-after-video/portrait.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "before-after-video/square.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "before-after-video/landscape.scene.json",
+        "layers": 6,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "pip-video": {
+      "vertical": {
+        "file": "pip-video/vertical.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      },
+      "portrait": {
+        "file": "pip-video/portrait.scene.json",
+        "layers": 6,
+        "width": 1080,
+        "height": 1350,
+        "duration": 30
+      },
+      "square": {
+        "file": "pip-video/square.scene.json",
+        "layers": 5,
+        "width": 1080,
+        "height": 1080,
+        "duration": 30
+      },
+      "landscape": {
+        "file": "pip-video/landscape.scene.json",
+        "layers": 5,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "clip-montage": {
+      "vertical": {
+        "file": "clip-montage/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "clip-montage/portrait.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "clip-montage/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "clip-montage/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "company-profile-video": {
+      "landscape": {
+        "file": "company-profile-video/landscape.scene.json",
+        "layers": 27,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "service-showcase-video": {
+      "landscape": {
+        "file": "service-showcase-video/landscape.scene.json",
+        "layers": 28,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "impact-stats-video": {
+      "landscape": {
+        "file": "impact-stats-video/landscape.scene.json",
+        "layers": 17,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "square": {
+        "file": "impact-stats-video/square.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "product-commercial-video": {
+      "landscape": {
+        "file": "product-commercial-video/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "hiring-video": {
+      "landscape": {
+        "file": "hiring-video/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "square": {
+        "file": "hiring-video/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "brand-ident-video": {
+      "landscape": {
+        "file": "brand-ident-video/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 8
+      },
+      "square": {
+        "file": "brand-ident-video/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 8
+      }
+    },
+    "how-it-works-video": {
+      "landscape": {
+        "file": "how-it-works-video/landscape.scene.json",
+        "layers": 23,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "corporate-announcement-video": {
+      "landscape": {
+        "file": "corporate-announcement-video/landscape.scene.json",
+        "layers": 13,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "square": {
+        "file": "corporate-announcement-video/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "business-event-promo": {
+      "landscape": {
+        "file": "business-event-promo/landscape.scene.json",
+        "layers": 22,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "square": {
+        "file": "business-event-promo/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "youtube-end-screen": {
+      "landscape": {
+        "file": "youtube-end-screen/landscape.scene.json",
+        "layers": 8,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "restaurant-ad-video": {
+      "vertical": {
+        "file": "restaurant-ad-video/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "restaurant-ad-video/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "restaurant-ad-video/landscape.scene.json",
+        "layers": 19,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "property-showcase-video": {
+      "vertical": {
+        "file": "property-showcase-video/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "property-showcase-video/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "property-showcase-video/landscape.scene.json",
+        "layers": 19,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "salon-beauty-ad": {
+      "vertical": {
+        "file": "salon-beauty-ad/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "salon-beauty-ad/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "salon-beauty-ad/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "car-dealer-ad": {
+      "landscape": {
+        "file": "car-dealer-ad/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "car-dealer-ad/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "hotel-travel-ad": {
+      "landscape": {
+        "file": "hotel-travel-ad/landscape.scene.json",
+        "layers": 19,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "hotel-travel-ad/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      }
+    },
+    "school-admissions-ad": {
+      "landscape": {
+        "file": "school-admissions-ad/landscape.scene.json",
+        "layers": 19,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "square": {
+        "file": "school-admissions-ad/square.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "fundraising-campaign-ad": {
+      "portrait": {
+        "file": "fundraising-campaign-ad/portrait.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "fundraising-campaign-ad/vertical.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "fundraising-campaign-ad/landscape.scene.json",
+        "layers": 17,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "fashion-drop-ad": {
+      "vertical": {
+        "file": "fashion-drop-ad/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "fashion-drop-ad/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "product-feature-callouts": {
+      "vertical": {
+        "file": "product-feature-callouts/vertical.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "product-feature-callouts/portrait.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "product-feature-callouts/landscape.scene.json",
+        "layers": 20,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "product-compare-ad": {
+      "portrait": {
+        "file": "product-compare-ad/portrait.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "product-compare-ad/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "product-compare-ad/landscape.scene.json",
+        "layers": 26,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "shop-catalogue-ad": {
+      "square": {
+        "file": "shop-catalogue-ad/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "shop-catalogue-ad/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "shop-catalogue-ad/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "limited-offer-ad": {
+      "vertical": {
+        "file": "limited-offer-ad/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "limited-offer-ad/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "limited-offer-ad/portrait.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "polaroid-collage": {
+      "portrait": {
+        "file": "polaroid-collage/portrait.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "polaroid-collage/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "polaroid-collage/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "filmstrip-collage": {
+      "landscape": {
+        "file": "filmstrip-collage/landscape.scene.json",
+        "layers": 21,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "filmstrip-collage/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "filmstrip-collage/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "retail-deals-board": {
+      "landscape": {
+        "file": "retail-deals-board/landscape.scene.json",
+        "layers": 34,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "retail-deals-board/vertical.scene.json",
+        "layers": 36,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "skincare-product-ad": {
+      "vertical": {
+        "file": "skincare-product-ad/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "skincare-product-ad/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "skincare-product-ad/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "app-launch-ad": {
+      "landscape": {
+        "file": "app-launch-ad/landscape.scene.json",
+        "layers": 12,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "app-launch-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "app-launch-ad/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "health-awareness-ad": {
+      "square": {
+        "file": "health-awareness-ad/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "health-awareness-ad/vertical.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "health-awareness-ad/landscape.scene.json",
+        "layers": 22,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "event-speaker-lineup": {
+      "vertical": {
+        "file": "event-speaker-lineup/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "event-speaker-lineup/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "event-speaker-lineup/landscape.scene.json",
+        "layers": 23,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "event-programme": {
+      "vertical": {
+        "file": "event-programme/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "event-programme/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "event-programme/landscape.scene.json",
+        "layers": 20,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "concert-promo": {
+      "vertical": {
+        "file": "concert-promo/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "concert-promo/portrait.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "award-winner": {
+      "landscape": {
+        "file": "award-winner/landscape.scene.json",
+        "layers": 19,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "award-winner/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "award-winner/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "memorial-tribute": {
+      "portrait": {
+        "file": "memorial-tribute/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "memorial-tribute/vertical.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "memorial-tribute/landscape.scene.json",
+        "layers": 13,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "sermon-series-opener": {
+      "landscape": {
+        "file": "sermon-series-opener/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "sermon-series-opener/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "sermon-series-opener/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      }
+    },
+    "worship-lyrics": {
+      "landscape": {
+        "file": "worship-lyrics/landscape.scene.json",
+        "layers": 8,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "bible-verse": {
+      "portrait": {
+        "file": "bible-verse/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "bible-verse/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "bible-verse/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "service-countdown": {
+      "landscape": {
+        "file": "service-countdown/landscape.scene.json",
+        "layers": 24,
+        "width": 1920,
+        "height": 1080,
+        "duration": 300
+      }
+    },
+    "real-estate-agent-intro": {
+      "vertical": {
+        "file": "real-estate-agent-intro/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "real-estate-agent-intro/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "real-estate-agent-intro/landscape.scene.json",
+        "layers": 20,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "development-project": {
+      "landscape": {
+        "file": "development-project/landscape.scene.json",
+        "layers": 26,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "development-project/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "development-project/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "property-location-map": {
+      "vertical": {
+        "file": "property-location-map/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "property-location-map/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "property-location-map/landscape.scene.json",
+        "layers": 25,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "wedding-opening-sequence": {
+      "landscape": {
+        "file": "wedding-opening-sequence/landscape.scene.json",
+        "layers": 8,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "wedding-opening-sequence/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "wedding-opening-sequence/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "wedding-photo-slideshow": {
+      "landscape": {
+        "file": "wedding-photo-slideshow/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      },
+      "vertical": {
+        "file": "wedding-photo-slideshow/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      },
+      "square": {
+        "file": "wedding-photo-slideshow/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "save-the-date": {
+      "vertical": {
+        "file": "save-the-date/vertical.scene.json",
+        "layers": 45,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "save-the-date/portrait.scene.json",
+        "layers": 45,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "square": {
+        "file": "save-the-date/square.scene.json",
+        "layers": 45,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "anniversary-celebration": {
+      "vertical": {
+        "file": "anniversary-celebration/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "anniversary-celebration/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "anniversary-celebration/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "birthday-wishes-wall": {
+      "vertical": {
+        "file": "birthday-wishes-wall/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "birthday-wishes-wall/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "birthday-wishes-wall/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "birthday-through-the-years": {
+      "landscape": {
+        "file": "birthday-through-the-years/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "birthday-through-the-years/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "square": {
+        "file": "birthday-through-the-years/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "birthday-party-invite": {
+      "vertical": {
+        "file": "birthday-party-invite/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "birthday-party-invite/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "square": {
+        "file": "birthday-party-invite/square.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "restaurant-grand-opening": {
+      "vertical": {
+        "file": "restaurant-grand-opening/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "restaurant-grand-opening/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "restaurant-grand-opening/landscape.scene.json",
+        "layers": 13,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "chef-introduction": {
+      "vertical": {
+        "file": "chef-introduction/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "chef-introduction/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "chef-introduction/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "recipe-steps": {
+      "vertical": {
+        "file": "recipe-steps/vertical.scene.json",
+        "layers": 48,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      },
+      "portrait": {
+        "file": "recipe-steps/portrait.scene.json",
+        "layers": 40,
+        "width": 1080,
+        "height": 1350,
+        "duration": 30
+      },
+      "landscape": {
+        "file": "recipe-steps/landscape.scene.json",
+        "layers": 47,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      }
+    },
+    "signature-dish-spotlight": {
+      "vertical": {
+        "file": "signature-dish-spotlight/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "signature-dish-spotlight/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "signature-dish-spotlight/landscape.scene.json",
+        "layers": 12,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "private-dining-catering": {
+      "vertical": {
+        "file": "private-dining-catering/vertical.scene.json",
+        "layers": 23,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "private-dining-catering/portrait.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "private-dining-catering/landscape.scene.json",
+        "layers": 24,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "graduation-celebration": {
+      "vertical": {
+        "file": "graduation-celebration/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "graduation-celebration/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "graduation-celebration/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "course-introduction": {
+      "landscape": {
+        "file": "course-introduction/landscape.scene.json",
+        "layers": 32,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "course-introduction/vertical.scene.json",
+        "layers": 32,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "course-introduction/portrait.scene.json",
+        "layers": 31,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "lesson-opener": {
+      "landscape": {
+        "file": "lesson-opener/landscape.scene.json",
+        "layers": 12,
+        "width": 1920,
+        "height": 1080,
+        "duration": 8
+      },
+      "vertical": {
+        "file": "lesson-opener/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 8
+      },
+      "square": {
+        "file": "lesson-opener/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 8
+      }
+    },
+    "salon-price-list": {
+      "vertical": {
+        "file": "salon-price-list/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "salon-price-list/portrait.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "salon-price-list/square.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "makeup-tutorial-opener": {
+      "vertical": {
+        "file": "makeup-tutorial-opener/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 8
+      },
+      "portrait": {
+        "file": "makeup-tutorial-opener/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 8
+      },
+      "square": {
+        "file": "makeup-tutorial-opener/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 8
+      }
+    },
+    "beauty-brand-ident": {
+      "vertical": {
+        "file": "beauty-brand-ident/vertical.scene.json",
+        "layers": 3,
+        "width": 1080,
+        "height": 1920,
+        "duration": 6
+      },
+      "portrait": {
+        "file": "beauty-brand-ident/portrait.scene.json",
+        "layers": 3,
+        "width": 1080,
+        "height": 1350,
+        "duration": 6
+      },
+      "square": {
+        "file": "beauty-brand-ident/square.scene.json",
+        "layers": 3,
+        "width": 1080,
+        "height": 1080,
+        "duration": 6
+      }
+    },
+    "fashion-collection-reveal": {
+      "vertical": {
+        "file": "fashion-collection-reveal/vertical.scene.json",
+        "layers": 33,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "fashion-collection-reveal/portrait.scene.json",
+        "layers": 33,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "fashion-collection-reveal/landscape.scene.json",
+        "layers": 28,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "fashion-sale-rail": {
+      "vertical": {
+        "file": "fashion-sale-rail/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "fashion-sale-rail/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "fashion-sale-rail/square.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "fashion-magazine-montage": {
+      "landscape": {
+        "file": "fashion-magazine-montage/landscape.scene.json",
+        "layers": 22,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "fashion-magazine-montage/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "square": {
+        "file": "fashion-magazine-montage/square.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "product-reveal": {
+      "portrait": {
+        "file": "product-reveal/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "product-reveal/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "product-reveal/landscape.scene.json",
+        "layers": 16,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "product-image-slideshow": {
+      "square": {
+        "file": "product-image-slideshow/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "product-image-slideshow/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "product-image-slideshow/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "service-explainer": {
+      "landscape": {
+        "file": "service-explainer/landscape.scene.json",
+        "layers": 38,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      },
+      "square": {
+        "file": "service-explainer/square.scene.json",
+        "layers": 29,
+        "width": 1080,
+        "height": 1080,
+        "duration": 30
+      },
+      "vertical": {
+        "file": "service-explainer/vertical.scene.json",
+        "layers": 31,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      }
+    },
+    "chat-service-promo": {
+      "vertical": {
+        "file": "chat-service-promo/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "chat-service-promo/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "chat-service-promo/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "clinic-services-promo": {
+      "portrait": {
+        "file": "clinic-services-promo/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "clinic-services-promo/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "clinic-services-promo/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "hospital-info-screen": {
+      "landscape": {
+        "file": "hospital-info-screen/landscape.scene.json",
+        "layers": 28,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "hospital-info-screen/vertical.scene.json",
+        "layers": 32,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "meet-the-doctor": {
+      "vertical": {
+        "file": "meet-the-doctor/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "meet-the-doctor/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "meet-the-doctor/square.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "health-tips-countdown": {
+      "vertical": {
+        "file": "health-tips-countdown/vertical.scene.json",
+        "layers": 29,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "health-tips-countdown/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "health-tips-countdown/square.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "gym-membership-promo": {
+      "vertical": {
+        "file": "gym-membership-promo/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "gym-membership-promo/portrait.scene.json",
+        "layers": 26,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "gym-membership-promo/square.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "gym-class-timetable": {
+      "portrait": {
+        "file": "gym-class-timetable/portrait.scene.json",
+        "layers": 35,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "gym-class-timetable/vertical.scene.json",
+        "layers": 35,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "gym-class-timetable/square.scene.json",
+        "layers": 35,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "workout-of-the-day": {
+      "landscape": {
+        "file": "workout-of-the-day/landscape.scene.json",
+        "layers": 23,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "workout-of-the-day/vertical.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "square": {
+        "file": "workout-of-the-day/square.scene.json",
+        "layers": 23,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "fitness-challenge": {
+      "square": {
+        "file": "fitness-challenge/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "fitness-challenge/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "fitness-challenge/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "church-announcements": {
+      "landscape": {
+        "file": "church-announcements/landscape.scene.json",
+        "layers": 29,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "church-announcements/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "church-announcements/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "church-event-invitation": {
+      "portrait": {
+        "file": "church-event-invitation/portrait.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "church-event-invitation/vertical.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "church-event-invitation/landscape.scene.json",
+        "layers": 14,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "worship-background-loop": {
+      "landscape": {
+        "file": "worship-background-loop/landscape.scene.json",
+        "layers": 1,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "vertical": {
+        "file": "worship-background-loop/vertical.scene.json",
+        "layers": 1,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "worship-background-loop/portrait.scene.json",
+        "layers": 1,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "church-testimony": {
+      "vertical": {
+        "file": "church-testimony/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 45
+      },
+      "portrait": {
+        "file": "church-testimony/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 45
+      },
+      "landscape": {
+        "file": "church-testimony/landscape.scene.json",
+        "layers": 17,
+        "width": 1920,
+        "height": 1080,
+        "duration": 45
+      }
+    }
+  }
+}

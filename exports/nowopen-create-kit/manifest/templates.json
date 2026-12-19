@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "b6406aa"
+    "commit": "233adf2"
   },
-  "generatedAt": "2026-12-15T02:19:43.726Z",
-  "count": 91,
+  "generatedAt": "2026-12-19T18:02:41.798Z",
+  "count": 103,
   "templates": [
     {
       "id": "opening-day-story",
@@ -61,7 +61,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/opening-day-story--vertical.jpg"
+          "thumbnail": "thumbs/opening-day-story--vertical.jpg",
+          "scene": "scenes/opening-day-story/vertical.scene.json"
         }
       ],
       "durations": [
@@ -190,7 +191,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/flash-sale-story--vertical.jpg"
+          "thumbnail": "thumbs/flash-sale-story--vertical.jpg",
+          "scene": "scenes/flash-sale-story/vertical.scene.json"
         }
       ],
       "durations": [
@@ -334,7 +336,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/product-spotlight--portrait.jpg"
+          "thumbnail": "thumbs/product-spotlight--portrait.jpg",
+          "scene": "scenes/product-spotlight/portrait.scene.json"
         }
       ],
       "durations": [
@@ -447,7 +450,8 @@
           "specId": "tiktok-video",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/vertical-channel-intro--vertical.jpg"
+          "thumbnail": "thumbs/vertical-channel-intro--vertical.jpg",
+          "scene": "scenes/vertical-channel-intro/vertical.scene.json"
         }
       ],
       "durations": [
@@ -542,7 +546,8 @@
           "specId": "tiktok-video",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/vertical-follow-outro--vertical.jpg"
+          "thumbnail": "thumbs/vertical-follow-outro--vertical.jpg",
+          "scene": "scenes/vertical-follow-outro/vertical.scene.json"
         }
       ],
       "durations": [
@@ -666,7 +671,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/event-countdown-story--vertical.jpg"
+          "thumbnail": "thumbs/event-countdown-story--vertical.jpg",
+          "scene": "scenes/event-countdown-story/vertical.scene.json"
         }
       ],
       "durations": [
@@ -780,7 +786,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/church-programme-flyer--portrait.jpg"
+          "thumbnail": "thumbs/church-programme-flyer--portrait.jpg",
+          "scene": "scenes/church-programme-flyer/portrait.scene.json"
         }
       ],
       "durations": [
@@ -891,7 +898,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/birthday-celebration--portrait.jpg"
+          "thumbnail": "thumbs/birthday-celebration--portrait.jpg",
+          "scene": "scenes/birthday-celebration/portrait.scene.json"
         }
       ],
       "durations": [
@@ -994,7 +1002,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/wedding-invitation--vertical.jpg"
+          "thumbnail": "thumbs/wedding-invitation--vertical.jpg",
+          "scene": "scenes/wedding-invitation/vertical.scene.json"
         }
       ],
       "durations": [
@@ -1120,7 +1129,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/property-listing-reel--vertical.jpg"
+          "thumbnail": "thumbs/property-listing-reel--vertical.jpg",
+          "scene": "scenes/property-listing-reel/vertical.scene.json"
         }
       ],
       "durations": [
@@ -1258,7 +1268,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/kinetic-quote-post--square.jpg"
+          "thumbnail": "thumbs/kinetic-quote-post--square.jpg",
+          "scene": "scenes/kinetic-quote-post/square.scene.json"
         }
       ],
       "durations": [
@@ -1359,7 +1370,8 @@
           "specId": "dooh-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/digital-billboard-spot--landscape.jpg"
+          "thumbnail": "thumbs/digital-billboard-spot--landscape.jpg",
+          "scene": "scenes/digital-billboard-spot/landscape.scene.json"
         }
       ],
       "durations": [
@@ -1464,7 +1476,8 @@
           "specId": "menu-board",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/digital-menu-board--landscape.jpg"
+          "thumbnail": "thumbs/digital-menu-board--landscape.jpg",
+          "scene": "scenes/digital-menu-board/landscape.scene.json"
         }
       ],
       "durations": [
@@ -1562,7 +1575,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/logo-sting--landscape.jpg"
+          "thumbnail": "thumbs/logo-sting--landscape.jpg",
+          "scene": "scenes/logo-sting/landscape.scene.json"
         }
       ],
       "durations": [
@@ -1662,7 +1676,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/speaker-lower-third--landscape.jpg"
+          "thumbnail": "thumbs/speaker-lower-third--landscape.jpg",
+          "scene": "scenes/speaker-lower-third/landscape.scene.json"
         }
       ],
       "durations": [
@@ -1804,7 +1819,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/video-promo-ad--vertical.jpg"
+          "thumbnail": "thumbs/video-promo-ad--vertical.jpg",
+          "scene": "scenes/video-promo-ad/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -1812,7 +1828,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/video-promo-ad--portrait.jpg"
+          "thumbnail": "thumbs/video-promo-ad--portrait.jpg",
+          "scene": "scenes/video-promo-ad/portrait.scene.json"
         },
         {
           "key": "square",
@@ -1820,7 +1837,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/video-promo-ad--square.jpg"
+          "thumbnail": "thumbs/video-promo-ad--square.jpg",
+          "scene": "scenes/video-promo-ad/square.scene.json"
         },
         {
           "key": "landscape",
@@ -1828,7 +1846,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/video-promo-ad--landscape.jpg"
+          "thumbnail": "thumbs/video-promo-ad--landscape.jpg",
+          "scene": "scenes/video-promo-ad/landscape.scene.json"
         }
       ],
       "durations": [
@@ -1945,7 +1964,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/captioned-video--vertical.jpg"
+          "thumbnail": "thumbs/captioned-video--vertical.jpg",
+          "scene": "scenes/captioned-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -1953,7 +1973,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/captioned-video--portrait.jpg"
+          "thumbnail": "thumbs/captioned-video--portrait.jpg",
+          "scene": "scenes/captioned-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -1961,7 +1982,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/captioned-video--square.jpg"
+          "thumbnail": "thumbs/captioned-video--square.jpg",
+          "scene": "scenes/captioned-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -1969,7 +1991,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/captioned-video--landscape.jpg"
+          "thumbnail": "thumbs/captioned-video--landscape.jpg",
+          "scene": "scenes/captioned-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -2103,7 +2126,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/video-testimonial--vertical.jpg"
+          "thumbnail": "thumbs/video-testimonial--vertical.jpg",
+          "scene": "scenes/video-testimonial/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2111,7 +2135,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/video-testimonial--portrait.jpg"
+          "thumbnail": "thumbs/video-testimonial--portrait.jpg",
+          "scene": "scenes/video-testimonial/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2119,7 +2144,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/video-testimonial--square.jpg"
+          "thumbnail": "thumbs/video-testimonial--square.jpg",
+          "scene": "scenes/video-testimonial/square.scene.json"
         },
         {
           "key": "landscape",
@@ -2127,7 +2153,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/video-testimonial--landscape.jpg"
+          "thumbnail": "thumbs/video-testimonial--landscape.jpg",
+          "scene": "scenes/video-testimonial/landscape.scene.json"
         }
       ],
       "durations": [
@@ -2268,7 +2295,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/event-highlights-video--vertical.jpg"
+          "thumbnail": "thumbs/event-highlights-video--vertical.jpg",
+          "scene": "scenes/event-highlights-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2276,7 +2304,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/event-highlights-video--portrait.jpg"
+          "thumbnail": "thumbs/event-highlights-video--portrait.jpg",
+          "scene": "scenes/event-highlights-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2284,7 +2313,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/event-highlights-video--square.jpg"
+          "thumbnail": "thumbs/event-highlights-video--square.jpg",
+          "scene": "scenes/event-highlights-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -2292,7 +2322,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/event-highlights-video--landscape.jpg"
+          "thumbnail": "thumbs/event-highlights-video--landscape.jpg",
+          "scene": "scenes/event-highlights-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -2449,7 +2480,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/app-demo-video--vertical.jpg"
+          "thumbnail": "thumbs/app-demo-video--vertical.jpg",
+          "scene": "scenes/app-demo-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2457,7 +2489,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/app-demo-video--portrait.jpg"
+          "thumbnail": "thumbs/app-demo-video--portrait.jpg",
+          "scene": "scenes/app-demo-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2465,7 +2498,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/app-demo-video--square.jpg"
+          "thumbnail": "thumbs/app-demo-video--square.jpg",
+          "scene": "scenes/app-demo-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -2473,7 +2507,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/app-demo-video--landscape.jpg"
+          "thumbnail": "thumbs/app-demo-video--landscape.jpg",
+          "scene": "scenes/app-demo-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -2598,7 +2633,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/news-update-video--landscape.jpg"
+          "thumbnail": "thumbs/news-update-video--landscape.jpg",
+          "scene": "scenes/news-update-video/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -2606,7 +2642,8 @@
           "specId": "social-story-9x16",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/news-update-video--vertical.jpg"
+          "thumbnail": "thumbs/news-update-video--vertical.jpg",
+          "scene": "scenes/news-update-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2614,7 +2651,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/news-update-video--portrait.jpg"
+          "thumbnail": "thumbs/news-update-video--portrait.jpg",
+          "scene": "scenes/news-update-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2622,7 +2660,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/news-update-video--square.jpg"
+          "thumbnail": "thumbs/news-update-video--square.jpg",
+          "scene": "scenes/news-update-video/square.scene.json"
         }
       ],
       "durations": [
@@ -2769,7 +2808,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/video-collage--vertical.jpg"
+          "thumbnail": "thumbs/video-collage--vertical.jpg",
+          "scene": "scenes/video-collage/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2777,7 +2817,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/video-collage--portrait.jpg"
+          "thumbnail": "thumbs/video-collage--portrait.jpg",
+          "scene": "scenes/video-collage/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2785,7 +2826,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/video-collage--square.jpg"
+          "thumbnail": "thumbs/video-collage--square.jpg",
+          "scene": "scenes/video-collage/square.scene.json"
         },
         {
           "key": "landscape",
@@ -2793,7 +2835,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/video-collage--landscape.jpg"
+          "thumbnail": "thumbs/video-collage--landscape.jpg",
+          "scene": "scenes/video-collage/landscape.scene.json"
         }
       ],
       "durations": [
@@ -2930,7 +2973,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/split-screen-video--vertical.jpg"
+          "thumbnail": "thumbs/split-screen-video--vertical.jpg",
+          "scene": "scenes/split-screen-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -2938,7 +2982,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/split-screen-video--portrait.jpg"
+          "thumbnail": "thumbs/split-screen-video--portrait.jpg",
+          "scene": "scenes/split-screen-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -2946,7 +2991,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/split-screen-video--square.jpg"
+          "thumbnail": "thumbs/split-screen-video--square.jpg",
+          "scene": "scenes/split-screen-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -2954,7 +3000,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/split-screen-video--landscape.jpg"
+          "thumbnail": "thumbs/split-screen-video--landscape.jpg",
+          "scene": "scenes/split-screen-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3079,7 +3126,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/before-after-video--vertical.jpg"
+          "thumbnail": "thumbs/before-after-video--vertical.jpg",
+          "scene": "scenes/before-after-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -3087,7 +3135,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/before-after-video--portrait.jpg"
+          "thumbnail": "thumbs/before-after-video--portrait.jpg",
+          "scene": "scenes/before-after-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -3095,7 +3144,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/before-after-video--square.jpg"
+          "thumbnail": "thumbs/before-after-video--square.jpg",
+          "scene": "scenes/before-after-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -3103,7 +3153,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/before-after-video--landscape.jpg"
+          "thumbnail": "thumbs/before-after-video--landscape.jpg",
+          "scene": "scenes/before-after-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3216,7 +3267,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/pip-video--vertical.jpg"
+          "thumbnail": "thumbs/pip-video--vertical.jpg",
+          "scene": "scenes/pip-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -3224,7 +3276,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/pip-video--portrait.jpg"
+          "thumbnail": "thumbs/pip-video--portrait.jpg",
+          "scene": "scenes/pip-video/portrait.scene.json"
         },
         {
           "key": "square",
@@ -3232,7 +3285,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/pip-video--square.jpg"
+          "thumbnail": "thumbs/pip-video--square.jpg",
+          "scene": "scenes/pip-video/square.scene.json"
         },
         {
           "key": "landscape",
@@ -3240,7 +3294,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/pip-video--landscape.jpg"
+          "thumbnail": "thumbs/pip-video--landscape.jpg",
+          "scene": "scenes/pip-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3397,7 +3452,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/clip-montage--vertical.jpg"
+          "thumbnail": "thumbs/clip-montage--vertical.jpg",
+          "scene": "scenes/clip-montage/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -3405,7 +3461,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/clip-montage--portrait.jpg"
+          "thumbnail": "thumbs/clip-montage--portrait.jpg",
+          "scene": "scenes/clip-montage/portrait.scene.json"
         },
         {
           "key": "square",
@@ -3413,7 +3470,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/clip-montage--square.jpg"
+          "thumbnail": "thumbs/clip-montage--square.jpg",
+          "scene": "scenes/clip-montage/square.scene.json"
         },
         {
           "key": "landscape",
@@ -3421,7 +3479,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/clip-montage--landscape.jpg"
+          "thumbnail": "thumbs/clip-montage--landscape.jpg",
+          "scene": "scenes/clip-montage/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3595,7 +3654,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/company-profile-video--landscape.jpg"
+          "thumbnail": "thumbs/company-profile-video--landscape.jpg",
+          "scene": "scenes/company-profile-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3771,7 +3831,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/service-showcase-video--landscape.jpg"
+          "thumbnail": "thumbs/service-showcase-video--landscape.jpg",
+          "scene": "scenes/service-showcase-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -3911,7 +3972,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/impact-stats-video--landscape.jpg"
+          "thumbnail": "thumbs/impact-stats-video--landscape.jpg",
+          "scene": "scenes/impact-stats-video/landscape.scene.json"
         },
         {
           "key": "square",
@@ -3919,7 +3981,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/impact-stats-video--square.jpg"
+          "thumbnail": "thumbs/impact-stats-video--square.jpg",
+          "scene": "scenes/impact-stats-video/square.scene.json"
         }
       ],
       "durations": [
@@ -4126,7 +4189,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/product-commercial-video--landscape.jpg"
+          "thumbnail": "thumbs/product-commercial-video--landscape.jpg",
+          "scene": "scenes/product-commercial-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -4260,7 +4324,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/hiring-video--landscape.jpg"
+          "thumbnail": "thumbs/hiring-video--landscape.jpg",
+          "scene": "scenes/hiring-video/landscape.scene.json"
         },
         {
           "key": "square",
@@ -4268,7 +4333,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/hiring-video--square.jpg"
+          "thumbnail": "thumbs/hiring-video--square.jpg",
+          "scene": "scenes/hiring-video/square.scene.json"
         }
       ],
       "durations": [
@@ -4447,7 +4513,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/brand-ident-video--landscape.jpg"
+          "thumbnail": "thumbs/brand-ident-video--landscape.jpg",
+          "scene": "scenes/brand-ident-video/landscape.scene.json"
         },
         {
           "key": "square",
@@ -4455,7 +4522,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/brand-ident-video--square.jpg"
+          "thumbnail": "thumbs/brand-ident-video--square.jpg",
+          "scene": "scenes/brand-ident-video/square.scene.json"
         }
       ],
       "durations": [
@@ -4583,7 +4651,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/how-it-works-video--landscape.jpg"
+          "thumbnail": "thumbs/how-it-works-video--landscape.jpg",
+          "scene": "scenes/how-it-works-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -4747,7 +4816,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/corporate-announcement-video--landscape.jpg"
+          "thumbnail": "thumbs/corporate-announcement-video--landscape.jpg",
+          "scene": "scenes/corporate-announcement-video/landscape.scene.json"
         },
         {
           "key": "square",
@@ -4755,7 +4825,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/corporate-announcement-video--square.jpg"
+          "thumbnail": "thumbs/corporate-announcement-video--square.jpg",
+          "scene": "scenes/corporate-announcement-video/square.scene.json"
         }
       ],
       "durations": [
@@ -4914,7 +4985,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/business-event-promo--landscape.jpg"
+          "thumbnail": "thumbs/business-event-promo--landscape.jpg",
+          "scene": "scenes/business-event-promo/landscape.scene.json"
         },
         {
           "key": "square",
@@ -4922,7 +4994,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/business-event-promo--square.jpg"
+          "thumbnail": "thumbs/business-event-promo--square.jpg",
+          "scene": "scenes/business-event-promo/square.scene.json"
         }
       ],
       "durations": [
@@ -5072,7 +5145,8 @@
           "specId": "yt-landscape",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/youtube-end-screen--landscape.jpg"
+          "thumbnail": "thumbs/youtube-end-screen--landscape.jpg",
+          "scene": "scenes/youtube-end-screen/landscape.scene.json"
         }
       ],
       "durations": [
@@ -5207,7 +5281,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/restaurant-ad-video--vertical.jpg"
+          "thumbnail": "thumbs/restaurant-ad-video--vertical.jpg",
+          "scene": "scenes/restaurant-ad-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -5215,7 +5290,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/restaurant-ad-video--portrait.jpg"
+          "thumbnail": "thumbs/restaurant-ad-video--portrait.jpg",
+          "scene": "scenes/restaurant-ad-video/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -5223,7 +5299,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/restaurant-ad-video--landscape.jpg"
+          "thumbnail": "thumbs/restaurant-ad-video--landscape.jpg",
+          "scene": "scenes/restaurant-ad-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -5377,7 +5454,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/property-showcase-video--vertical.jpg"
+          "thumbnail": "thumbs/property-showcase-video--vertical.jpg",
+          "scene": "scenes/property-showcase-video/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -5385,7 +5463,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/property-showcase-video--portrait.jpg"
+          "thumbnail": "thumbs/property-showcase-video--portrait.jpg",
+          "scene": "scenes/property-showcase-video/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -5393,7 +5472,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/property-showcase-video--landscape.jpg"
+          "thumbnail": "thumbs/property-showcase-video--landscape.jpg",
+          "scene": "scenes/property-showcase-video/landscape.scene.json"
         }
       ],
       "durations": [
@@ -5569,7 +5649,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/salon-beauty-ad--vertical.jpg"
+          "thumbnail": "thumbs/salon-beauty-ad--vertical.jpg",
+          "scene": "scenes/salon-beauty-ad/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -5577,7 +5658,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/salon-beauty-ad--portrait.jpg"
+          "thumbnail": "thumbs/salon-beauty-ad--portrait.jpg",
+          "scene": "scenes/salon-beauty-ad/portrait.scene.json"
         },
         {
           "key": "square",
@@ -5585,7 +5667,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/salon-beauty-ad--square.jpg"
+          "thumbnail": "thumbs/salon-beauty-ad--square.jpg",
+          "scene": "scenes/salon-beauty-ad/square.scene.json"
         }
       ],
       "durations": [
@@ -5728,7 +5811,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/car-dealer-ad--landscape.jpg"
+          "thumbnail": "thumbs/car-dealer-ad--landscape.jpg",
+          "scene": "scenes/car-dealer-ad/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -5736,7 +5820,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/car-dealer-ad--vertical.jpg"
+          "thumbnail": "thumbs/car-dealer-ad--vertical.jpg",
+          "scene": "scenes/car-dealer-ad/vertical.scene.json"
         }
       ],
       "durations": [
@@ -5927,7 +6012,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/hotel-travel-ad--landscape.jpg"
+          "thumbnail": "thumbs/hotel-travel-ad--landscape.jpg",
+          "scene": "scenes/hotel-travel-ad/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -5935,7 +6021,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/hotel-travel-ad--vertical.jpg"
+          "thumbnail": "thumbs/hotel-travel-ad--vertical.jpg",
+          "scene": "scenes/hotel-travel-ad/vertical.scene.json"
         }
       ],
       "durations": [
@@ -6102,7 +6189,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/school-admissions-ad--landscape.jpg"
+          "thumbnail": "thumbs/school-admissions-ad--landscape.jpg",
+          "scene": "scenes/school-admissions-ad/landscape.scene.json"
         },
         {
           "key": "square",
@@ -6110,7 +6198,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/school-admissions-ad--square.jpg"
+          "thumbnail": "thumbs/school-admissions-ad--square.jpg",
+          "scene": "scenes/school-admissions-ad/square.scene.json"
         }
       ],
       "durations": [
@@ -6278,7 +6367,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/fundraising-campaign-ad--portrait.jpg"
+          "thumbnail": "thumbs/fundraising-campaign-ad--portrait.jpg",
+          "scene": "scenes/fundraising-campaign-ad/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -6286,7 +6376,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/fundraising-campaign-ad--vertical.jpg"
+          "thumbnail": "thumbs/fundraising-campaign-ad--vertical.jpg",
+          "scene": "scenes/fundraising-campaign-ad/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -6294,7 +6385,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/fundraising-campaign-ad--landscape.jpg"
+          "thumbnail": "thumbs/fundraising-campaign-ad--landscape.jpg",
+          "scene": "scenes/fundraising-campaign-ad/landscape.scene.json"
         }
       ],
       "durations": [
@@ -6462,7 +6554,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/fashion-drop-ad--vertical.jpg"
+          "thumbnail": "thumbs/fashion-drop-ad--vertical.jpg",
+          "scene": "scenes/fashion-drop-ad/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -6470,7 +6563,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/fashion-drop-ad--portrait.jpg"
+          "thumbnail": "thumbs/fashion-drop-ad--portrait.jpg",
+          "scene": "scenes/fashion-drop-ad/portrait.scene.json"
         }
       ],
       "durations": [
@@ -6646,7 +6740,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/product-feature-callouts--vertical.jpg"
+          "thumbnail": "thumbs/product-feature-callouts--vertical.jpg",
+          "scene": "scenes/product-feature-callouts/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -6654,7 +6749,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/product-feature-callouts--portrait.jpg"
+          "thumbnail": "thumbs/product-feature-callouts--portrait.jpg",
+          "scene": "scenes/product-feature-callouts/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -6662,7 +6758,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/product-feature-callouts--landscape.jpg"
+          "thumbnail": "thumbs/product-feature-callouts--landscape.jpg",
+          "scene": "scenes/product-feature-callouts/landscape.scene.json"
         }
       ],
       "durations": [
@@ -6787,7 +6884,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/product-compare-ad--portrait.jpg"
+          "thumbnail": "thumbs/product-compare-ad--portrait.jpg",
+          "scene": "scenes/product-compare-ad/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -6795,7 +6893,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/product-compare-ad--vertical.jpg"
+          "thumbnail": "thumbs/product-compare-ad--vertical.jpg",
+          "scene": "scenes/product-compare-ad/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -6803,7 +6902,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/product-compare-ad--landscape.jpg"
+          "thumbnail": "thumbs/product-compare-ad--landscape.jpg",
+          "scene": "scenes/product-compare-ad/landscape.scene.json"
         }
       ],
       "durations": [
@@ -6981,7 +7081,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/shop-catalogue-ad--square.jpg"
+          "thumbnail": "thumbs/shop-catalogue-ad--square.jpg",
+          "scene": "scenes/shop-catalogue-ad/square.scene.json"
         },
         {
           "key": "portrait",
@@ -6989,7 +7090,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/shop-catalogue-ad--portrait.jpg"
+          "thumbnail": "thumbs/shop-catalogue-ad--portrait.jpg",
+          "scene": "scenes/shop-catalogue-ad/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -6997,7 +7099,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/shop-catalogue-ad--vertical.jpg"
+          "thumbnail": "thumbs/shop-catalogue-ad--vertical.jpg",
+          "scene": "scenes/shop-catalogue-ad/vertical.scene.json"
         }
       ],
       "durations": [
@@ -7147,7 +7250,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/limited-offer-ad--vertical.jpg"
+          "thumbnail": "thumbs/limited-offer-ad--vertical.jpg",
+          "scene": "scenes/limited-offer-ad/vertical.scene.json"
         },
         {
           "key": "square",
@@ -7155,7 +7259,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/limited-offer-ad--square.jpg"
+          "thumbnail": "thumbs/limited-offer-ad--square.jpg",
+          "scene": "scenes/limited-offer-ad/square.scene.json"
         },
         {
           "key": "portrait",
@@ -7163,7 +7268,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/limited-offer-ad--portrait.jpg"
+          "thumbnail": "thumbs/limited-offer-ad--portrait.jpg",
+          "scene": "scenes/limited-offer-ad/portrait.scene.json"
         }
       ],
       "durations": [
@@ -7341,7 +7447,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/polaroid-collage--portrait.jpg"
+          "thumbnail": "thumbs/polaroid-collage--portrait.jpg",
+          "scene": "scenes/polaroid-collage/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -7349,7 +7456,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/polaroid-collage--vertical.jpg"
+          "thumbnail": "thumbs/polaroid-collage--vertical.jpg",
+          "scene": "scenes/polaroid-collage/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -7357,7 +7465,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/polaroid-collage--landscape.jpg"
+          "thumbnail": "thumbs/polaroid-collage--landscape.jpg",
+          "scene": "scenes/polaroid-collage/landscape.scene.json"
         }
       ],
       "durations": [
@@ -7473,7 +7582,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/filmstrip-collage--landscape.jpg"
+          "thumbnail": "thumbs/filmstrip-collage--landscape.jpg",
+          "scene": "scenes/filmstrip-collage/landscape.scene.json"
         },
         {
           "key": "portrait",
@@ -7481,7 +7591,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/filmstrip-collage--portrait.jpg"
+          "thumbnail": "thumbs/filmstrip-collage--portrait.jpg",
+          "scene": "scenes/filmstrip-collage/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -7489,7 +7600,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/filmstrip-collage--vertical.jpg"
+          "thumbnail": "thumbs/filmstrip-collage--vertical.jpg",
+          "scene": "scenes/filmstrip-collage/vertical.scene.json"
         }
       ],
       "durations": [
@@ -7651,7 +7763,8 @@
           "specId": "menu-board",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/retail-deals-board--landscape.jpg"
+          "thumbnail": "thumbs/retail-deals-board--landscape.jpg",
+          "scene": "scenes/retail-deals-board/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -7659,7 +7772,8 @@
           "specId": "dooh-portrait",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/retail-deals-board--vertical.jpg"
+          "thumbnail": "thumbs/retail-deals-board--vertical.jpg",
+          "scene": "scenes/retail-deals-board/vertical.scene.json"
         }
       ],
       "durations": [
@@ -7802,7 +7916,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/skincare-product-ad--vertical.jpg"
+          "thumbnail": "thumbs/skincare-product-ad--vertical.jpg",
+          "scene": "scenes/skincare-product-ad/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -7810,7 +7925,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/skincare-product-ad--portrait.jpg"
+          "thumbnail": "thumbs/skincare-product-ad--portrait.jpg",
+          "scene": "scenes/skincare-product-ad/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -7818,7 +7934,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/skincare-product-ad--landscape.jpg"
+          "thumbnail": "thumbs/skincare-product-ad--landscape.jpg",
+          "scene": "scenes/skincare-product-ad/landscape.scene.json"
         }
       ],
       "durations": [
@@ -7964,7 +8081,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/app-launch-ad--landscape.jpg"
+          "thumbnail": "thumbs/app-launch-ad--landscape.jpg",
+          "scene": "scenes/app-launch-ad/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -7972,7 +8090,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/app-launch-ad--vertical.jpg"
+          "thumbnail": "thumbs/app-launch-ad--vertical.jpg",
+          "scene": "scenes/app-launch-ad/vertical.scene.json"
         },
         {
           "key": "square",
@@ -7980,7 +8099,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/app-launch-ad--square.jpg"
+          "thumbnail": "thumbs/app-launch-ad--square.jpg",
+          "scene": "scenes/app-launch-ad/square.scene.json"
         }
       ],
       "durations": [
@@ -8081,7 +8201,7 @@
       "id": "health-awareness-ad",
       "name": "Health Awareness",
       "description": "Your footage behind a topic badge and the key message, then up to three numbered steps that tick in on a card, the source of the advice, and a closing card with the helpline. For clinics, pharmacies, NGOs and health programmes. Square, vertical and landscape. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Healthcare",
       "kind": "video",
       "clipSlots": 1,
       "deliverable": {
@@ -8129,7 +8249,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/health-awareness-ad--square.jpg"
+          "thumbnail": "thumbs/health-awareness-ad--square.jpg",
+          "scene": "scenes/health-awareness-ad/square.scene.json"
         },
         {
           "key": "vertical",
@@ -8137,7 +8258,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/health-awareness-ad--vertical.jpg"
+          "thumbnail": "thumbs/health-awareness-ad--vertical.jpg",
+          "scene": "scenes/health-awareness-ad/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -8145,7 +8267,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/health-awareness-ad--landscape.jpg"
+          "thumbnail": "thumbs/health-awareness-ad--landscape.jpg",
+          "scene": "scenes/health-awareness-ad/landscape.scene.json"
         }
       ],
       "durations": [
@@ -8301,7 +8424,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/event-speaker-lineup--vertical.jpg"
+          "thumbnail": "thumbs/event-speaker-lineup--vertical.jpg",
+          "scene": "scenes/event-speaker-lineup/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -8309,7 +8433,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/event-speaker-lineup--portrait.jpg"
+          "thumbnail": "thumbs/event-speaker-lineup--portrait.jpg",
+          "scene": "scenes/event-speaker-lineup/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -8317,7 +8442,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/event-speaker-lineup--landscape.jpg"
+          "thumbnail": "thumbs/event-speaker-lineup--landscape.jpg",
+          "scene": "scenes/event-speaker-lineup/landscape.scene.json"
         }
       ],
       "durations": [
@@ -8458,7 +8584,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/event-programme--vertical.jpg"
+          "thumbnail": "thumbs/event-programme--vertical.jpg",
+          "scene": "scenes/event-programme/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -8466,7 +8593,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/event-programme--portrait.jpg"
+          "thumbnail": "thumbs/event-programme--portrait.jpg",
+          "scene": "scenes/event-programme/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -8474,7 +8602,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/event-programme--landscape.jpg"
+          "thumbnail": "thumbs/event-programme--landscape.jpg",
+          "scene": "scenes/event-programme/landscape.scene.json"
         }
       ],
       "durations": [
@@ -8590,7 +8719,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/concert-promo--vertical.jpg"
+          "thumbnail": "thumbs/concert-promo--vertical.jpg",
+          "scene": "scenes/concert-promo/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -8598,7 +8728,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/concert-promo--portrait.jpg"
+          "thumbnail": "thumbs/concert-promo--portrait.jpg",
+          "scene": "scenes/concert-promo/portrait.scene.json"
         }
       ],
       "durations": [
@@ -8758,7 +8889,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/award-winner--landscape.jpg"
+          "thumbnail": "thumbs/award-winner--landscape.jpg",
+          "scene": "scenes/award-winner/landscape.scene.json"
         },
         {
           "key": "portrait",
@@ -8766,7 +8898,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/award-winner--portrait.jpg"
+          "thumbnail": "thumbs/award-winner--portrait.jpg",
+          "scene": "scenes/award-winner/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -8774,7 +8907,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/award-winner--vertical.jpg"
+          "thumbnail": "thumbs/award-winner--vertical.jpg",
+          "scene": "scenes/award-winner/vertical.scene.json"
         }
       ],
       "durations": [
@@ -8883,7 +9017,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/memorial-tribute--portrait.jpg"
+          "thumbnail": "thumbs/memorial-tribute--portrait.jpg",
+          "scene": "scenes/memorial-tribute/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -8891,7 +9026,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/memorial-tribute--vertical.jpg"
+          "thumbnail": "thumbs/memorial-tribute--vertical.jpg",
+          "scene": "scenes/memorial-tribute/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -8899,7 +9035,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/memorial-tribute--landscape.jpg"
+          "thumbnail": "thumbs/memorial-tribute--landscape.jpg",
+          "scene": "scenes/memorial-tribute/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9020,7 +9157,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/sermon-series-opener--landscape.jpg"
+          "thumbnail": "thumbs/sermon-series-opener--landscape.jpg",
+          "scene": "scenes/sermon-series-opener/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -9028,7 +9166,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/sermon-series-opener--vertical.jpg"
+          "thumbnail": "thumbs/sermon-series-opener--vertical.jpg",
+          "scene": "scenes/sermon-series-opener/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -9036,7 +9175,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/sermon-series-opener--portrait.jpg"
+          "thumbnail": "thumbs/sermon-series-opener--portrait.jpg",
+          "scene": "scenes/sermon-series-opener/portrait.scene.json"
         }
       ],
       "durations": [
@@ -9165,7 +9305,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/worship-lyrics--landscape.jpg"
+          "thumbnail": "thumbs/worship-lyrics--landscape.jpg",
+          "scene": "scenes/worship-lyrics/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9280,7 +9421,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/bible-verse--portrait.jpg"
+          "thumbnail": "thumbs/bible-verse--portrait.jpg",
+          "scene": "scenes/bible-verse/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -9288,7 +9430,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/bible-verse--vertical.jpg"
+          "thumbnail": "thumbs/bible-verse--vertical.jpg",
+          "scene": "scenes/bible-verse/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -9296,7 +9439,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/bible-verse--landscape.jpg"
+          "thumbnail": "thumbs/bible-verse--landscape.jpg",
+          "scene": "scenes/bible-verse/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9418,7 +9562,8 @@
           "specId": "stage-led-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/service-countdown--landscape.jpg"
+          "thumbnail": "thumbs/service-countdown--landscape.jpg",
+          "scene": "scenes/service-countdown/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9523,7 +9668,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/real-estate-agent-intro--vertical.jpg"
+          "thumbnail": "thumbs/real-estate-agent-intro--vertical.jpg",
+          "scene": "scenes/real-estate-agent-intro/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -9531,7 +9677,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/real-estate-agent-intro--portrait.jpg"
+          "thumbnail": "thumbs/real-estate-agent-intro--portrait.jpg",
+          "scene": "scenes/real-estate-agent-intro/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -9539,7 +9686,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/real-estate-agent-intro--landscape.jpg"
+          "thumbnail": "thumbs/real-estate-agent-intro--landscape.jpg",
+          "scene": "scenes/real-estate-agent-intro/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9676,7 +9824,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/development-project--landscape.jpg"
+          "thumbnail": "thumbs/development-project--landscape.jpg",
+          "scene": "scenes/development-project/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -9684,7 +9833,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/development-project--vertical.jpg"
+          "thumbnail": "thumbs/development-project--vertical.jpg",
+          "scene": "scenes/development-project/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -9692,7 +9842,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/development-project--portrait.jpg"
+          "thumbnail": "thumbs/development-project--portrait.jpg",
+          "scene": "scenes/development-project/portrait.scene.json"
         }
       ],
       "durations": [
@@ -9826,7 +9977,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/property-location-map--vertical.jpg"
+          "thumbnail": "thumbs/property-location-map--vertical.jpg",
+          "scene": "scenes/property-location-map/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -9834,7 +9986,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/property-location-map--portrait.jpg"
+          "thumbnail": "thumbs/property-location-map--portrait.jpg",
+          "scene": "scenes/property-location-map/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -9842,7 +9995,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/property-location-map--landscape.jpg"
+          "thumbnail": "thumbs/property-location-map--landscape.jpg",
+          "scene": "scenes/property-location-map/landscape.scene.json"
         }
       ],
       "durations": [
@@ -9937,7 +10091,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/wedding-opening-sequence--landscape.jpg"
+          "thumbnail": "thumbs/wedding-opening-sequence--landscape.jpg",
+          "scene": "scenes/wedding-opening-sequence/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -9945,7 +10100,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/wedding-opening-sequence--vertical.jpg"
+          "thumbnail": "thumbs/wedding-opening-sequence--vertical.jpg",
+          "scene": "scenes/wedding-opening-sequence/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -9953,7 +10109,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/wedding-opening-sequence--portrait.jpg"
+          "thumbnail": "thumbs/wedding-opening-sequence--portrait.jpg",
+          "scene": "scenes/wedding-opening-sequence/portrait.scene.json"
         }
       ],
       "durations": [
@@ -10061,7 +10218,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/wedding-photo-slideshow--landscape.jpg"
+          "thumbnail": "thumbs/wedding-photo-slideshow--landscape.jpg",
+          "scene": "scenes/wedding-photo-slideshow/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -10069,7 +10227,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/wedding-photo-slideshow--vertical.jpg"
+          "thumbnail": "thumbs/wedding-photo-slideshow--vertical.jpg",
+          "scene": "scenes/wedding-photo-slideshow/vertical.scene.json"
         },
         {
           "key": "square",
@@ -10077,7 +10236,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/wedding-photo-slideshow--square.jpg"
+          "thumbnail": "thumbs/wedding-photo-slideshow--square.jpg",
+          "scene": "scenes/wedding-photo-slideshow/square.scene.json"
         }
       ],
       "durations": [
@@ -10200,7 +10360,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/save-the-date--vertical.jpg"
+          "thumbnail": "thumbs/save-the-date--vertical.jpg",
+          "scene": "scenes/save-the-date/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -10208,7 +10369,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/save-the-date--portrait.jpg"
+          "thumbnail": "thumbs/save-the-date--portrait.jpg",
+          "scene": "scenes/save-the-date/portrait.scene.json"
         },
         {
           "key": "square",
@@ -10216,7 +10378,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/save-the-date--square.jpg"
+          "thumbnail": "thumbs/save-the-date--square.jpg",
+          "scene": "scenes/save-the-date/square.scene.json"
         }
       ],
       "durations": [
@@ -10348,7 +10511,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/anniversary-celebration--vertical.jpg"
+          "thumbnail": "thumbs/anniversary-celebration--vertical.jpg",
+          "scene": "scenes/anniversary-celebration/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -10356,7 +10520,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/anniversary-celebration--portrait.jpg"
+          "thumbnail": "thumbs/anniversary-celebration--portrait.jpg",
+          "scene": "scenes/anniversary-celebration/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -10364,7 +10529,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/anniversary-celebration--landscape.jpg"
+          "thumbnail": "thumbs/anniversary-celebration--landscape.jpg",
+          "scene": "scenes/anniversary-celebration/landscape.scene.json"
         }
       ],
       "durations": [
@@ -10478,7 +10644,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/birthday-wishes-wall--vertical.jpg"
+          "thumbnail": "thumbs/birthday-wishes-wall--vertical.jpg",
+          "scene": "scenes/birthday-wishes-wall/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -10486,7 +10653,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/birthday-wishes-wall--portrait.jpg"
+          "thumbnail": "thumbs/birthday-wishes-wall--portrait.jpg",
+          "scene": "scenes/birthday-wishes-wall/portrait.scene.json"
         },
         {
           "key": "square",
@@ -10494,7 +10662,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/birthday-wishes-wall--square.jpg"
+          "thumbnail": "thumbs/birthday-wishes-wall--square.jpg",
+          "scene": "scenes/birthday-wishes-wall/square.scene.json"
         }
       ],
       "durations": [
@@ -10582,7 +10751,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/birthday-through-the-years--landscape.jpg"
+          "thumbnail": "thumbs/birthday-through-the-years--landscape.jpg",
+          "scene": "scenes/birthday-through-the-years/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -10590,7 +10760,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/birthday-through-the-years--vertical.jpg"
+          "thumbnail": "thumbs/birthday-through-the-years--vertical.jpg",
+          "scene": "scenes/birthday-through-the-years/vertical.scene.json"
         },
         {
           "key": "square",
@@ -10598,7 +10769,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/birthday-through-the-years--square.jpg"
+          "thumbnail": "thumbs/birthday-through-the-years--square.jpg",
+          "scene": "scenes/birthday-through-the-years/square.scene.json"
         }
       ],
       "durations": [
@@ -10714,7 +10886,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/birthday-party-invite--vertical.jpg"
+          "thumbnail": "thumbs/birthday-party-invite--vertical.jpg",
+          "scene": "scenes/birthday-party-invite/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -10722,7 +10895,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/birthday-party-invite--portrait.jpg"
+          "thumbnail": "thumbs/birthday-party-invite--portrait.jpg",
+          "scene": "scenes/birthday-party-invite/portrait.scene.json"
         },
         {
           "key": "square",
@@ -10730,7 +10904,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/birthday-party-invite--square.jpg"
+          "thumbnail": "thumbs/birthday-party-invite--square.jpg",
+          "scene": "scenes/birthday-party-invite/square.scene.json"
         }
       ],
       "durations": [
@@ -10847,7 +11022,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/restaurant-grand-opening--vertical.jpg"
+          "thumbnail": "thumbs/restaurant-grand-opening--vertical.jpg",
+          "scene": "scenes/restaurant-grand-opening/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -10855,7 +11031,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/restaurant-grand-opening--portrait.jpg"
+          "thumbnail": "thumbs/restaurant-grand-opening--portrait.jpg",
+          "scene": "scenes/restaurant-grand-opening/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -10863,7 +11040,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/restaurant-grand-opening--landscape.jpg"
+          "thumbnail": "thumbs/restaurant-grand-opening--landscape.jpg",
+          "scene": "scenes/restaurant-grand-opening/landscape.scene.json"
         }
       ],
       "durations": [
@@ -10997,7 +11175,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/chef-introduction--vertical.jpg"
+          "thumbnail": "thumbs/chef-introduction--vertical.jpg",
+          "scene": "scenes/chef-introduction/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11005,7 +11184,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/chef-introduction--portrait.jpg"
+          "thumbnail": "thumbs/chef-introduction--portrait.jpg",
+          "scene": "scenes/chef-introduction/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -11013,7 +11193,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/chef-introduction--landscape.jpg"
+          "thumbnail": "thumbs/chef-introduction--landscape.jpg",
+          "scene": "scenes/chef-introduction/landscape.scene.json"
         }
       ],
       "durations": [
@@ -11147,7 +11328,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/recipe-steps--vertical.jpg"
+          "thumbnail": "thumbs/recipe-steps--vertical.jpg",
+          "scene": "scenes/recipe-steps/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11155,7 +11337,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/recipe-steps--portrait.jpg"
+          "thumbnail": "thumbs/recipe-steps--portrait.jpg",
+          "scene": "scenes/recipe-steps/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -11163,7 +11346,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/recipe-steps--landscape.jpg"
+          "thumbnail": "thumbs/recipe-steps--landscape.jpg",
+          "scene": "scenes/recipe-steps/landscape.scene.json"
         }
       ],
       "durations": [
@@ -11289,7 +11473,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/signature-dish-spotlight--vertical.jpg"
+          "thumbnail": "thumbs/signature-dish-spotlight--vertical.jpg",
+          "scene": "scenes/signature-dish-spotlight/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11297,7 +11482,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/signature-dish-spotlight--portrait.jpg"
+          "thumbnail": "thumbs/signature-dish-spotlight--portrait.jpg",
+          "scene": "scenes/signature-dish-spotlight/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -11305,7 +11491,8 @@
           "specId": "menu-board",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/signature-dish-spotlight--landscape.jpg"
+          "thumbnail": "thumbs/signature-dish-spotlight--landscape.jpg",
+          "scene": "scenes/signature-dish-spotlight/landscape.scene.json"
         }
       ],
       "durations": [
@@ -11422,7 +11609,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/private-dining-catering--vertical.jpg"
+          "thumbnail": "thumbs/private-dining-catering--vertical.jpg",
+          "scene": "scenes/private-dining-catering/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11430,7 +11618,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/private-dining-catering--portrait.jpg"
+          "thumbnail": "thumbs/private-dining-catering--portrait.jpg",
+          "scene": "scenes/private-dining-catering/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -11438,7 +11627,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/private-dining-catering--landscape.jpg"
+          "thumbnail": "thumbs/private-dining-catering--landscape.jpg",
+          "scene": "scenes/private-dining-catering/landscape.scene.json"
         }
       ],
       "durations": [
@@ -11558,7 +11748,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/graduation-celebration--vertical.jpg"
+          "thumbnail": "thumbs/graduation-celebration--vertical.jpg",
+          "scene": "scenes/graduation-celebration/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11566,7 +11757,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/graduation-celebration--portrait.jpg"
+          "thumbnail": "thumbs/graduation-celebration--portrait.jpg",
+          "scene": "scenes/graduation-celebration/portrait.scene.json"
         },
         {
           "key": "square",
@@ -11574,7 +11766,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/graduation-celebration--square.jpg"
+          "thumbnail": "thumbs/graduation-celebration--square.jpg",
+          "scene": "scenes/graduation-celebration/square.scene.json"
         }
       ],
       "durations": [
@@ -11693,7 +11886,8 @@
           "specId": "presentation-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/course-introduction--landscape.jpg"
+          "thumbnail": "thumbs/course-introduction--landscape.jpg",
+          "scene": "scenes/course-introduction/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -11701,7 +11895,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/course-introduction--vertical.jpg"
+          "thumbnail": "thumbs/course-introduction--vertical.jpg",
+          "scene": "scenes/course-introduction/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11709,7 +11904,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/course-introduction--portrait.jpg"
+          "thumbnail": "thumbs/course-introduction--portrait.jpg",
+          "scene": "scenes/course-introduction/portrait.scene.json"
         }
       ],
       "durations": [
@@ -11867,7 +12063,8 @@
           "specId": "presentation-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/lesson-opener--landscape.jpg"
+          "thumbnail": "thumbs/lesson-opener--landscape.jpg",
+          "scene": "scenes/lesson-opener/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -11875,7 +12072,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/lesson-opener--vertical.jpg"
+          "thumbnail": "thumbs/lesson-opener--vertical.jpg",
+          "scene": "scenes/lesson-opener/vertical.scene.json"
         },
         {
           "key": "square",
@@ -11883,7 +12081,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/lesson-opener--square.jpg"
+          "thumbnail": "thumbs/lesson-opener--square.jpg",
+          "scene": "scenes/lesson-opener/square.scene.json"
         }
       ],
       "durations": [
@@ -11983,7 +12182,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/salon-price-list--vertical.jpg"
+          "thumbnail": "thumbs/salon-price-list--vertical.jpg",
+          "scene": "scenes/salon-price-list/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -11991,7 +12191,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/salon-price-list--portrait.jpg"
+          "thumbnail": "thumbs/salon-price-list--portrait.jpg",
+          "scene": "scenes/salon-price-list/portrait.scene.json"
         },
         {
           "key": "square",
@@ -11999,7 +12200,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/salon-price-list--square.jpg"
+          "thumbnail": "thumbs/salon-price-list--square.jpg",
+          "scene": "scenes/salon-price-list/square.scene.json"
         }
       ],
       "durations": [
@@ -12107,7 +12309,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/makeup-tutorial-opener--vertical.jpg"
+          "thumbnail": "thumbs/makeup-tutorial-opener--vertical.jpg",
+          "scene": "scenes/makeup-tutorial-opener/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -12115,7 +12318,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/makeup-tutorial-opener--portrait.jpg"
+          "thumbnail": "thumbs/makeup-tutorial-opener--portrait.jpg",
+          "scene": "scenes/makeup-tutorial-opener/portrait.scene.json"
         },
         {
           "key": "square",
@@ -12123,7 +12327,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/makeup-tutorial-opener--square.jpg"
+          "thumbnail": "thumbs/makeup-tutorial-opener--square.jpg",
+          "scene": "scenes/makeup-tutorial-opener/square.scene.json"
         }
       ],
       "durations": [
@@ -12217,7 +12422,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/beauty-brand-ident--vertical.jpg"
+          "thumbnail": "thumbs/beauty-brand-ident--vertical.jpg",
+          "scene": "scenes/beauty-brand-ident/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -12225,7 +12431,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/beauty-brand-ident--portrait.jpg"
+          "thumbnail": "thumbs/beauty-brand-ident--portrait.jpg",
+          "scene": "scenes/beauty-brand-ident/portrait.scene.json"
         },
         {
           "key": "square",
@@ -12233,7 +12440,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/beauty-brand-ident--square.jpg"
+          "thumbnail": "thumbs/beauty-brand-ident--square.jpg",
+          "scene": "scenes/beauty-brand-ident/square.scene.json"
         }
       ],
       "durations": [
@@ -12328,7 +12536,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/fashion-collection-reveal--vertical.jpg"
+          "thumbnail": "thumbs/fashion-collection-reveal--vertical.jpg",
+          "scene": "scenes/fashion-collection-reveal/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -12336,7 +12545,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/fashion-collection-reveal--portrait.jpg"
+          "thumbnail": "thumbs/fashion-collection-reveal--portrait.jpg",
+          "scene": "scenes/fashion-collection-reveal/portrait.scene.json"
         },
         {
           "key": "landscape",
@@ -12344,7 +12554,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/fashion-collection-reveal--landscape.jpg"
+          "thumbnail": "thumbs/fashion-collection-reveal--landscape.jpg",
+          "scene": "scenes/fashion-collection-reveal/landscape.scene.json"
         }
       ],
       "durations": [
@@ -12476,7 +12687,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/fashion-sale-rail--vertical.jpg"
+          "thumbnail": "thumbs/fashion-sale-rail--vertical.jpg",
+          "scene": "scenes/fashion-sale-rail/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -12484,7 +12696,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/fashion-sale-rail--portrait.jpg"
+          "thumbnail": "thumbs/fashion-sale-rail--portrait.jpg",
+          "scene": "scenes/fashion-sale-rail/portrait.scene.json"
         },
         {
           "key": "square",
@@ -12492,7 +12705,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/fashion-sale-rail--square.jpg"
+          "thumbnail": "thumbs/fashion-sale-rail--square.jpg",
+          "scene": "scenes/fashion-sale-rail/square.scene.json"
         }
       ],
       "durations": [
@@ -12617,7 +12831,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/fashion-magazine-montage--landscape.jpg"
+          "thumbnail": "thumbs/fashion-magazine-montage--landscape.jpg",
+          "scene": "scenes/fashion-magazine-montage/landscape.scene.json"
         },
         {
           "key": "vertical",
@@ -12625,7 +12840,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/fashion-magazine-montage--vertical.jpg"
+          "thumbnail": "thumbs/fashion-magazine-montage--vertical.jpg",
+          "scene": "scenes/fashion-magazine-montage/vertical.scene.json"
         },
         {
           "key": "square",
@@ -12633,7 +12849,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/fashion-magazine-montage--square.jpg"
+          "thumbnail": "thumbs/fashion-magazine-montage--square.jpg",
+          "scene": "scenes/fashion-magazine-montage/square.scene.json"
         }
       ],
       "durations": [
@@ -12756,7 +12973,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/product-reveal--portrait.jpg"
+          "thumbnail": "thumbs/product-reveal--portrait.jpg",
+          "scene": "scenes/product-reveal/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -12764,7 +12982,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/product-reveal--vertical.jpg"
+          "thumbnail": "thumbs/product-reveal--vertical.jpg",
+          "scene": "scenes/product-reveal/vertical.scene.json"
         },
         {
           "key": "landscape",
@@ -12772,7 +12991,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/product-reveal--landscape.jpg"
+          "thumbnail": "thumbs/product-reveal--landscape.jpg",
+          "scene": "scenes/product-reveal/landscape.scene.json"
         }
       ],
       "durations": [
@@ -12893,7 +13113,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/product-image-slideshow--square.jpg"
+          "thumbnail": "thumbs/product-image-slideshow--square.jpg",
+          "scene": "scenes/product-image-slideshow/square.scene.json"
         },
         {
           "key": "portrait",
@@ -12901,7 +13122,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/product-image-slideshow--portrait.jpg"
+          "thumbnail": "thumbs/product-image-slideshow--portrait.jpg",
+          "scene": "scenes/product-image-slideshow/portrait.scene.json"
         },
         {
           "key": "vertical",
@@ -12909,7 +13131,8 @@
           "specId": "ig-story",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/product-image-slideshow--vertical.jpg"
+          "thumbnail": "thumbs/product-image-slideshow--vertical.jpg",
+          "scene": "scenes/product-image-slideshow/vertical.scene.json"
         }
       ],
       "durations": [
@@ -13047,7 +13270,8 @@
           "specId": "social-landscape-16x9",
           "width": 1920,
           "height": 1080,
-          "thumbnail": "thumbs/service-explainer--landscape.jpg"
+          "thumbnail": "thumbs/service-explainer--landscape.jpg",
+          "scene": "scenes/service-explainer/landscape.scene.json"
         },
         {
           "key": "square",
@@ -13055,7 +13279,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/service-explainer--square.jpg"
+          "thumbnail": "thumbs/service-explainer--square.jpg",
+          "scene": "scenes/service-explainer/square.scene.json"
         },
         {
           "key": "vertical",
@@ -13063,7 +13288,8 @@
           "specId": "ig-reel",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/service-explainer--vertical.jpg"
+          "thumbnail": "thumbs/service-explainer--vertical.jpg",
+          "scene": "scenes/service-explainer/vertical.scene.json"
         }
       ],
       "durations": [
@@ -13208,7 +13434,8 @@
           "specId": "whatsapp-status",
           "width": 1080,
           "height": 1920,
-          "thumbnail": "thumbs/chat-service-promo--vertical.jpg"
+          "thumbnail": "thumbs/chat-service-promo--vertical.jpg",
+          "scene": "scenes/chat-service-promo/vertical.scene.json"
         },
         {
           "key": "portrait",
@@ -13216,7 +13443,8 @@
           "specId": "social-feed-4x5",
           "width": 1080,
           "height": 1350,
-          "thumbnail": "thumbs/chat-service-promo--portrait.jpg"
+          "thumbnail": "thumbs/chat-service-promo--portrait.jpg",
+          "scene": "scenes/chat-service-promo/portrait.scene.json"
         },
         {
           "key": "square",
@@ -13224,7 +13452,8 @@
           "specId": "social-feed-1x1",
           "width": 1080,
           "height": 1080,
-          "thumbnail": "thumbs/chat-service-promo--square.jpg"
+          "thumbnail": "thumbs/chat-service-promo--square.jpg",
+          "scene": "scenes/chat-service-promo/square.scene.json"
         }
       ],
       "durations": [
@@ -13295,6 +13524,1653 @@
         }
       ],
       "source": "src/templates/chatPromo.ts"
+    },
+    {
+      "id": "clinic-services-promo",
+      "name": "Clinic Services Promo",
+      "description": "Your clinic footage under a curved edge with a medical cross badge, the clinic name and promise, then a grid of services that tick in one by one, opening hours and the emergency line, ending on a booking card. For clinics, hospitals, labs, dental and eye centres and pharmacies. Portrait, vertical story and square. Choose 15, 20 or 30 seconds.",
+      "group": "Healthcare",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.instagram.feed.animated-promotional-post",
+        "name": "Animated Promotional Post",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Feed",
+          "Animated Promotional Post"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.facebook.animated-facebook-feed-post",
+          "name": "Animated Facebook Feed Post",
+          "path": [
+            "Social Media & Content Platforms",
+            "Facebook",
+            "Animated Facebook Feed Post"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/clinic-services-promo--portrait.jpg",
+          "scene": "scenes/clinic-services-promo/portrait.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/clinic-services-promo--vertical.jpg",
+          "scene": "scenes/clinic-services-promo/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/clinic-services-promo--square.jpg",
+          "scene": "scenes/clinic-services-promo/square.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of your clinic",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Clinic name",
+          "type": "text",
+          "default": "Riverside Family Clinic",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Care for every member of your family",
+          "maxLength": 60
+        },
+        {
+          "key": "services",
+          "label": "Services (one per line, up to 6)",
+          "type": "longtext",
+          "default": "General consultation\nChildren’s health\nAntenatal care\nLaboratory tests\nDental care\nPharmacy",
+          "maxLength": 240,
+          "help": "List only services your clinic offers today."
+        },
+        {
+          "key": "hours",
+          "label": "Opening hours",
+          "type": "text",
+          "default": "Mon – Sat, 8am – 8pm",
+          "maxLength": 40
+        },
+        {
+          "key": "emergency",
+          "label": "Emergency line (optional)",
+          "type": "text",
+          "default": "Emergencies: 0803 000 0000",
+          "maxLength": 40,
+          "help": "Only if you answer this line around the clock."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book an appointment",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone and address",
+          "type": "text",
+          "default": "0803 000 0001 · 12 Allen Avenue, Ikeja",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0E9F8E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F3F8FA"
+        }
+      ],
+      "source": "src/templates/clinicServices.ts"
+    },
+    {
+      "id": "hospital-info-screen",
+      "name": "Hospital Information Screen",
+      "description": "A calm looping display for waiting rooms and corridors: the hospital name, then three panels in turn — departments and where to find them, a health tip and visiting hours — over a soft pulse line. Loops seamlessly with no sound. Landscape and portrait screens. Choose 10 or 15 seconds.",
+      "group": "Healthcare",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "outdoor.airport-and-public-infrastructure-displays.hospital-digital-information-display",
+        "name": "Hospital Digital Information Display",
+        "path": [
+          "Outdoor Advertising & Out-of-Home Motion",
+          "Airport & Public Infrastructure Displays",
+          "Hospital Digital Information Display"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "dooh-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/hospital-info-screen--landscape.jpg",
+          "scene": "scenes/hospital-info-screen/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "dooh-portrait",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hospital-info-screen--vertical.jpg",
+          "scene": "scenes/hospital-info-screen/vertical.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 2.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Hospital name",
+          "type": "text",
+          "default": "St. Mary’s General Hospital",
+          "maxLength": 40
+        },
+        {
+          "key": "welcome",
+          "label": "Welcome line",
+          "type": "text",
+          "default": "Welcome. Please take a number at reception.",
+          "maxLength": 60
+        },
+        {
+          "key": "title1",
+          "label": "Panel 1 heading",
+          "type": "text",
+          "default": "Find your department",
+          "maxLength": 30
+        },
+        {
+          "key": "panel1",
+          "label": "Panel 1 (one per line, \"department — where\", up to 5)",
+          "type": "longtext",
+          "default": "Outpatients — Ground floor, Block A\nLaboratory — Ground floor, Block B\nMaternity — First floor, Block A\nPharmacy — Next to the main entrance\nRadiology — First floor, Block C",
+          "maxLength": 300,
+          "help": "Use the signs your building has today."
+        },
+        {
+          "key": "title2",
+          "label": "Panel 2 heading",
+          "type": "text",
+          "default": "Health tip",
+          "maxLength": 30
+        },
+        {
+          "key": "panel2",
+          "label": "Panel 2 message",
+          "type": "longtext",
+          "default": "Wash your hands with soap for 20 seconds before you eat and after using the toilet.",
+          "maxLength": 140,
+          "help": "Use advice from your health authority."
+        },
+        {
+          "key": "title3",
+          "label": "Panel 3 heading",
+          "type": "text",
+          "default": "Visiting hours",
+          "maxLength": 30
+        },
+        {
+          "key": "panel3",
+          "label": "Panel 3 (one per line, \"label — time\", up to 4)",
+          "type": "longtext",
+          "default": "Weekdays — 4pm – 7pm\nWeekends — 12pm – 7pm\nMaternity — Partners any time",
+          "maxLength": 200
+        },
+        {
+          "key": "footer",
+          "label": "Footer line",
+          "type": "text",
+          "default": "Emergency? Go straight to the A&E entrance on Hospital Road.",
+          "maxLength": 70
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#1F7AE0"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0E2238"
+        }
+      ],
+      "source": "src/templates/hospitalScreen.ts"
+    },
+    {
+      "id": "meet-the-doctor",
+      "name": "Meet the Doctor",
+      "description": "A heartbeat line draws across the frame and becomes the ring around your doctor’s photo, then their name, specialty and qualifications tick in, with clinic days and a booking button. For clinics and hospitals introducing doctors, dentists, nurses and therapists. Vertical story, portrait and square. Choose 10, 15 or 20 seconds.",
+      "group": "Healthcare",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.stories.brand-introduction-story",
+        "name": "Brand Introduction Story",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Stories",
+          "Brand Introduction Story"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/meet-the-doctor--vertical.jpg",
+          "scene": "scenes/meet-the-doctor/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/meet-the-doctor--portrait.jpg",
+          "scene": "scenes/meet-the-doctor/portrait.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/meet-the-doctor--square.jpg",
+          "scene": "scenes/meet-the-doctor/square.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Doctor’s photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "kicker",
+          "label": "Small line at the top",
+          "type": "text",
+          "default": "Meet our specialist",
+          "maxLength": 30
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Dr. Amaka Eze",
+          "maxLength": 36
+        },
+        {
+          "key": "role",
+          "label": "Specialty",
+          "type": "text",
+          "default": "Consultant Paediatrician",
+          "maxLength": 40
+        },
+        {
+          "key": "credentials",
+          "label": "Qualifications and experience (one per line, up to 3)",
+          "type": "longtext",
+          "default": "MBBS, FWACP (Paediatrics)\n12 years caring for children\nSpeaks English, Igbo and Pidgin",
+          "maxLength": 160,
+          "help": "Use the doctor’s real, registered qualifications."
+        },
+        {
+          "key": "days",
+          "label": "Clinic days",
+          "type": "text",
+          "default": "Tuesdays and Thursdays, 9am – 2pm",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a consultation",
+          "maxLength": 30
+        },
+        {
+          "key": "brand",
+          "label": "Clinic name",
+          "type": "text",
+          "default": "Riverside Family Clinic",
+          "maxLength": 40
+        },
+        {
+          "key": "contact",
+          "label": "Phone or address",
+          "type": "text",
+          "default": "0803 000 0001",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#2BB3A3"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F2A35"
+        }
+      ],
+      "source": "src/templates/doctorProfile.ts"
+    },
+    {
+      "id": "health-tips-countdown",
+      "name": "Health Tips Countdown",
+      "description": "A title card, then each tip on its own numbered card with an icon, stacking like a deck as the next slides in, and a closing card with the source of the advice and a note to see a doctor. No footage needed. For clinics, pharmacies, gyms and health educators. Vertical, portrait and square. Choose 15, 20 or 30 seconds.",
+      "group": "Healthcare",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.tiktok.tiktok-explainer",
+        "name": "TikTok Explainer",
+        "path": [
+          "Social Media & Content Platforms",
+          "TikTok",
+          "TikTok Explainer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.instagram.reels.reels-text-animation",
+          "name": "Reels Text Animation",
+          "path": [
+            "Social Media & Content Platforms",
+            "Instagram",
+            "Reels",
+            "Reels Text Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "tiktok-video",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/health-tips-countdown--vertical.jpg",
+          "scene": "scenes/health-tips-countdown/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/health-tips-countdown--portrait.jpg",
+          "scene": "scenes/health-tips-countdown/portrait.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/health-tips-countdown--square.jpg",
+          "scene": "scenes/health-tips-countdown/square.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Your name",
+          "type": "text",
+          "default": "Riverside Family Clinic",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "5 habits for a healthy heart",
+          "maxLength": 50
+        },
+        {
+          "key": "tips",
+          "label": "Tips (one per line, up to 5)",
+          "type": "longtext",
+          "default": "Walk briskly for 30 minutes most days\nCut down on salt and seasoning cubes\nEat fruit and vegetables at every meal\nCheck your blood pressure every year\nDon’t smoke, and limit alcohol",
+          "maxLength": 400,
+          "help": "Use advice from your health authority, in plain words."
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "type": "select",
+          "default": "Heart",
+          "options": [
+            "Heart",
+            "Water",
+            "Food",
+            "Sun",
+            "Energy",
+            "Protection",
+            "Check",
+            "Time"
+          ]
+        },
+        {
+          "key": "source",
+          "label": "Source of the advice",
+          "type": "text",
+          "default": "Source: World Health Organization",
+          "maxLength": 60,
+          "help": "Name where the advice comes from."
+        },
+        {
+          "key": "note",
+          "label": "Closing note",
+          "type": "text",
+          "default": "This is general advice. See a doctor about your own health.",
+          "maxLength": 80
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E5484D"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#FFF6F2"
+        }
+      ],
+      "source": "src/templates/healthTips.ts"
+    },
+    {
+      "id": "gym-membership-promo",
+      "name": "Gym Membership Promo",
+      "description": "Your training footage in high contrast, three punch words slamming in on the beat between slanted stripes, then your membership plans on cards that flip up side by side, an offer badge and the address. For gyms, boot camps, boxing and dance studios. Vertical, portrait and square. Choose 15, 20 or 30 seconds.",
+      "group": "Gyms & fitness",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "social.facebook.animated-facebook-reel",
+        "name": "Animated Facebook Reel",
+        "path": [
+          "Social Media & Content Platforms",
+          "Facebook",
+          "Animated Facebook Reel"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.tiktok.tiktok-campaign-creative",
+          "name": "TikTok Campaign Creative",
+          "path": [
+            "Social Media & Content Platforms",
+            "TikTok",
+            "TikTok Campaign Creative"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/gym-membership-promo--vertical.jpg",
+          "scene": "scenes/gym-membership-promo/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/gym-membership-promo--portrait.jpg",
+          "scene": "scenes/gym-membership-promo/portrait.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/gym-membership-promo--square.jpg",
+          "scene": "scenes/gym-membership-promo/square.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Training footage",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Gym name",
+          "type": "text",
+          "default": "Ironhouse Gym",
+          "maxLength": 30
+        },
+        {
+          "key": "words",
+          "label": "Punch words (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Stronger\nFitter\nEvery day",
+          "maxLength": 60
+        },
+        {
+          "key": "plans",
+          "label": "Plans (one per line, \"plan — price — detail\", up to 3)",
+          "type": "longtext",
+          "default": "Daily — ₦3,000 — Gym floor access\nMonthly — ₦25,000 — Gym floor and classes\nQuarterly — ₦65,000 — Plus a fitness check",
+          "maxLength": 240,
+          "help": "Use the prices you charge today."
+        },
+        {
+          "key": "offer",
+          "label": "Offer badge (optional)",
+          "type": "text",
+          "default": "First session free",
+          "maxLength": 24
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Join today",
+          "maxLength": 24
+        },
+        {
+          "key": "contact",
+          "label": "Address and hours",
+          "type": "text",
+          "default": "5 Admiralty Way, Lekki · Open 5am – 10pm",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4FF3A"
+        }
+      ],
+      "source": "src/templates/gymPromo.ts"
+    },
+    {
+      "id": "gym-class-timetable",
+      "name": "Class Timetable",
+      "description": "A split-flap board flips from day to day while that day’s classes slide in with a time block, the class and the coach, a day strip shows where you are in the week, and it ends on how to book. For gyms, yoga and dance studios, swimming and sports clubs. Portrait, vertical and square. Choose 10, 15 or 20 seconds.",
+      "group": "Gyms & fitness",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.feed.animated-announcement",
+        "name": "Animated Announcement",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Feed",
+          "Animated Announcement"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.whatsapp-and-messaging-platforms.animated-whatsapp-status",
+          "name": "Animated WhatsApp Status",
+          "path": [
+            "Social Media & Content Platforms",
+            "WhatsApp & Messaging Platforms",
+            "Animated WhatsApp Status"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/gym-class-timetable--portrait.jpg",
+          "scene": "scenes/gym-class-timetable/portrait.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "whatsapp-status",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/gym-class-timetable--vertical.jpg",
+          "scene": "scenes/gym-class-timetable/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/gym-class-timetable--square.jpg",
+          "scene": "scenes/gym-class-timetable/square.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Gym or studio name",
+          "type": "text",
+          "default": "Ironhouse Gym",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "This week’s classes",
+          "maxLength": 30
+        },
+        {
+          "key": "classes",
+          "label": "Classes (one per line, \"day — time — class — coach\"; up to 7 days of 4)",
+          "type": "longtext",
+          "default": "Mon — 6:00am — HIIT Blast — Coach Tunde\nMon — 6:00pm — Spin — Coach Ada\nWed — 6:30am — Strength 101 — Coach Tunde\nWed — 7:00pm — Afro Dance — Coach Zee\nFri — 6:00am — Boot Camp — Coach Ada\nFri — 5:30pm — Boxing — Coach Musa\nSat — 8:00am — Yoga Flow — Coach Lola",
+          "maxLength": 900
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your spot",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "How to book",
+          "type": "text",
+          "default": "WhatsApp 0803 000 0002",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FF6B2C"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#151518"
+        }
+      ],
+      "source": "src/templates/classTimetable.ts"
+    },
+    {
+      "id": "workout-of-the-day",
+      "name": "Workout of the Day",
+      "description": "Your coach’s footage beside the workout card: the title and format stamp in, then each exercise lights up in turn while a ring fills around its reps, closing with the safety note and the coach’s name. For gyms, personal trainers and fitness creators. Landscape, vertical and square. Choose 15, 20 or 30 seconds.",
+      "group": "Gyms & fitness",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "education.instructional-and-demonstration.step-by-step-tutorial",
+        "name": "Step-by-Step Tutorial",
+        "path": [
+          "Education, Training & Explainer Motion",
+          "Instructional & Demonstration",
+          "Step-by-Step Tutorial"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.instructional-and-demonstration.how-to-animation",
+          "name": "How-To Animation",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Instructional & Demonstration",
+            "How-To Animation"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/workout-of-the-day--landscape.jpg",
+          "scene": "scenes/workout-of-the-day/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/workout-of-the-day--vertical.jpg",
+          "scene": "scenes/workout-of-the-day/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/workout-of-the-day--square.jpg",
+          "scene": "scenes/workout-of-the-day/square.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of the workout",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Gym or coach name",
+          "type": "text",
+          "default": "Ironhouse Gym",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Workout of the day",
+          "maxLength": 30
+        },
+        {
+          "key": "format",
+          "label": "Format",
+          "type": "text",
+          "default": "3 rounds · 40s work / 20s rest",
+          "maxLength": 40
+        },
+        {
+          "key": "moves",
+          "label": "Exercises (one per line, \"exercise — reps or time\", up to 6)",
+          "type": "longtext",
+          "default": "Squat jumps — 40s\nPush-ups — 40s\nWalking lunges — 40s\nPlank — 40s\nMountain climbers — 40s",
+          "maxLength": 300,
+          "help": "Use the moves and times your coach has set."
+        },
+        {
+          "key": "safety",
+          "label": "Safety note",
+          "type": "text",
+          "default": "Warm up first. Stop if you feel pain or dizziness.",
+          "maxLength": 70
+        },
+        {
+          "key": "coach",
+          "label": "Coach",
+          "type": "text",
+          "default": "Coached by Tunde A.",
+          "maxLength": 40
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#3DDC97"
+        },
+        {
+          "key": "background",
+          "label": "Card colour",
+          "type": "color",
+          "default": "#101418"
+        }
+      ],
+      "source": "src/templates/workoutOfDay.ts"
+    },
+    {
+      "id": "fitness-challenge",
+      "name": "Fitness Challenge",
+      "description": "The number of days counts up huge over a tinted photo, then a calendar of that many days fills in dot by dot, what’s included ticks in, and the start date and fee land with the sign-up button. For gym challenges, boot camps, weight-loss and step programmes. Square, vertical story and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Gyms & fitness",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.instagram.feed.animated-campaign-post",
+        "name": "Animated Campaign Post",
+        "path": [
+          "Social Media & Content Platforms",
+          "Instagram",
+          "Feed",
+          "Animated Campaign Post"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/fitness-challenge--square.jpg",
+          "scene": "scenes/fitness-challenge/square.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/fitness-challenge--vertical.jpg",
+          "scene": "scenes/fitness-challenge/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/fitness-challenge--portrait.jpg",
+          "scene": "scenes/fitness-challenge/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo (optional)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Gym name",
+          "type": "text",
+          "default": "Ironhouse Gym",
+          "maxLength": 30
+        },
+        {
+          "key": "days",
+          "label": "Number of days",
+          "type": "text",
+          "default": "30",
+          "maxLength": 3,
+          "help": "A whole number from 7 to 100."
+        },
+        {
+          "key": "label",
+          "label": "Challenge name",
+          "type": "text",
+          "default": "Day Fat-Burn Challenge",
+          "maxLength": 30
+        },
+        {
+          "key": "perks",
+          "label": "What’s included (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Coached group sessions 5 days a week\nMeal guide from our nutritionist\nWeigh-in at the start and the end",
+          "maxLength": 180
+        },
+        {
+          "key": "start",
+          "label": "Start date",
+          "type": "text",
+          "default": "Starts Monday 3 March",
+          "maxLength": 30
+        },
+        {
+          "key": "fee",
+          "label": "Fee (optional)",
+          "type": "text",
+          "default": "₦20,000",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Sign up now",
+          "maxLength": 24
+        },
+        {
+          "key": "contact",
+          "label": "How to sign up",
+          "type": "text",
+          "default": "DM us or call 0803 000 0002",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#FFC93C"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1A1033"
+        }
+      ],
+      "source": "src/templates/fitnessChallenge.ts"
+    },
+    {
+      "id": "church-announcements",
+      "name": "Church Announcements",
+      "description": "This week’s notices one at a time on a large card, each with its title, detail and when, beside an index of all of them that highlights the current one, over slow drifting light. For the screen before or after the service and the church’s social pages. Stage screen 16:9, story and portrait. Choose 15, 20, 30 or 60 seconds.",
+      "group": "Church & faith",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "faith.church-and-ministry.church-announcement",
+        "name": "Church Announcement",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Church Announcement"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/church-announcements--landscape.jpg",
+          "scene": "scenes/church-announcements/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/church-announcements--vertical.jpg",
+          "scene": "scenes/church-announcements/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/church-announcements--portrait.jpg",
+          "scene": "scenes/church-announcements/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30,
+        60
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "church",
+          "label": "Church name",
+          "type": "text",
+          "default": "Grace Assembly International",
+          "maxLength": 50
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Announcements",
+          "maxLength": 30
+        },
+        {
+          "key": "items",
+          "label": "Announcements (one per line, \"title — detail — when\", up to 5)",
+          "type": "longtext",
+          "default": "Youth Camp registration — Forms at the welcome desk. ₦10,000 per camper. — Closes Sunday 16 March\nThanksgiving Service — Come with your family and friends. — Sunday 23 March, 8am\nChoir auditions — All voices welcome. — Saturdays, 4pm\nNew members class — Meet the pastors and learn about our church. — After service, Room 3",
+          "maxLength": 900
+        },
+        {
+          "key": "footer",
+          "label": "Footer line",
+          "type": "text",
+          "default": "Welcome home. We are glad you are here.",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D9A441"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1B1530"
+        }
+      ],
+      "source": "src/templates/churchAnnouncements.ts"
+    },
+    {
+      "id": "church-event-invitation",
+      "name": "Church Event Invitation",
+      "description": "An admission ticket slides up over your photo with “You’re invited”, the event name and a large date stub either side of a perforated line, then the time, venue and guest minister, and the stub tears off as the invitation to bring a friend. For harvests, crusades, conferences, concerts and church picnics. Portrait, vertical story and stage screen. Choose 10, 15 or 20 seconds.",
+      "group": "Church & faith",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "faith.church-and-ministry.church-event-invitation",
+        "name": "Church Event Invitation",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Church Event Invitation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/church-event-invitation--portrait.jpg",
+          "scene": "scenes/church-event-invitation/portrait.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/church-event-invitation--vertical.jpg",
+          "scene": "scenes/church-event-invitation/vertical.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/church-event-invitation--landscape.jpg",
+          "scene": "scenes/church-event-invitation/landscape.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "church",
+          "label": "Church name",
+          "type": "text",
+          "default": "Grace Assembly International",
+          "maxLength": 50
+        },
+        {
+          "key": "invited",
+          "label": "Invitation line",
+          "type": "text",
+          "default": "You’re invited",
+          "maxLength": 24
+        },
+        {
+          "key": "event",
+          "label": "Event",
+          "type": "text",
+          "default": "Harvest Thanksgiving",
+          "maxLength": 40
+        },
+        {
+          "key": "day",
+          "label": "Day of the month",
+          "type": "text",
+          "default": "29",
+          "maxLength": 2
+        },
+        {
+          "key": "month",
+          "label": "Month",
+          "type": "text",
+          "default": "June",
+          "maxLength": 10
+        },
+        {
+          "key": "time",
+          "label": "Day and time",
+          "type": "text",
+          "default": "Sunday, 9am",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Main Auditorium, 14 Church Street, Ikeja",
+          "maxLength": 60
+        },
+        {
+          "key": "guest",
+          "label": "Guest minister (optional)",
+          "type": "text",
+          "default": "Guest minister: Rev. Dr. Paul Adeyemi",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Closing line",
+          "type": "text",
+          "default": "Bring a friend",
+          "maxLength": 24
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C8963E"
+        },
+        {
+          "key": "paper",
+          "label": "Ticket colour",
+          "type": "color",
+          "default": "#FBF6EC"
+        }
+      ],
+      "source": "src/templates/churchEventInvite.ts"
+    },
+    {
+      "id": "worship-background-loop",
+      "name": "Worship Background Loop",
+      "description": "Slow light rays, rising particles or flowing waves in two colours, with an optional word or line breathing softly in the middle. Every movement completes whole cycles, so it loops seamlessly behind worship, prayer and altar call. Stage screen 16:9, story and portrait. Choose 10, 20 or 30 seconds and let your player repeat it.",
+      "group": "Church & faith",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "faith.church-and-ministry.worship-background-loop",
+        "name": "Worship Background Loop",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Worship Background Loop"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "faith.church-and-ministry.prayer-session-background",
+          "name": "Prayer Session Background",
+          "path": [
+            "Religious, Worship & Community Motion",
+            "Church & Ministry",
+            "Prayer Session Background"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/worship-background-loop--landscape.jpg",
+          "scene": "scenes/worship-background-loop/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/worship-background-loop--vertical.jpg",
+          "scene": "scenes/worship-background-loop/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/worship-background-loop--portrait.jpg",
+          "scene": "scenes/worship-background-loop/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 5,
+      "timedClips": false,
+      "slots": [],
+      "fields": [
+        {
+          "key": "style",
+          "label": "Style",
+          "type": "select",
+          "default": "Light rays",
+          "options": [
+            "Light rays",
+            "Rising particles",
+            "Flowing waves"
+          ]
+        },
+        {
+          "key": "word",
+          "label": "Word or line (optional)",
+          "type": "text",
+          "default": "Holy",
+          "maxLength": 40
+        },
+        {
+          "key": "small",
+          "label": "Small line under it (optional)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "color1",
+          "label": "Main colour",
+          "type": "color",
+          "default": "#3B1F6B"
+        },
+        {
+          "key": "color2",
+          "label": "Light colour",
+          "type": "color",
+          "default": "#F2C46D"
+        }
+      ],
+      "source": "src/templates/worshipLoop.ts"
+    },
+    {
+      "id": "church-testimony",
+      "name": "Church Testimony",
+      "description": "Opens on a title card over the person’s footage with the headline of their testimony, then their name on a lower third while key lines from their story appear as large quotes, closing on the church name, a scripture and service times. Vertical story, portrait and stage screen. Choose 30, 45 or 60 seconds.",
+      "group": "Church & faith",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "faith.church-and-ministry.church-testimony-video",
+        "name": "Church Testimony Video",
+        "path": [
+          "Religious, Worship & Community Motion",
+          "Church & Ministry",
+          "Church Testimony Video"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/church-testimony--vertical.jpg",
+          "scene": "scenes/church-testimony/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/church-testimony--portrait.jpg",
+          "scene": "scenes/church-testimony/portrait.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "stage-led-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/church-testimony--landscape.jpg",
+          "scene": "scenes/church-testimony/landscape.scene.json"
+        }
+      ],
+      "durations": [
+        30,
+        45,
+        60
+      ],
+      "defaultDuration": 45,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 2.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of the person sharing",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "kicker",
+          "label": "Small title",
+          "type": "text",
+          "default": "Testimony",
+          "maxLength": 20
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "God gave me a new job after two years of waiting",
+          "maxLength": 70,
+          "help": "In the person’s own words, with their permission."
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "default": "Sister Grace O.",
+          "maxLength": 36
+        },
+        {
+          "key": "detail",
+          "label": "Line under the name (optional)",
+          "type": "text",
+          "default": "Member since 2015 · Choir",
+          "maxLength": 40
+        },
+        {
+          "key": "quotes",
+          "label": "Key lines from the story (one per line, up to 4)",
+          "type": "longtext",
+          "default": "I had sent out over a hundred applications.\nThe church prayed with me every Wednesday.\nThe call came on the morning of my birthday.\nI want you to know: keep trusting Him.",
+          "maxLength": 400,
+          "help": "Lines the person actually said."
+        },
+        {
+          "key": "scripture",
+          "label": "Closing scripture (optional)",
+          "type": "text",
+          "default": "“Wait for the Lord; be strong and take heart.” — Psalm 27:14",
+          "maxLength": 100
+        },
+        {
+          "key": "church",
+          "label": "Church name",
+          "type": "text",
+          "default": "Grace Assembly International",
+          "maxLength": 50
+        },
+        {
+          "key": "services",
+          "label": "Service times",
+          "type": "text",
+          "default": "Sundays 8am & 10:30am · Wednesdays 6pm",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E8B04B"
+        }
+      ],
+      "source": "src/templates/testimonyVideo.ts"
     }
   ]
 }

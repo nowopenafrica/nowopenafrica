@@ -21,7 +21,8 @@
         "specId": { "type": "string", "description": "Row in manifest/specs.json" },
         "width": { "type": "integer" },
         "height": { "type": "integer" },
-        "thumbnail": { "type": "string", "description": "Path inside the kit" }
+        "thumbnail": { "type": "string", "description": "Path inside the kit" },
+        "scene": { "type": ["string", "null"], "description": "Editable layer map for this size (scenes/<id>/<size>.scene.json, see manifest/scene.schema.json)" }
       }
     },
     "slot": {
