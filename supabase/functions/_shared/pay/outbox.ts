@@ -9,7 +9,7 @@
 //
 // deno-lint-ignore-file no-explicit-any
 
-import { emailShell } from "../notify.ts";
+import { emailShell, sendWhatsAppTemplate } from "../notify.ts";
 import { formatMinor } from "./money.ts";
 import { businessOrdersPath, escapeHtml, orderPagePath } from "./links.ts";
 import { renderEmail, renderInApp, type Audience, type EmailCopy, type MessageFacts, type PayMessageKind } from "./messages.ts";
@@ -80,9 +80,11 @@ interface Row {
   event_id: string | null;
   kind: PayMessageKind;
   audience: Audience;
-  channel: "email" | "in_app";
+  channel: "email" | "in_app" | "whatsapp";
+  business_id: string;
   recipient_user_id: string | null;
   recipient_email: string | null;
+  recipient_phone: string | null;
   idempotency_key: string;
   attempts: number;
 }
@@ -152,7 +154,80 @@ async function loadOverrides(db: any): Promise<Overrides> {
   return map;
 }
 
-async function deliver(db: any, row: Row, facts: MessageFacts, sendEmail: typeof sendResendEmail, overrides: Overrides): Promise<Outcome> {
+/** The template params of PAY_WA_TEMPLATE, in order (see nowopen_pay_receipt_v1). */
+export function payWhatsAppParams(f: MessageFacts): string[] {
+  return [f.reference, f.amount, f.businessName, f.teamUrl];
+}
+
+/** Meta's own samples: never sent to a real business. */
+const SAMPLE_TEMPLATE = /^(hello_world|jaspers_market_)/;
+
+export type WhatsAppSender = typeof sendWhatsAppTemplate;
+
+/**
+ * Phase G. Every gate is checked again at send time, because the row may
+ * have waited: the switch, the template, the person's own alert setting
+ * (same number still), and a STOP sent after they turned alerts on.
+ */
+async function deliverWhatsApp(db: any, row: Row, facts: MessageFacts, sendWa: WhatsAppSender): Promise<Outcome> {
+  const template = Deno.env.get("PAY_WA_TEMPLATE") ?? "";
+  const lang = Deno.env.get("PAY_WA_TEMPLATE_LANG") ?? "en";
+  const { data: flag } = await db.from("feature_flags").select("enabled").eq("key", "pay_whatsapp_alerts").maybeSingle();
+  if (!flag?.enabled) return { status: "skipped", reason: "WhatsApp alerts are switched off." };
+  if (!template) return { status: "skipped", reason: "No approved WhatsApp template is set (PAY_WA_TEMPLATE)." };
+  if (SAMPLE_TEMPLATE.test(template)) return { status: "skipped", reason: `${template} is a Meta sample template.` };
+
+  const phone = row.recipient_phone ?? "";
+  const { data: alert } = await db.from("pay_whatsapp_alerts").select("phone,updated_at")
+    .eq("business_id", row.business_id).eq("user_id", row.recipient_user_id).maybeSingle();
+  if (!alert || alert.phone !== phone) return { status: "skipped", reason: "WhatsApp alerts were turned off for this person." };
+  const { data: thread } = await db.from("whatsapp_threads").select("marketing_consent,consent_at").eq("phone", phone).maybeSingle();
+  if (thread?.marketing_consent === "opted_out" && thread.consent_at && thread.consent_at > alert.updated_at) {
+    return { status: "skipped", reason: "They replied STOP on WhatsApp." };
+  }
+
+  // Into the WhatsApp inbox too, so the thread shows it and Meta's receipts reach it.
+  const params = payWhatsAppParams(facts);
+  const key = `pay:${row.idempotency_key}`;
+  let outboundId: string;
+  const ins = await db.from("whatsapp_outbound").insert({
+    phone, kind: "template", body: `[${template}] ${params.join(" | ")}`, template_name: template,
+    template_language: lang, idempotency_key: key, sent_by: null, status: "sending",
+  }).select("id").single();
+  if (ins.error?.code === "23505") {
+    // An earlier attempt got this far. If Meta took it, don't send twice.
+    const { data: prev } = await db.from("whatsapp_outbound").select("id,status,provider_message_id").eq("idempotency_key", key).maybeSingle();
+    if (prev?.status === "sent") return { status: "sent", providerId: prev.provider_message_id ?? undefined };
+    if (!prev) return { status: "failed", error: "whatsapp ledger: row vanished" };
+    outboundId = prev.id;
+  } else if (ins.error || !ins.data) {
+    return { status: "failed", error: `whatsapp ledger: ${ins.error?.message ?? "no row"}`.slice(0, 300) };
+  } else {
+    outboundId = ins.data.id;
+  }
+
+  const r = await sendWa(phone, { template, lang, params });
+  const now = new Date().toISOString();
+  if (!r.ok) {
+    if (r.skipped) {
+      await db.from("whatsapp_outbound").update({ status: "failed", error: "WhatsApp is not set up on the server." }).eq("id", outboundId);
+      return { status: "skipped", reason: "WhatsApp is not set up on the server, or the number is not valid." };
+    }
+    const error = [r.error, (r as { providerMessage?: string }).providerMessage].filter(Boolean).join(": ").slice(0, 300);
+    await db.from("whatsapp_outbound").update({ status: "failed", error }).eq("id", outboundId);
+    // A 4xx (bad template, bad number, policy) fails the same way again; 429 and 5xx are worth a retry.
+    const permanent = /^whatsapp 4\d\d/.test(r.error ?? "") && !/^whatsapp 429/.test(r.error ?? "");
+    return { status: "failed", error, permanent };
+  }
+  await db.from("whatsapp_outbound").update({
+    status: "sent", provider_message_id: r.messageId ?? null, delivery_status: "accepted", delivery_updated_at: now,
+  }).eq("id", outboundId);
+  await db.from("whatsapp_threads").update({ last_outbound_at: now, last_message_preview: `Payment alert ${facts.reference}` }).eq("phone", phone);
+  return { status: "sent", providerId: r.messageId };
+}
+
+async function deliver(db: any, row: Row, facts: MessageFacts, sendEmail: typeof sendResendEmail, overrides: Overrides, sendWa: WhatsAppSender): Promise<Outcome> {
+  if (row.channel === "whatsapp") return deliverWhatsApp(db, row, facts, sendWa);
   if (row.channel === "in_app") {
     const msg = renderInApp(row.kind, row.audience, facts);
     if (!msg) return { status: "skipped", reason: "No in-app message for this event." };
@@ -179,7 +254,7 @@ export interface DrainResult { claimed: number; sent: number; failed: number; re
 /** Send what is due: for one order (right after a change) or everything due (the cron sender). */
 export async function drainPayNotifications(
   db: any,
-  opts: { orderId?: string; limit?: number; sendEmail?: typeof sendResendEmail } = {},
+  opts: { orderId?: string; limit?: number; sendEmail?: typeof sendResendEmail; sendWhatsApp?: WhatsAppSender } = {},
 ): Promise<DrainResult> {
   const out: DrainResult = { claimed: 0, sent: 0, failed: 0, retrying: 0, skipped: 0 };
   const { data, error } = await db.rpc("pay_notifications_claim", { p_limit: opts.limit ?? 25, p_order: opts.orderId ?? null });
@@ -188,13 +263,14 @@ export async function drainPayNotifications(
   out.claimed = rows.length;
   const cache = new Map<string, MessageFacts | null>();
   const send = opts.sendEmail ?? sendResendEmail;
+  const sendWa = opts.sendWhatsApp ?? sendWhatsAppTemplate;
   const overrides = rows.some((r) => r.channel === "email") ? await loadOverrides(db) : new Map();
 
   for (const row of rows) {
     let outcome: Outcome;
     try {
       const facts = await loadFacts(db, row, cache);
-      outcome = facts ? await deliver(db, row, facts, send, overrides) : { status: "skipped", reason: "The order no longer exists." };
+      outcome = facts ? await deliver(db, row, facts, send, overrides, sendWa) : { status: "skipped", reason: "The order no longer exists." };
     } catch (err) {
       outcome = { status: "failed", error: (err instanceof Error ? err.message : String(err)).slice(0, 300) };
     }

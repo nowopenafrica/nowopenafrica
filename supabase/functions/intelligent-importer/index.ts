@@ -275,11 +275,20 @@ interface PageRow { id: string; job_id: string; source_id: string; url: string; 
 async function route(p: PageRow, src: Source, html: string, text: string, title: string, finalUrl: string): Promise<Record<string, unknown>> {
   switch (p.module) {
     case "promote": {
-      const { data, error } = await db.from("promote_url_imports").insert({
-        batch_id: p.job_id, url: finalUrl.slice(0, 2000), domain: src.domain, status: "queued", importer_page_id: p.id,
-      }).select("id").single();
-      if (error) return { status: "failed", error: `Could not queue the placement: ${error.message}` };
-      return { status: "routed", promote_import_id: data.id, page_html: html, page_text: text };
+      // A pass can die after queuing the draft but before marking the page
+      // routed; the next pass must reuse that draft, not queue a second one
+      // (unique index promote_url_imports_importer_page_uniq backs this up).
+      const existing = async () => (await db.from("promote_url_imports").select("id").eq("importer_page_id", p.id).maybeSingle()).data?.id as string | undefined;
+      let id = await existing();
+      if (!id) {
+        const { data, error } = await db.from("promote_url_imports").insert({
+          batch_id: p.job_id, url: finalUrl.slice(0, 2000), domain: src.domain, status: "queued", importer_page_id: p.id,
+        }).select("id").single();
+        if (error && error.code === "23505") id = await existing();
+        else if (error) return { status: "failed", error: `Could not queue the placement: ${error.message}` };
+        else id = data.id;
+      }
+      return { status: "routed", promote_import_id: id, page_html: html, page_text: text };
     }
     case "business": {
       const id = await routeBusiness(p.id, src, finalUrl, html, title, text);
@@ -384,7 +393,6 @@ async function work(budgetMs = TIME_BUDGET_MS) {
   const jobById = new Map(active.map((j) => [j.id, j]));
   const sources = new Map<string, Source>();
   const blocks = new Map<string, number>();
-  const touchedJobs = new Set<string>();
 
   while (left() > 20_000 && active.length) {
     const { data: pages } = await db.from("importer_pages")
@@ -399,7 +407,6 @@ async function work(budgetMs = TIME_BUDGET_MS) {
       const job = jobById.get(p.job_id)!;
       if ((blocks.get(job.id) ?? 0) >= 3) continue;
       if (!sources.has(p.source_id)) sources.set(p.source_id, await source(p.source_id));
-      touchedJobs.add(job.id);
       try { await processPage(p, job, sources.get(p.source_id)!, blocks); }
       catch (e) {
         await db.from("importer_pages").update({ status: "failed", error: `Unexpected error: ${String((e as Error)?.message ?? e).slice(0, 200)}` }).eq("id", p.id);
@@ -409,8 +416,10 @@ async function work(budgetMs = TIME_BUDGET_MS) {
   }
 
   // Placement drafts: the Promote worker extracts them from the stored copies.
+  // Every running job, not only those whose pages were read in this pass:
+  // once all pages are read, later passes exist only to extract.
   if (left() > 25_000) {
-    for (const id of touchedJobs) {
+    for (const { id } of active) {
       if (left() < 25_000) break;
       await extractPlacements({ batchId: id }, Math.max(10_000, left() - 15_000));
     }

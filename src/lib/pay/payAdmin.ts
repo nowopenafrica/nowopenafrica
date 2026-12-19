@@ -82,7 +82,7 @@ export interface AdminMessage {
   business_name: string;
   kind: PayMessageKind;
   audience: 'business' | 'customer';
-  channel: 'email' | 'in_app';
+  channel: 'email' | 'in_app' | 'whatsapp';
   status: 'queued' | 'sending' | 'sent' | 'failed' | 'skipped';
   attempts: number;
   delivery: 'delivered' | 'bounced' | 'complained' | null;

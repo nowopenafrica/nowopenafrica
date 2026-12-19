@@ -69,6 +69,15 @@ describe('readStructured on a page that also describes the company', () => {
     expect(st.street).toBeUndefined(); // the office address is not the site's address
     expect(st.images[0]).toBe('https://res.example/board.jpg');
   });
+  it('never keeps placeholder images, and ignores other listings\' thumbnails when the listing names its own photos', () => {
+    const page = `<script type="application/ld+json">{"@type":"Product","name":"Egbeda Lampole","image":["https://picsum.photos/seed/xlb-LAG-LP-002/800/500"]}</script>
+<img src="/_next/image?url=https%3A%2F%2Fpicsum.photos%2Fseed%2Fxlb-LAG-LP-003%2F800%2F500&w=3840&q=75" width="800">
+<img src="https://placehold.co/600x400" width="600">`;
+    expect(readStructured(page, 'https://x.example/inventory/2').images).toEqual([]);
+    const real = `<script type="application/ld+json">{"@type":"Product","name":"Novare Portrait","image":["https://res.example/PT-009.jpg"]}</script>
+<img src="https://res.example/other-site-LP-003.jpg" width="800">`;
+    expect(readStructured(real, 'https://x.example/inventory/3').images).toEqual(['https://res.example/PT-009.jpg']);
+  });
   it('still reads a company-only page', () => {
     const st = readStructured('<script type="application/ld+json">{"@type":"Organization","name":"Solo Outdoor","address":{"streetAddress":"1 Main Rd"}}</script>', 'https://s.example/');
     expect(st.title).toBe('Solo Outdoor');

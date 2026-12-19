@@ -13,6 +13,7 @@ import {
   PaySettingsError, archivePayMethod, historyLine, inputFromMethod, loadPaySettings, revealPayAccount,
   savePayMethod, type PayMethod, type PaySettings,
 } from '../../lib/pay/paySettings';
+import WhatsAppAlertsCard from '../pay/WhatsAppAlertsCard';
 
 interface PaymentsManagerProps {
   businessId: string;
@@ -460,6 +461,8 @@ export default function PaymentsManager({ businessId, businessName, onClose }: P
               </div>
             </form>
           )}
+
+          {settings && !editing && <WhatsAppAlertsCard businessId={businessId} />}
         </div>
       </div>
     </div>

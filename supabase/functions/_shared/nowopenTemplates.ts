@@ -49,6 +49,19 @@ export const NOWOPEN_TEMPLATES: NowOpenTemplate[] = [
     example: ["Ada", "Ada Fabrics", "https://www.nowopenafrica.com/adafabrics"],
   },
   {
+    name: "nowopen_pay_receipt_v1",
+    category: "UTILITY",
+    purpose: "NowOpen Pay: tell a business a customer says they have paid (PAY_WA_TEMPLATE)",
+    audience: "Only owners and staff who turned on WhatsApp payment alerts for themselves",
+    body:
+      "This is NowOpen Africa. A customer says they have paid for an order on NowOpen Pay.\n\n"
+      + "Order: {{1}}\nAmount: {{2}}\nBusiness: {{3}}\n\n"
+      + "Check the money is in your account before you confirm. A receipt is not proof of payment. Open the order: {{4}}\n\n"
+      + "You get these alerts because you turned them on in your NowOpen payment settings. Reply STOP to turn them off.",
+    params: ["Order number", "Amount", "Business name", "Link to the order"],
+    example: ["NOP-7K2QX-M4PZR", "₦45,000.00", "Ada Stores", "https://www.nowopenafrica.com/dashboard?tab=orders&order=NOP-7K2QX-M4PZR"],
+  },
+  {
     name: "nowopen_invite_v1",
     category: "MARKETING",
     purpose: "Invite a business to add itself to NowOpen Africa",
