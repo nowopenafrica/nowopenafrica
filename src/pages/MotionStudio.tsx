@@ -6,12 +6,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Clapperboard, Download, Image as ImageIcon, Pause, Play, RotateCcw, Send, X } from 'lucide-react';
+import { ArrowLeft, Clapperboard, Download, Image as ImageIcon, Pause, Play, Printer, RotateCcw, Send, X } from 'lucide-react';
 import { TEMPLATES, templateById } from '../motion/templates/index.ts';
 import { type MotionTemplate, type Shape, durationOf, shapeOf, sized, sizesOf } from '../motion/engine.ts';
 import { drawFrame, loadImage, loadVideo, pauseClips, recordVideo, saveBlob, stillImage, syncClips, videoFormat, type Images } from '../motion/player.ts';
 import { catalogue } from '../data/motion/catalogue.ts';
 import { SPEC_PRESETS } from '../data/motion/dimensions.ts';
+import { AD_DESIGNS } from '../motion/ads/index.ts';
+
+// Templates that have a print version at /print/:id (posters, flyers, billboards).
+const HAS_PRINT = new Set(AD_DESIGNS.map((a) => a.id));
 
 const SHAPE_LABEL: Record<Shape, string> = { vertical: 'Vertical 9:16', portrait: 'Portrait 4:5', square: 'Square 1:1', landscape: 'Landscape 16:9' };
 const SHAPE_ORDER: Shape[] = ['vertical', 'portrait', 'square', 'landscape'];
@@ -58,6 +62,9 @@ function Gallery() {
         </div>
         <p className="text-gray-600 mb-6 max-w-2xl">
           Pick a template, type your words, add your photo, logo or video clip and download the result. Video templates come in vertical, portrait, square and landscape, each laid out for that size. Everything happens in your browser.
+        </p>
+        <p className="mb-4 text-sm">
+          <Link to="/print" className="inline-flex items-center gap-1 text-purple-700 hover:underline"><Printer size={14} /> Print designs: posters, flyers and billboards (PNG and PDF)</Link>
         </p>
         {forName && (
           <p className="mb-4 text-sm text-gray-700">
@@ -448,6 +455,11 @@ function Editor({ tpl }: { tpl: MotionTemplate }) {
               <ul className="text-sm text-gray-600 list-disc pl-5 space-y-0.5">
                 {fits.map((d) => <li key={d!.id}>{d!.name}</li>)}
               </ul>
+              {HAS_PRINT.has(tpl.id) && (
+                <Link to={`/print/${tpl.id}`} className="mt-3 flex items-center gap-2 text-sm text-purple-700 hover:underline">
+                  <Printer size={14} /> Print version: poster, flyer or billboard
+                </Link>
+              )}
               <Link to={`/motion?d=${encodeURIComponent(tpl.deliverableId)}`} className="mt-3 inline-flex items-center gap-2 text-sm text-purple-700 hover:underline">
                 <Send size={14} /> Rather have it made for you? Send a brief
               </Link>

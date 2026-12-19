@@ -2428,5 +2428,2048 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
     "deliverables": [
       "outdoor.airport-and-public-infrastructure-displays.public-transport-information-screen"
     ]
+  },
+  {
+    "id": "drinks-launch-poster",
+    "name": "Drinks Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial"
+    ]
+  },
+  {
+    "id": "drinks-billboard",
+    "name": "Drinks Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "drinks-offer-flyer",
+    "name": "Drinks Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "drinks-feature-poster",
+    "name": "Drinks Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial"
+    ]
+  },
+  {
+    "id": "drinks-teaser",
+    "name": "Drinks Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "drinks-lifestyle-ad",
+    "name": "Drinks Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial"
+    ]
+  },
+  {
+    "id": "drinks-range-lineup",
+    "name": "Drinks Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.food-and-beverage-product-commercial"
+    ]
+  },
+  {
+    "id": "drinks-big-offer",
+    "name": "Drinks Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "drinks-launch-event",
+    "name": "Drinks Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "drinks-story-ad",
+    "name": "Drinks Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "phones-launch-poster",
+    "name": "Phone Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "phones-billboard",
+    "name": "Phone Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "phones-offer-flyer",
+    "name": "Phone Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "phones-feature-poster",
+    "name": "Phone Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "phones-teaser",
+    "name": "Phone Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "phones-lifestyle-ad",
+    "name": "Phone Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "phones-range-lineup",
+    "name": "Phone Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "phones-big-offer",
+    "name": "Phone Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "phones-launch-event",
+    "name": "Phone Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "phones-story-ad",
+    "name": "Phone Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "sportswear-launch-poster",
+    "name": "Sportswear Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.fashion.fashion-product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-billboard",
+    "name": "Sportswear Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "sportswear-offer-flyer",
+    "name": "Sportswear Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "sportswear-feature-poster",
+    "name": "Sportswear Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "lifestyle.fashion.fashion-product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-teaser",
+    "name": "Sportswear Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "sportswear-lifestyle-ad",
+    "name": "Sportswear Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "lifestyle.fashion.fashion-product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-range-lineup",
+    "name": "Sportswear Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.fashion.fashion-product-showcase"
+    ]
+  },
+  {
+    "id": "sportswear-big-offer",
+    "name": "Sportswear Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "sportswear-launch-event",
+    "name": "Sportswear Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "sportswear-story-ad",
+    "name": "Sportswear Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "supermarket-launch-poster",
+    "name": "Supermarket Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "supermarket-billboard",
+    "name": "Supermarket Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "supermarket-offer-flyer",
+    "name": "Supermarket Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "supermarket-feature-poster",
+    "name": "Supermarket Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation"
+    ]
+  },
+  {
+    "id": "supermarket-teaser",
+    "name": "Supermarket Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "supermarket-lifestyle-ad",
+    "name": "Supermarket Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign"
+    ]
+  },
+  {
+    "id": "supermarket-range-lineup",
+    "name": "Supermarket Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "supermarket-big-offer",
+    "name": "Supermarket Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "supermarket-launch-event",
+    "name": "Supermarket Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "supermarket-story-ad",
+    "name": "Supermarket Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "bank-launch-poster",
+    "name": "Bank Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-billboard",
+    "name": "Bank Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "bank-offer-flyer",
+    "name": "Bank Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-feature-poster",
+    "name": "Bank Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-teaser",
+    "name": "Bank Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "bank-lifestyle-ad",
+    "name": "Bank Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-range-lineup",
+    "name": "Bank Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-big-offer",
+    "name": "Bank Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "bank-launch-event",
+    "name": "Bank Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "bank-story-ad",
+    "name": "Bank Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "telecom-launch-poster",
+    "name": "Telecom Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-billboard",
+    "name": "Telecom Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "telecom-offer-flyer",
+    "name": "Telecom Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-feature-poster",
+    "name": "Telecom Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-teaser",
+    "name": "Telecom Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "telecom-lifestyle-ad",
+    "name": "Telecom Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-range-lineup",
+    "name": "Telecom Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-big-offer",
+    "name": "Telecom Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "telecom-launch-event",
+    "name": "Telecom Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "telecom-story-ad",
+    "name": "Telecom Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "food-launch-poster",
+    "name": "Fast food Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "food-billboard",
+    "name": "Fast food Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "food-offer-flyer",
+    "name": "Fast food Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "food-feature-poster",
+    "name": "Fast food Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "food-teaser",
+    "name": "Fast food Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "food-lifestyle-ad",
+    "name": "Fast food Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "food-range-lineup",
+    "name": "Fast food Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.food-and-hospitality.food-product-commercial"
+    ]
+  },
+  {
+    "id": "food-big-offer",
+    "name": "Fast food Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "food-launch-event",
+    "name": "Fast food Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "food-story-ad",
+    "name": "Fast food Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "beauty-launch-poster",
+    "name": "Beauty Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.beauty.cosmetic-product-reveal"
+    ]
+  },
+  {
+    "id": "beauty-billboard",
+    "name": "Beauty Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "beauty-offer-flyer",
+    "name": "Beauty Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "beauty-feature-poster",
+    "name": "Beauty Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "lifestyle.beauty.cosmetic-product-reveal"
+    ]
+  },
+  {
+    "id": "beauty-teaser",
+    "name": "Beauty Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "beauty-lifestyle-ad",
+    "name": "Beauty Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "lifestyle.beauty.cosmetic-product-reveal"
+    ]
+  },
+  {
+    "id": "beauty-range-lineup",
+    "name": "Beauty Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.beauty.cosmetic-product-reveal"
+    ]
+  },
+  {
+    "id": "beauty-big-offer",
+    "name": "Beauty Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "beauty-launch-event",
+    "name": "Beauty Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "beauty-story-ad",
+    "name": "Beauty Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "cars-launch-poster",
+    "name": "Car Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "cars-billboard",
+    "name": "Car Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "cars-offer-flyer",
+    "name": "Car Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "cars-feature-poster",
+    "name": "Car Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "cars-teaser",
+    "name": "Car Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "cars-lifestyle-ad",
+    "name": "Car Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "cars-range-lineup",
+    "name": "Car Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.product-advertising.product-launch-video"
+    ]
+  },
+  {
+    "id": "cars-big-offer",
+    "name": "Car Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "cars-launch-event",
+    "name": "Car Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "cars-story-ad",
+    "name": "Car Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "fashion-launch-poster",
+    "name": "Fashion Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.fashion.fashion-collection-reveal"
+    ]
+  },
+  {
+    "id": "fashion-billboard",
+    "name": "Fashion Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "fashion-offer-flyer",
+    "name": "Fashion Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "fashion-feature-poster",
+    "name": "Fashion Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "lifestyle.fashion.fashion-collection-reveal"
+    ]
+  },
+  {
+    "id": "fashion-teaser",
+    "name": "Fashion Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "fashion-lifestyle-ad",
+    "name": "Fashion Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "lifestyle.fashion.fashion-collection-reveal"
+    ]
+  },
+  {
+    "id": "fashion-range-lineup",
+    "name": "Fashion Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "lifestyle.fashion.fashion-collection-reveal"
+    ]
+  },
+  {
+    "id": "fashion-big-offer",
+    "name": "Fashion Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "fashion-launch-event",
+    "name": "Fashion Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "fashion-story-ad",
+    "name": "Fashion Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
   }
 ];

@@ -15,6 +15,8 @@ import { build } from 'esbuild';
 import { buildCatalogue } from '../../src/data/motion/catalogue.ts';
 import { SPEC_PRESETS } from '../../src/data/motion/dimensions.ts';
 import { TEMPLATES } from '../../src/motion/templates/index.ts';
+import { AD_DESIGNS, AD_GROUPS } from '../../src/motion/ads/index.ts';
+import { PRINT_DESIGNS } from '../../src/print/designs.ts';
 import { sizesOf } from '../../src/motion/engine.ts';
 import { describeTemplate } from '../../src/motion/editorAdapter.ts';
 import { traceAll, writeScenes } from './trace-scenes.mjs';
@@ -35,7 +37,14 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(join(OUT, 'src/templates'), { recursive: true });
 for (const f of ['engine.ts', 'player.ts', 'editorAdapter.ts', 'sceneTrace.ts']) cpSync(join(ROOT, 'src/motion', f), join(OUT, 'src', f));
 for (const f of readdirSync(join(ROOT, 'src/motion/templates'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/templates', f), join(OUT, 'src/templates', f));
-writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport * from './sceneTrace.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\n`);
+// Launch-campaign designs (ten industries): layouts and drawn products, in src/ads.
+mkdirSync(join(OUT, 'src/ads'), { recursive: true });
+for (const f of readdirSync(join(ROOT, 'src/motion/ads'))) if (f.endsWith('.ts')) cpSync(join(ROOT, 'src/motion/ads', f), join(OUT, 'src/ads', f));
+// Print designs (static posters, flyers, billboards, banners): src/print, imports moved to the kit's layout.
+mkdirSync(join(OUT, 'src/print'), { recursive: true });
+for (const f of readdirSync(join(ROOT, 'src/print'))) if (f.endsWith('.ts'))
+  writeFileSync(join(OUT, 'src/print', f), readFileSync(join(ROOT, 'src/print', f), 'utf8').replaceAll('../motion/ads/', '../ads/').replaceAll('../motion/templates/', '../templates/').replaceAll('../motion/engine.ts', '../engine.ts'));
+writeFileSync(join(OUT, 'src/index.ts'), `// Public entry of the kit.\nexport * from './engine.ts';\nexport * from './player.ts';\nexport * from './editorAdapter.ts';\nexport * from './sceneTrace.ts';\nexport { TEMPLATES, templateById, templatesFor } from './templates/index.ts';\nexport { AD_DESIGNS, AD_GROUPS } from './ads/index.ts';\n// Print designs are static print deliverables, not motion templates.\nexport { PRINT_DESIGNS, printDesignById, printDefaults, drawPrint, paperSize, KIND_LABEL } from './print/designs.ts';\nexport { PAPERS, DPI_CHOICES, DEFAULT_BLEED_MM, printPixels, safeMarginMm } from './print/sizes.ts';\nexport { jpegPdf, pngWithDpi } from './print/pdf.ts';\n`);
 
 // 1b. Editable scenes: one layer map per template and size (scenes/<id>/<size>.scene.json).
 const scenes = await traceAll();
@@ -46,6 +55,8 @@ const cat = buildCatalogue();
 const deliverable = new Map(cat.deliverables.map((d) => [d.id, d]));
 const dl = (id) => { const d = deliverable.get(id); return { id, name: d?.name ?? id, path: d?.path ?? null }; };
 const GROUPS = [
+  // Launch campaigns: ten designs per industry, fictional placeholder brands.
+  ...AD_GROUPS.map((g) => [`Launch campaigns: ${g.industry.label}`, (t) => g.ids.includes(t.id)]),
   // Photo-driven templates go in their own groups before "Animated", which is
   // for templates that need no customer media at all.
   ['Product showcase & e-commerce', (t) => /^product\.(e-commerce|retail-and-in-store-displays)|^product\.product-advertising\.(product-benefits-animation|product-comparison|product-reveal)/.test(t.deliverableId)],
@@ -97,7 +108,7 @@ const templates = TEMPLATES.map((t) => {
     timedClips: Boolean(t.clipTime),
     slots: s.slots,
     fields: s.fields,
-    source: `src/templates/${readdirSync(join(ROOT, 'src/motion/templates')).find((f) => readFileSync(join(ROOT, 'src/motion/templates', f), 'utf8').includes(`id: '${t.id}'`))}`,
+    source: AD_DESIGNS.some((a) => a.id === t.id) ? 'src/ads/index.ts' : `src/templates/${readdirSync(join(ROOT, 'src/motion/templates')).find((f) => readFileSync(join(ROOT, 'src/motion/templates', f), 'utf8').includes(`id: '${t.id}'`))}`,
   };
 });
 const usedSpecs = new Set(templates.flatMap((t) => t.sizes.map((z) => z.specId)));
@@ -107,6 +118,9 @@ writeFileSync(join(OUT, 'manifest/templates.json'), JSON.stringify({ ...meta, te
 writeFileSync(join(OUT, 'manifest/specs.json'), JSON.stringify(SPEC_PRESETS.filter((s) => usedSpecs.has(s.id)), null, 2));
 cpSync(join(KIT_SRC, 'templates.schema.json'), join(OUT, 'manifest/templates.schema.json'));
 cpSync(join(KIT_SRC, 'scene.schema.json'), join(OUT, 'manifest/scene.schema.json'));
+// Print designs: a separate list. They are print deliverables, not motion templates.
+const printNames = new Map(cat.deliverables.map((d) => [d.id, d.name]));
+writeFileSync(join(OUT, 'manifest/print-designs.json'), JSON.stringify({ ...meta, count: PRINT_DESIGNS.length, note: 'Static print designs (not motion content). Sizes: ISO 216 A-series, or custom sizes typed by the customer from their printer or media owner. Output: PNG (with dpi) and a one-page RGB PDF with bleed; no CMYK conversion, no crop marks.', designs: PRINT_DESIGNS.map((p) => ({ id: p.id, name: p.name, description: p.description, industry: p.industry.id, kind: p.kind, staticOf: { id: p.staticOf, name: printNames.get(p.staticOf) }, papers: p.papers, orientation: p.orientation, animatedTemplate: p.id, fields: p.fields })) }, null, 2));
 // The same list as a spreadsheet, for reviewing and bulk-importing rows.
 const csv = (x) => `"${String(x ?? '').replaceAll('"', '""')}"`;
 const rows = [['id', 'name', 'group', 'kind', 'deliverable_id', 'deliverable', 'sizes', 'durations', 'default_duration', 'fps', 'loop', 'clip_slots', 'image_slots', 'fields', 'source']];

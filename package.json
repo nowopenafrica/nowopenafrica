@@ -13,7 +13,8 @@
     "motion:check": "node scripts/motion/build.mjs --check",
     "motion:test": "node scripts/motion/test-classifier.mjs",
     "motion:thumbs": "node scripts/motion/render-thumbs.mjs",
-    "motion:kit": "node scripts/motion/export-create-kit.mjs"
+    "motion:kit": "node scripts/motion/export-create-kit.mjs",
+    "motion:print": "node scripts/motion/check-print.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

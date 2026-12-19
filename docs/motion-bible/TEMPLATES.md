@@ -261,6 +261,45 @@ Thirteen more templates. Hotel and travel templates map to the catalogue's food-
 - **No Wi-Fi passwords on public screens.** The lobby screen's help text warns against it.
 - In the NowOpen Create kit these appear under the new groups **Hotels & hospitality** (with the existing hotel travel ad), **Travel & tourism** and **Logistics & transport**.
 
+### Launch campaigns (10 industries × 10 designs)
+
+A hundred launch-style ad designs for **drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars and fashion**: the kind of work big consumer brands run for a product launch, built so any business can use it. Each industry gets the same ten layouts with its own colours, type, product drawing, motif and realistic copy (naira prices, Lagos and Abuja venues).
+
+**Brands are fictional placeholders.** Real brands (Coca-Cola, iPhone, Nike and so on) cannot be used. Each industry has a made-up brand in the same category (Zesta drinks, Novu phones, Rivo sneakers, OjaFresh, Tidewell bank, Linkra mobile, StackHouse, Ivoire, Aurex cars, Maison Adire), and the products are drawn shapes (a can, a phone, a running shoe…) that copy no real product, logo or slogan. Customers replace the brand, words, colours and product with their own: every design has a product photo slot (or a lifestyle photo plus a product card, or four product photos for the range).
+
+| Design | Deliverable (catalogue) | Animated sizes | Lengths | Print version |
+|---|---|---|---|---|
+| Launch Poster (`<industry>-launch-poster`) | Animated product launch flyer (also product launch advertisement) | 4:5, 9:16 story, 1:1 | 6, 10, 15 s | Printed poster, A4–A1 |
+| Billboard (`<industry>-billboard`) | Animated billboard product advertisement (also brand awareness billboard) | 16:9 DOOH, 9:16 DOOH | 10, 15 s (loops) | Printed billboard (static artwork), size from the media owner |
+| Offer Flyer (`<industry>-offer-flyer`) | Animated promotional poster (also animated promotional offer) | 4:5, WhatsApp status, 1:1 | 6, 10, 15 s | Printed flyer, A5/A4 |
+| Feature Poster (`<industry>-feature-poster`) | Product feature animation | 4:5, 9:16 reel, 16:9 | 6, 10, 15 s | Printed poster, A4–A2 |
+| Coming Soon Teaser (`<industry>-teaser`) | Countdown story (also product launch advertisement) | 9:16 story, 4:5, 1:1 | 6, 10, 15 s | Printed poster, A3–A1 |
+| Lifestyle Ad (`<industry>-lifestyle-ad`) | Animated digital campaign | 4:5, 1:1, 9:16 | 6, 10, 15 s | Printed poster, A3–A1 |
+| Range Line-up (`<industry>-range-lineup`) | Product launch advertisement | 1:1, 4:5, 16:9 | 6, 10, 15 s | Printed poster, A4–A2 landscape |
+| Big Offer (`<industry>-big-offer`) | Animated sale poster; animated promotional offer for banks, telecoms and cars | 4:5, 9:16, 1:1 | 6, 10, 15 s | Printed poster, A4–A2 |
+| Launch Event Flyer (`<industry>-launch-event`) | Animated event flyer | 4:5, 9:16 story, 1:1 | 6, 10, 15 s | Printed flyer, A5/A4 |
+| Story Ad (`<industry>-story-ad`) | Animated promotional offer (also product launch advertisement) | 9:16 story | 10, 15 s | Printed lamppost banner, size from the media owner |
+
+Industries with their own catalogue families also fit those deliverables: food-and-beverage and food product commercials, cosmetic product reveal, fashion product showcase and collection reveal, product launch video. Supermarkets, banks and telecoms have **no catalogue family**, so they map only to the generic deliverables above; no category was invented.
+
+![Launch campaigns: 10 industries × 10 designs](launch-campaigns-sheet.jpg)
+
+**Print designs** (`/print`, code in `src/print/`): every design also comes as a static print piece, drawn by the same layout at its finished frame.
+- **They are print deliverables, not motion content.** They are not motion templates, are not in `motion_templates`, and do not count towards template totals.
+- Each one names the static product as the catalogue lists it (printed poster, flyer, billboard, lamppost banner) and the catalogue deliverable that lists it. `npm run motion:print` checks every pair.
+- **Sizes:** ISO 216 A5–A1, which can be turned sideways. Billboards and street-pole banners have **no preset size**: the customer types the finished size their printer or media owner gives them.
+- **Bleed and safe area:** bleed 3 mm by default, and editable. The safe area is 5 mm inside the trim, or 4% of the short side on large pieces.
+- **Resolution:** 300–25 dpi. It is lowered, with a notice, when a browser cannot make an image that large.
+- **Output:** PNG (with dpi) and a one-page PDF with TrimBox and BleedBox. The PDF is RGB with no CMYK conversion and no crop marks, and the page says so.
+
+**Regulated copy:**
+- **Banks and telecoms:** small print and terms are always on the design. Their help text tells customers to use their own published rates and prices and their licence statement. The placeholder rates are marked as examples.
+- **Cars:** "Illustration only".
+- **Offers:** terms are always shown.
+- **Prices** are shown exactly as typed.
+
+**In the NowOpen Create kit:** these appear in ten groups, "Launch campaigns: <industry>". The print designs are in `manifest/print-designs.json` with `PRINT.md`, kept apart from the motion templates.
+
 ## Kit for NowOpen Create (video editor)
 
 `npm run motion:kit` builds `exports/nowopen-create-kit/`: the engine, every template, an **editor adapter** (`src/motion/editorAdapter.ts`), a JSON manifest with schema, thumbnails per size, a standalone demo page, integration examples and onboarding docs (`ONBOARDING.md`, `INTEGRATION.md`, `ADDING_TEMPLATES.md`, `QA.md`, a `CLAUDE.md` and a ready-to-paste `PROMPT.md` for a Claude Code session in the Create repo). Add `-- --zip` for `exports/nowopen-create-kit.zip` (not committed). The kit's hand-written parts live in `scripts/motion/create-kit/`; everything else is generated, so edit templates here and rebuild.
