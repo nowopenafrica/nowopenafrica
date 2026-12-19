@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ExternalLink, FileText, Image as ImageIcon, Loader2, Mail, Phone, ShieldCheck, X } from 'lucide-react';
 import {
@@ -92,7 +92,13 @@ export default function OrderPanel({ order, access, onClose, onChanged }: Props)
     setLoadError('');
     try { setDetail(await orderDetail(order.id)); } catch (e) { setLoadError(e instanceof Error ? e.message : 'Could not load.'); }
   }, [order.id]);
-  useEffect(() => { setActing(null); setDetail(null); load(); }, [load]);
+  // A new order clears the panel; a status change on the same order (after an
+  // action) refetches receipts and history in place, so History stays current.
+  const shownId = useRef<string | null>(null);
+  useEffect(() => {
+    if (shownId.current !== order.id) { shownId.current = order.id; setActing(null); setDetail(null); }
+    load();
+  }, [load, order.id, order.status]);
 
   const actions = actionsFor(order.status, { owner: access.owner, roles: access.roles });
 
