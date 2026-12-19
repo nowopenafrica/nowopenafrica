@@ -48,6 +48,7 @@ import ApplicationsReview from './ApplicationsReview';
 import AiCommandCenter from './AiCommandCenter';
 import ModelAvailability from './ModelAvailability';
 import AiModelRegistry from './AiModelRegistry';
+import AiGatewayPanel from './AiGatewayPanel';
 import MediaIntelligencePanel from './MediaIntelligencePanel';
 import ChangeProposalsPanel from './ChangeProposalsPanel';
 import EnrichmentOpsPanel from './EnrichmentOpsPanel';
@@ -100,6 +101,7 @@ const LIVE_MODULES: Record<string, (open: (id: string) => void) => JSX.Element> 
    */
   'ai-command': (open) => (
     <div className="space-y-4">
+      <AiGatewayPanel />
       <AiModelRegistry />
       <ModelAvailability />
       <AiCommandCenter onOpenSection={open} />

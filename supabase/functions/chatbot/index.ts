@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { runAgent, resolveProvider, probeProviders, type ToolDef } from "../_shared/llm.ts";
+import { resolveProvider, probeProviders, type ToolDef } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 
 const corsHeaders = {
   // "*" here is deliberate, not an oversight: this endpoint takes only the
@@ -320,7 +321,7 @@ Deno.serve(async (req: Request) => {
     const runTool = async (name: string, args: Record<string, unknown>) =>
       name === "search_platform" ? await runSearchTool(args as any) : { error: "unknown tool" };
 
-    const result = await runAgent(system, turns, [tool], runTool);
+    const result = await taskAgent("search.assistant")(system, turns, [tool], runTool);
 
     // The model was unreachable. Rather than a dead chat box, search the
     // directory directly and hand back real listings.

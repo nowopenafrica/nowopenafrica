@@ -19,7 +19,7 @@ import { bestInstagramPost, linkedVideo, newMedia, pickListingHero, type Gallery
 import { scoreSpotlight } from "./spotlight/quality.ts";
 import { DEFAULT_DESIGN, readProject, type MediaItem, type SpotlightProject } from "./spotlight/types.ts";
 import { guardCopy, parseWriterOutput, rulesCopy, writerBrief } from "./spotlight/writer.ts";
-import { runAgent } from "./llm.ts";
+import { taskAgent } from "./nowopenAi.ts";
 import { sanitiseFacts, SPOTLIGHT_MAX_TOKENS, SPOTLIGHT_SYSTEM, spotlightUserPrompt } from "./spotlightWriter.ts";
 
 /** Codes that make a spotlight not worth queueing. Everything else is the reviewer's call. */
@@ -57,7 +57,7 @@ export async function buildSpotlight(input: BuildInput, now = new Date()): Promi
   let writerNote: string | null = input.noWriter ? "writer resting after the AI provider refused (rules copy used)" : null;
   if (name && !input.noWriter) {
     const brief = sanitiseFacts(writerBrief(facts));
-    const ask = () => runAgent(SPOTLIGHT_SYSTEM, [{ role: "user", content: spotlightUserPrompt(brief, null, null) }], [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS });
+    const ask = () => taskAgent("media.spotlight_write")(SPOTLIGHT_SYSTEM, [{ role: "user", content: spotlightUserPrompt(brief, null, null) }], [], undefined, { maxTokens: SPOTLIGHT_MAX_TOKENS });
     let out = await ask();
     // The free model allows a few calls a minute: wait once and try again.
     if (!out.ok && out.reason === "rate_limited" && (input.retryWaitMs ?? 20_000) > 0) { await new Promise((r) => setTimeout(r, input.retryWaitMs ?? 20_000)); out = await ask(); }

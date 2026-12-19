@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { callerClient, canAfford, chargeFor } from "../_shared/credits.ts";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { runTask } from "../_shared/nowopenAi.ts";
 
 /**
  * Draft a business profile from a sentence or two.
@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Too many requests. Try again in a minute." }, 429);
   }
 
-  let body: { prompt?: string; name?: string; category?: string; location?: string; businessId?: string };
+  let body: { prompt?: string; name?: string; category?: string; location?: string; businessId?: string; requestId?: string };
   try {
     body = await req.json();
   } catch {
@@ -234,8 +234,15 @@ Deno.serve(async (req: Request) => {
     prompt.slice(0, 2000),
   ].filter(Boolean).join("\n");
 
-  const result = await runAgent(SYSTEM, [{ role: "user", content: context }], [], undefined, {
+  // Through the NowOpen AI gateway: the model, fallbacks, token ceiling and
+  // daily budget come from ai_task_routes ("business.describe"), and the call
+  // is written to ai_usage with its cost.
+  // The anon key resolves to no user; that is fine, the row just has none.
+  const { data: who } = await credits.auth.getUser(authHeader.replace(/^Bearer\s+/i, ""));
+  const result = await runTask("business.describe", SYSTEM, [{ role: "user", content: context }], {
     maxTokens: 1600,
+    userId: who?.user?.id ?? null,
+    ref: requestRef,
   });
 
   if (!result.ok) {

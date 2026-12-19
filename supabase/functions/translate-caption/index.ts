@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 
 const corsHeaders = {
   // See chatbot/index.ts for why this is intentionally "*" — anon-key-only,
@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
 
     // Same provider layer as the assistant, so one key (Groq, OpenRouter or
     // Anthropic) powers both. No tools — this is a single translate turn.
-    const result = await runAgent(
+    const result = await taskAgent("media.translate_caption")(
       // "Translate everything" is not redundant padding: an open-weight model
       // will happily copy through numbers written as words ("eight" survived
       // into a French caption), which reads as a glitch to a live audience.

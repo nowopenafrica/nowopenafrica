@@ -16,7 +16,7 @@ const SWEEP = RAW
 
 describe('the model only ever gets a second look, never the first', () => {
   it('tries the deterministic reader first and skips the model on a match', () => {
-    const order = SWEEP.indexOf('categoryFromSelfDescription') < SWEEP.indexOf('runAgent');
+    const order = SWEEP.indexOf('categoryFromSelfDescription') < SWEEP.indexOf('taskAgent("business.recategorise")');
     expect(order).toBe(true);
     expect(SWEEP).toMatch(/if \(match\) \{/);
   });

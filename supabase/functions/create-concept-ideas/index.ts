@@ -18,7 +18,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
-import { runAgent } from "../_shared/llm.ts";
+import { taskAgent } from "../_shared/nowopenAi.ts";
 import { IDEA_SYSTEM, cleanIdeaRequest, ideaUserMessage, parseIdeaJson } from "../_shared/conceptIdeas.ts";
 
 const corsHeaders = {
@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
   const request = cleanIdeaRequest(body);
   if (!request) return json({ error: "Not a concept request" }, 400);
 
-  const outcome = await runAgent(IDEA_SYSTEM, [{ role: "user", content: ideaUserMessage(request) }], [], undefined, { maxTokens: MAX_TOKENS });
+  const outcome = await taskAgent("create.concept_ideas")(IDEA_SYSTEM, [{ role: "user", content: ideaUserMessage(request) }], [], undefined, { maxTokens: MAX_TOKENS });
   if (!outcome.ok) {
     // The caller falls back to its own copy, so this is a 200 with a reason, not an error page.
     console.warn("create-concept-ideas: no answer:", outcome.reason, outcome.status ?? "", outcome.detail ?? "");
