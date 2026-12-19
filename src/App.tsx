@@ -55,6 +55,7 @@ const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
 const TemplateDetail = lazyRoute(() => import('./pages/TemplateDetail'));
 const OrderStatus = lazyRoute(() => import('./pages/OrderStatus'));
+const PayOrder = lazyRoute(() => import('./pages/PayOrder'));
 const SendBusiness = lazyRoute(() => import('./pages/SendBusiness'));
 const Nominate = lazyRoute(() => import('./pages/Nominate'));
 const AfricaTour = lazyRoute(() => import('./pages/AfricaTour'));
@@ -256,6 +257,8 @@ function App() {
                   segment, so it ranks above the /:username catch-all. */}
               <Route path="/order" element={<OrderStatus />} />
               <Route path="/order/:reference" element={<OrderStatus />} />
+              <Route path="/pay" element={<PayOrder />} />
+              <Route path="/pay/:reference" element={<PayOrder />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -6,7 +6,7 @@ import { SERVER_ROW_CAP } from '../lib/fetchAllBusinesses';
 import { useAuth } from '../contexts/AuthContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { Business, Advert, MediaService } from '../types';
-import { User, ShoppingBag, Award, Film, Plus, Shield, LayoutGrid, CalendarCheck, MessageSquare, Inbox, Crown, Check, ArrowUpRight, Sparkles, Activity, Megaphone } from 'lucide-react';
+import { User, ShoppingBag, Award, Film, Plus, Shield, LayoutGrid, CalendarCheck, MessageSquare, Inbox, Crown, Check, ArrowUpRight, Sparkles, Activity, Megaphone, Wallet } from 'lucide-react';
 import { getBusinessTier, getCreativeTier, nextBusinessTier } from '../data/pricingPlans';
 import ProfileCompleteness from '../components/dashboard/ProfileCompleteness';
 import BusinessInsights from '../components/dashboard/BusinessInsights';
@@ -21,6 +21,7 @@ import GoLiveModal from '../components/live/GoLiveModal';
 import TrustPanel from '../components/dashboard/TrustPanel';
 import TeamManager from '../components/dashboard/TeamManager';
 import PaymentsManager from '../components/dashboard/PaymentsManager';
+import PayOrdersTab from '../components/pay/PayOrdersTab';
 import NotificationsBell from '../components/dashboard/NotificationsBell';
 import AdvertForm from '../components/dashboard/AdvertForm';
 import AdvertList from '../components/dashboard/AdvertList';
@@ -35,12 +36,14 @@ import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
 import { applySeo } from '../lib/seo';
 import { NOWOPEN_GRADIENT } from '../lib/brand';
 
-type TabId = 'overview' | 'businesses' | 'adverts' | 'media' | 'inbox' | 'media-owner';
+type TabId = 'overview' | 'businesses' | 'orders' | 'adverts' | 'media' | 'inbox' | 'media-owner';
 
 const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'businesses', label: 'My Businesses', icon: ShoppingBag },
   { id: 'inbox', label: 'Bookings & Enquiries', icon: Inbox },
+  // NowOpen Pay orders. Same visibility rule as Media owner (see visibleTabs).
+  { id: 'orders', label: 'Orders & Payments', icon: Wallet },
   { id: 'adverts', label: 'My Adverts', icon: Award },
   { id: 'media', label: 'My Media Services', icon: Film },
   // Shown only to someone who owns or is a member of a business (see visibleTabs).
@@ -140,12 +143,12 @@ export default function Dashboard() {
     ];
     return all.filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true)));
   }, [businesses, memberBusinesses]);
-  const visibleTabs = TABS.filter((t) => t.id !== 'media-owner' || ownerBusinesses.length > 0 || membershipsFailed);
+  const visibleTabs = TABS.filter((t) => (t.id !== 'media-owner' && t.id !== 'orders') || ownerBusinesses.length > 0 || membershipsFailed);
   // A ?tab=media-owner deep link is honoured while the business lists are
   // still loading; deciding "not a member" from an empty mid-fetch list would
   // drop them on Overview.
   const activeTab: TabId =
-    visibleTabs.some(t => t.id === tabParam) || (tabParam === 'media-owner' && !businessesLoaded)
+    visibleTabs.some(t => t.id === tabParam) || ((tabParam === 'media-owner' || tabParam === 'orders') && !businessesLoaded)
       ? (tabParam as TabId)
       : 'overview';
   const setActiveTab = (id: TabId) => {
@@ -976,6 +979,13 @@ export default function Dashboard() {
                 )}
                 <AdvertList key={`adv-${refreshKey}`} onEdit={handleEdit} />
               </div>
+            )}
+
+            {/* NowOpen Pay: orders, receipts, confirmations, payment requests */}
+            {activeTab === 'orders' && (
+              businessesLoaded
+                ? <PayOrdersTab businesses={ownerBusinesses} initialBusinessId={searchParams.get('business')} initialReference={searchParams.get('order')} />
+                : <p className="text-sm text-gray-500">Loading…</p>
             )}
 
             {/* Media owner: sell advertising space, get verified */}

@@ -1,14 +1,37 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { X, ShoppingCart, CheckCircle, Loader2, Mail, Minus, Plus, Trash2 } from 'lucide-react';
+import { X, ShoppingCart, CheckCircle, Loader2, Mail, Minus, Plus, Trash2, Wallet } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { startBuyNow } from '../lib/pay/payOrders';
+import { formatMinor } from '../../supabase/functions/_shared/pay/money';
 
 export interface CartLine {
   productId: string;
   name: string;
   price?: string;
   quantity: number;
+  /** Exact price for NowOpen Pay, when the owner set one. */
+  priceMinor?: number | null;
+  priceCurrency?: string | null;
+}
+
+/**
+ * The cart can be paid for on NowOpen Pay only when every line has an exact
+ * price in one currency the business takes. The total shown here is a
+ * preview; pay-order prices the order again from the business's own rows.
+ */
+export function payableTotal(lines: CartLine[], currencies: string[]): { minor: number; currency: string } | null {
+  if (lines.length === 0 || currencies.length === 0) return null;
+  const currency = lines[0].priceCurrency;
+  if (!currency || !currencies.includes(currency)) return null;
+  let minor = 0;
+  for (const l of lines) {
+    if (!l.priceMinor || l.priceMinor <= 0 || l.priceCurrency !== currency) return null;
+    minor += l.priceMinor * l.quantity;
+  }
+  return { minor, currency };
 }
 
 interface CartModalProps {
@@ -21,12 +44,18 @@ interface CartModalProps {
   onRemove: (productId: string) => void;
   onClose: () => void;
   onSuccess: () => void;
+  /** Currencies the business takes on NowOpen Pay; empty when Pay is off. */
+  payCurrencies?: string[];
 }
 
 export default function CartModal({
   businessId, businessName, businessEmail, moduleKey, lines, onUpdateQuantity, onRemove, onClose, onSuccess,
+  payCurrencies = [],
 }: CartModalProps) {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const payable = payableTotal(lines, payCurrencies);
+  const [paying, setPaying] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
@@ -71,6 +100,27 @@ export default function CartModal({
       toast.error("We couldn't send that. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handlePay = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    const form = e.currentTarget.form;
+    if (form && !form.reportValidity()) return;
+    setPaying(true);
+    try {
+      const { reference } = await startBuyNow({
+        businessId,
+        items: lines.map(l => ({ id: l.productId, type: 'product' as const, quantity: l.quantity })),
+        note: notes.trim() || undefined,
+        customer: { name, email, phone },
+      });
+      onSuccess();
+      onClose();
+      navigate(`/pay/${reference}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not start the payment.');
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -187,13 +237,32 @@ export default function CartModal({
                   />
                 </div>
 
+                {payable && (
+                  <div className="rounded-xl bg-gray-50 dark:bg-gray-900/60 p-3 space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600 dark:text-gray-300">Total</span>
+                      <span className="text-base font-bold text-gray-900 dark:text-white">{formatMinor(payable.minor, payable.currency)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handlePay}
+                      disabled={paying || submitting}
+                      className="w-full flex items-center justify-center gap-2 px-6 min-h-[48px] bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-lg hover:bg-slate-800 transition disabled:opacity-50 text-sm"
+                    >
+                      {paying ? <Loader2 size={16} className="animate-spin" /> : <Wallet size={16} />}
+                      {paying ? 'Starting…' : 'Pay now'}
+                    </button>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">You pay {businessName} directly by the method they choose. NowOpen never holds your money.</p>
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || paying}
                   className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50 text-sm"
                 >
                   {submitting ? <Loader2 size={16} className="animate-spin" /> : <ShoppingCart size={16} />}
-                  {submitting ? 'Sending…' : 'Place Order'}
+                  {submitting ? 'Sending…' : payable ? 'Send order without paying' : 'Place Order'}
                 </button>
 
                 <a

@@ -78,6 +78,9 @@ const RESERVED = new Set([
   'africa-tour',
   // NowOpen AI Connect: how to connect an AI assistant to /mcp.
   'ai-connect',
+  // NowOpen Pay order pages. The reference is a bearer token: never a business
+  // profile, never rendered for crawlers.
+  'pay',
   // Industry page examples. Reserved so a crawler asking for /example is not
   // handed the business-profile renderer.
   'example',

@@ -1,0 +1,166 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { NEXT_STATUS, ORDER_STATUSES } from '../../supabase/functions/_shared/pay/orderStatus';
+import { PAY_REFERENCE_PATTERN } from '../../supabase/functions/_shared/pay/reference';
+import { payableTotal, type CartLine } from '../components/CartModal';
+
+const sql = readFileSync('supabase/migrations/20261219020000_nowopen_pay_orders.sql', 'utf8');
+const fn = readFileSync('supabase/functions/pay-order/index.ts', 'utf8');
+
+describe('pay_orders migration', () => {
+  it('enforces the same status map as the code', () => {
+    const block = /v_next jsonb := '(\{[\s\S]*?\})'::jsonb/.exec(sql);
+    expect(block).not.toBeNull();
+    expect(JSON.parse(block![1])).toEqual(NEXT_STATUS);
+  });
+
+  it('allows exactly the statuses the code knows', () => {
+    const check = /status\s+text NOT NULL DEFAULT 'awaiting_payment' CHECK \(status IN \(([\s\S]*?)\)\)/.exec(sql);
+    expect(check).not.toBeNull();
+    const listed = [...check![1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(listed.sort()).toEqual([...ORDER_STATUSES].sort());
+  });
+
+  it('checks the same reference shape as the code', () => {
+    expect(sql).toContain(`'${PAY_REFERENCE_PATTERN.source}'`);
+  });
+
+  it('lets no browser write, and anon read nothing', () => {
+    expect(sql).toMatch(/REVOKE ALL ON public\.pay_orders FROM anon;/);
+    expect(sql).toMatch(/REVOKE ALL ON public\.pay_order_events FROM anon;/);
+    expect(sql).toMatch(/REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public\.pay_orders FROM authenticated;/);
+    expect(sql).not.toMatch(/GRANT (INSERT|UPDATE|DELETE|ALL)[^;]*pay_order/);
+    expect(sql).not.toMatch(/FOR (INSERT|UPDATE|DELETE|ALL)/);
+    expect(sql).toMatch(/pay_orders ENABLE ROW LEVEL SECURITY/);
+    expect(sql).toMatch(/pay_order_events ENABLE ROW LEVEL SECURITY/);
+  });
+
+  it('freezes amount, items and customer, and keeps history append-only', () => {
+    expect(sql).toMatch(/NEW\.amount_minor, NEW\.currency, NEW\.items/);
+    expect(sql).toMatch(/Order history cannot be changed/);
+    expect(sql).toMatch(/Orders are cancelled, not deleted/);
+  });
+
+  it('exposes only currencies to the public, never accounts', () => {
+    const f = /CREATE OR REPLACE FUNCTION public\.pay_business_currencies[\s\S]*?\$fn\$;/.exec(sql)![0];
+    expect(f).not.toMatch(/account_ct|account_last4|details/);
+    expect(f).toMatch(/RETURNS text\[\]/);
+  });
+});
+
+describe('pay-order function', () => {
+  it('lets the app call it', () => {
+    expect(fn).toMatch(/Access-Control-Allow-Headers": "[^"]*X-Application-Name/);
+  });
+
+  it('never logs the request, the reference or contact details', () => {
+    for (const m of fn.matchAll(/console\.(log|error|warn|info)\(([^;]*)\);/g)) {
+      expect(m[2]).not.toMatch(/body|reference|customer|email|phone|account_number|accountNumber/);
+    }
+  });
+
+  it('never returns contact details from view', () => {
+    const view = /async function view[\s\S]*?\n}\n/.exec(fn)![0];
+    expect(view).not.toMatch(/customer_email|customer_phone|customer_note/);
+  });
+
+  it('decrypts accounts only for an open order', () => {
+    const view = /async function view[\s\S]*?\n}\n/.exec(fn)![0];
+    expect(view.indexOf('isOpen(order.status)')).toBeGreaterThan(-1);
+    expect(view.indexOf('isOpen(order.status)')).toBeLessThan(view.indexOf('decryptAccount'));
+  });
+});
+
+describe('routes', () => {
+  it('reserves /pay so no business can take it, and serves the page', () => {
+    expect(readFileSync('middleware.ts', 'utf8')).toMatch(/'pay',/);
+    const app = readFileSync('src/App.tsx', 'utf8');
+    expect(app).toContain('<Route path="/pay/:reference" element={<PayOrder />} />');
+    expect(readFileSync('src/components/dashboard/BusinessForm.tsx', 'utf8')).toMatch(/'pay', 'order'/);
+  });
+
+  it('the order page is noindex and its canonical never carries the reference', () => {
+    const page = readFileSync('src/pages/PayOrder.tsx', 'utf8');
+    expect(page).toMatch(/robots: 'noindex, nofollow'/);
+    expect(page).toMatch(/path: '\/pay',/);
+  });
+});
+
+describe('payableTotal', () => {
+  const line = (over: Partial<CartLine>): CartLine => ({ productId: 'p', name: 'x', quantity: 1, priceMinor: 1000, priceCurrency: 'NGN', ...over });
+  it('totals a cart that is fully priced in an accepted currency', () => {
+    expect(payableTotal([line({ quantity: 2 }), line({ priceMinor: 500 })], ['NGN'])).toEqual({ minor: 2500, currency: 'NGN' });
+  });
+  it('offers nothing when Pay cannot honestly take the cart', () => {
+    expect(payableTotal([line({})], [])).toBeNull();
+    expect(payableTotal([line({ priceMinor: null })], ['NGN'])).toBeNull();
+    expect(payableTotal([line({}), line({ priceCurrency: 'USD' })], ['NGN', 'USD'])).toBeNull();
+    expect(payableTotal([line({ priceCurrency: 'USD' })], ['NGN'])).toBeNull();
+    expect(payableTotal([], ['NGN'])).toBeNull();
+  });
+});
+
+describe('pay receipts migration', () => {
+  const r = readFileSync('supabase/migrations/20261219030000_nowopen_pay_receipts.sql', 'utf8');
+
+  it('keeps the bucket private, small and to the four file types', () => {
+    expect(r).toMatch(/'pay-receipts', 'pay-receipts', false, 10485760/);
+    expect(r).toMatch(/ARRAY\['application\/pdf', 'image\/png', 'image\/jpeg', 'image\/webp'\]/);
+    expect(r).toMatch(/SET public = false/);
+  });
+
+  it('gives browsers no way into the bucket or the table', () => {
+    expect(r).not.toMatch(/ON storage\.objects/);
+    expect(r).toMatch(/REVOKE ALL ON public\.pay_order_receipts FROM anon;/);
+    expect(r).toMatch(/REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public\.pay_order_receipts FROM authenticated;/);
+    expect(r).not.toMatch(/CREATE POLICY[^;]*FOR (INSERT|UPDATE|DELETE|ALL)/);
+  });
+
+  it('ties every file to its own order', () => {
+    expect(r).toMatch(/split_part\(storage_path, '\/', 1\) = order_id::text/);
+  });
+});
+
+describe('pay-order receipts', () => {
+  it('checks the bytes before recording a receipt, and never returns storage paths from view', () => {
+    const submit = /async function submitReceipt[\s\S]*?\n}\n/.exec(fn)![0];
+    expect(submit.indexOf('sniffReceipt')).toBeGreaterThan(-1);
+    expect(submit.indexOf('sniffReceipt')).toBeLessThan(submit.indexOf('pay_order_receipts").insert'));
+    const view = /async function view[\s\S]*?\n}\n/.exec(fn)![0];
+    expect(view).not.toMatch(/storage_path:|signedUrl|createSignedUrl/);
+  });
+});
+
+describe('pay-manage function', () => {
+  const m = readFileSync('supabase/functions/pay-manage/index.ts', 'utf8');
+
+  it('lets the app call it and requires a signed-in caller for everything', () => {
+    expect(m).toMatch(/Access-Control-Allow-Headers": "[^"]*X-Application-Name/);
+    expect(m.indexOf('await callerId(req)')).toBeLessThan(m.indexOf('switch (body.action)'));
+  });
+
+  it('only moves an order that is still where the person saw it', () => {
+    const act = /async function act[\s\S]*?\n}\n/.exec(m)![0];
+    expect(act).toMatch(/body\.expectedStatus !== order\.status/);
+    expect(act).toMatch(/\.eq\("status", order\.status\)/);
+    expect(act).toMatch(/actionsFor\(order\.status/);
+  });
+
+  it('serves receipts only as short-lived links, after checking access', () => {
+    const r = /async function receiptLinks[\s\S]*?\n}\n/.exec(m)![0];
+    expect(r.indexOf('await access(')).toBeLessThan(r.indexOf('createSignedUrls'));
+    expect(m).toMatch(/const LINK_SECONDS = 300;/);
+  });
+
+  it('never logs request bodies or contact details', () => {
+    for (const c of m.matchAll(/console\.(log|error|warn|info)\(([^;]*)\);/g)) {
+      expect(c[2]).not.toMatch(/body|email|phone|customer|note/);
+    }
+  });
+
+  it('the dashboard opens the Orders tab from notification links', () => {
+    const d = readFileSync('src/pages/Dashboard.tsx', 'utf8');
+    expect(d).toMatch(/id: 'orders'/);
+    expect(d).toMatch(/initialReference=\{searchParams\.get\('order'\)\}/);
+  });
+});
