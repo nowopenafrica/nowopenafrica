@@ -2055,6 +2055,291 @@
         "height": 1080,
         "duration": 45
       }
+    },
+    "hotel-room-showcase": {
+      "vertical": {
+        "file": "hotel-room-showcase/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "hotel-room-showcase/landscape.scene.json",
+        "layers": 21,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "hotel-room-showcase/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "hotel-weekend-offer": {
+      "square": {
+        "file": "hotel-weekend-offer/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "hotel-weekend-offer/portrait.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "hotel-weekend-offer/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "hotel-lobby-screen": {
+      "landscape": {
+        "file": "hotel-lobby-screen/landscape.scene.json",
+        "layers": 25,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "hotel-lobby-screen/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "hotel-guest-book": {
+      "vertical": {
+        "file": "hotel-guest-book/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "hotel-guest-book/portrait.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      },
+      "square": {
+        "file": "hotel-guest-book/square.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1080,
+        "duration": 20
+      }
+    },
+    "travel-itinerary": {
+      "vertical": {
+        "file": "travel-itinerary/vertical.scene.json",
+        "layers": 34,
+        "width": 1080,
+        "height": 1920,
+        "duration": 20
+      },
+      "landscape": {
+        "file": "travel-itinerary/landscape.scene.json",
+        "layers": 32,
+        "width": 1920,
+        "height": 1080,
+        "duration": 20
+      },
+      "portrait": {
+        "file": "travel-itinerary/portrait.scene.json",
+        "layers": 34,
+        "width": 1080,
+        "height": 1350,
+        "duration": 20
+      }
+    },
+    "destination-map": {
+      "landscape": {
+        "file": "destination-map/landscape.scene.json",
+        "layers": 30,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "destination-map/vertical.scene.json",
+        "layers": 35,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "destination-map/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "travel-package-deal": {
+      "vertical": {
+        "file": "travel-package-deal/vertical.scene.json",
+        "layers": 27,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "travel-package-deal/portrait.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "travel-package-deal/landscape.scene.json",
+        "layers": 25,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "cultural-tourism": {
+      "landscape": {
+        "file": "cultural-tourism/landscape.scene.json",
+        "layers": 20,
+        "width": 1920,
+        "height": 1080,
+        "duration": 30
+      },
+      "vertical": {
+        "file": "cultural-tourism/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 30
+      },
+      "portrait": {
+        "file": "cultural-tourism/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 30
+      }
+    },
+    "delivery-steps": {
+      "landscape": {
+        "file": "delivery-steps/landscape.scene.json",
+        "layers": 29,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "delivery-steps/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "delivery-steps/square.scene.json",
+        "layers": 31,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "logistics-company-promo": {
+      "portrait": {
+        "file": "logistics-company-promo/portrait.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      },
+      "square": {
+        "file": "logistics-company-promo/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "logistics-company-promo/vertical.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
+    },
+    "delivery-coverage": {
+      "landscape": {
+        "file": "delivery-coverage/landscape.scene.json",
+        "layers": 22,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "delivery-coverage/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      },
+      "square": {
+        "file": "delivery-coverage/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      }
+    },
+    "logistics-in-numbers": {
+      "square": {
+        "file": "logistics-in-numbers/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 15
+      },
+      "landscape": {
+        "file": "logistics-in-numbers/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "portrait": {
+        "file": "logistics-in-numbers/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 15
+      }
+    },
+    "departure-board": {
+      "landscape": {
+        "file": "departure-board/landscape.scene.json",
+        "layers": 52,
+        "width": 1920,
+        "height": 1080,
+        "duration": 15
+      },
+      "vertical": {
+        "file": "departure-board/vertical.scene.json",
+        "layers": 51,
+        "width": 1080,
+        "height": 1920,
+        "duration": 15
+      }
     }
   }
 }

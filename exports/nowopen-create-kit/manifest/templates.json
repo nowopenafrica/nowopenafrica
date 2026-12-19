@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "233adf2"
+    "commit": "b26d386"
   },
-  "generatedAt": "2026-12-19T18:02:41.798Z",
-  "count": 103,
+  "generatedAt": "2026-12-19T18:33:41.946Z",
+  "count": 116,
   "templates": [
     {
       "id": "opening-day-story",
@@ -5955,7 +5955,7 @@
       "id": "hotel-travel-ad",
       "name": "Hotel & Travel Ad",
       "description": "Three of your clips dissolve behind a postcard-style title and stamp, a row of amenities with icons, your \"from\" rate, then how to book. For hotels, lodges, tour operators and travel agents. Landscape and vertical. Choose 15, 20 or 30 seconds.",
-      "group": "Industry advertising",
+      "group": "Hotels & hospitality",
       "kind": "video",
       "clipSlots": 3,
       "deliverable": {
@@ -15171,6 +15171,1835 @@
         }
       ],
       "source": "src/templates/testimonyVideo.ts"
+    },
+    {
+      "id": "hotel-room-showcase",
+      "name": "Hotel Room Showcase",
+      "description": "A key card slides into a door lock, the light turns green and the doors open on your footage. Then the hotel name, each room type on a brass room plate with its nightly rate, the amenities with icons, and a booking card. For hotels, guest houses, lodges and serviced apartments. Vertical reel, landscape and portrait. Choose 15, 20 or 30 seconds.",
+      "group": "Hotels & hospitality",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.hotel-promotional-video",
+        "name": "Hotel Promotional Video",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Hotel Promotional Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.travel-and-tourism.hotel-showcase",
+          "name": "Hotel Showcase",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Hotel Showcase"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hotel-room-showcase--vertical.jpg",
+          "scene": "scenes/hotel-room-showcase/vertical.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/hotel-room-showcase--landscape.jpg",
+          "scene": "scenes/hotel-room-showcase/landscape.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/hotel-room-showcase--portrait.jpg",
+          "scene": "scenes/hotel-room-showcase/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of your rooms",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Hotel name",
+          "type": "text",
+          "default": "The Palm Court Hotel",
+          "maxLength": 40
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Rest easy in the heart of the city",
+          "maxLength": 60
+        },
+        {
+          "key": "rooms",
+          "label": "Rooms (one per line, \"room — rate\", up to 3)",
+          "type": "longtext",
+          "default": "Standard Room — ₦45,000 / night\nDeluxe King — ₦65,000 / night\nExecutive Suite — ₦120,000 / night",
+          "maxLength": 200,
+          "help": "Use your current rates, and say if taxes or breakfast are extra."
+        },
+        {
+          "key": "amenities",
+          "label": "Amenities (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Free Wi-Fi\nOutdoor pool\nBreakfast included\nAirport shuttle",
+          "maxLength": 160,
+          "help": "Only what every guest gets."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your stay",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone, website or address",
+          "type": "text",
+          "default": "0809 000 0000 · 4 Marina Road, Lagos",
+          "maxLength": 60
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C9A227"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#15212C"
+        }
+      ],
+      "source": "src/templates/hotelRooms.ts"
+    },
+    {
+      "id": "hotel-weekend-offer",
+      "name": "Hotel Weekend Offer",
+      "description": "A door hanger swings onto a door handle over your photo: the offer and price on the front, then it flips to show what the stay includes and when the offer is valid, with the booking button and contact beneath. For hotels, resorts, guest houses and short-let apartments. Square, portrait and story. Choose 10, 15 or 20 seconds.",
+      "group": "Hotels & hospitality",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "digital.digital-campaign-advertising.animated-promotional-offer",
+        "name": "Animated Promotional Offer",
+        "path": [
+          "Digital & Online Advertising",
+          "Digital Campaign Advertising",
+          "Animated Promotional Offer"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.food-and-hospitality.hospitality-campaign",
+          "name": "Hospitality Campaign",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Food & Hospitality",
+            "Hospitality Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/hotel-weekend-offer--square.jpg",
+          "scene": "scenes/hotel-weekend-offer/square.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/hotel-weekend-offer--portrait.jpg",
+          "scene": "scenes/hotel-weekend-offer/portrait.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "social-story-9x16",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hotel-weekend-offer--vertical.jpg",
+          "scene": "scenes/hotel-weekend-offer/vertical.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 3,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo of the hotel or room"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Hotel name",
+          "type": "text",
+          "default": "The Palm Court Hotel",
+          "maxLength": 40
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker",
+          "type": "text",
+          "default": "Weekend getaway",
+          "maxLength": 30
+        },
+        {
+          "key": "offer",
+          "label": "The offer",
+          "type": "text",
+          "default": "Stay 2 nights, pay for 1",
+          "maxLength": 50
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦85,000",
+          "maxLength": 20,
+          "help": "The full price a guest pays, with taxes if they apply."
+        },
+        {
+          "key": "priceNote",
+          "label": "Price note",
+          "type": "text",
+          "default": "per room, two nights",
+          "maxLength": 40
+        },
+        {
+          "key": "includes",
+          "label": "Includes (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Breakfast for two\nLate check-out at 2pm\nPool and gym access",
+          "maxLength": 150
+        },
+        {
+          "key": "valid",
+          "label": "When it is valid",
+          "type": "text",
+          "default": "Fri – Sun stays until 31 March",
+          "maxLength": 50
+        },
+        {
+          "key": "terms",
+          "label": "Terms (short)",
+          "type": "text",
+          "default": "Subject to availability.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Reserve now",
+          "maxLength": 26
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0809 000 0000 · palmcourt.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E07A5F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#1E2A3A"
+        }
+      ],
+      "source": "src/templates/hotelOffer.ts"
+    },
+    {
+      "id": "hotel-lobby-screen",
+      "name": "Hotel Lobby Screen",
+      "description": "A calm looping display for the lobby, lifts and restaurant: a gold frame and the hotel name, then a welcome, what is on today and good-to-know details such as breakfast hours, Wi-Fi and check-out, with a reception bell that rings as each panel opens. Loops seamlessly with no sound. Landscape screen and portrait screen. Choose 10 or 15 seconds.",
+      "group": "Hotels & hospitality",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "digital.digital-screens-and-presentation-advertising.animated-promotional-screen",
+        "name": "Animated Promotional Screen",
+        "path": [
+          "Digital & Online Advertising",
+          "Digital Screens & Presentation Advertising",
+          "Animated Promotional Screen"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "info-screen",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/hotel-lobby-screen--landscape.jpg",
+          "scene": "scenes/hotel-lobby-screen/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "dooh-portrait",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hotel-lobby-screen--vertical.jpg",
+          "scene": "scenes/hotel-lobby-screen/vertical.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 1.6,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Hotel name",
+          "type": "text",
+          "default": "The Palm Court Hotel",
+          "maxLength": 40
+        },
+        {
+          "key": "welcome",
+          "label": "Welcome heading",
+          "type": "text",
+          "default": "Welcome",
+          "maxLength": 24
+        },
+        {
+          "key": "welcomeLine",
+          "label": "Welcome message",
+          "type": "text",
+          "default": "We are delighted to host the delegates of the Lagos Energy Summit this week.",
+          "maxLength": 110
+        },
+        {
+          "key": "title2",
+          "label": "Panel 2 heading",
+          "type": "text",
+          "default": "Today at the hotel",
+          "maxLength": 30
+        },
+        {
+          "key": "events",
+          "label": "Today (one per line, \"time — event — place\", up to 4)",
+          "type": "longtext",
+          "default": "9:00am — Summit opening session — Grand Ballroom\n1:00pm — Networking lunch — Garden Terrace\n7:00pm — Live jazz — Rooftop Bar",
+          "maxLength": 260,
+          "help": "Change this each day, or leave it general."
+        },
+        {
+          "key": "title3",
+          "label": "Panel 3 heading",
+          "type": "text",
+          "default": "Good to know",
+          "maxLength": 30
+        },
+        {
+          "key": "info",
+          "label": "Good to know (one per line, \"label — detail\", up to 4)",
+          "type": "longtext",
+          "default": "Breakfast — 6:30am – 10:30am, Palm Restaurant\nWi-Fi — PalmCourt-Guest (password at reception)\nPool and gym — 6am – 9pm, Level 2\nCheck-out — 12 noon",
+          "maxLength": 260,
+          "help": "Do not show a Wi-Fi password on a screen the public can see unless you are happy to share it."
+        },
+        {
+          "key": "footer",
+          "label": "Footer line",
+          "type": "text",
+          "default": "Dial 0 from your room for reception, any time.",
+          "maxLength": 70
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C9A227"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#101B26"
+        }
+      ],
+      "source": "src/templates/hotelLobby.ts"
+    },
+    {
+      "id": "hotel-guest-book",
+      "name": "Hotel Guest Book",
+      "description": "Your rating fills in as gold stars over your photo with where it comes from, then a guest book opens and each guest’s words are written onto the page and signed with their name before the page turns, ending on the booking button. For hotels, lodges, guest houses and short-lets. Story, portrait and square. Choose 15, 20 or 30 seconds.",
+      "group": "Hotels & hospitality",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.food-and-hospitality.hospitality-campaign",
+        "name": "Hospitality Campaign",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Food & Hospitality",
+          "Hospitality Campaign"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-story",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/hotel-guest-book--vertical.jpg",
+          "scene": "scenes/hotel-guest-book/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/hotel-guest-book--portrait.jpg",
+          "scene": "scenes/hotel-guest-book/portrait.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/hotel-guest-book--square.jpg",
+          "scene": "scenes/hotel-guest-book/square.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Photo of the hotel (optional)"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Hotel name",
+          "type": "text",
+          "default": "The Palm Court Hotel",
+          "maxLength": 40
+        },
+        {
+          "key": "rating",
+          "label": "Average rating out of 5",
+          "type": "text",
+          "default": "4.7",
+          "maxLength": 4,
+          "help": "Your real average rating, as it stands today."
+        },
+        {
+          "key": "ratingSource",
+          "label": "Where the rating comes from",
+          "type": "text",
+          "default": "from 320 guest reviews",
+          "maxLength": 50,
+          "help": "Say where and how many, e.g. \"from 320 reviews on our booking page\"."
+        },
+        {
+          "key": "reviews",
+          "label": "Reviews (one per line, \"words — name, city\", up to 3)",
+          "type": "longtext",
+          "default": "Spotless room, warm staff and the best breakfast in town. — Adaeze, Enugu\nQuiet, safe and close to everything. We will be back. — Kwame, Accra\nThe team made our anniversary weekend unforgettable. — Funmi and Tunde, Ibadan",
+          "maxLength": 420,
+          "help": "Use real guests’ words, unchanged, with their permission."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book direct for the best rate",
+          "maxLength": 34
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0809 000 0000 · palmcourt.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#C9A227"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#2B1E16"
+        }
+      ],
+      "source": "src/templates/hotelReviews.ts"
+    },
+    {
+      "id": "travel-itinerary",
+      "name": "Travel Itinerary",
+      "description": "The trip title with a plane drawing a dotted trail, then each day as a polaroid photo dropping onto the page with a “Day” stamp and that day’s plan, while the plane hops along a route of stops; ends on the price, what is included and how to book. For travel agents, tour operators and hotels selling packages. Vertical reel, landscape and portrait. Choose 15, 20 or 30 seconds.",
+      "group": "Travel & tourism",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.travel-and-tourism.travel-itinerary-animation",
+        "name": "Travel Itinerary Animation",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Travel & Tourism",
+          "Travel Itinerary Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/travel-itinerary--vertical.jpg",
+          "scene": "scenes/travel-itinerary/vertical.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/travel-itinerary--landscape.jpg",
+          "scene": "scenes/travel-itinerary/landscape.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/travel-itinerary--portrait.jpg",
+          "scene": "scenes/travel-itinerary/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 20,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 5.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo1",
+          "kind": "image",
+          "label": "Day 1 photo"
+        },
+        {
+          "key": "photo2",
+          "kind": "image",
+          "label": "Day 2 photo"
+        },
+        {
+          "key": "photo3",
+          "kind": "image",
+          "label": "Day 3 photo"
+        },
+        {
+          "key": "photo4",
+          "kind": "image",
+          "label": "Day 4 photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Sunway Travel & Tours",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Trip title",
+          "type": "text",
+          "default": "5 days in Zanzibar",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days (one per line, \"day — plan\", up to 4; photo 1 goes with line 1)",
+          "type": "longtext",
+          "default": "Day 1 — Arrive, check in and a sunset dhow cruise\nDay 2 — Stone Town walking tour and spice farm\nDay 3 — Snorkelling at Mnemba and a beach barbecue\nDay 5 — Free morning, then the flight home",
+          "maxLength": 360
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦1,250,000 per person",
+          "maxLength": 40,
+          "help": "The real price and what it is per (person, couple, room)."
+        },
+        {
+          "key": "includes",
+          "label": "What is included",
+          "type": "text",
+          "default": "Flights · 4 nights’ hotel · transfers · tours",
+          "maxLength": 70
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book your trip",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0807 000 0000 · sunwaytravel.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F26B3A"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#FFF6EA"
+        }
+      ],
+      "source": "src/templates/travelItinerary.ts"
+    },
+    {
+      "id": "destination-map",
+      "name": "Destination Map",
+      "description": "An illustrative island on a moving sea, labelled not to scale, where the trip’s stops drop in as numbered pins in order while a plane, car or boat travels the route between them, matched to a list of what happens at each stop. For tour operators, travel agents, resorts and tourism boards. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.",
+      "group": "Travel & tourism",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.travel-and-tourism.destination-map-animation",
+        "name": "Destination Map Animation",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Travel & Tourism",
+          "Destination Map Animation"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/destination-map--landscape.jpg",
+          "scene": "scenes/destination-map/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/destination-map--vertical.jpg",
+          "scene": "scenes/destination-map/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/destination-map--square.jpg",
+          "scene": "scenes/destination-map/square.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Sunway Travel & Tours",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Your Zanzibar route",
+          "maxLength": 36
+        },
+        {
+          "key": "stops",
+          "label": "Stops in order (one per line, \"place — what you do\", up to 5)",
+          "type": "longtext",
+          "default": "Stone Town — Spice market and the old fort\nJozani Forest — Red colobus monkeys\nPaje — Kitesurfing on the lagoon\nMnemba — Snorkelling with turtles\nNungwi — Beaches and a sunset cruise",
+          "maxLength": 360,
+          "help": "The map is illustrative: pins are placed in the order you list them, not where the places really are."
+        },
+        {
+          "key": "vehicle",
+          "label": "How you travel between stops",
+          "type": "select",
+          "default": "Car",
+          "options": [
+            "Plane",
+            "Car",
+            "Boat"
+          ]
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Ask for the full itinerary",
+          "maxLength": 34
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0807 000 0000 · sunwaytravel.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Pin colour",
+          "type": "color",
+          "default": "#F26B3A"
+        },
+        {
+          "key": "land",
+          "label": "Land colour",
+          "type": "color",
+          "default": "#EAD7A8"
+        },
+        {
+          "key": "background",
+          "label": "Sea colour",
+          "type": "color",
+          "default": "#0E5A74"
+        }
+      ],
+      "source": "src/templates/destinationMap.ts"
+    },
+    {
+      "id": "travel-package-deal",
+      "name": "Travel Package Deal",
+      "description": "A boarding pass prints out under your destination photo: a plane flies the arc between the two airport codes, dates and nights fill in, the price stub tears away and turns over to show what is included, then the booking button. For travel agents and tour operators. Vertical reel, portrait and landscape. Choose 10, 15 or 20 seconds.",
+      "group": "Travel & tourism",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "lifestyle.travel-and-tourism.travel-agency-promotion",
+        "name": "Travel Agency Promotion",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Travel & Tourism",
+          "Travel Agency Promotion"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "digital.digital-campaign-advertising.animated-promotional-offer",
+          "name": "Animated Promotional Offer",
+          "path": [
+            "Digital & Online Advertising",
+            "Digital Campaign Advertising",
+            "Animated Promotional Offer"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/travel-package-deal--vertical.jpg",
+          "scene": "scenes/travel-package-deal/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/travel-package-deal--portrait.jpg",
+          "scene": "scenes/travel-package-deal/portrait.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/travel-package-deal--landscape.jpg",
+          "scene": "scenes/travel-package-deal/landscape.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 4.2,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "photo",
+          "kind": "image",
+          "label": "Destination photo"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "Sunway Travel & Tours",
+          "maxLength": 40
+        },
+        {
+          "key": "from",
+          "label": "From (airport code)",
+          "type": "text",
+          "default": "LOS",
+          "maxLength": 4
+        },
+        {
+          "key": "fromCity",
+          "label": "From (city)",
+          "type": "text",
+          "default": "Lagos",
+          "maxLength": 20
+        },
+        {
+          "key": "to",
+          "label": "To (airport code)",
+          "type": "text",
+          "default": "DXB",
+          "maxLength": 4
+        },
+        {
+          "key": "toCity",
+          "label": "To (city)",
+          "type": "text",
+          "default": "Dubai",
+          "maxLength": 20
+        },
+        {
+          "key": "dates",
+          "label": "Dates",
+          "type": "text",
+          "default": "12 – 17 April",
+          "maxLength": 26
+        },
+        {
+          "key": "nights",
+          "label": "Nights",
+          "type": "text",
+          "default": "5 nights",
+          "maxLength": 16
+        },
+        {
+          "key": "includes",
+          "label": "Included (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Return flights\n4-star hotel with breakfast\nAirport transfers\nDesert safari",
+          "maxLength": 160
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦1,850,000",
+          "maxLength": 18,
+          "help": "The real price today."
+        },
+        {
+          "key": "priceNote",
+          "label": "Price note",
+          "type": "text",
+          "default": "per person, sharing",
+          "maxLength": 30
+        },
+        {
+          "key": "terms",
+          "label": "Terms (short)",
+          "type": "text",
+          "default": "Prices change with availability. Visa not included.",
+          "maxLength": 70
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book this package",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0807 000 0000 · sunwaytravel.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#1F6FEB"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0C1A2E"
+        }
+      ],
+      "source": "src/templates/travelPackage.ts"
+    },
+    {
+      "id": "cultural-tourism",
+      "name": "Cultural Tourism",
+      "description": "Woven strips in a geometric pattern slide in from both sides and part to reveal your footage, framed by pattern bands; each part of the visit (taste, craft, rhythm, history) arrives as one large word with a line about it, a pattern band wiping between them, then opening times and how to plan a visit. For heritage sites, museums, festivals, cultural tours and tourism boards. Landscape, vertical reel and portrait. Choose 20, 30 or 45 seconds.",
+      "group": "Travel & tourism",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "lifestyle.travel-and-tourism.cultural-tourism-video",
+        "name": "Cultural Tourism Video",
+        "path": [
+          "Fashion, Beauty, Food & Lifestyle",
+          "Travel & Tourism",
+          "Cultural Tourism Video"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "lifestyle.travel-and-tourism.tourism-campaign",
+          "name": "Tourism Campaign",
+          "path": [
+            "Fashion, Beauty, Food & Lifestyle",
+            "Travel & Tourism",
+            "Tourism Campaign"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/cultural-tourism--landscape.jpg",
+          "scene": "scenes/cultural-tourism/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/cultural-tourism--vertical.jpg",
+          "scene": "scenes/cultural-tourism/vertical.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/cultural-tourism--portrait.jpg",
+          "scene": "scenes/cultural-tourism/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        20,
+        30,
+        45
+      ],
+      "defaultDuration": 30,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 7,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of the place, people and events",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Name of the place or tour",
+          "type": "text",
+          "default": "Old Town Heritage Trail",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Opening line",
+          "type": "text",
+          "default": "Come and see where it all began",
+          "maxLength": 50
+        },
+        {
+          "key": "chapters",
+          "label": "Chapters (one per line, \"word — line\", up to 4)",
+          "type": "longtext",
+          "default": "Taste — Street food recipes passed down for generations\nCraft — Weavers, dyers and potters at work\nRhythm — Talking drums every Friday evening\nHistory — City walls that have stood for 500 years",
+          "maxLength": 320,
+          "help": "Describe what visitors can really see and do."
+        },
+        {
+          "key": "visit",
+          "label": "Opening times and prices",
+          "type": "text",
+          "default": "Open daily, 9am – 6pm · Guided tours from ₦5,000",
+          "maxLength": 70,
+          "help": "Current times and prices."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Plan your visit",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Phone, website or address",
+          "type": "text",
+          "default": "0806 000 0000 · oldtowntrail.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Pattern colour 1",
+          "type": "color",
+          "default": "#D4572A"
+        },
+        {
+          "key": "accent2",
+          "label": "Pattern colour 2",
+          "type": "color",
+          "default": "#F2C14E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#2A1810"
+        }
+      ],
+      "source": "src/templates/culturalTourism.ts"
+    },
+    {
+      "id": "delivery-steps",
+      "name": "Delivery Steps",
+      "description": "How your delivery works, as a parcel travelling a track through numbered stations: each one lights up with its step as the parcel arrives, a “Delivered” stamp lands at the end, then a truck drives off with your promise and contact. For couriers, logistics companies, online shops and dispatch riders. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.",
+      "group": "Logistics & transport",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "data.processes-timelines-and-maps.animated-process-diagram",
+        "name": "Animated Process Diagram",
+        "path": [
+          "Infographics, Data & Information Visualisation",
+          "Processes, Timelines & Maps",
+          "Animated Process Diagram"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "education.explainer-videos.business-explainer-video",
+          "name": "Business Explainer Video",
+          "path": [
+            "Education, Training & Explainer Motion",
+            "Explainer Videos",
+            "Business Explainer Video"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/delivery-steps--landscape.jpg",
+          "scene": "scenes/delivery-steps/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/delivery-steps--vertical.jpg",
+          "scene": "scenes/delivery-steps/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/delivery-steps--square.jpg",
+          "scene": "scenes/delivery-steps/square.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "SwiftLine Logistics",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "How your delivery works",
+          "maxLength": 40
+        },
+        {
+          "key": "steps",
+          "label": "Steps (one per line, \"step — detail\", up to 5)",
+          "type": "longtext",
+          "default": "Book — Order online or on WhatsApp\nPick-up — We collect from your door\nSort — Packed and labelled at our hub\nOn the way — Track it with your waybill number\nDelivered — Signed for at the door",
+          "maxLength": 300,
+          "help": "Describe your real process, step by step."
+        },
+        {
+          "key": "promise",
+          "label": "Promise",
+          "type": "text",
+          "default": "Same-day delivery within Lagos",
+          "maxLength": 50,
+          "help": "Only promise what you deliver every time."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a pick-up",
+          "maxLength": 26
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0805 000 0000 · swiftline.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F2A900"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1A2B"
+        }
+      ],
+      "source": "src/templates/deliverySteps.ts"
+    },
+    {
+      "id": "logistics-company-promo",
+      "name": "Logistics Company Promo",
+      "description": "A truck in your colours drives in and brakes, then its cargo box opens out into a window on your footage; the headline, your services stuck on as shipping labels one by one, the cities you cover, and an end card. For haulage, courier, freight, warehousing and moving companies. Portrait, square and story. Choose 15, 20 or 30 seconds.",
+      "group": "Logistics & transport",
+      "kind": "video",
+      "clipSlots": 1,
+      "deliverable": {
+        "id": "digital.digital-campaign-advertising.animated-digital-campaign",
+        "name": "Animated Digital Campaign",
+        "path": [
+          "Digital & Online Advertising",
+          "Digital Campaign Advertising",
+          "Animated Digital Campaign"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "social.linkedin.animated-business-promotion",
+          "name": "Animated Business Promotion",
+          "path": [
+            "Social Media & Content Platforms",
+            "LinkedIn",
+            "Animated Business Promotion"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/logistics-company-promo--portrait.jpg",
+          "scene": "scenes/logistics-company-promo/portrait.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/logistics-company-promo--square.jpg",
+          "scene": "scenes/logistics-company-promo/square.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "social-story-9x16",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/logistics-company-promo--vertical.jpg",
+          "scene": "scenes/logistics-company-promo/vertical.scene.json"
+        }
+      ],
+      "durations": [
+        15,
+        20,
+        30
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 6.5,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "clip",
+          "kind": "video",
+          "label": "Footage of your trucks, riders or warehouse",
+          "help": "MP4 plays in every browser. A clip shorter than the template loops.",
+          "startKey": "clipStart"
+        },
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "sound",
+          "label": "Sound",
+          "type": "select",
+          "default": "Keep clip sound",
+          "options": [
+            "Keep clip sound",
+            "Silent"
+          ]
+        },
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "SwiftLine Logistics",
+          "maxLength": 32
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Your goods, moved safely and on time",
+          "maxLength": 60
+        },
+        {
+          "key": "services",
+          "label": "Services (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Interstate haulage\nWarehousing\nLast-mile delivery\nClearing and forwarding",
+          "maxLength": 160,
+          "help": "Only services you offer today."
+        },
+        {
+          "key": "coverage",
+          "label": "Where you operate",
+          "type": "text",
+          "default": "Lagos · Abuja · Port Harcourt · Kano",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get a quote",
+          "maxLength": 26
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0805 000 0000 · swiftline.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F2A900"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1A2B"
+        }
+      ],
+      "source": "src/templates/logisticsPromo.ts"
+    },
+    {
+      "id": "delivery-coverage",
+      "name": "Delivery Coverage",
+      "description": "Your hub in the centre with rings around it, one per delivery time (same day, next day, 2–3 days); each city lands on the ring for its delivery time, joined to the hub by a route that parcels run along. Distance shows delivery time, not geography, and says so. For couriers, logistics companies and online shops. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.",
+      "group": "Logistics & transport",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "data.processes-timelines-and-maps.animated-location-map",
+        "name": "Animated Location Map",
+        "path": [
+          "Infographics, Data & Information Visualisation",
+          "Processes, Timelines & Maps",
+          "Animated Location Map"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/delivery-coverage--landscape.jpg",
+          "scene": "scenes/delivery-coverage/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "ig-reel",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/delivery-coverage--vertical.jpg",
+          "scene": "scenes/delivery-coverage/vertical.scene.json"
+        },
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/delivery-coverage--square.jpg",
+          "scene": "scenes/delivery-coverage/square.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 8,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Business name",
+          "type": "text",
+          "default": "SwiftLine Logistics",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Where we deliver",
+          "maxLength": 36
+        },
+        {
+          "key": "hub",
+          "label": "Hub name",
+          "type": "text",
+          "default": "Lagos hub",
+          "maxLength": 20
+        },
+        {
+          "key": "cities",
+          "label": "Cities (one per line, \"city — delivery time\", up to 8)",
+          "type": "longtext",
+          "default": "Ikeja — Same day\nLekki — Same day\nIbadan — Next day\nAbeokuta — Next day\nAbuja — 2–3 days\nPort Harcourt — 2–3 days\nKano — 2–3 days",
+          "maxLength": 320,
+          "help": "Up to three different delivery times; each gets its own ring. Use times you meet every week."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a delivery",
+          "maxLength": 26
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "0805 000 0000 · swiftline.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F2A900"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0F1A2B"
+        }
+      ],
+      "source": "src/templates/deliveryCoverage.ts"
+    },
+    {
+      "id": "logistics-in-numbers",
+      "name": "Logistics in Numbers",
+      "description": "Shipping containers are lowered on crane cables and stack up, each with one of your figures counting up on its side (deliveries, on-time rate, cities, fleet), the period they cover under the title, ending on a button. For logistics, haulage, courier and freight companies. Square, landscape and portrait. Choose 10, 15 or 20 seconds.",
+      "group": "Logistics & transport",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "social.linkedin.animated-business-statistics",
+        "name": "Animated Business Statistics",
+        "path": [
+          "Social Media & Content Platforms",
+          "LinkedIn",
+          "Animated Business Statistics"
+        ]
+      },
+      "alsoFits": [
+        {
+          "id": "data.animated-data-and-statistics.animated-counters",
+          "name": "Animated Counters",
+          "path": [
+            "Infographics, Data & Information Visualisation",
+            "Animated Data & Statistics",
+            "Animated Counters"
+          ]
+        }
+      ],
+      "sizes": [
+        {
+          "key": "square",
+          "label": "Square 1:1",
+          "specId": "social-feed-1x1",
+          "width": 1080,
+          "height": 1080,
+          "thumbnail": "thumbs/logistics-in-numbers--square.jpg",
+          "scene": "scenes/logistics-in-numbers/square.scene.json"
+        },
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "social-landscape-16x9",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/logistics-in-numbers--landscape.jpg",
+          "scene": "scenes/logistics-in-numbers/landscape.scene.json"
+        },
+        {
+          "key": "portrait",
+          "label": "Portrait 4:5",
+          "specId": "social-feed-4x5",
+          "width": 1080,
+          "height": 1350,
+          "thumbnail": "thumbs/logistics-in-numbers--portrait.jpg",
+          "scene": "scenes/logistics-in-numbers/portrait.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15,
+        20
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": false,
+      "posterTime": 9,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Company name",
+          "type": "text",
+          "default": "SwiftLine Logistics",
+          "maxLength": 40
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Our year in numbers",
+          "maxLength": 40
+        },
+        {
+          "key": "period",
+          "label": "Period the figures cover",
+          "type": "text",
+          "default": "January – December 2025",
+          "maxLength": 40,
+          "help": "Always say which period the figures are for."
+        },
+        {
+          "key": "stats",
+          "label": "Figures (one per line, \"figure — what it counts\", up to 4)",
+          "type": "longtext",
+          "default": "48,500 — deliveries completed\n96% — delivered on the promised day\n22 — cities served\n35 — trucks and vans in our fleet",
+          "maxLength": 240,
+          "help": "Use real figures from your records for the period above."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Ship with us",
+          "maxLength": 26
+        },
+        {
+          "key": "contact",
+          "label": "Phone or website",
+          "type": "text",
+          "default": "swiftline.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#E0782F"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#DCE6EE"
+        }
+      ],
+      "source": "src/templates/logisticsStats.ts"
+    },
+    {
+      "id": "departure-board",
+      "name": "Departure Board",
+      "description": "A split-flap timetable for a bus, coach or ferry terminal: time, destination, bay and days in flap panels that ripple over once each loop, with a notice scrolling along the bottom. Shows the timetable you type, not live status. Loops seamlessly with no sound. Landscape screen and portrait screen. Choose 10 or 15 seconds.",
+      "group": "Logistics & transport",
+      "kind": "animated",
+      "clipSlots": 0,
+      "deliverable": {
+        "id": "outdoor.airport-and-public-infrastructure-displays.public-transport-information-screen",
+        "name": "Public Transport Information Screen",
+        "path": [
+          "Outdoor Advertising & Out-of-Home Motion",
+          "Airport & Public Infrastructure Displays",
+          "Public Transport Information Screen"
+        ]
+      },
+      "alsoFits": [],
+      "sizes": [
+        {
+          "key": "landscape",
+          "label": "Landscape 16:9",
+          "specId": "dooh-landscape",
+          "width": 1920,
+          "height": 1080,
+          "thumbnail": "thumbs/departure-board--landscape.jpg",
+          "scene": "scenes/departure-board/landscape.scene.json"
+        },
+        {
+          "key": "vertical",
+          "label": "Vertical 9:16",
+          "specId": "dooh-portrait",
+          "width": 1080,
+          "height": 1920,
+          "thumbnail": "thumbs/departure-board--vertical.jpg",
+          "scene": "scenes/departure-board/vertical.scene.json"
+        }
+      ],
+      "durations": [
+        10,
+        15
+      ],
+      "defaultDuration": 15,
+      "fps": 30,
+      "loop": true,
+      "posterTime": 1,
+      "timedClips": false,
+      "slots": [
+        {
+          "key": "logo",
+          "kind": "image",
+          "label": "Logo (optional)"
+        }
+      ],
+      "fields": [
+        {
+          "key": "brand",
+          "label": "Operator or terminal name",
+          "type": "text",
+          "default": "Royal Coach Lines",
+          "maxLength": 36
+        },
+        {
+          "key": "title",
+          "label": "Board title",
+          "type": "text",
+          "default": "Departures",
+          "maxLength": 20
+        },
+        {
+          "key": "rows",
+          "label": "Timetable (one per line, \"time — destination — bay — days\" with long dashes, up to 6)",
+          "type": "longtext",
+          "default": "06:30 — Abuja — Bay 3 — Daily\n07:00 — Port Harcourt — Bay 5 — Daily\n08:15 — Ibadan — Bay 1 — Mon – Sat\n09:00 — Enugu — Bay 4 — Daily\n11:30 — Benin City — Bay 2 — Fri – Sun\n14:00 — Accra — Bay 6 — Tue, Thu, Sat",
+          "maxLength": 420,
+          "help": "This is your timetable, not live running status. Update it when times change."
+        },
+        {
+          "key": "notice",
+          "label": "Scrolling notice",
+          "type": "text",
+          "default": "Please arrive 30 minutes before departure · Keep your ticket for inspection · Luggage over 20 kg is charged",
+          "maxLength": 160
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#F5C518"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#0B0D12"
+        }
+      ],
+      "source": "src/templates/departureBoard.ts"
     }
   ]
 }

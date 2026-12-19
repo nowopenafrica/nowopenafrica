@@ -106,6 +106,19 @@ import { churchAnnouncements } from './churchAnnouncements.ts';
 import { churchEventInvite } from './churchEventInvite.ts';
 import { worshipLoop } from './worshipLoop.ts';
 import { testimonyVideo } from './testimonyVideo.ts';
+import { hotelRooms } from './hotelRooms.ts';
+import { hotelOffer } from './hotelOffer.ts';
+import { hotelLobby } from './hotelLobby.ts';
+import { hotelReviews } from './hotelReviews.ts';
+import { travelItinerary } from './travelItinerary.ts';
+import { destinationMap } from './destinationMap.ts';
+import { travelPackage } from './travelPackage.ts';
+import { culturalTourism } from './culturalTourism.ts';
+import { deliverySteps } from './deliverySteps.ts';
+import { logisticsPromo } from './logisticsPromo.ts';
+import { deliveryCoverage } from './deliveryCoverage.ts';
+import { logisticsStats } from './logisticsStats.ts';
+import { departureBoard } from './departureBoard.ts';
 export const TEMPLATES: MotionTemplate[] = [
   openingDay,
   flashSale,
@@ -231,6 +244,22 @@ export const TEMPLATES: MotionTemplate[] = [
   churchEventInvite,
   worshipLoop,
   testimonyVideo,
+  // Hotels.
+  hotelRooms,
+  hotelOffer,
+  hotelLobby,
+  hotelReviews,
+  // Travel.
+  travelItinerary,
+  destinationMap,
+  travelPackage,
+  culturalTourism,
+  // Logistics and transport.
+  deliverySteps,
+  logisticsPromo,
+  deliveryCoverage,
+  logisticsStats,
+  departureBoard,
 ];
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);

@@ -1,6 +1,6 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (103 templates, commit 233adf2). Do not edit by hand.
+GENERATED from `manifest/templates.json` (116 templates, commit b26d386). Do not edit by hand.
 
 ## Product showcase & e-commerce (7)
 
@@ -34,6 +34,35 @@ GENERATED from `manifest/templates.json` (103 templates, commit 233adf2). Do not
 | **Birthday Wishes Wall** `birthday-wishes-wall` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo | Birthday Animation |
 | **Birthday Through the Years** `birthday-through-the-years` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo1, photo2, photo3, photo4, photo5, photo6 | Birthday Photo Slideshow |
 | **Birthday Party Invitation** `birthday-party-invite` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 10 / 12 / 15 s | none | Animated Birthday Flyer |
+
+## Hotels & hospitality (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
+| **Hotel Room Showcase** `hotel-room-showcase` | Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | 1 clip, logo | Hotel Promotional Video |
+| **Hotel Weekend Offer** `hotel-weekend-offer` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 10 / 15 / 20 s | photo, logo | Animated Promotional Offer |
+| **Hotel Lobby Screen** `hotel-lobby-screen` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | logo | Animated Promotional Screen |
+| **Hotel Guest Book** `hotel-guest-book` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | photo, logo | Hospitality Campaign |
+
+## Travel & tourism (4)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Travel Itinerary** `travel-itinerary` | Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350) | 15 / 20 / 30 s | photo1, photo2, photo3, photo4, logo | Travel Itinerary Animation |
+| **Destination Map** `destination-map` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Destination Map Animation |
+| **Travel Package Deal** `travel-package-deal` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 10 / 15 / 20 s | photo, logo | Travel Agency Promotion |
+| **Cultural Tourism** `cultural-tourism` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350) | 20 / 30 / 45 s | 1 clip, logo | Cultural Tourism Video |
+
+## Logistics & transport (5)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Delivery Steps** `delivery-steps` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Animated Process Diagram |
+| **Logistics Company Promo** `logistics-company-promo` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Animated Digital Campaign |
+| **Delivery Coverage** `delivery-coverage` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 10 / 15 / 20 s | logo | Animated Location Map |
+| **Logistics in Numbers** `logistics-in-numbers` | Square 1:1 (1080×1080)<br>Landscape 16:9 (1920×1080)<br>Portrait 4:5 (1080×1350) | 10 / 15 / 20 s | logo | Animated Business Statistics |
+| **Departure Board** `departure-board` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | logo | Public Transport Information Screen |
 
 ## Restaurants & food (7)
 
@@ -153,12 +182,11 @@ GENERATED from `manifest/templates.json` (103 templates, commit 233adf2). Do not
 | **Digital Billboard Spot** `digital-billboard-spot` | landscape (1920×1080) | 8 s | photo | Urban Digital Billboard |
 | **Logo Sting** `logo-sting` | landscape (1920×1080) | 5 s | logo | Corporate Logo Sting |
 
-## Industry advertising (3)
+## Industry advertising (2)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
 | **Car Dealer Ad** `car-dealer-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 1 clip, logo | Automobile Product Advertisement |
-| **Hotel & Travel Ad** `hotel-travel-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 15 / 20 / 30 s | 3 clips, logo | Hotel Showcase |
 | **App Launch** `app-launch-ad` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 15 / 20 / 30 s | 1 clip, logo | Digital Platform Launch Video |
 
 ## Business & brand (10)
@@ -608,3 +636,55 @@ GENERATED from `manifest/templates.json` (103 templates, commit 233adf2). Do not
 **Church Testimony** `church-testimony` — Opens on a title card over the person’s footage with the headline of their testimony, then their name on a lower third while key lines from their story appear as large quotes, closing on the church name, a scripture and service times. Vertical story, portrait and stage screen. Choose 30, 45 or 60 seconds.
 
 <img src="thumbs/church-testimony--vertical.jpg" alt="Church Testimony, vertical" height="120"> <img src="thumbs/church-testimony--portrait.jpg" alt="Church Testimony, portrait" height="120"> <img src="thumbs/church-testimony--landscape.jpg" alt="Church Testimony, landscape" height="120">
+
+**Hotel Room Showcase** `hotel-room-showcase` — A key card slides into a door lock, the light turns green and the doors open on your footage. Then the hotel name, each room type on a brass room plate with its nightly rate, the amenities with icons, and a booking card. For hotels, guest houses, lodges and serviced apartments. Vertical reel, landscape and portrait. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/hotel-room-showcase--vertical.jpg" alt="Hotel Room Showcase, vertical" height="120"> <img src="thumbs/hotel-room-showcase--landscape.jpg" alt="Hotel Room Showcase, landscape" height="120"> <img src="thumbs/hotel-room-showcase--portrait.jpg" alt="Hotel Room Showcase, portrait" height="120">
+
+**Hotel Weekend Offer** `hotel-weekend-offer` — A door hanger swings onto a door handle over your photo: the offer and price on the front, then it flips to show what the stay includes and when the offer is valid, with the booking button and contact beneath. For hotels, resorts, guest houses and short-let apartments. Square, portrait and story. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/hotel-weekend-offer--square.jpg" alt="Hotel Weekend Offer, square" height="120"> <img src="thumbs/hotel-weekend-offer--portrait.jpg" alt="Hotel Weekend Offer, portrait" height="120"> <img src="thumbs/hotel-weekend-offer--vertical.jpg" alt="Hotel Weekend Offer, vertical" height="120">
+
+**Hotel Lobby Screen** `hotel-lobby-screen` — A calm looping display for the lobby, lifts and restaurant: a gold frame and the hotel name, then a welcome, what is on today and good-to-know details such as breakfast hours, Wi-Fi and check-out, with a reception bell that rings as each panel opens. Loops seamlessly with no sound. Landscape screen and portrait screen. Choose 10 or 15 seconds.
+
+<img src="thumbs/hotel-lobby-screen--landscape.jpg" alt="Hotel Lobby Screen, landscape" height="120"> <img src="thumbs/hotel-lobby-screen--vertical.jpg" alt="Hotel Lobby Screen, vertical" height="120">
+
+**Hotel Guest Book** `hotel-guest-book` — Your rating fills in as gold stars over your photo with where it comes from, then a guest book opens and each guest’s words are written onto the page and signed with their name before the page turns, ending on the booking button. For hotels, lodges, guest houses and short-lets. Story, portrait and square. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/hotel-guest-book--vertical.jpg" alt="Hotel Guest Book, vertical" height="120"> <img src="thumbs/hotel-guest-book--portrait.jpg" alt="Hotel Guest Book, portrait" height="120"> <img src="thumbs/hotel-guest-book--square.jpg" alt="Hotel Guest Book, square" height="120">
+
+**Travel Itinerary** `travel-itinerary` — The trip title with a plane drawing a dotted trail, then each day as a polaroid photo dropping onto the page with a “Day” stamp and that day’s plan, while the plane hops along a route of stops; ends on the price, what is included and how to book. For travel agents, tour operators and hotels selling packages. Vertical reel, landscape and portrait. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/travel-itinerary--vertical.jpg" alt="Travel Itinerary, vertical" height="120"> <img src="thumbs/travel-itinerary--landscape.jpg" alt="Travel Itinerary, landscape" height="120"> <img src="thumbs/travel-itinerary--portrait.jpg" alt="Travel Itinerary, portrait" height="120">
+
+**Destination Map** `destination-map` — An illustrative island on a moving sea, labelled not to scale, where the trip’s stops drop in as numbered pins in order while a plane, car or boat travels the route between them, matched to a list of what happens at each stop. For tour operators, travel agents, resorts and tourism boards. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/destination-map--landscape.jpg" alt="Destination Map, landscape" height="120"> <img src="thumbs/destination-map--vertical.jpg" alt="Destination Map, vertical" height="120"> <img src="thumbs/destination-map--square.jpg" alt="Destination Map, square" height="120">
+
+**Travel Package Deal** `travel-package-deal` — A boarding pass prints out under your destination photo: a plane flies the arc between the two airport codes, dates and nights fill in, the price stub tears away and turns over to show what is included, then the booking button. For travel agents and tour operators. Vertical reel, portrait and landscape. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/travel-package-deal--vertical.jpg" alt="Travel Package Deal, vertical" height="120"> <img src="thumbs/travel-package-deal--portrait.jpg" alt="Travel Package Deal, portrait" height="120"> <img src="thumbs/travel-package-deal--landscape.jpg" alt="Travel Package Deal, landscape" height="120">
+
+**Cultural Tourism** `cultural-tourism` — Woven strips in a geometric pattern slide in from both sides and part to reveal your footage, framed by pattern bands; each part of the visit (taste, craft, rhythm, history) arrives as one large word with a line about it, a pattern band wiping between them, then opening times and how to plan a visit. For heritage sites, museums, festivals, cultural tours and tourism boards. Landscape, vertical reel and portrait. Choose 20, 30 or 45 seconds.
+
+<img src="thumbs/cultural-tourism--landscape.jpg" alt="Cultural Tourism, landscape" height="120"> <img src="thumbs/cultural-tourism--vertical.jpg" alt="Cultural Tourism, vertical" height="120"> <img src="thumbs/cultural-tourism--portrait.jpg" alt="Cultural Tourism, portrait" height="120">
+
+**Delivery Steps** `delivery-steps` — How your delivery works, as a parcel travelling a track through numbered stations: each one lights up with its step as the parcel arrives, a “Delivered” stamp lands at the end, then a truck drives off with your promise and contact. For couriers, logistics companies, online shops and dispatch riders. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/delivery-steps--landscape.jpg" alt="Delivery Steps, landscape" height="120"> <img src="thumbs/delivery-steps--vertical.jpg" alt="Delivery Steps, vertical" height="120"> <img src="thumbs/delivery-steps--square.jpg" alt="Delivery Steps, square" height="120">
+
+**Logistics Company Promo** `logistics-company-promo` — A truck in your colours drives in and brakes, then its cargo box opens out into a window on your footage; the headline, your services stuck on as shipping labels one by one, the cities you cover, and an end card. For haulage, courier, freight, warehousing and moving companies. Portrait, square and story. Choose 15, 20 or 30 seconds.
+
+<img src="thumbs/logistics-company-promo--portrait.jpg" alt="Logistics Company Promo, portrait" height="120"> <img src="thumbs/logistics-company-promo--square.jpg" alt="Logistics Company Promo, square" height="120"> <img src="thumbs/logistics-company-promo--vertical.jpg" alt="Logistics Company Promo, vertical" height="120">
+
+**Delivery Coverage** `delivery-coverage` — Your hub in the centre with rings around it, one per delivery time (same day, next day, 2–3 days); each city lands on the ring for its delivery time, joined to the hub by a route that parcels run along. Distance shows delivery time, not geography, and says so. For couriers, logistics companies and online shops. Landscape, vertical reel and square. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/delivery-coverage--landscape.jpg" alt="Delivery Coverage, landscape" height="120"> <img src="thumbs/delivery-coverage--vertical.jpg" alt="Delivery Coverage, vertical" height="120"> <img src="thumbs/delivery-coverage--square.jpg" alt="Delivery Coverage, square" height="120">
+
+**Logistics in Numbers** `logistics-in-numbers` — Shipping containers are lowered on crane cables and stack up, each with one of your figures counting up on its side (deliveries, on-time rate, cities, fleet), the period they cover under the title, ending on a button. For logistics, haulage, courier and freight companies. Square, landscape and portrait. Choose 10, 15 or 20 seconds.
+
+<img src="thumbs/logistics-in-numbers--square.jpg" alt="Logistics in Numbers, square" height="120"> <img src="thumbs/logistics-in-numbers--landscape.jpg" alt="Logistics in Numbers, landscape" height="120"> <img src="thumbs/logistics-in-numbers--portrait.jpg" alt="Logistics in Numbers, portrait" height="120">
+
+**Departure Board** `departure-board` — A split-flap timetable for a bus, coach or ferry terminal: time, destination, bay and days in flap panels that ripple over once each loop, with a notice scrolling along the bottom. Shows the timetable you type, not live status. Loops seamlessly with no sound. Landscape screen and portrait screen. Choose 10 or 15 seconds.
+
+<img src="thumbs/departure-board--landscape.jpg" alt="Departure Board, landscape" height="120"> <img src="thumbs/departure-board--vertical.jpg" alt="Departure Board, vertical" height="120">

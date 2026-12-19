@@ -307,6 +307,31 @@
     "notes": "Often shown portrait; prices must stay legible for the whole loop."
   },
   {
+    "id": "info-screen",
+    "name": "Information / waiting-room screen",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      10,
+      60
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Readable from a distance and without sound."
+  },
+  {
     "id": "stage-led-16x9",
     "name": "Stage screen 16:9",
     "orientation": "landscape",
