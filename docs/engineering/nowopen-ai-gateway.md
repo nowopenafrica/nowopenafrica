@@ -23,7 +23,7 @@ Budgets reset at midnight Lagos time. If the ledger can't be read, or a full 1,0
 
 ## Tasks live today
 
-Every text-AI feature runs through the gateway (migrations 20261219120000 and 20261219130000). Groq GPT-OSS 120B (free) is the fallback on every route.
+Every text-AI feature runs through the gateway (migrations 20261219120000, 20261219130000 and 20261219160000). Every route falls back to three free Groq models in order: GPT-OSS 120B, GPT-OSS 20B, Qwen 3.8 27B. Groq counts its free daily limit per model, so each one adds answers (on 12-19, gpt-oss-120b allowed 100 requests a day). The Intelligent Importer's three routes (importer.*) were added by that feature's own migration.
 
 | Task | Function(s) | First choice | Effort | $/day |
 | --- | --- | --- | --- | --- |

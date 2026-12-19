@@ -261,6 +261,19 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+# promote-url-import: admin pastes placement links; drafts land in
+# promote_url_imports. verify_jwt is the outer gate; is_admin() the inner one.
+[functions.promote-url-import]
+enabled = true
+verify_jwt = true
+
+# intelligent-importer: admin pastes a website; pg_cron's tick_importer keeps it
+# working in the background (x-automation-key). Admin JWT or automation key,
+# checked inside; verify_jwt stays on because the cron sends the anon key.
+[functions.intelligent-importer]
+enabled = true
+verify_jwt = true
+
 # NowOpen Pay phase E. pay-notify: retries queued Pay messages; called only by
 # pg_cron (tick_pay_notifications) with x-automation-key; fails closed.
 [functions.pay-notify]

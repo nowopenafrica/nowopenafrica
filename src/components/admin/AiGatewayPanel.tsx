@@ -33,7 +33,7 @@ interface Route {
   enabled: boolean;
 }
 
-const SLOTS = ['First choice', 'Fallback', 'Second fallback'];
+const SLOTS = ['First choice', 'Fallback', 'Second fallback', 'Third fallback'];
 
 const priceLabel = (m: TextModel) =>
   m.input_usd_per_mtok === null || m.output_usd_per_mtok === null
@@ -88,7 +88,7 @@ function RouteEditor({ route, models, onSaved }: { route: Route; models: TextMod
           On
         </label>
       </div>
-      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {SLOTS.map((label, i) => (
           <label key={label} className="flex flex-col gap-1 text-[11px] text-gray-600 dark:text-gray-300">
             {label}

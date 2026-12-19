@@ -49,6 +49,7 @@ const MediaServices = lazyRoute(() => import('./pages/MediaServices'));
 const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
 const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteIntegrations'));
+const AdminIntelligentImporter = lazyRoute(() => import('./pages/AdminIntelligentImporter'));
 const AdminHomepage = lazyRoute(() => import('./pages/AdminHomepage'));
 const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
@@ -377,6 +378,13 @@ function App() {
               <Route path="/admin/promote/integrations" element={
                 <AdminRoute adminOnly>
                   <AdminPromoteIntegrations />
+                </AdminRoute>
+              } />
+              {/* Intelligent Importer: admins only (importer_* tables are
+                  is_admin() under RLS; writes go through definer functions). */}
+              <Route path="/admin/importer" element={
+                <AdminRoute adminOnly>
+                  <AdminIntelligentImporter />
                 </AdminRoute>
               } />
               <Route path="/wallet" element={
