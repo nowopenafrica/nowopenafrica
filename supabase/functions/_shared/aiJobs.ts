@@ -11,7 +11,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { runTask } from "./nowopenAi.ts";
 import type { AgentTurn } from "./llm.ts";
-import { decide, type EnqueueInput, jobInsertRow, type JobRow, validateEnqueue } from "./aiJobRules.ts";
+import { decide, type EnqueueInput, failureSummary, jobInsertRow, type JobRow, validateEnqueue } from "./aiJobRules.ts";
 
 export type EnqueueResult = { ok: true; id: string; existing: boolean } | { ok: false; error: string };
 
@@ -72,7 +72,7 @@ export async function workQueue(db: SupabaseClient, budgetMs = 110_000, leaseSec
       outcome = { ok: false as const, reason: "error", detail: String(e).slice(0, 300), attempts: [] };
     }
 
-    const d = decide(outcome.ok ? { ok: true } : { ok: false, reason: outcome.reason, detail: outcome.detail }, job.attempts, job.max_attempts);
+    const d = decide(outcome.ok ? { ok: true } : { ok: false, reason: outcome.reason, detail: failureSummary(outcome.attempts, outcome.detail) }, job.attempts, job.max_attempts);
     const now = new Date();
     const patch: Record<string, unknown> = { status: d.status, lease_until: null, updated_at: now.toISOString() };
     if (d.status === "succeeded" && outcome.ok) {

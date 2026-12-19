@@ -112,3 +112,31 @@ export function jobInsertRow(input: EnqueueInput, createdBy: "server" | "admin")
     created_by: createdBy,
   };
 }
+
+/**
+ * What every provider said, in one line: "claude-haiku-5-5: 400 credit balance
+ * too low | openai/gpt-oss-120b: 429 Rate limit reached…". The gateway keeps
+ * only the FIRST failure as its reason (llm.ts, on purpose), so on its own a
+ * failed job would blame Anthropic's credit even when the free models were the
+ * ones that ran out. Falls back to the gateway's detail when no attempt failed.
+ */
+export function failureSummary(attempts: unknown, fallback?: string): string | undefined {
+  const parts: string[] = [];
+  for (const a of Array.isArray(attempts) ? attempts : []) {
+    if (!a || typeof a !== "object" || (a as { ok?: boolean }).ok) continue;
+    const r = a as { model?: string; provider?: string; status?: number; detail?: string; skipped?: unknown };
+    if (r.skipped !== undefined) continue;
+    const who = r.model ?? r.provider ?? "provider";
+    const raw = r.detail ?? "";
+    let msg = raw;
+    try {
+      const j = JSON.parse(raw);
+      msg = j?.error?.message ?? j?.message ?? raw;
+    } catch {
+      const m = raw.match(/"message"\s*:\s*"([^"]+)/);
+      if (m) msg = m[1];
+    }
+    parts.push(`${who}: ${[r.status, String(msg).slice(0, 90)].filter(Boolean).join(" ")}`.trim());
+  }
+  return parts.length ? parts.join(" | ") : fallback;
+}

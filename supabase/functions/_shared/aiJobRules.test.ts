@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { backoffSeconds, decide, isRetryable, jobInsertRow, validateEnqueue, JOB_COLUMNS, type EnqueueInput } from './aiJobRules';
+import { backoffSeconds, decide, failureSummary, isRetryable, jobInsertRow, validateEnqueue, JOB_COLUMNS, type EnqueueInput } from './aiJobRules';
 
 const ok: EnqueueInput = { task: 'search.assistant', system: 'Be brief.', turns: [{ role: 'user', content: 'Hello' }] };
 
@@ -82,5 +82,20 @@ describe('migration agrees with the code', () => {
   });
   it('the monitor checks is_admin', () => {
     expect(sql).toMatch(/ai_monitor[\s\S]*is_admin\(\)/i);
+  });
+});
+
+describe('failureSummary', () => {
+  it('names every provider that failed, not only the first', () => {
+    const s = failureSummary([
+      { provider: 'anthropic', model: 'claude-haiku-5-5', ok: false, status: 400, detail: '{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}' },
+      { skipped: { id: 'x', why: 'over_budget' } },
+      { provider: 'groq', model: 'openai/gpt-oss-120b', ok: false, status: 429, detail: '{"error":{"message":"Rate limit reached for model"' },
+    ], 'first only');
+    expect(s).toBe('claude-haiku-5-5: 400 Your credit balance is too low | openai/gpt-oss-120b: 429 Rate limit reached for model');
+  });
+  it('uses the gateway detail when there were no attempts', () => {
+    expect(failureSummary([], 'task switched off')).toBe('task switched off');
+    expect(failureSummary(undefined, undefined)).toBeUndefined();
   });
 });
