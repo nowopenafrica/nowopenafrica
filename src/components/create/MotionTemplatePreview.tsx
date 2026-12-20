@@ -4,6 +4,8 @@ import { AlertTriangle, Clapperboard, Pause, Play, Upload, X } from 'lucide-reac
 import { loadMotionKit, type MotionKit, type TemplateInstance } from '../../lib/create/motionKit';
 import { SHAPE_LABELS, STATUS_LABELS, type MotionShape, type ShownMotionTemplate } from '../../lib/create/motionTemplates';
 import { rememberTemplateStart } from '../../lib/studio/motionTemplateClip';
+import type { RemixResult } from '../../lib/create/brandRemix';
+import RemixForBusiness from './RemixForBusiness';
 
 /*
  * One motion template, playing live from its own code, with its words,
@@ -105,6 +107,22 @@ export default function MotionTemplatePreview({ template, initialShape, onClose 
     });
   };
 
+  // Remix for my business: the words and accent go into the instance (so they
+  // carry into Video Studio); the logo is drawn from the business's own image.
+  const remix = (r: RemixResult) => {
+    setInst((i) => (i ? { ...i, values: { ...i.values, ...r.values } } : i));
+    if (r.logo) {
+      const { slot, url } = r.logo;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+      setMedia((m) => {
+        if (m[slot]?.url.startsWith('blob:')) URL.revokeObjectURL(m[slot].url);
+        return { ...m, [slot]: { url, el: img } };
+      });
+    }
+  };
+
   const issues = kit && inst ? kit.validateInstance(inst).filter((x) => x.level === 'warning' && x.field) : [];
   const scale = 720 / Math.max(size.width, size.height);
   const input = 'w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-900';
@@ -172,6 +190,8 @@ export default function MotionTemplatePreview({ template, initialShape, onClose 
                     <p className="text-[11px] text-gray-500 dark:text-gray-400">For this preview only: your files stay on this device and are not uploaded.</p>
                   </fieldset>
                 )}
+
+                <RemixForBusiness fields={summary.fields} slots={summary.slots} onApply={remix} />
 
                 <fieldset className="space-y-3">
                   <legend className="text-xs font-semibold text-gray-700 dark:text-gray-300">Words and colours</legend>
