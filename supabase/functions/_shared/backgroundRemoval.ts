@@ -130,12 +130,15 @@ export function readFreePerDay(env: string | undefined): number {
 }
 
 export type Failure =
-  | "not_configured" | "auth_required" | "rate_limited" | "bad_request" | "forbidden_source"
+  | "not_configured" | "provider_unavailable" | "auth_required" | "rate_limited" | "bad_request" | "forbidden_source"
   | "in_progress" | "payment_required" | "provider_error" | "timeout" | "too_large" | "storage_error";
 
 /** What the customer reads for each failure. Never a provider's raw text. */
 export const FAILURE_TEXT: Record<Failure, string> = {
   not_configured: "Background removal is not switched on yet.",
+  /* The provider refused us (account locked, balance used up, key revoked).
+   * Ours to fix, not the customer's: say paused, keep the reason for admins. */
+  provider_unavailable: "Background removal is paused for now. Nothing was charged.",
   auth_required: "Sign in to remove backgrounds.",
   rate_limited: "Too many requests at once. Wait a minute and try again.",
   bad_request: "That request could not be read.",
@@ -149,8 +152,19 @@ export const FAILURE_TEXT: Record<Failure, string> = {
 };
 
 /** Map a provider HTTP status to a failure. */
+/**
+ * After the provider refuses us, every further press would fail the same way.
+ * The status check says "paused" until a quiet spell has passed, then lets one
+ * attempt through to find out; a success ends the pause at once.
+ */
+export const PAUSE_MS = 15 * 60 * 1000;
+export function isPaused(last: { failure: string | null; status: string; created_at: string } | null, now = Date.now()): boolean {
+  if (!last || last.status !== "failed" || last.failure !== "provider_unavailable") return false;
+  return now - Date.parse(last.created_at) < PAUSE_MS;
+}
+
 export function failureForStatus(status: number): Failure {
-  if (status === 401 || status === 403) return "not_configured";
+  if (status === 401 || status === 402 || status === 403) return "provider_unavailable";
   if (status === 429) return "rate_limited";
   if (status === 408 || status === 504) return "timeout";
   return "provider_error";

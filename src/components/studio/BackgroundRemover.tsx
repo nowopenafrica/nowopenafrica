@@ -38,11 +38,12 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
   const [subject, setSubject] = useState<'general' | 'portrait'>('general');
   const abort = useRef<AbortController | null>(null);
 
+  /* Asked again for each picture: a failed or stale answer never sticks. */
   useEffect(() => {
     let live = true;
     void removalStatus().then((s) => { if (live) setStatus(s); });
     return () => { live = false; abort.current?.abort(); };
-  }, [user?.id]);
+  }, [user?.id, image.id]);
 
   /* A different picture selected: whatever was previewed belongs to the old one. */
   useEffect(() => { setPreview(null); setProblem(null); }, [image.id, image.assetId]);
@@ -50,6 +51,7 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
   const source = removableSource(image.assetId);
   const loaded = status !== 'loading';
   const configured = loaded && status?.configured === true;
+  const paused = loaded && status?.paused === true;
   const known = status !== 'loading' && status ? status : null;
   const freeLeft = known && typeof known.freeLeft === 'number' ? known.freeLeft : null;
 
@@ -64,6 +66,7 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
       if (known && result.freeLeft !== null) setStatus({ ...known, freeLeft: result.freeLeft });
     } else if (!result.cancelled) {
       setProblem(result.message);
+      if (result.reason === 'provider_unavailable' && known) setStatus({ ...known, paused: true });
     }
   };
 
@@ -72,6 +75,7 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
     : !loaded ? 'Checking…'
       : status === null ? 'Could not reach the background remover. Check your connection and select the picture again.'
       : !configured ? 'Background removal is not switched on yet.'
+      : paused ? 'Background removal is paused for now. Try again later.'
         : !source.ok ? source.reason
           : freeLeft !== null
             ? (freeLeft > 0 ? `${freeLeft} of ${known?.freePerDay ?? 0} free today.` : 'Today’s free removals are used up.')
@@ -96,7 +100,7 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
           <div className="flex gap-1">
             <button
               type="button" onClick={() => void run()}
-              disabled={busy || !user || !configured || !source.ok || freeLeft === 0}
+              disabled={busy || !user || !configured || paused || !source.ok || freeLeft === 0}
               className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-gray-900 px-2 min-h-[34px] text-[11px] font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-gray-900"
             >
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Scissors size={13} />}

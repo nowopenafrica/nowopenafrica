@@ -13,6 +13,8 @@ const FUNCTION = 'remove-background';
 
 export interface RemovalStatus {
   configured: boolean;
+  /** The provider refused the last attempt moments ago (e.g. its balance ran out). */
+  paused: boolean;
   freePerDay: number;
   /** Present when signed in. */
   freeLeft?: number;
@@ -53,6 +55,7 @@ export async function removalStatus(): Promise<RemovalStatus | null> {
     const d = data as Partial<RemovalStatus>;
     return {
       configured: d.configured === true,
+      paused: d.paused === true,
       freePerDay: typeof d.freePerDay === 'number' ? d.freePerDay : 0,
       ...(typeof d.freeLeft === 'number' ? { freeLeft: d.freeLeft } : {}),
     };

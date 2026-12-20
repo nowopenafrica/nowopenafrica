@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allowance, checkSource, falBody, failureForStatus, parseRequest, readFalResponse, readFreePerDay, resultPath,
+  allowance, checkSource, falBody, failureForStatus, isPaused, PAUSE_MS, parseRequest, readFalResponse, readFreePerDay, resultPath,
 } from './backgroundRemoval';
 
 const USER = '11111111-2222-3333-4444-555555555555';
@@ -70,9 +70,26 @@ describe('allowance and config', () => {
     expect(resultPath(USER, 'ref-12345678')).toBe(`${USER}/studio/cutouts/ref-12345678.png`);
   });
   it('maps provider statuses to plain failures', () => {
-    expect(failureForStatus(401)).toBe('not_configured');
+    expect(failureForStatus(401)).toBe('provider_unavailable');
+    expect(failureForStatus(403)).toBe('provider_unavailable');
+    expect(failureForStatus(402)).toBe('provider_unavailable');
     expect(failureForStatus(429)).toBe('rate_limited');
     expect(failureForStatus(504)).toBe('timeout');
     expect(failureForStatus(500)).toBe('provider_error');
+  });
+});
+
+describe('isPaused', () => {
+  const at = (ms: number) => new Date(ms).toISOString();
+  const now = Date.parse('2026-12-20T12:00:00Z');
+  it('pauses right after the provider refuses, then lets one try through', () => {
+    const refused = { status: 'failed', failure: 'provider_unavailable', created_at: at(now - 60_000) };
+    expect(isPaused(refused, now)).toBe(true);
+    expect(isPaused({ ...refused, created_at: at(now - PAUSE_MS - 1) }, now)).toBe(false);
+  });
+  it('is not paused by a success or by an ordinary failure', () => {
+    expect(isPaused({ status: 'succeeded', failure: null, created_at: at(now) }, now)).toBe(false);
+    expect(isPaused({ status: 'failed', failure: 'timeout', created_at: at(now) }, now)).toBe(false);
+    expect(isPaused(null, now)).toBe(false);
   });
 });

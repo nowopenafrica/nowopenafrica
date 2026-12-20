@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
 import { callerClient, canAfford, chargeFor } from "../_shared/credits.ts";
-import {
+import { isPaused,
   allowance, checkSource, CREDIT_ACTION, FAILURE_TEXT, FAL_ENDPOINT, FAL_MODEL, falBody, failureForStatus,
   MAX_RESULT_BYTES, OPERATION, parseRequest, readFalResponse, readFreePerDay, resultPath, type Failure,
 } from "../_shared/backgroundRemoval.ts";
@@ -72,6 +72,16 @@ async function usedToday(userId: string): Promise<number> {
   return count ?? 0;
 }
 
+/** The most recent provider attempt by anyone: was it refused moments ago? */
+async function providerPaused(): Promise<boolean> {
+  const { data, error } = await svc.from("studio_ai_operations")
+    .select("status, failure, created_at")
+    .eq("operation", OPERATION).in("status", ["succeeded", "failed"])
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) { console.error("pause check failed:", error.message); return false; }
+  return isPaused(data);
+}
+
 async function finish(id: string, patch: Record<string, unknown>) {
   const { error } = await svc.from("studio_ai_operations")
     .update({ ...patch, finished_at: new Date().toISOString() }).eq("id", id);
@@ -125,7 +135,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
     const user = await signedInUser(req);
     const freeLeft = user ? allowance(await usedToday(user.id), FREE_PER_DAY).freeLeft : undefined;
-    return json({ ok: true, configured: !!FAL_KEY, freePerDay: FREE_PER_DAY, ...(user ? { freeLeft } : {}) });
+    return json({ ok: true, configured: !!FAL_KEY, paused: await providerPaused(), freePerDay: FREE_PER_DAY, ...(user ? { freeLeft } : {}) });
   }
   if (req.method !== "POST") return fail("bad_request", 405);
 
@@ -200,7 +210,7 @@ Deno.serve(async (req: Request) => {
   const result = await runFal(imageUrl, request.subject);
   if (!result.ok) {
     await finish(opId, { status: "failed", failure: result.failure, detail: result.detail.slice(0, 500) });
-    return fail(result.failure, result.failure === "not_configured" ? 503 : 502);
+    return fail(result.failure, result.failure === "not_configured" || result.failure === "provider_unavailable" ? 503 : 502);
   }
 
   const path = resultPath(user.id, request.reference);
