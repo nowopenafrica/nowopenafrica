@@ -25,6 +25,7 @@ import { describeDimensions, readAdDimensions } from '../lib/promote/adDimension
 import { addAdvertsToPlan } from '../lib/promote/campaigns';
 import { IMPORTED_FALLBACK, fetchPlacementTrust, isListedPlacement, ownerWebsiteHref, type PlacementTrust } from '../lib/promote/trust';
 import { UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
+import { photoFirst } from '../lib/promote/photoFirst';
 import { AvailabilityLine, TrustChip, priceBasisSuffix } from '../components/promote/PlacementLine';
 import ClaimPlacementButton from '../components/promote/ClaimPlacementButton';
 import PlanTray from '../components/promote/PlanTray';
@@ -231,7 +232,8 @@ export default function AdvertDetail() {
     let query = supabase.from('advertisements').select('*').neq('id', advert.id)
       .not('lifecycle', 'in', UNLISTED_LIFECYCLES_IN);
     if (advert.category) query = query.eq('category', advert.category);
-    query.limit(4).then(({ data }) => setSimilar(((data || []) as Advertisement[]).filter(isListedPlacement).slice(0, 4)));
+    // Ask for more than four so the ones with a real photo can come first.
+    query.limit(24).then(({ data }) => setSimilar(photoFirst(((data || []) as Advertisement[]).filter(isListedPlacement)).slice(0, 4)));
   }, [advert]);
 
   if (loading) {
