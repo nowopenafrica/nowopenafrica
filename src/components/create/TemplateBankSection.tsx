@@ -130,7 +130,8 @@ function BankResults({ designs, text, tile, reveal, onClear }: { designs: readon
 }
 
 function BankLibrary({ designs, columns }: { designs: readonly BankDesign[]; columns: 3 | 6 }) {
-  const shelf = useMemo(() => arrangeDesigns(designs), [designs]);
+  /* A fresh deal on every visit (founder, 12-20: always shuffle). */
+  const shelf = useMemo(() => arrangeDesigns(designs, Math.random), [designs]);
   const families = useMemo(() => groupByFamily(designs), [designs]);
   const [request, setRequest] = useState('');
   const [type, setType] = useState('');

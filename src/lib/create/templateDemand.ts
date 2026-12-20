@@ -94,6 +94,15 @@ function arrange<T>(
   kindOf: (t: T) => string,
   /** Where a kind stands inside its request: lower comes first. Unranked kinds follow, in catalogue order. */
   kindRank: (kind: string) => number,
+  /**
+   * Shuffle (founder, 2026-12-20: "always shuffle the templates"): a random
+   * source, so every visit deals a fresh order. Each kind's templates, the
+   * kinds inside a request and the requests' turn in Popular are shuffled;
+   * the rotation itself stays, so a row still mixes kinds rather than
+   * showing three of one. The chips keep demand order: they are a menu.
+   * Without it the order is the fixed demand order (tests, search results).
+   */
+  random?: () => number,
 ): DemandShelf<T> {
   const buckets = new Map<string, Map<string, T[]>>();
   for (const t of items) {
@@ -109,17 +118,30 @@ function arrange<T>(
   for (const c of order) {
     const kinds = buckets.get(c.id);
     if (!kinds) continue;
-    const ordered = [...kinds.entries()]
-      .map(([k, list], i) => ({ list, rank: kindRank(k), i }))
-      .sort((a, b) => a.rank - b.rank || a.i - b.i);
-    lists.set(c.id, roundRobin(ordered.map((o) => o.list)));
+    const ordered = random
+      ? shuffled([...kinds.values()].map((l) => shuffled(l, random)), random)
+      : [...kinds.entries()]
+        .map(([k, list], i) => ({ list, rank: kindRank(k), i }))
+        .sort((a, b) => a.rank - b.rank || a.i - b.i)
+        .map((o) => o.list);
+    lists.set(c.id, roundRobin(ordered));
   }
   const categories = order.filter((c) => lists.has(c.id)).map((c) => ({ id: c.id, label: c.label, count: lists.get(c.id)!.length }));
   return {
     categories,
-    popular: roundRobin(categories.map((c) => lists.get(c.id)!)),
+    popular: roundRobin((random ? shuffled(categories, random) : categories).map((c) => lists.get(c.id)!)),
     of: (id) => lists.get(id) ?? [],
   };
+}
+
+/** A shuffled copy (Fisher-Yates); the input is left as it was. */
+export function shuffled<T>(list: readonly T[], random: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /** One from each list in turn, keeping each list's own order. */
@@ -130,10 +152,10 @@ export function roundRobin<T>(lists: readonly (readonly T[])[]): T[] {
   return out;
 }
 
-export function arrangeDesigns<T extends { atlasType: string }>(designs: readonly T[]): DemandShelf<T> {
-  return arrange(designs, DESIGN_REQUESTS, DESIGN_REST, (d) => designRequestOf(d.atlasType), (d) => d.atlasType, designKindRank);
+export function arrangeDesigns<T extends { atlasType: string }>(designs: readonly T[], random?: () => number): DemandShelf<T> {
+  return arrange(designs, DESIGN_REQUESTS, DESIGN_REST, (d) => designRequestOf(d.atlasType), (d) => d.atlasType, designKindRank, random);
 }
 
-export function arrangeVideos<T extends { group: string }>(templates: readonly T[]): DemandShelf<T> {
-  return arrange(templates, VIDEO_REQUESTS, VIDEO_REST, (t) => videoRequestOf(t.group), (t) => t.group, videoKindRank);
+export function arrangeVideos<T extends { group: string }>(templates: readonly T[], random?: () => number): DemandShelf<T> {
+  return arrange(templates, VIDEO_REQUESTS, VIDEO_REST, (t) => videoRequestOf(t.group), (t) => t.group, videoKindRank, random);
 }

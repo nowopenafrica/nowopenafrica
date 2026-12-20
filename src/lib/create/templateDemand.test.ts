@@ -37,6 +37,20 @@ describe('Create templates in order of real requests', () => {
     expect(t.filter((x) => videoRequestOf(x.group) === 'more')).toEqual([]);
   });
 
+  it('shuffled: a fresh order each visit, still every design once, still mixed kinds', () => {
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const a = arrangeDesigns(BANK_DESIGNS, rand);
+    const b = arrangeDesigns(BANK_DESIGNS, rand);
+    expect(a.popular).toHaveLength(BANK_DESIGNS.length);
+    expect(new Set(a.popular.map((d) => d.id)).size).toBe(BANK_DESIGNS.length);
+    expect(a.popular.slice(0, 12).map((d) => d.id)).not.toEqual(b.popular.slice(0, 12).map((d) => d.id));
+    /* The first row of three is three different requests, whatever the deal. */
+    expect(new Set(a.popular.slice(0, 3).map((d) => designRequestOf(d.atlasType))).size).toBe(3);
+    /* The chips keep demand order. */
+    expect(a.categories.map((c) => c.id)).toEqual(arrangeDesigns(BANK_DESIGNS).categories.map((c) => c.id));
+  });
+
   it('roundRobin takes one from each in turn', () => {
     expect(roundRobin([[1, 2, 3], [4], [5, 6]])).toEqual([1, 4, 5, 2, 6, 3]);
   });

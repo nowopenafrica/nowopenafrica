@@ -56,7 +56,8 @@ export default function MotionTemplatesSection({ onCount, columns = 6 }: {
   }, [shown, kit]);
 
   const families = useMemo(() => familiesOf(shown ?? []), [shown]);
-  const shelf = useMemo(() => arrangeVideos(shown ?? []), [shown]);
+  /* A fresh deal on every visit (founder, 12-20: always shuffle). */
+  const shelf = useMemo(() => arrangeVideos(shown ?? [], Math.random), [shown]);
   /* A request narrows to its templates in demand order; the exact-kind select and the other filters narrow further. */
   const list = useMemo(
     () => filterMotion(request && !filter.family ? shelf.of(request) : shelf.popular, filter),

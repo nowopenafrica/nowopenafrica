@@ -36,7 +36,8 @@ describe('video templates on the Create page', () => {
     db.result = { data: pub.map((t) => ({ slug: t.id, status: 'published' })), error: null };
     at();
     await waitFor(() => expect(screen.getAllByTestId('motion-card')).toHaveLength(3));
-    expect(screen.getAllByTestId('motion-card').map((c) => c.getAttribute('data-template'))).toEqual(pub.map((t) => t.id));
+    /* Shuffled on every visit, so the same set rather than the same order. */
+    expect(screen.getAllByTestId('motion-card').map((c) => c.getAttribute('data-template')).sort()).toEqual(pub.map((t) => t.id).sort());
     expect(screen.queryByTestId('motion-unpublished-note')).toBeNull();
     expect(screen.getByRole('button', { name: /Popular\s*3/ })).toBeTruthy();
   });
