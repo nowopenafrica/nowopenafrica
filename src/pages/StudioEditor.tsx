@@ -4,7 +4,7 @@ import {
   Loader2, Undo2, Redo2, Save, ArrowLeft, Trash2, Copy, Download, ImagePlus,
   Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
   Plus, Files, FileX, FileText, Group, Ungroup, ZoomIn, ZoomOut, Maximize2, Ruler, Check, Wand2,
-  AlertTriangle, X, Images,
+  AlertTriangle, X, Images, Shapes,
   Type, Square, FileUp,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical,
   AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal,
@@ -18,7 +18,7 @@ import DesignCanvas from '../components/studio/DesignCanvas';
 import DesignSurface from '../components/studio/DesignSurface';
 import {
   blankDocument, documentFromTemplate, objectId, readDocument, SCHEMA_VERSION,
-  type DesignDocument, type DesignObject, type DesignPage, type ImageObject, type TextObject,
+  type DesignDocument, type DesignObject, type DesignPage, type IconObject, type ImageObject, type TextObject,
 } from '../lib/studio/designDocument';
 import { topZ, withObject } from '../lib/studio/editorGeometry';
 import { decideOpen } from '../lib/studio/projectKind';
@@ -31,6 +31,8 @@ import { applyPatch, type PatchOp } from '../lib/studio/designPatch';
 import PromptComposer from '../components/studio/PromptComposer';
 // Stock search is its own chunk: nothing loads until the rail button is pressed.
 const StockAssetBrowser = lazy(() => import('../components/studio/StockAssetBrowser'));
+/* The whole icon set loads only when the panel opens; designs never need it to draw. */
+const IconBrowser = lazy(() => import('../components/studio/IconBrowser'));
 import type { PromptVariant } from '../lib/studio/promptOps';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { isEnabled } from '../lib/featureFlags';
@@ -85,6 +87,7 @@ import {
   canMove, layerLabel, layerList, moveLayer, moveLayerTo, renameLayer, setLocked, setVisible,
 } from '../lib/studio/layers';
 import AppearancePanel from '../components/studio/AppearancePanel';
+import { iconLabel, type IconElement } from '../lib/studio/icons';
 import ShortcutsSheet from '../components/studio/ShortcutsSheet';
 import { copyStyle, pasteStyle, replacePicture, type CopiedStyle } from '../lib/studio/appearance';
 import { actionFor, isTypingTarget } from '../lib/studio/shortcuts';
@@ -514,6 +517,28 @@ export default function StudioEditor() {
    */
   const [shapeMenu, setShapeMenu] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
+  const [iconsOpen, setIconsOpen] = useState(false);
+  /*
+   * An icon arrives square on any page shape (the box is normalised, so its
+   * height is scaled by the page's aspect), centred, selected, in the
+   * design's accent colour.
+   */
+  const addIcon = (name: string, elements: IconElement[]) => {
+    if (!page) return;
+    const w = 0.18;
+    const h = Math.min(0.9, w * (page.width / page.height));
+    const id = objectId('i');
+    mutate((p) => ({
+      ...p,
+      objects: [...p.objects, {
+        id, type: 'icon', name: iconLabel(name), icon: name, elements,
+        x: (1 - w) / 2, y: (1 - h) / 2, w, h,
+        rotation: 0, opacity: 1, visible: true, locked: false, z: topZ(p),
+        colour: doc?.accent ?? '#111827', strokeWidth: 2,
+      } as IconObject],
+    }));
+    setSelectedIds([id]);
+  };
   const addShape = (kind: ShapeKind) => {
     if (!page) return;
     const shape = newShape(kind, page, doc?.accent ?? '#4f46e5');
@@ -1351,6 +1376,32 @@ export default function StudioEditor() {
     [doc, page],
   );
 
+  /*
+   * Transparent PNG: the same page drawn by the same renderer with its
+   * background left out, on a node mounted only for the capture.
+   */
+  const transparentNode = useRef<HTMLDivElement | null>(null);
+  const [transparentPage, setTransparentPage] = useState<number | null>(null);
+  const exportTransparentPng = async () => {
+    if (!plan || !page) return;
+    setExporting('png');
+    setTransparentPage(safePageIndex);
+    try {
+      /* Two frames: one to mount the node, one for its pictures to be laid out. */
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const node = transparentNode.current;
+      if (!node) throw new Error('nothing to capture');
+      const filename = plan.filename.replace(/\.png$/i, '') + '-transparent.png';
+      await downloadNodePng(node, filename, { pixelRatio: plan.scale, designWidth: page.width });
+      toast.success(`Saved ${filename} with a transparent background (${plan.label}).`);
+    } catch (e) {
+      toast.error(e instanceof Error ? `Could not export: ${e.message}` : 'Could not export this design.');
+    } finally {
+      setTransparentPage(null);
+      setExporting(null);
+    }
+  };
+
   const exportPng = async () => {
     const node = exportNodes.current[safePageIndex];
     if (!node || !plan) return;
@@ -1661,6 +1712,14 @@ export default function StudioEditor() {
           >
             {exporting === 'png' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PNG
           </button>
+          <button
+            onClick={() => void exportTransparentPng()}
+            disabled={exporting !== null}
+            title="PNG with no page colour or background picture: only your text, shapes and pictures."
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
+          >
+            <Download size={14} /> Transparent PNG
+          </button>
           {/*
             * Labelled "image PDF" on purpose. The pages are pictures: no
             * selectable text, no embedded fonts, no CMYK and no bleed. A
@@ -1735,6 +1794,16 @@ export default function StudioEditor() {
             />
           </div>
         ))}
+        {transparentPage !== null && doc.pages[transparentPage] && (
+          <div style={{ width: doc.pages[transparentPage].width }}>
+            <DesignSurface
+              ref={transparentNode}
+              page={doc.pages[transparentPage]}
+              accent={doc.accent ?? '#4f46e5'}
+              transparent
+            />
+          </div>
+        )}
       </div>
 
       {/*
@@ -1780,6 +1849,16 @@ export default function StudioEditor() {
             )}
           </div>
           <RailButton onClick={() => chooseImage(null)} disabled={uploading} busy={uploading} icon={ImagePlus} label="Add picture" />
+          <div className="relative">
+            <RailButton onClick={() => setIconsOpen((v) => !v)} icon={Shapes} label="Icons" />
+            {iconsOpen && (
+              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(640px,calc(100vh-160px))] lg:w-[340px]">
+                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+                  <IconBrowser onInsert={addIcon} onClose={() => setIconsOpen(false)} />
+                </Suspense>
+              </div>
+            )}
+          </div>
           <div className="relative">
             <RailButton onClick={() => setStockOpen((v) => !v)} icon={Images} label="Stock assets (Freepik)" />
             {stockOpen && (
@@ -2394,6 +2473,39 @@ export default function StudioEditor() {
                   >
                     Replace picture
                   </button>
+                </div>
+              )}
+
+              {selected.type === 'icon' && (
+                <div className="space-y-2 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
+                  <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">Icon</p>
+                  <input
+                    type="color"
+                    value={((selected as IconObject).colour ?? '#111827').slice(0, 7)}
+                    onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, colour: e.target.value } as IconObject)))}
+                    aria-label="Icon colour"
+                    className="h-9 w-full cursor-pointer rounded-lg border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800"
+                  />
+                  <label className="block">
+                    <span className="flex justify-between text-[11px] text-gray-500 mb-0.5">
+                      <span>Line weight</span><span className="tabular-nums">{((selected as IconObject).strokeWidth ?? 2).toFixed(1)}</span>
+                    </span>
+                    <input
+                      type="range" min={0.5} max={4} step={0.25}
+                      value={(selected as IconObject).strokeWidth ?? 2}
+                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, strokeWidth: Number(e.target.value) } as IconObject)))}
+                      aria-label="Line weight"
+                      className="w-full"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-[11px] font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={!!(selected as IconObject).filled}
+                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, filled: e.target.checked || undefined } as IconObject)))}
+                    />
+                    Solid fill
+                  </label>
                 </div>
               )}
 

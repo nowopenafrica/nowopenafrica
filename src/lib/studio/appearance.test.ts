@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   adjustmentsCss, blendCss, copyStyle, cropCss, dropShadowCss, maskCss, outlineBorderCss,
-  pasteStyle, readCrop, readMask, readShadow, replacePicture, safeColour, textShadowCss,
+  pasteStyle, readCrop, restoreOriginal, applyCutout, readMask, readShadow, replacePicture, safeColour, textShadowCss,
   textStrokeCss, transformCss,
 } from './appearance';
 
@@ -113,5 +113,19 @@ describe('smart replace', () => {
     const img = { assetId: 'old', x: 0.1, y: 0.2, w: 0.3, h: 0.4, rotation: 12, mask: { shape: 'circle' }, adjust: { brightness: 1.2 }, crop: { zoom: 3, x: 0.1, y: 0.9 } };
     const out = replacePicture(img, 'new');
     expect(out).toEqual({ assetId: 'new', x: 0.1, y: 0.2, w: 0.3, h: 0.4, rotation: 12, mask: { shape: 'circle' }, adjust: { brightness: 1.2 } });
+  });
+});
+
+describe('cut-outs', () => {
+  it('keeps the crop, remembers the FIRST original, and restores it', () => {
+    const img = { assetId: 'photo', crop: { zoom: 2, x: 0.4, y: 0.4 } };
+    const once = applyCutout(img, 'cut-1');
+    const twice = applyCutout(once, 'cut-2');
+    expect(twice).toEqual({ assetId: 'cut-2', crop: img.crop, originalAssetId: 'photo' });
+    expect(restoreOriginal(twice)).toEqual({ assetId: 'photo', crop: img.crop });
+    expect(restoreOriginal(img)).toBe(img);
+  });
+  it('replacing the picture forgets the original', () => {
+    expect(replacePicture({ assetId: 'cut', originalAssetId: 'photo' }, 'new')).toEqual({ assetId: 'new' });
   });
 });

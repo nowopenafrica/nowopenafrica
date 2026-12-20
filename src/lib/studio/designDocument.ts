@@ -1,5 +1,6 @@
 import type { FontKey } from '../design/typefaces';
 import type { Adjustments, BlendMode, Crop, Mask, Outline, Shadow } from './appearance';
+import type { IconElement } from './icons';
 import type { PageBackground } from './pageBackground';
 import type { DesignTemplate, SlotSpec, SurfaceLayer } from '../designTemplates';
 import {
@@ -52,7 +53,7 @@ import { dressTemplate, toneColour } from './templateDressing';
 /** Bumped when a reader must upgrade an older document. */
 export const SCHEMA_VERSION = 2;
 
-export type ObjectType = 'text' | 'image' | 'shape' | 'group';
+export type ObjectType = 'text' | 'image' | 'shape' | 'group' | 'icon';
 
 export interface DesignObjectBase {
   id: string;
@@ -135,6 +136,11 @@ export interface ImageObject extends DesignObjectBase {
   crop?: Crop;
   /** A shape the frame is cut to: circle, oval, hexagon, star... */
   mask?: Mask;
+  /**
+   * The picture before its background was removed, so "Restore the original"
+   * is always possible. Cleared when the picture is replaced outright.
+   */
+  originalAssetId?: string;
 }
 
 export interface ShapeObject extends DesignObjectBase {
@@ -171,7 +177,25 @@ export interface GroupObject extends DesignObjectBase {
   childIds: string[];
 }
 
-export type DesignObject = TextObject | ImageObject | ShapeObject | GroupObject;
+/**
+ * A vector icon (Create 2.0 stage 2). Carries its own shapes, whitelisted on
+ * render (lib/studio/icons.ts), so it draws without the icon library and a
+ * library upgrade cannot change a finished design. An older build that does
+ * not know this type keeps the object through a save and simply draws nothing.
+ */
+export interface IconObject extends DesignObjectBase {
+  type: 'icon';
+  /** The library name, for the label, favourites and recent. */
+  icon: string;
+  elements: IconElement[];
+  colour?: string;
+  /** Line weight in the icon's own 24-unit grid. */
+  strokeWidth?: number;
+  /** Solid shapes instead of outlines. */
+  filled?: boolean;
+}
+
+export type DesignObject = TextObject | ImageObject | ShapeObject | GroupObject | IconObject;
 
 export interface DesignPage {
   id: string;

@@ -1,9 +1,11 @@
 import { FlipHorizontal2, FlipVertical2, Paintbrush, ClipboardPaste, RotateCcw } from 'lucide-react';
 
 import type { DesignObject, ImageObject } from '../../lib/studio/designDocument';
+import BackgroundRemover from './BackgroundRemover';
 import {
   BLEND_LABELS, BLEND_MODES, MASK_LABELS, MASKS, readAdjustments, readBlend, readCrop, readMask,
   readOutline, readShadow, safeColour, isNeutralAdjustments,
+  restoreOriginal, applyCutout,
   type Adjustments, type BlendMode, type CopiedStyle, type MaskShape, type Shadow,
 } from '../../lib/studio/appearance';
 
@@ -54,7 +56,7 @@ function Slider({ name, value, min, max, step, onChange, format }: {
 export default function AppearancePanel({ object, onChange, copied, onCopyStyle, onPasteStyle }: Props) {
   if (object.type === 'group') return null;
   const isImage = object.type === 'image';
-  const canFlip = object.type === 'image' || object.type === 'shape';
+  const canFlip = object.type === 'image' || object.type === 'shape' || object.type === 'icon';
   const set = (patch: Record<string, unknown>) => onChange((o) => ({ ...o, ...patch } as DesignObject));
 
   const shadow = readShadow(object.shadow);
@@ -117,7 +119,7 @@ export default function AppearancePanel({ object, onChange, copied, onCopyStyle,
         )}
 
         {/* Shapes already have their own outline control above. */}
-        {object.type !== 'shape' && (
+        {(object.type === 'text' || object.type === 'image') && (
           <div>
             <span className={label}>{object.type === 'text' ? 'Letter outline' : 'Frame outline'}</span>
             <div className="flex items-center gap-2">
@@ -141,6 +143,14 @@ export default function AppearancePanel({ object, onChange, copied, onCopyStyle,
           </div>
         )}
       </div>
+
+      {isImage && (
+        <BackgroundRemover
+          image={object as ImageObject}
+          onApply={(path) => onChange((o) => applyCutout(o as ImageObject, path) as DesignObject)}
+          onRestore={() => onChange((o) => restoreOriginal(o as ImageObject) as DesignObject)}
+        />
+      )}
 
       {isImage && <PictureControls image={object as ImageObject} set={set} />}
 

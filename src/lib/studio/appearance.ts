@@ -296,6 +296,7 @@ const STYLE_BY_TYPE: Record<string, readonly string[]> = {
   text: [...SHARED_STYLE, 'font', 'size', 'weight', 'tracking', 'lineHeight', 'align', 'upper', 'colour', 'italic'],
   image: [...SHARED_STYLE, 'fit', 'radius', 'adjust', 'mask', 'flipX', 'flipY'],
   shape: [...SHARED_STYLE, 'fill', 'stroke', 'strokeWidth', 'radius', 'cornerRadius', 'flipX', 'flipY'],
+  icon: [...SHARED_STYLE, 'colour', 'strokeWidth', 'filled', 'flipX', 'flipY'],
   group: [],
 };
 
@@ -332,8 +333,24 @@ const structuredCloneSafe = <V,>(v: V): V => (v && typeof v === 'object' ? JSON.
  * centre, because a focal point chosen for the old photo points at nothing
  * in particular in the new one.
  */
-export function replacePicture<T extends { assetId: string; crop?: Crop }>(image: T, assetId: string): T {
-  const { crop: _old, ...rest } = image;
-  void _old;
+export function replacePicture<T extends { assetId: string; crop?: Crop; originalAssetId?: string }>(image: T, assetId: string): T {
+  /* A new picture has no "original" from before a background removal. */
+  const { crop: _old, originalAssetId: _orig, ...rest } = image;
+  void _old; void _orig;
   return { ...(rest as T), assetId };
+}
+
+/**
+ * Swap in a cut-out of the SAME picture. Unlike replacePicture the crop is
+ * kept (same framing), and the first original is remembered so it can be
+ * restored, however many times the background is removed again.
+ */
+export function applyCutout<T extends { assetId: string; originalAssetId?: string }>(image: T, cutoutPath: string): T {
+  return { ...image, assetId: cutoutPath, originalAssetId: image.originalAssetId ?? image.assetId };
+}
+
+export function restoreOriginal<T extends { assetId: string; originalAssetId?: string }>(image: T): T {
+  if (!image.originalAssetId) return image;
+  const { originalAssetId, ...rest } = image;
+  return { ...(rest as T), assetId: originalAssetId };
 }

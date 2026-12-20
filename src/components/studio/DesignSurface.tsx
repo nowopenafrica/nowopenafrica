@@ -1,6 +1,9 @@
 import { forwardRef, useId } from 'react';
 
-import type { DesignObject, DesignPage, ImageObject, TextObject } from '../../lib/studio/designDocument';
+import type { DesignObject, DesignPage, IconObject, ImageObject, TextObject } from '../../lib/studio/designDocument';
+import { sanitiseIconElements } from '../../lib/studio/icons';
+import { safeColour } from '../../lib/studio/appearance';
+import { createElement } from 'react';
 import { inPaintOrder } from '../../lib/studio/designDocument';
 import { assetUrl, STUDIO_BUCKET } from '../../lib/studio/designAssets';
 import { fontStack, nearestWeight } from '../../lib/design/typefaces';
@@ -46,10 +49,19 @@ interface Props {
   className?: string;
   /** Editing chrome. Absent in an export. */
   children?: React.ReactNode;
+  /**
+   * Draw only the objects: no page colour, background picture, pattern or
+   * duotone. For the transparent PNG export (a logo or cut-out to place
+   * somewhere else).
+   */
+  transparent?: boolean;
 }
 
 const DesignSurface = forwardRef<HTMLDivElement, Props & React.HTMLAttributes<HTMLDivElement>>(
-  function DesignSurface({ page, accent, selectedId = null, className = '', children, ...rest }, ref) {
+  function DesignSurface({ page: given, accent, selectedId = null, className = '', children, transparent = false, ...rest }, ref) {
+    const page: DesignPage = transparent
+      ? { ...given, background: 'transparent', backgroundMedia: undefined, pattern: undefined, duotone: undefined }
+      : given;
     /*
      * The look's duotone, as TemplateSurface draws it: one inline SVG filter
      * on the background media. Inline rather than a CSS filter function so
@@ -331,6 +343,29 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
           />
         </div>
       </div>
+    );
+  }
+
+  if (object.type === 'icon') {
+    const ic = object as IconObject;
+    const colour = safeColour(ic.colour, '#111827');
+    const weight = Math.min(4, Math.max(0.5, typeof ic.strokeWidth === 'number' ? ic.strokeWidth : 2));
+    return (
+      <svg
+        data-object-id={object.id}
+        viewBox="0 0 24 24"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={object.name || ic.icon}
+        fill={ic.filled ? colour : 'none'}
+        stroke={colour}
+        strokeWidth={weight}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ ...common, display: 'block', overflow: 'visible', filter: dropShadowCss(ic.shadow) }}
+      >
+        {sanitiseIconElements(ic.elements).map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
+      </svg>
     );
   }
 
