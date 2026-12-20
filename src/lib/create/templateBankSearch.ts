@@ -21,7 +21,7 @@ const BRAND_INDUSTRY: [RegExp, string][] = [
   [/^Ember & Yam/, 'hospitality'],
   [/^Mama Pot/, 'hospitality'],
   [/^Saffron Room/, 'hospitality'],
-  [/^Kora Labs/, 'technology'],
+  [/^Kora Ledger/, 'technology'],
   [/^Harbour & Hale/, 'real-estate'],
   /* Promotion kits (canvas F-H), one fictional brand per sector. */
   [/^Brisa/, 'hospitality'], [/^FLIP/, 'hospitality'], [/^Alder House/, 'hospitality'], [/^Cirra/, 'hospitality'],
