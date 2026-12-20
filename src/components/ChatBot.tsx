@@ -3,6 +3,7 @@ import {
   MessageCircle, Send, X, Minimize2, Maximize2, Loader2, Sparkles, Trash2, RotateCcw,
 } from 'lucide-react';
 import { renderMarkdown } from '../lib/markdownLite';
+import { OPEN_ASSISTANT_EVENT } from '../lib/assistantEvents';
 
 interface Message {
   id: string;
@@ -105,6 +106,12 @@ export default function ChatBot() {
   useEffect(() => {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); } catch { /* storage may be unavailable */ }
   }, [messages]);
+
+  useEffect(() => {
+    const open = () => { setIsOpen(true); setIsMinimized(false); };
+    window.addEventListener(OPEN_ASSISTANT_EVENT, open);
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, open);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -137,6 +137,25 @@ export type EventName =
   | 'share_kit_viewed'
   | 'share_kit_downloaded'
   | 'share_kit_shared'
+  // A placement quote request that the server accepted. booking_started is
+  // the intent; this is the outcome.
+  | 'placement_quote_requested'
+  // The Welcome & Guided Experience. Viewed/skipped says whether the band
+  // explains NowOpen or is in the way; pillar and journey choices say what
+  // first-time visitors came for; tour and checklist events say whether the
+  // guidance gets used or merely shown.
+  | 'welcome_viewed'
+  | 'welcome_skipped'
+  | 'welcome_pillar_selected'
+  | 'journey_selector_opened'
+  | 'journey_selected'
+  | 'journey_step_opened'
+  | 'tour_started'
+  | 'tour_completed'
+  | 'tour_skipped'
+  | 'checklist_task_opened'
+  | 'checklist_dismissed'
+  | 'help_opened'
   | 'client_error';
 
 export type PropValue = string | number | boolean | null;

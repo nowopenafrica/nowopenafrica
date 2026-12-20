@@ -35,6 +35,7 @@ import { loadClockConfig, getBusinessHealth } from '../lib/businessStatus';
 import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
 import { applySeo } from '../lib/seo';
 import { NOWOPEN_GRADIENT } from '../lib/brand';
+import OnboardingChecklist from '../components/welcome/OnboardingChecklist';
 
 type TabId = 'overview' | 'businesses' | 'orders' | 'adverts' | 'media' | 'inbox' | 'media-owner';
 
@@ -496,6 +497,9 @@ export default function Dashboard() {
                 thing on a phone's first screen. */}
           </div>
         </div>
+
+        {/* The few steps that matter for this person, ticked from data. */}
+        <OnboardingChecklist userId={user.id} refreshKey={refreshKey} />
 
         {/* Admin banner */}
         {userRole === 'admin' && (

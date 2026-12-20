@@ -125,6 +125,19 @@ alter table public.analytics_events
     'share_kit_viewed',
     'share_kit_downloaded',
     'share_kit_shared',
+    'placement_quote_requested',
+    'welcome_viewed',
+    'welcome_skipped',
+    'welcome_pillar_selected',
+    'journey_selector_opened',
+    'journey_selected',
+    'journey_step_opened',
+    'tour_started',
+    'tour_completed',
+    'tour_skipped',
+    'checklist_task_opened',
+    'checklist_dismissed',
+    'help_opened',
     'client_error'
   )) not valid;
 

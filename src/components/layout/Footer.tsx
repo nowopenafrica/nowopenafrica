@@ -37,6 +37,7 @@ const company = [
   { to: '/founder', key: 'footer.founder' },
   { to: '/os', key: 'nav.os' },
   { to: '/ai-connect', key: 'footer.aiConnect' },
+  { to: '/help', key: 'footer.help' },
   { to: '/contact', key: 'footer.contact' },
 ];
 

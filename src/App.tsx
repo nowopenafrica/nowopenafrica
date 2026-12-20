@@ -21,6 +21,7 @@ import PlanSync from './components/promote/PlanSync';
  * DeferredOverlays for how a voice opt-in is still honoured immediately.
  */
 import DeferredOverlays from './components/DeferredOverlays';
+import WelcomeHost from './components/welcome/WelcomeHost';
 import RouteAnnouncer from './components/RouteAnnouncer';
 import { useI18n } from './contexts/I18nContext';
 import { contentLocale } from './lib/i18n';
@@ -100,6 +101,7 @@ const Privacy = lazyRoute(() => import('./pages/Privacy'));
 const About = lazyRoute(() => import('./pages/About'));
 const Install = lazyRoute(() => import('./pages/Install'));
 const Contact = lazyRoute(() => import('./pages/Contact'));
+const Help = lazyRoute(() => import('./pages/Help'));
 const AiConnect = lazyRoute(() => import('./pages/AiConnect'));
 const NotFound = lazyRoute(() => import('./pages/NotFound'));
 
@@ -269,6 +271,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/install" element={<Install />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/help" element={<Help />} />
               <Route path="/ai-connect" element={<AiConnect />} />
               <Route path="/digital-forms" element={<DigitalForms />} />
               <Route path="/pricing" element={<Pricing />} />
@@ -423,6 +426,7 @@ function App() {
       {/* Hides itself on browsers without SpeechRecognition (notably most of
           Safari), so it never offers a control that cannot work. */}
       <DeferredOverlays />
+      <WelcomeHost />
       <CookieConsent />
       <Toaster position="top-right" />
     </div>

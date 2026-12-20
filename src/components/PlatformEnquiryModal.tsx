@@ -4,6 +4,7 @@ import { X, Send, CheckCircle, Loader2, Mail, Phone } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { track } from '../lib/telemetry';
 import { useAuth } from '../contexts/AuthContext';
+import { recordMilestone } from '../lib/journeys/store';
 
 interface PlatformEnquiryModalProps {
   kind: 'advert' | 'media_service' | 'platform';
@@ -50,6 +51,8 @@ export default function PlatformEnquiryModal({ kind, itemId, itemTitle, subjectP
         message: message.trim(),
       }]);
       if (error) throw error;
+      if (kind === 'advert') recordMilestone('requested_placement');
+      else if (kind === 'media_service') recordMilestone('requested_creative');
       setDone(true);
     } catch (err: any) {
       console.error('Enquiry failed:', err);

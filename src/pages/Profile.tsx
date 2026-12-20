@@ -11,6 +11,7 @@ import { applySeo } from '../lib/seo';
 import MyKeeps from '../components/MyKeeps';
 import SmartImg from '../components/SmartImg';
 import { UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
+import OnboardingChecklist from '../components/welcome/OnboardingChecklist';
 
 export default function Profile() {
   const { user: authUser } = useAuth();
@@ -175,6 +176,7 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="site-container py-8">
+        {profileId && <OnboardingChecklist userId={profileId} />}
         <div className="mb-8">
           <Link
             to="/"
