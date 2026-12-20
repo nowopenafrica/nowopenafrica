@@ -70,6 +70,7 @@ export default function BackgroundRemover({ image, onApply, onRestore }: Props) 
   const note = !user
     ? 'Sign in to remove backgrounds.'
     : !loaded ? 'Checking…'
+      : status === null ? 'Could not reach the background remover. Check your connection and select the picture again.'
       : !configured ? 'Background removal is not switched on yet.'
         : !source.ok ? source.reason
           : freeLeft !== null

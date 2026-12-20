@@ -26,7 +26,12 @@ import {
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+  /*
+   * Every header the site's Supabase client sends must be listed, or the
+   * browser blocks the call before it arrives (x-application-name did exactly
+   * that on launch day). Guarded by src/lib/studio/removeBackgroundCors.test.ts.
+   */
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-application-name",
 };
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
