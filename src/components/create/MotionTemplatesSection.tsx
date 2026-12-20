@@ -8,6 +8,7 @@ import {
   type MotionFilter, type MotionShape, type ShownMotionTemplate,
 } from '../../lib/create/motionTemplates';
 import { loadMotionKit, type MotionKit } from '../../lib/create/motionKit';
+import { loopTime, onCardFrame, prefersReducedMotion, withRetry } from '../../lib/create/motionCardClock';
 
 const MotionTemplatePreview = lazy(() => import('./MotionTemplatePreview'));
 
@@ -51,7 +52,8 @@ export default function MotionTemplatesSection({ onCount, columns = 6 }: {
   useEffect(() => {
     if (!shown?.length || kit) return;
     let live = true;
-    void loadMotionKit().then((k) => { if (live) setKit(k); }).catch(() => {});
+    /* Retried: a dropped connection used to leave every card black for the visit. */
+    void withRetry(loadMotionKit).then((k) => { if (live) setKit(k); }).catch(() => {});
     return () => { live = false; };
   }, [shown, kit]);
 
@@ -181,34 +183,52 @@ function MotionCard({ t, shape, kit, onOpen }: { t: ShownMotionTemplate; shape: 
 function MotionPoster({ id, shape, width, height, kit }: { id: string; shape: MotionShape; width: number; height: number; kit: MotionKit | null }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   const [near, setNear] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const [drawn, setDrawn] = useState(false);
 
+  /* Near: draw the poster ahead of scrolling. On screen: play. */
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
-    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: '300px' });
-    io.observe(el);
-    return () => io.disconnect();
+    const nearIo = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); nearIo.disconnect(); } }, { rootMargin: '300px' });
+    const seenIo = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting)), { threshold: 0.25 });
+    nearIo.observe(el);
+    seenIo.observe(el);
+    return () => { nearIo.disconnect(); seenIo.disconnect(); };
   }, []);
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!near || !kit || !canvas) return;
+    if (!near || !kit || !canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
+    let inst: ReturnType<MotionKit['createInstance']>;
+    let poster = 0;
     try {
-      const inst = kit.createInstance(id, { size: shape });
-      const tpl = kit.templateById(id);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      kit.renderInstance(ctx, inst, tpl?.posterTime ?? inst.duration / 2, {}, { width: canvas.width, height: canvas.height });
+      inst = kit.createInstance(id, { size: shape });
+      poster = kit.templateById(id)?.posterTime ?? inst.duration / 2;
     } catch {
-      /* A template that cannot draw leaves the dark placeholder; the preview reports it. */
+      return undefined; /* A template the kit cannot build keeps its plain card, not a broken one. */
     }
-  }, [near, kit, id, shape]);
+    const draw = (t: number) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      kit.renderInstance(ctx, inst, t, {}, { width: canvas.width, height: canvas.height });
+    };
+    try { draw(poster); setDrawn(true); } catch { return undefined; }
+
+    /* The animation, from its poster moment, looping, while the card is on screen. */
+    if (!onScreen || prefersReducedMotion()) return undefined;
+    const start = performance.now() - poster * 1000;
+    return onCardFrame((now) => draw(loopTime(now - start, inst.duration)));
+  }, [near, onScreen, kit, id, shape]);
 
   const scale = 480 / Math.max(width, height);
   return (
-    <canvas ref={ref} width={Math.round(width * scale)} height={Math.round(height * scale)} aria-hidden
-      className="absolute inset-0 m-auto max-h-full max-w-full" style={{ aspectRatio: `${width} / ${height}` }} />
+    <>
+      {!drawn && <span aria-hidden className="absolute inset-0 animate-pulse bg-gradient-to-br from-gray-700 to-gray-900" />}
+      <canvas ref={ref} width={Math.round(width * scale)} height={Math.round(height * scale)} aria-hidden data-drawn={drawn ? 'true' : undefined}
+        className="absolute inset-0 m-auto max-h-full max-w-full" style={{ aspectRatio: `${width} / ${height}` }} />
+    </>
   );
 }
