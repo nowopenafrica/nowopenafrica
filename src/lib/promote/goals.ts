@@ -1,5 +1,5 @@
 /**
- * The six things a business owner is actually trying to do when they come to
+ * The eight things a business owner is actually trying to do when they come to
  * Promote. Goal-first on purpose: a small shop should be steered to the free
  * tools and NowOpen placements, a brand to outdoor plans, and the hub should
  * not make either of them learn our product catalogue first.
@@ -9,7 +9,7 @@
  * tends to work for the goal and nothing more.
  */
 
-export type GoalSlug = 'nearby' | 'launch' | 'sale' | 'event' | 'awareness' | 'hiring';
+export type GoalSlug = 'nearby' | 'launch' | 'sale' | 'event' | 'awareness' | 'hiring' | 'bookings' | 'online';
 
 export type ChannelKind =
   /** A free tool already in the product. */
@@ -135,6 +135,38 @@ export const GOALS: Goal[] = [
     designs: [
       { need: 'flyers', deliverable: 'notice' },
       { need: 'social', deliverable: 'instagram-post' },
+    ],
+  },
+  // Added 2026-12-20 so the tiles fill two rows of four (founder: "8 goals").
+  {
+    slug: 'bookings',
+    label: 'Get more bookings',
+    line: 'Fill your diary, tables or rooms',
+    why: 'Bookings come first from people who already know you, so make booking easy from your profile and remind your followers before paying for reach.',
+    channels: [
+      free('profile'), free('keeps'),
+      product('category-spotlight'), product('sponsored-result'),
+      placement('Online'), placement('Radio'), placement('Street Furniture'),
+    ],
+    designs: [
+      { need: 'menus', deliverable: 'price-list' },
+      { need: 'social', deliverable: 'instagram-post' },
+    ],
+  },
+  {
+    slug: 'online',
+    label: 'Sell more online',
+    line: 'Bring buyers to your shop page and orders',
+    why: 'Online sales follow attention online, so sharpen your offer and profile first, then show it where people already scroll.',
+    channels: [
+      free('offer'), free('insights'),
+      product('featured-offer'), product('sponsored-result'),
+      placement('Online'), placement('Digital Screen'), placement('Television'),
+    ],
+    designs: [
+      { need: 'social', deliverable: 'instagram-post' },
+      { need: 'social', deliverable: 'story' },
+      { need: 'brand', deliverable: 'product-label' },
     ],
   },
 ];

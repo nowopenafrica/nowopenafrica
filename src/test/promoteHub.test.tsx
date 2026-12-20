@@ -160,7 +160,7 @@ describe('the Promote hub', () => {
     await loaded();
     const ask = screen.getByRole('heading', { name: 'What do you want to achieve?' });
     const tiles = screen.getAllByTestId('goal-tile');
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(8);
     const free = screen.getByRole('heading', { name: 'Start free' });
     const world = screen.getByRole('heading', { name: 'Out in the world' });
     const onNowOpen = screen.getByRole('heading', { name: 'On NowOpen' });
@@ -552,7 +552,7 @@ describe('the Promote hub, fix round 1', () => {
     fireEvent.change(screen.getByLabelText('Describe what you want to achieve'), { target: { value: 'in Abuja please' } });
     fireEvent.click(screen.getByRole('button', { name: 'Find my mix' }));
     expect(screen.getByTestId('promote-no-match').textContent).toBe('Showing placements in Abuja. Pick a goal to see a plan.');
-    expect(screen.getAllByTestId('goal-tile')).toHaveLength(6);
+    expect(screen.getAllByTestId('goal-tile')).toHaveLength(8);
     expect(document.getElementById('promote-goal')).toBeNull();
     expect(search().get('city')).toBe('Abuja');
     expect((screen.getByLabelText('Filter by location') as HTMLInputElement).value).toBe('Abuja');

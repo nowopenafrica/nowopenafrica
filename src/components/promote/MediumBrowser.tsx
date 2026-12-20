@@ -14,6 +14,7 @@ import { normalize } from '../../lib/search';
 import { buildSuggestions } from '../../lib/suggest';
 import type { Advertisement } from '../../types';
 import { isListedPlacement, type PlacementTrust } from '../../lib/promote/trust';
+import { photoFirst } from '../../lib/promote/photoFirst';
 import { reportPlanAdd } from '../../lib/promote/planToast';
 import { PlacementPrice, PlacementWhere, TrustChip, trustFor } from './PlacementLine';
 
@@ -172,6 +173,9 @@ export default function MediumBrowser({
     const q = normalize(locationFilter.split(',')[0]);
     shown = shown.filter((a) => normalize(a.location ?? '').includes(q));
   }
+
+  // Placements with a real photo of the site first (founder, 2026-12-20).
+  shown = photoFirst(shown);
 
   const clearAll = () => { setSearchQuery(''); setLocationFilter(''); setActiveGroup(null); setCategoryFilter(''); };
 

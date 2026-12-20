@@ -18,6 +18,7 @@ import OwnerBand from '../components/home/OwnerBand';
 import IndustryExamples from '../components/discover/LazyIndustryExamples';
 import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } from '../lib/heroSettings';
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
+import { photoFirst } from '../lib/promote/photoFirst';
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
 import { NOWOPEN_VIDEO_TINT } from '../lib/brand';
@@ -264,7 +265,7 @@ function HomeContent() {
         media: !!mediaRes.error,
       });
 
-      const listedAdverts = ((advertRes.data ?? []) as Advertisement[]).filter(isListedPlacement);
+      const listedAdverts = photoFirst(((advertRes.data ?? []) as Advertisement[]).filter(isListedPlacement));
       setAdverts(advertRes.data && advertRes.data.length > 0 ? listedAdverts : generateAdverts(30));
 
       /*
