@@ -21,6 +21,7 @@ export default defineConfig({
     include: [
       'src/**/*.{test,spec}.{ts,tsx}',
       'supabase/functions/**/*.{test,spec}.ts',
+      'cloudflare/**/*.{test,spec}.ts',
     ],
     css: false,
   },

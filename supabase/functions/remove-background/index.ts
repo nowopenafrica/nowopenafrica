@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getClientIp, isRateLimited } from "../_shared/rateLimit.ts";
 import { callerClient, canAfford, chargeFor } from "../_shared/credits.ts";
-import { isPaused,
+import { isPaused, pngSize, failureForSegment,
   allowance, checkSource, CREDIT_ACTION, FAILURE_TEXT, FAL_ENDPOINT, FAL_MODEL, falBody, failureForStatus,
   MAX_RESULT_BYTES, OPERATION, parseRequest, readFalResponse, readFreePerDay, resultPath, type Failure,
 } from "../_shared/backgroundRemoval.ts";
@@ -37,6 +37,11 @@ const corsHeaders = {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const FAL_KEY = Deno.env.get("FAL_KEY") ?? "";
+/* Cloudflare Images through our bg-segment Worker: free first choice. */
+const SEGMENT_URL = Deno.env.get("BG_SEGMENT_URL") ?? "";
+const SEGMENT_KEY = Deno.env.get("BG_SEGMENT_KEY") ?? "";
+const HAS_CLOUDFLARE = /^https:\/\//.test(SEGMENT_URL) && SEGMENT_KEY.length >= 32;
+const CONFIGURED = HAS_CLOUDFLARE || !!FAL_KEY;
 const FREE_PER_DAY = readFreePerDay(Deno.env.get("BG_REMOVE_FREE_PER_DAY"));
 const BUCKET = "business-images";
 const TIMEOUT_MS = 60_000;
@@ -129,17 +134,48 @@ async function runFal(imageUrl: string, subject: "general" | "portrait") {
   }
 }
 
+async function runCloudflare(imageUrl: string) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(SEGMENT_URL, {
+      method: "POST",
+      headers: { "x-segment-key": SEGMENT_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ url: imageUrl }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) {
+      const text = (await res.text()).slice(0, 300);
+      let cfResized = "";
+      try { cfResized = String(JSON.parse(text)?.cfResized ?? ""); } catch { /* not json */ }
+      return { ok: false as const, failure: failureForSegment(res.status, cfResized), detail: `cloudflare ${res.status}: ${text}` };
+    }
+    const declared = Number(res.headers.get("content-length") ?? 0);
+    if (declared > MAX_RESULT_BYTES) return { ok: false as const, failure: "too_large" as Failure, detail: `declared ${declared}` };
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.byteLength > MAX_RESULT_BYTES) return { ok: false as const, failure: "too_large" as Failure, detail: `${bytes.byteLength} bytes` };
+    const size = pngSize(bytes);
+    if (!size) return { ok: false as const, failure: "provider_error" as Failure, detail: "cloudflare returned something that is not a PNG" };
+    return { ok: true as const, bytes, width: size.width, height: size.height };
+  } catch (e) {
+    const aborted = e instanceof DOMException && e.name === "AbortError";
+    return { ok: false as const, failure: (aborted ? "timeout" : "provider_error") as Failure, detail: String(e).slice(0, 300) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
   if (req.method === "GET") {
     const user = await signedInUser(req);
     const freeLeft = user ? allowance(await usedToday(user.id), FREE_PER_DAY).freeLeft : undefined;
-    return json({ ok: true, configured: !!FAL_KEY, paused: await providerPaused(), freePerDay: FREE_PER_DAY, ...(user ? { freeLeft } : {}) });
+    return json({ ok: true, configured: CONFIGURED, paused: await providerPaused(), freePerDay: FREE_PER_DAY, ...(user ? { freeLeft } : {}) });
   }
   if (req.method !== "POST") return fail("bad_request", 405);
 
-  if (!FAL_KEY || !SERVICE_KEY) return fail("not_configured", 503);
+  if (!CONFIGURED || !SERVICE_KEY) return fail("not_configured", 503);
 
   const user = await signedInUser(req);
   if (!user) return fail("auth_required", 401);
@@ -187,7 +223,8 @@ Deno.serve(async (req: Request) => {
 
   const insert = await svc.from("studio_ai_operations").insert({
     user_id: user.id, operation: OPERATION, reference: request.reference, status: "running",
-    provider: "fal", model: `fal-ai/birefnet/v2 · ${FAL_MODEL[request.subject]}`,
+    provider: HAS_CLOUDFLARE ? "cloudflare" : "fal",
+    model: HAS_CLOUDFLARE ? "cloudflare-images segment (BiRefNet)" : `fal-ai/birefnet/v2 · ${FAL_MODEL[request.subject]}`,
     source: request.source.slice(0, 500), paid: !free,
   }).select("id").single();
   if (insert.error || !insert.data) {
@@ -207,7 +244,18 @@ Deno.serve(async (req: Request) => {
     return fail("forbidden_source", 404, { detail: "That picture could not be found in your uploads." });
   }
 
-  const result = await runFal(imageUrl, request.subject);
+  /*
+   * Cloudflare first (free). If it is paused (monthly limit, key problem) and
+   * fal is set up, fal gets the same picture; the row records who did it.
+   */
+  let result = HAS_CLOUDFLARE ? await runCloudflare(imageUrl) : await runFal(imageUrl, request.subject);
+  if (HAS_CLOUDFLARE && !result.ok && result.failure === "provider_unavailable" && FAL_KEY) {
+    const first = result.detail;
+    result = await runFal(imageUrl, request.subject);
+    const tag = { provider: "fal", model: `fal-ai/birefnet/v2 · ${FAL_MODEL[request.subject]}` };
+    if (result.ok) await svc.from("studio_ai_operations").update(tag).eq("id", opId);
+    else result = { ...result, detail: `cloudflare: ${first} | ${result.detail}` };
+  }
   if (!result.ok) {
     await finish(opId, { status: "failed", failure: result.failure, detail: result.detail.slice(0, 500) });
     return fail(result.failure, result.failure === "not_configured" || result.failure === "provider_unavailable" ? 503 : 502);

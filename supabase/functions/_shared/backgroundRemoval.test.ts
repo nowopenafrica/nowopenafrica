@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allowance, checkSource, falBody, failureForStatus, isPaused, PAUSE_MS, parseRequest, readFalResponse, readFreePerDay, resultPath,
+  allowance, checkSource, falBody, failureForStatus, failureForSegment, isPaused, PAUSE_MS, pngSize, parseRequest, readFalResponse, readFreePerDay, resultPath,
 } from './backgroundRemoval';
 
 const USER = '11111111-2222-3333-4444-555555555555';
@@ -91,5 +91,22 @@ describe('isPaused', () => {
     expect(isPaused({ status: 'succeeded', failure: null, created_at: at(now) }, now)).toBe(false);
     expect(isPaused({ status: 'failed', failure: 'timeout', created_at: at(now) }, now)).toBe(false);
     expect(isPaused(null, now)).toBe(false);
+  });
+});
+
+describe('Cloudflare route', () => {
+  it('reads a PNG size and refuses anything else', () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    new DataView(png.buffer).setUint32(16, 640);
+    new DataView(png.buffer).setUint32(20, 480);
+    expect(pngSize(png)).toEqual({ width: 640, height: 480 });
+    expect(pngSize(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new Array(30).fill(0)]))).toBeNull();
+  });
+  it('treats the free monthly limit and a bad key as paused', () => {
+    expect(failureForSegment(502, 'err=9422')).toBe('provider_unavailable');
+    expect(failureForSegment(403, '')).toBe('provider_unavailable');
+    expect(failureForSegment(502, 'err=9412')).toBe('provider_error');
+    expect(failureForSegment(504, '')).toBe('timeout');
   });
 });

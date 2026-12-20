@@ -169,3 +169,28 @@ export function failureForStatus(status: number): Failure {
   if (status === 408 || status === 504) return "timeout";
   return "provider_error";
 }
+
+/* ── Cloudflare Images route (free: 5,000 a month) ────────────────────── */
+
+/**
+ * Width and height from a PNG's header (IHDR), since Cloudflare returns bare
+ * bytes. Null when the bytes are not a PNG, which also catches a transform
+ * that quietly handed back the original JPEG.
+ */
+export function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 24 || sig.some((b, i) => bytes[i] !== b)) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const width = view.getUint32(16), height = view.getUint32(20);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+/**
+ * What a refusal from the bg-segment Worker means. 9422 is the free plan's
+ * monthly limit (refused, never billed): the route is paused, not broken.
+ */
+export function failureForSegment(status: number, cfResized: string): Failure {
+  if (/err=9422/.test(cfResized) || status === 403 || status === 401) return "provider_unavailable";
+  if (status === 408 || status === 504) return "timeout";
+  return "provider_error";
+}
