@@ -82,8 +82,15 @@ import {
 } from '../lib/studio/textStyle';
 import type { FontKey } from '../lib/design/typefaces';
 import {
-  canMove, layerLabel, layerList, moveLayer, renameLayer, setLocked, setVisible,
+  canMove, layerLabel, layerList, moveLayer, moveLayerTo, renameLayer, setLocked, setVisible,
 } from '../lib/studio/layers';
+import AppearancePanel from '../components/studio/AppearancePanel';
+import ShortcutsSheet from '../components/studio/ShortcutsSheet';
+import { copyStyle, pasteStyle, replacePicture, type CopiedStyle } from '../lib/studio/appearance';
+import { actionFor, isTypingTarget } from '../lib/studio/shortcuts';
+import {
+  clearRecovery, readRecovery, recoveryKey, shouldOffer, writeRecovery, type RecoveryCopy,
+} from '../lib/studio/recovery';
 import {
   addPage, canRemovePage, clampPageIndex, duplicatePage, movePage, pageLabel, removePage,
   variantPage,
@@ -183,6 +190,22 @@ export default function StudioEditor() {
 
   useEffect(() => { applySeo({ title: 'NowOpen Studio', description: 'Create and edit your designs.' }); }, []);
 
+  /* ── crash recovery (Create 2.0) ─────────────────────────────────────── */
+
+  /*
+   * A copy of the design in this browser, so a refresh or a crashed tab does
+   * not cost unsaved work — including a NEW design, which autosave never
+   * writes. Offered on open, never applied silently. See lib/studio/recovery.ts.
+   */
+  const recoveryKeyRef = useRef<string | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryCopy | null>(null);
+  const offerRecovery = useCallback((key: string, loaded: DesignDocument, loadedUpdatedAt: number | null) => {
+    recoveryKeyRef.current = key;
+    const copy = readRecovery(key);
+    if (shouldOffer(copy, loaded, loadedUpdatedAt)) setRecovery(copy);
+    else { setRecovery(null); clearRecovery(key); }
+  }, []);
+
   /* ── opening ─────────────────────────────────────────────────────────── */
 
   useEffect(() => {
@@ -203,7 +226,7 @@ export default function StudioEditor() {
 
       if (id) {
         const { data, error } = await supabase
-          .from('design_projects').select('id, kind, document, version, title').eq('id', id).maybeSingle();
+          .from('design_projects').select('id, kind, document, version, title, updated_at').eq('id', id).maybeSingle();
         if (cancelled) return;
         if (error) { setProblem(`Could not open that project: ${error.message}`); setLoading(false); return; }
         if (!data) { setProblem('That project does not exist, or it is not yours.'); setLoading(false); return; }
@@ -220,6 +243,7 @@ export default function StudioEditor() {
         setDoc(read.doc);
         setProjectId((data as { id: string }).id);
         setVersion((data as { version: number }).version);
+        offerRecovery(recoveryKey(id, null), read.doc, Date.parse((data as { updated_at?: string }).updated_at ?? '') || null);
         setLoading(false);
         return;
       }
@@ -241,6 +265,7 @@ export default function StudioEditor() {
         if (cancelled) return;
         if (!opened.ok) { setProblem(opened.reason); setLoading(false); return; }
         setDoc(opened.doc);
+        offerRecovery(recoveryKey(null, `bank:${bank}`), opened.doc, null);
         setLoading(false);
         return;
       }
@@ -319,6 +344,7 @@ export default function StudioEditor() {
       }
 
       setDoc(opened);
+      offerRecovery(recoveryKey(null, key ? `template:${key}` : `blank:${width}x${height}`), opened, null);
       setLoading(false);
     };
     void open();
@@ -511,20 +537,132 @@ export default function StudioEditor() {
     setSelectedId(null);
   };
 
-  /* Arrow keys, because a drag target is unusable without a pointer. */
+  /* ── clipboard and style (Create 2.0) ───────────────────────────────── */
+
+  /*
+   * An in-editor clipboard: objects copied keep their style, crop and mask
+   * exactly, which the system clipboard could not carry. Pasted objects get
+   * FRESH ids — the same id twice makes selecting one select both.
+   */
+  const clipboard = useRef<DesignObject[]>([]);
+  const [copiedStyle, setCopiedStyle] = useState<CopiedStyle | null>(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  /* Layers drag and drop: what is being dragged, and where it would land. */
+  const dragLayer = useRef<string | null>(null);
+  const [dropAt, setDropAt] = useState<{ id: string; place: 'above' | 'below' } | null>(null);
+
+  const copySelection = () => {
+    const pg = docRef.current?.pages[pageIndexRef.current];
+    if (!pg || selectedIds.length === 0) return false;
+    clipboard.current = pg.objects.filter((o) => selectedIds.includes(o.id)).map((o) => JSON.parse(JSON.stringify(o)) as DesignObject);
+    return clipboard.current.length > 0;
+  };
+
+  const paste = () => {
+    if (clipboard.current.length === 0) return;
+    const ids = new Map(clipboard.current.map((o) => [o.id, objectId('p')]));
+    const fresh: string[] = [];
+    mutate((p) => {
+      let z = topZ(p);
+      const added = clipboard.current.map((o) => {
+        const id = ids.get(o.id)!;
+        fresh.push(id);
+        const out = { ...o, id, x: Math.min(o.x + 0.03, 1 - Math.min(o.w, 1)), y: Math.min(o.y + 0.03, 1 - Math.min(o.h, 1)), z: z++ } as DesignObject;
+        if (out.parentId) out.parentId = ids.get(out.parentId) ?? null;
+        if (out.type === 'group') (out as Extract<DesignObject, { type: 'group' }>).childIds = (out as Extract<DesignObject, { type: 'group' }>).childIds.map((c) => ids.get(c)).filter((c): c is string => !!c);
+        return out;
+      });
+      return { ...p, objects: [...p.objects, ...added] };
+    });
+    /* The next paste lands a step further on, not on top of this one. */
+    clipboard.current = clipboard.current.map((o) => ({ ...o, x: o.x + 0.03, y: o.y + 0.03 }));
+    setSelectedIds(fresh);
+  };
+
+  const onCopyStyle = () => {
+    const pg = docRef.current?.pages[pageIndexRef.current];
+    const source = pg?.objects.find((o) => o.id === selectedId);
+    if (!source || source.type === 'group') return;
+    setCopiedStyle(copyStyle(source as unknown as { type: string } & Record<string, unknown>));
+    toast.success('Style copied. Select something and paste it.');
+  };
+
+  const onPasteStyle = () => {
+    if (!copiedStyle || selectedIds.length === 0) return;
+    mutate((p) => {
+      let changed = false;
+      const objects = p.objects.map((o) => {
+        if (!selectedIds.includes(o.id)) return o;
+        const next = pasteStyle(o, copiedStyle);
+        if (next !== o) changed = true;
+        return next;
+      });
+      return changed ? { ...p, objects } : p;
+    });
+  };
+
+  /*
+   * Every shortcut comes from lib/studio/shortcuts.ts, the same table the
+   * help sheet (press ?) reads, so the two cannot disagree.
+   */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement | null)?.tagName;
-      if (typing === 'INPUT' || typing === 'TEXTAREA') return;
+      const typing = isTypingTarget(e.target);
+      const action = actionFor(e);
+      if (typing && action !== 'deselect') return;
+      const pg = docRef.current?.pages[pageIndexRef.current];
 
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      if (action) {
+        switch (action) {
+          case 'undo': e.preventDefault(); undo(); return;
+          case 'redo': e.preventDefault(); redo(); return;
+          case 'help': e.preventDefault(); setShortcutsOpen((v) => !v); return;
+          case 'deselect':
+            if (typing) (e.target as HTMLElement).blur?.();
+            setShortcutsOpen(false); setSelectedIds([]); return;
+          case 'selectAll':
+            if (!pg) return;
+            e.preventDefault();
+            setSelectedIds(pg.objects.filter((o) => o.visible && !o.locked && o.type !== 'group').map((o) => o.id));
+            return;
+          case 'paste': e.preventDefault(); paste(); return;
+          default: break;
+        }
+        if (selectedIds.length === 0) return;
         e.preventDefault();
-        if (e.shiftKey) redo(); else undo();
-        return;
+        switch (action) {
+          case 'copy': copySelection(); return;
+          case 'cut': if (copySelection()) remove(); return;
+          case 'duplicate': {
+            const kept = clipboard.current;
+            if (copySelection()) paste();
+            clipboard.current = kept;
+            return;
+          }
+          case 'delete': remove(); return;
+          case 'group': if (selectedIds.length > 1) onGroup(); return;
+          case 'ungroup': onUngroup(); return;
+          case 'forward': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'up')); return;
+          case 'backward': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'down')); return;
+          case 'toFront': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'top')); return;
+          case 'toBack': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'bottom')); return;
+          case 'copyStyle': onCopyStyle(); return;
+          case 'pasteStyle': onPasteStyle(); return;
+          case 'toggleLock': {
+            const locked = pg?.objects.find((o) => o.id === selectedIds[0])?.locked;
+            mutate((p) => selectedIds.reduce((acc, sid) => setLocked(acc, sid, !locked), p));
+            return;
+          }
+          case 'toggleHide': {
+            const visible = pg?.objects.find((o) => o.id === selectedIds[0])?.visible;
+            mutate((p) => selectedIds.reduce((acc, sid) => setVisible(acc, sid, !visible), p));
+            return;
+          }
+          default: return;
+        }
       }
-      if (selectedIds.length === 0) return;
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); return; }
 
+      if (typing || selectedIds.length === 0) return;
       const step = e.shiftKey ? 0.05 : 0.005;
       const moves: Record<string, [number, number]> = {
         ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
@@ -1144,8 +1282,8 @@ export default function StudioEditor() {
       if (error) throw new Error(error.message);
 
       if (replaceId) {
-        mutate((pg) => withObject(pg, replaceId, (ob) => ({ ...ob, assetId: path } as ImageObject)));
-        toast.success('Picture replaced.');
+        mutate((pg) => withObject(pg, replaceId, (ob) => replacePicture(ob as ImageObject, path)));
+        toast.success('Picture replaced. Its frame, shape and effects are kept.');
         return;
       }
 
@@ -1335,6 +1473,12 @@ export default function StudioEditor() {
         setVersion(data as number);
       }
       setSaveState('saved');
+      /*
+       * Saved, so the local copy is no longer the only one. A new design's
+       * copy lived under its template key; from now on it lives under the id.
+       */
+      if (recoveryKeyRef.current) clearRecovery(recoveryKeyRef.current);
+      if (projectIdRef.current) recoveryKeyRef.current = recoveryKey(projectIdRef.current, null);
       return true;
     } catch (e) {
       setSaveState('error');
@@ -1424,6 +1568,33 @@ export default function StudioEditor() {
     /* Each edit restarts the wait, so a sentence is one save and not forty. */
     return () => clearTimeout(timer);
   }, [autosave.save, doc]);
+
+  /*
+   * The local safety copy, a second after each edit. Only while there is
+   * unsaved work, and never while a recovery offer is waiting — writing then
+   * would overwrite the very copy being offered.
+   */
+  useEffect(() => {
+    if (!doc || recovery || !recoveryKeyRef.current) return undefined;
+    if (!['unsaved', 'error', 'conflict'].includes(saveState)) return undefined;
+    const key = recoveryKeyRef.current;
+    const timer = setTimeout(() => { writeRecovery(key, doc, projectIdRef.current ? version : null); }, 1000);
+    return () => clearTimeout(timer);
+  }, [doc, saveState, recovery, version]);
+
+  const restoreRecovery = () => {
+    if (!recovery || !docRef.current) return;
+    snapshot();
+    setDoc(recovery.doc);
+    setSelectedIds([]);
+    setSaveState('unsaved');
+    setRecovery(null);
+    toast.success('Your unsaved changes are back. Undo returns to the saved version.');
+  };
+  const discardRecovery = () => {
+    if (recoveryKeyRef.current) clearRecovery(recoveryKeyRef.current);
+    setRecovery(null);
+  };
 
   /* Warn before losing work. Only when there is work to lose. */
   useEffect(() => {
@@ -1519,6 +1690,21 @@ export default function StudioEditor() {
           )}
         </div>
       </header>
+
+      {recovery && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100">
+          <AlertTriangle size={14} className="shrink-0" />
+          <span className="flex-1">
+            This browser kept unsaved changes to this design from {new Date(recovery.savedAt).toLocaleString()}.
+          </span>
+          <button type="button" onClick={restoreRecovery} className="rounded-lg bg-amber-600 px-3 min-h-[32px] font-semibold text-white">
+            Bring them back
+          </button>
+          <button type="button" onClick={discardRecovery} className="rounded-lg border border-amber-300 px-3 min-h-[32px] font-semibold dark:border-amber-800">
+            Discard
+          </button>
+        </div>
+      )}
 
       {planReturn && user && (
         <div className="flex flex-wrap items-center gap-3 border-b border-blue-200 bg-blue-50 px-3 py-2 dark:border-blue-900 dark:bg-blue-950">
@@ -2211,6 +2397,14 @@ export default function StudioEditor() {
                 </div>
               )}
 
+              <AppearancePanel
+                object={selected}
+                onChange={(update) => mutate((pg) => withObject(pg, selected.id, update))}
+                copied={copiedStyle}
+                onCopyStyle={onCopyStyle}
+                onPasteStyle={onPasteStyle}
+              />
+
               {/*
                 * Position and size in whole percents. Pixels would be a lie:
                 * the document is normalised so one design renders at any
@@ -2422,7 +2616,28 @@ export default function StudioEditor() {
                 return (
                   <li
                     key={layer.id}
-                    className={`flex items-center gap-0.5 rounded-lg border px-1 ${
+                    draggable
+                    onDragStart={(e) => { dragLayer.current = layer.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', layer.id); }}
+                    onDragOver={(e) => {
+                      if (!dragLayer.current || dragLayer.current === layer.id) return;
+                      e.preventDefault();
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setDropAt({ id: layer.id, place: e.clientY < r.top + r.height / 2 ? 'above' : 'below' });
+                    }}
+                    onDragLeave={() => setDropAt((d) => (d?.id === layer.id ? null : d))}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const from = dragLayer.current;
+                      dragLayer.current = null;
+                      const at = dropAt;
+                      setDropAt(null);
+                      if (from && at) mutate((pg) => moveLayerTo(pg, from, at.id, at.place));
+                    }}
+                    onDragEnd={() => { dragLayer.current = null; setDropAt(null); }}
+                    title="Drag to move this layer up or down the stack"
+                    className={`flex cursor-grab items-center gap-0.5 rounded-lg border px-1 ${
+                      dropAt?.id === layer.id ? (dropAt.place === 'above' ? 'shadow-[inset_0_2px_0_0_#3b82f6]' : 'shadow-[inset_0_-2px_0_0_#3b82f6]') : ''
+                    } ${
                       selectedIds.includes(layer.id)
                         || (layer.type === 'group' && membersOf(page, layer.id).some((m) => selectedIds.includes(m.id)))
                         ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
@@ -2480,9 +2695,14 @@ export default function StudioEditor() {
             * What is not built yet, said plainly rather than shown as
             * controls that do nothing.
             */}
-          <p className="mt-4 border-t border-gray-100 dark:border-gray-800 pt-3 text-[11px] text-gray-400">
-            Cropping is not in this release yet.
-          </p>
+          <button
+            type="button"
+            onClick={() => setShortcutsOpen(true)}
+            className="mt-4 w-full border-t border-gray-100 dark:border-gray-800 pt-3 text-left text-[11px] text-gray-500 hover:text-gray-900 dark:hover:text-white"
+          >
+            Keyboard shortcuts <kbd className="ml-1 rounded border border-gray-300 px-1 font-mono dark:border-gray-700">?</kbd>
+          </button>
+          {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
         </aside>
       </div>
     </div>

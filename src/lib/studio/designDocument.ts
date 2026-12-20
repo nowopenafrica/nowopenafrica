@@ -1,4 +1,5 @@
 import type { FontKey } from '../design/typefaces';
+import type { Adjustments, BlendMode, Crop, Mask, Outline, Shadow } from './appearance';
 import type { PageBackground } from './pageBackground';
 import type { DesignTemplate, SlotSpec, SurfaceLayer } from '../designTemplates';
 import {
@@ -78,6 +79,16 @@ export interface DesignObjectBase {
    * knows which object is the headline rather than guessing from position.
    */
   slotRole?: string;
+  /*
+   * Appearance (Create 2.0 stage 1): blend, flip, shadow, outline. All
+   * optional and additive, read defensively in lib/studio/appearance.ts, so
+   * an older document draws exactly as before and no schema bump is needed.
+   */
+  blend?: BlendMode;
+  flipX?: boolean;
+  flipY?: boolean;
+  shadow?: Shadow;
+  outline?: Outline;
 }
 
 export interface TextObject extends DesignObjectBase {
@@ -118,6 +129,12 @@ export interface ImageObject extends DesignObjectBase {
   assetId: string;
   fit?: 'cover' | 'contain';
   radius?: number;
+  /** Brightness, contrast, saturation, blur, black and white, sepia. */
+  adjust?: Adjustments;
+  /** Zoom and focal point inside the frame. The upload itself is never cut. */
+  crop?: Crop;
+  /** A shape the frame is cut to: circle, oval, hexagon, star... */
+  mask?: Mask;
 }
 
 export interface ShapeObject extends DesignObjectBase {

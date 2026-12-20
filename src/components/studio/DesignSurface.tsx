@@ -8,6 +8,10 @@ import { clampDim, mediaStyle } from '../../lib/studio/pageBackground';
 import { patternZoneBox } from '../../lib/design/patterns';
 import { duotoneMatrix } from '../../lib/design/look';
 import { supabase } from '../../lib/supabase';
+import {
+  adjustmentsCss, blendCss, cropCss, dropShadowCss, maskCss, outlineBorderCss,
+  textShadowCss, textStrokeCss, transformCss,
+} from '../../lib/studio/appearance';
 
 /**
  * A design page, drawn. Nothing else.
@@ -64,6 +68,12 @@ const DesignSurface = forwardRef<HTMLDivElement, Props & React.HTMLAttributes<HT
           aspectRatio: `${page.width} / ${page.height}`,
           background: page.background ?? '#ffffff',
           containerType: 'inline-size',
+          /*
+           * Blend modes mix with the PAGE, never with the editor's grey desk
+           * or the white of an export wrapper: the page is its own stacking
+           * group, so multiply looks the same on screen and in the file.
+           */
+          isolation: 'isolate',
         }}
         {...rest}
       >
@@ -183,7 +193,11 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
     width: `${object.w * 100}%`,
     height: `${object.h * 100}%`,
     opacity: object.opacity,
-    transform: object.rotation ? `rotate(${object.rotation}deg)` : undefined,
+    /* Text is never mirrored: a flipped word is a mistake, not a design. */
+    transform: object.type === 'text'
+      ? transformCss(object.rotation)
+      : transformCss(object.rotation, object.flipX, object.flipY),
+    mixBlendMode: blendCss(object.blend),
     pointerEvents: 'none',
   };
 
@@ -229,6 +243,8 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
            */
           whiteSpace: 'pre-wrap',
           overflow: 'hidden',
+          textShadow: textShadowCss(t.shadow),
+          ...textStrokeCss(t.outline),
         }}
         data-object-id={object.id}
         data-selected={selected || undefined}
@@ -250,6 +266,7 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
             : s.cornerRadius ? `${s.cornerRadius * 100}cqw`
             : `${(s.radius ?? 0) * 100}%`,
           border: s.stroke ? `${(s.strokeWidth ?? 0.002) * 100}cqw solid ${s.stroke}` : undefined,
+          filter: dropShadowCss(s.shadow),
           /*
             A polygon is a filled box with its corners cut away. Percentages
             are of the object's own box, which is why the converter stores the
@@ -266,31 +283,54 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
 
   if (object.type === 'image') {
     const i = object as ImageObject;
+    /*
+     * Three layers, each with one job, because CSS clips a filter with the
+     * element it sits on:
+     *   1. the frame's place on the page — position, rotation, flip, blend,
+     *      opacity and the drop shadow, which must sit OUTSIDE the mask or a
+     *      circle-masked photo would have its own shadow cut away;
+     *   2. the frame itself — mask, rounding, outline, and the overflow that
+     *      hides the part of a zoomed picture outside the frame;
+     *   3. the picture — fit, crop and adjustments.
+     */
+    const mask = maskCss(i.mask);
+    const crop = cropCss(i.crop);
     return (
-      <img
-        data-object-id={object.id}
-        src={assetUrl(i.assetId, publicUrlFor)}
-        /*
-         * The object's name, so a screen reader and a search engine get
-         * something. Keeping designs out of canvas was justified by exactly
-         * this; drawing a picture with no description would give it back.
-         */
-        alt={object.name || ''}
-        /*
-         * Required for export. html-to-image re-fetches every image to inline
-         * it, and without the CORS request the capture comes back with the
-         * picture missing — the one export failure that looks like a design
-         * problem rather than a code one.
-         */
-        crossOrigin="anonymous"
-        draggable={false}
-        style={{
-          ...common,
-          display: 'block',
-          objectFit: i.fit ?? 'cover',
-          borderRadius: `${(i.radius ?? 0) * 100}%`,
-        }}
-      />
+      <div data-object-id={object.id} style={{ ...common, filter: dropShadowCss(i.shadow) }}>
+        <div
+          style={{
+            position: 'absolute', inset: 0, overflow: 'hidden',
+            borderRadius: mask.borderRadius ?? `${(i.radius ?? 0) * 100}%`,
+            border: outlineBorderCss(i.outline),
+            boxSizing: 'border-box',
+            ...mask,
+          }}
+        >
+          <img
+            src={assetUrl(i.assetId, publicUrlFor)}
+            /*
+             * The object's name, so a screen reader and a search engine get
+             * something. Keeping designs out of canvas was justified by exactly
+             * this; drawing a picture with no description would give it back.
+             */
+            alt={object.name || ''}
+            /*
+             * Required for export. html-to-image re-fetches every image to inline
+             * it, and without the CORS request the capture comes back with the
+             * picture missing — the one export failure that looks like a design
+             * problem rather than a code one.
+             */
+            crossOrigin="anonymous"
+            draggable={false}
+            style={{
+              display: 'block', width: '100%', height: '100%',
+              objectFit: i.fit ?? 'cover',
+              filter: adjustmentsCss(i.adjust),
+              ...crop,
+            }}
+          />
+        </div>
+      </div>
     );
   }
 
