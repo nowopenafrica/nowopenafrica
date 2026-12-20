@@ -29,20 +29,20 @@ export const PILLARS: readonly Pillar[] = [
     to: '/discover',
   },
   {
-    id: 'advertise',
-    number: '02',
-    title: 'Advertise everywhere',
-    blurb: 'Billboards, screens, radio, digital and more, with locations and indicative prices.',
-    cta: 'Explore advertising',
-    to: '/adverts',
-  },
-  {
     id: 'create',
-    number: '03',
+    number: '02',
     title: 'Create something',
     blurb: 'Design, branding, print, video and other creative work, made for you.',
     cta: 'Explore creative services',
     to: '/media',
+  },
+  {
+    id: 'advertise',
+    number: '03',
+    title: 'Advertise everywhere',
+    blurb: 'Billboards, screens, radio, digital and more, with locations and indicative prices.',
+    cta: 'Explore advertising',
+    to: '/adverts',
   },
 ];
 

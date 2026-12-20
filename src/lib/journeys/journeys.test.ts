@@ -49,7 +49,8 @@ describe('the tour points at elements the header actually renders', () => {
 describe('journey config', () => {
   it('has unique intent ids and three pillars', () => {
     expect(new Set(JOURNEYS.map((j) => j.id)).size).toBe(JOURNEYS.length);
-    expect(PILLARS.map((p) => p.id)).toEqual(['business', 'advertise', 'create']);
+    expect(PILLARS.map((p) => p.id)).toEqual(['business', 'create', 'advertise']);
+    expect(PILLARS.map((p) => p.number)).toEqual(['01', '02', '03']);
   });
 
   it('offers no Live journey while Live has no public route', () => {
