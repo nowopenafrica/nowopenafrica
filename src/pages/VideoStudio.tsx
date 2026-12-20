@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  ArrowLeft, Copy, Download, Film, Loader2, Music, Pause, Play, Plus, Redo2, Ruler, Save, Scissors,
+  ArrowLeft, Copy, Download, Film, LayoutTemplate, Loader2, Music, Pause, Play, Plus, Redo2, Ruler, Save, Scissors,
   SkipBack, Trash2, Type, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -16,7 +16,7 @@ import { autosaveDecision, AUTOSAVE_DELAY_MS, SAVE_LABEL, type SaveState } from 
 import { emptyHistory, record, redo as redoStep, undo as undoStep, canUndo, canRedo, type History } from '../lib/studio/history';
 import {
   blankVideoDocument, checkFrameSize, clipAt, formatTime, MAX_PIXELS_PER_SIDE, MIN_PIXELS_PER_SIDE, readVideoDocument, videoDurationMs, videoId,
-  type AudioClip, type Clip, type MediaClip, type MotionTemplateInstance, type TextClip, type TrackKind, type VideoDocument,
+  type AudioClip, type Clip, type MediaClip, type MotionTemplateClip, type MotionTemplateInstance, type TextClip, type TrackKind, type VideoDocument,
 } from '../lib/studio/videoDocument';
 import {
   addTrack, deleteClip, duplicateClip, findClip, firstTrackFor, insertClip, removeTrack,
@@ -34,6 +34,10 @@ import ExportDialog from '../components/video/ExportDialog';
 const EMBED_DEFAULT_MS = 15_000;
 /* The camera is large and most edits never open it. */
 const OpenReelCapture = lazy(() => import('../components/dashboard/OpenReelCapture'));
+/* The Create template library: its own chunk, loaded when Templates is pressed. */
+const TemplateLibraryPanel = lazy(() => import('../components/templates/TemplateLibraryPanel'));
+import { bankPreview, type BankDesign } from '../lib/create/templateBank';
+import { sizeNearest, type ShownMotionTemplate } from '../lib/create/motionTemplates';
 import { fromMotionProject } from '../lib/studio/fromMotionProject';
 import {
   clearTemplateStart, docUsesTemplates, documentFromTemplate, ensureMotionKit, motionKitNow, readTemplateStart,
@@ -84,6 +88,7 @@ export default function VideoStudio() {
   const [problem, setProblem] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pps, setPps] = useState(60);
   const [uploading, setUploading] = useState(false);
@@ -555,6 +560,52 @@ export default function VideoStudio() {
     try { await addStored(plan.path, plan.kind, plan.kind === 'video' ? 'OpenReel' : 'OpenReel photo'); } finally { setUploading(false); }
   };
 
+  /**
+   * A video template from the library, as one clip at the playhead, in the
+   * template size closest to this project's frame (the rest is letterboxed,
+   * never stretched). Its words and colours are edited in the inspector.
+   */
+  const addVideoTemplate = async (t: ShownMotionTemplate) => {
+    const d = docRef.current;
+    if (!d) return;
+    let k;
+    try { k = await ensureMotionKit(); } catch { k = null; }
+    if (!k) { toast.error('The template could not load. Check your connection and try again.'); return; }
+    const instance = k.createInstance(t.id, { size: sizeNearest(t, d.width, d.height).key });
+    const clip: MotionTemplateClip = {
+      id: videoId('c'), type: 'motion-template', startMs: Math.round(playheadRef.current),
+      durationMs: Math.round(instance.duration * 1000), inMs: 0, instance, volume: 1,
+    };
+    addClip(clip);
+    setTemplatesOpen(false);
+    toast.success(`${t.name} added at ${formatTime(playheadRef.current)}.`);
+  };
+
+  /**
+   * A ready-made design from the library, as a picture at the playhead. It is
+   * copied into the person's own files first, so it saves and exports like
+   * any upload; a copy that cannot be placed is removed again.
+   */
+  const addBankDesign = async (b: BankDesign) => {
+    if (!user) { toast.error('Sign in to add a design to your video.'); return; }
+    setUploading(true);
+    try {
+      const res = await fetch(bankPreview(b.id));
+      if (!res.ok) { toast.error(`That design could not be fetched (${res.status}). Try again.`); return; }
+      const blob = await res.blob();
+      const path = mediaPath(user.id, 'webp');
+      const { error } = await supabase.storage.from(STUDIO_BUCKET).upload(path, blob, { cacheControl: '3600', upsert: false, contentType: 'image/webp' });
+      if (error) { toast.error(`The design could not be saved to your files: ${error.message}`); return; }
+      const placed = await addStored(path, 'image', b.name);
+      if (!placed) { await supabase.storage.from(STUDIO_BUCKET).remove([path]); return; }
+      setTemplatesOpen(false);
+    } catch {
+      toast.error('That design could not be added. Check your connection and try again.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const downloadFrame = async () => {
     const d = docRef.current;
     if (!d) return;
@@ -746,6 +797,8 @@ export default function VideoStudio() {
           />
           <div className="flex flex-wrap gap-2 mb-4">
             <button type="button" onClick={addText} className="inline-flex items-center gap-1 text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-700"><Type size={14} /> Text</button>
+            <button type="button" onClick={() => setTemplatesOpen(true)} data-testid="open-templates"
+              className="inline-flex items-center gap-1 text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-700"><LayoutTemplate size={14} /> Templates</button>
           </div>
           {recording && user && (
             <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-black/60"><Loader2 className="animate-spin text-white" aria-label="Opening the camera" /></div>}>
@@ -795,6 +848,22 @@ export default function VideoStudio() {
         </aside>
       </div>
 
+      {templatesOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={(e) => { if (e.target === e.currentTarget) setTemplatesOpen(false); }}>
+          <div className="h-full w-full max-w-[380px] shadow-xl">
+            <Suspense fallback={<div className="grid h-full place-items-center bg-white dark:bg-gray-900"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+              <TemplateLibraryPanel
+                initialTab="video"
+                onClose={() => setTemplatesOpen(false)}
+                videoHint="Adds the template at the playhead. Edit its words and colours in the panel on the right."
+                designHint="Adds the design as a picture at the playhead. To edit its words, open it in the design editor from Create."
+                onVideo={(t) => void addVideoTemplate(t)}
+                onDesign={(b) => void addBankDesign(b)}
+              />
+            </Suspense>
+          </div>
+        </div>
+      )}
       {exporting && <ExportDialog doc={doc} playheadMs={playheadMs} urlFor={publicUrl} onClose={() => setExporting(false)} />}
 
       {/* Timeline */}
@@ -846,6 +915,7 @@ function StartScreen({ onBlank, onMotion, preselect }: {
   const [busy, setBusy] = useState<string | null>(null);
   const started = useRef(false);
   const [customOpen, setCustomOpen] = useState(false);
+  const [library, setLibrary] = useState(false);
   const [customW, setCustomW] = useState('1280');
   const [customH, setCustomH] = useState('720');
   const [customError, setCustomError] = useState<string | null>(null);
@@ -868,6 +938,29 @@ function StartScreen({ onBlank, onMotion, preselect }: {
           <h1 className="text-2xl font-semibold mt-3">Video Studio</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Edit footage, pictures, words and sound on a timeline.</p>
         </div>
+        <section aria-labelledby="start-template">
+          <h2 id="start-template" className="text-sm font-semibold mb-2">Start from a template</h2>
+          <button type="button" onClick={() => setLibrary(true)} data-testid="start-from-template"
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 text-sm font-semibold hover:border-blue-500">
+            <LayoutTemplate size={16} /> Browse video templates and designs
+          </button>
+        </section>
+        {library && (
+          <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={(e) => { if (e.target === e.currentTarget) setLibrary(false); }}>
+            <div className="h-full w-full max-w-[380px] shadow-xl">
+              <Suspense fallback={<div className="grid h-full place-items-center bg-white dark:bg-gray-900"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+                <TemplateLibraryPanel
+                  initialTab="video"
+                  onClose={() => setLibrary(false)}
+                  videoHint="Starts a new video holding the template, at its own size."
+                  designHint="Opens the design in the design editor, where every word can be changed."
+                  onVideo={(t) => window.location.assign(`/media/video?template=${encodeURIComponent(t.id)}`)}
+                  onDesign={(b) => window.location.assign(`/media/studio?bank=${encodeURIComponent(b.id)}`)}
+                />
+              </Suspense>
+            </div>
+          </div>
+        )}
 
         <section>
           <h2 className="text-sm font-semibold mb-3">Start a new video</h2>

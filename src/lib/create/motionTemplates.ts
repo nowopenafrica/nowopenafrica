@@ -45,6 +45,8 @@ export type MotionStatus = 'draft' | 'in_review' | 'approved' | 'published' | 'a
 
 export interface ShownMotionTemplate extends MotionCatalogueTemplate {
   status: MotionStatus | 'not-in-database';
+  /** The published still (poster moment), when the row has one. */
+  thumb?: string;
 }
 
 export const SHAPE_LABELS: Record<MotionShape, string> = {
@@ -121,7 +123,7 @@ export function filterMotion<T extends MotionCatalogueTemplate>(templates: reado
 }
 
 export type MotionVisibility =
-  | { state: 'ok'; statuses: Map<string, MotionStatus> }
+  | { state: 'ok'; statuses: Map<string, MotionStatus>; thumbs?: Map<string, string> }
   | { state: 'missing' }
   | { state: 'error'; message: string };
 
@@ -129,14 +131,18 @@ export type MotionVisibility =
 const isMissingTable = (code: string | undefined) => code === 'PGRST205' || code === '42P01';
 
 export async function loadMotionVisibility(): Promise<MotionVisibility> {
-  const { data, error } = await supabase.from('motion_templates').select('slug, status').limit(1000);
+  const { data, error } = await supabase.from('motion_templates').select('slug, status, thumbnail_url').limit(1000);
   if (error) {
     if (isMissingTable(error.code)) return { state: 'missing' };
     return { state: 'error', message: error.message };
   }
   const statuses = new Map<string, MotionStatus>();
-  for (const row of (data ?? []) as { slug: string; status: MotionStatus }[]) statuses.set(row.slug, row.status);
-  return { state: 'ok', statuses };
+  const thumbs = new Map<string, string>();
+  for (const row of (data ?? []) as { slug: string; status: MotionStatus; thumbnail_url: string | null }[]) {
+    statuses.set(row.slug, row.status);
+    if (row.thumbnail_url) thumbs.set(row.slug, row.thumbnail_url);
+  }
+  return { state: 'ok', statuses, thumbs };
 }
 
 /**
@@ -153,7 +159,8 @@ export function shownMotionTemplates(
   if (visibility.state === 'ok') {
     return catalogue.flatMap((t) => {
       const status = visibility.statuses.get(t.id);
-      return status && status !== 'archived' ? [{ ...t, status }] : [];
+      const thumb = visibility.thumbs?.get(t.id);
+      return status && status !== 'archived' ? [{ ...t, status, ...(thumb ? { thumb } : {}) }] : [];
     });
   }
   if (visibility.state === 'missing' && dev) return catalogue.map((t) => ({ ...t, status: 'not-in-database' as const }));
@@ -167,3 +174,9 @@ export function sizeFor(t: MotionCatalogueTemplate, shape: MotionShape | null): 
 
 export const lengthLabel = (durations: readonly number[]) =>
   durations.length === 1 ? `${durations[0]}s` : `${Math.min(...durations)}–${Math.max(...durations)}s`;
+
+/** The size closest in shape to a w x h frame: a template placed in a project fills as much of it as it can. */
+export function sizeNearest(t: MotionCatalogueTemplate, w: number, h: number): MotionCatalogueSize {
+  const want = Math.log(w / h);
+  return t.sizes.reduce((best, s) => (Math.abs(Math.log(s.width / s.height) - want) < Math.abs(Math.log(best.width / best.height) - want) ? s : best), t.sizes[0]);
+}
