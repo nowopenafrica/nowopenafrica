@@ -199,7 +199,8 @@ function PlacementCard({ row, source, selected, onSelect, onChanged }: {
   const [draft, setDraft] = useState<ImportDraft>(row.draft);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const image = row.extraction?.images?.[0];
+  // The photo that will be published (the draft's), not every image the page held.
+  const image = row.draft?.image_urls?.[0];
   const missing = row.extraction?.dropped?.length ?? 0;
   const save = async () => {
     setSaving(true); setErr(null);
