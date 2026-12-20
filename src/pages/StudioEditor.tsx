@@ -31,6 +31,8 @@ import {
 import type { ShapeObject } from '../lib/studio/designDocument';
 import { applyPatch, type PatchOp } from '../lib/studio/designPatch';
 import PromptComposer from '../components/studio/PromptComposer';
+import RemixForBusiness, { type RemixReport } from '../components/create/RemixForBusiness';
+import { remixDesign, type RemixBrand } from '../lib/create/brandRemix';
 // Stock search is its own chunk: nothing loads until the rail button is pressed.
 const StockAssetBrowser = lazy(() => import('../components/studio/StockAssetBrowser'));
 /* The Create template library: its own chunk, loaded when the rail button is pressed. */
@@ -121,6 +123,8 @@ import {
 export default function StudioEditor() {
   const { id } = useParams();
   const [params] = useSearchParams();
+  /** The fictional brand a Template Bank design was drawn for, swapped out by Remix for my business. */
+  const demoBrandRef = useRef<string | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -271,6 +275,7 @@ export default function StudioEditor() {
         const opened = await openBankDesign(bank);
         if (cancelled) return;
         if (!opened.ok) { setProblem(opened.reason); setLoading(false); return; }
+        demoBrandRef.current = opened.design.brand || null;
         setDoc(opened.doc);
         offerRecovery(recoveryKey(null, `bank:${bank}`), opened.doc, null);
         setLoading(false);
@@ -462,6 +467,27 @@ export default function StudioEditor() {
     });
     return { rejected: reasons };
   }, []);
+
+  /** Remix for my business, across every page, as one undo step. */
+  const remixWithBrand = useCallback((brand: RemixBrand): RemixReport => {
+    const d = docRef.current;
+    if (!d) return { filled: [], skipped: [] };
+    const plan = remixDesign(d.pages, brand, { demoBrand: demoBrandRef.current, accent: d.accent });
+    const pages = d.pages.map((pg, i) => {
+      const edits = plan.pages[i];
+      const ops: PatchOp[] = [
+        ...edits.setText.map((e) => ({ op: 'setText' as const, id: e.id, text: e.text })),
+        ...edits.setColour.map((e) => ({ op: 'setColour' as const, id: e.id, colour: e.colour })),
+      ];
+      return ops.length ? applyPatch(pg, ops).page : pg;
+    });
+    if (pages.some((pg, i) => pg !== d.pages[i])) {
+      snapshot();
+      setDoc({ ...d, pages });
+      setSaveState('unsaved');
+    }
+    return plan;
+  }, [snapshot, setDoc]);
 
   const mutate = useCallback((change: (p: DesignPage) => DesignPage) => {
     const d = docRef.current;
@@ -2218,6 +2244,14 @@ export default function StudioEditor() {
             * control you can only reach by first selecting an object is a
             * control for something else.
             */}
+          {/*
+            * Remix for my business: swaps the demo brand's name for the
+            * business's, fills [PHONE], [ADDRESS] and similar placeholders,
+            * and recolours only text drawn in the design's accent. One undo.
+            */}
+          <div className="mb-3">
+            <RemixForBusiness compact run={remixWithBrand} />
+          </div>
           <section className="mb-3 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
             <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500">Background</h2>
 

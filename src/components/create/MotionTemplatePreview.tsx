@@ -4,7 +4,7 @@ import { AlertTriangle, Clapperboard, Pause, Play, Upload, X } from 'lucide-reac
 import { loadMotionKit, type MotionKit, type TemplateInstance } from '../../lib/create/motionKit';
 import { SHAPE_LABELS, STATUS_LABELS, type MotionShape, type ShownMotionTemplate } from '../../lib/create/motionTemplates';
 import { rememberTemplateStart } from '../../lib/studio/motionTemplateClip';
-import type { RemixResult } from '../../lib/create/brandRemix';
+import { remixTemplate, type RemixResult } from '../../lib/create/brandRemix';
 import RemixForBusiness from './RemixForBusiness';
 
 /*
@@ -191,7 +191,7 @@ export default function MotionTemplatePreview({ template, initialShape, onClose 
                   </fieldset>
                 )}
 
-                <RemixForBusiness fields={summary.fields} slots={summary.slots} onApply={remix} />
+                <RemixForBusiness run={(b) => { const r = remixTemplate(summary.fields, summary.slots, b); remix(r); return r; }} />
 
                 <fieldset className="space-y-3">
                   <legend className="text-xs font-semibold text-gray-700 dark:text-gray-300">Words and colours</legend>

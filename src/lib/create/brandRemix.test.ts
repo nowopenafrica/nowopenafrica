@@ -66,3 +66,35 @@ describe('remixTemplate', () => {
     expect(Object.keys(r.values)).toEqual(['agency', 'shop']);
   });
 });
+
+import { remixDesign } from './brandRemix';
+
+describe('remixDesign', () => {
+  const brand = toRemixBrand({ ...row, email: 'hello@mamaput.ng' }, '#e85d04');
+  const pages = [{ objects: [
+    { id: 'a', type: 'text', text: 'kora ledger', colour: '#ffffff' },
+    { id: 'b', type: 'text', text: 'Kora Ledger · [RETURN ADDRESS]\n[CITY]', colour: '#4a4f5c' },
+    { id: 'c', type: 'text', text: 'Call [PHONE NUMBER] or visit [URL]', colour: '#c8a951' },
+    { id: 'd', type: 'text', text: 'KORA LEDGER', colour: '#000', locked: true },
+    { id: 'e', type: 'text', text: '[RECIPIENT NAME]', colour: '#4a4f5c' },
+    { id: 'f', type: 'image' },
+  ] }];
+
+  it('swaps the demo brand keeping its case, fills known placeholders and recolours only accent text', () => {
+    const plan = remixDesign(pages, brand, { demoBrand: 'Kora Ledger', accent: '#C8A951' });
+    expect(plan.pages[0].setText).toEqual([
+      { id: 'a', text: 'mama put kitchen' },
+      { id: 'b', text: 'Mama Put Kitchen · 12 Admiralty Way, Lekki\n[CITY]' },
+      { id: 'c', text: 'Call 0803 555 1234 or visit mamaput.ng' },
+    ]);
+    expect(plan.pages[0].setColour).toEqual([{ id: 'c', colour: expect.stringMatching(/^#e85d04$/i) }]);
+    expect(plan.filled).toEqual(['Business name (2 places)', 'Address', 'Phone', 'Website', 'Accent colour']);
+    expect(plan.skipped.map((s) => s.label)).toEqual(['Logo']);
+  });
+
+  it('says what it could not fill', () => {
+    const bare = toRemixBrand({ id: 'b2', name: 'Solo', phone: null, website: null }, null);
+    const plan = remixDesign(pages, bare, { demoBrand: null, accent: '#c8a951' });
+    expect(plan.skipped.map((s) => s.label)).toEqual(['Address', 'Phone', 'Website', 'Business name', 'Accent colour', 'Logo']);
+  });
+});

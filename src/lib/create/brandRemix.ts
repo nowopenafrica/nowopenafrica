@@ -33,6 +33,7 @@ export interface RemixBusinessRow {
   phone?: string | null;
   whatsapp?: string | null;
   website?: string | null;
+  email?: string | null;
   address?: string | null;
   location?: string | null;
   tagline?: string | null;
@@ -44,6 +45,9 @@ export interface RemixBrand {
   id: string;
   name: string;
   contact: string | null;
+  phone: string | null;
+  website: string | null;
+  email: string | null;
   address: string | null;
   tagline: string | null;
   accent: string | null;
@@ -83,6 +87,9 @@ export function toRemixBrand(row: RemixBusinessRow, savedAccent: string | null |
     id: row.id,
     name: kit.name,
     contact,
+    phone: phone || null,
+    website: shortWebsite(row.website),
+    email: (row.email ?? '').trim() || null,
     address: (row.address ?? '').trim() || (row.location ?? '').trim() || null,
     tagline: kit.tagline,
     accent: kit.accent,
@@ -146,4 +153,95 @@ export function remixTemplate(fields: readonly RemixField[], slots: readonly Rem
   }
 
   return { values, logo, filled, skipped };
+}
+
+/* ── design templates ─────────────────────────────────────────────────────
+ * A design (Template Bank board or any Studio document) has no field list:
+ * its words are plain text, drawn for a fictional demo brand ("Kora Ledger",
+ * "MAMA POT") with placeholders such as [PHONE NUMBER] or [RETURN ADDRESS].
+ * The remix swaps the demo brand's name for the business's (keeping ALL CAPS
+ * or lower case as drawn), fills the placeholders it has an answer for, and
+ * recolours only text drawn in the design's own accent colour. Locked text,
+ * the artwork layer and anything else are left alone.
+ */
+
+export interface RemixTextObject { id: string; type: string; text?: string; colour?: string; locked?: boolean }
+
+export interface DesignRemixPlan {
+  /** Per page index: the edits for that page. */
+  pages: { setText: { id: string; text: string }[]; setColour: { id: string; colour: string }[] }[];
+  filled: string[];
+  skipped: { label: string; why: string }[];
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function inCaseOf(match: string, value: string): string {
+  const letters = match.replace(/[^A-Za-z]/g, '');
+  if (letters && letters === letters.toUpperCase()) return value.toUpperCase();
+  if (letters && letters === letters.toLowerCase()) return value.toLowerCase();
+  return value;
+}
+
+type Answer = { label: string; value: (b: RemixBrand) => string | null; missing: string };
+const PHONE: Answer = { label: 'Phone', value: (b) => b.phone, missing: 'no phone on your business profile' };
+const ADDRESS: Answer = { label: 'Address', value: (b) => b.address, missing: 'no address on your business profile' };
+const WEBSITE: Answer = { label: 'Website', value: (b) => b.website, missing: 'no website on your business profile' };
+const EMAIL: Answer = { label: 'Email', value: (b) => b.email, missing: 'no email on your business profile' };
+const NAME: Answer = { label: 'Business name', value: (b) => b.name || null, missing: 'your business has no name' };
+
+/** Placeholder (upper-cased, brackets included) -> what fills it. Anything else, such as [NAME] or [DATE], is left for the person. */
+const PLACEHOLDERS: Record<string, Answer> = {
+  '[PHONE]': PHONE, '[PHONE NUMBER]': PHONE, '[TEL]': PHONE, '[WHATSAPP]': PHONE,
+  '[ADDRESS]': ADDRESS, '[ADDRESS LINE 1]': ADDRESS, '[RETURN ADDRESS]': ADDRESS, '[LOCATION]': ADDRESS, '[STORE ADDRESS]': ADDRESS,
+  '[URL]': WEBSITE, '[WEBSITE]': WEBSITE, '[SHORT LINK]': WEBSITE, '[LINK]': WEBSITE,
+  '[EMAIL]': EMAIL, '[EMAIL ADDRESS]': EMAIL,
+  '[BUSINESS NAME]': NAME, '[BRAND]': NAME, '[BRAND NAME]': NAME, '[COMPANY]': NAME, '[COMPANY NAME]': NAME, '[ORGANISATION]': NAME, '[SHOP NAME]': NAME,
+};
+
+export function remixDesign(
+  pages: readonly { objects: readonly RemixTextObject[] }[],
+  brand: RemixBrand,
+  opts: { demoBrand?: string | null; accent?: string | null },
+): DesignRemixPlan {
+  const demo = (opts.demoBrand ?? '').trim();
+  const demoRe = demo.length >= 3 ? new RegExp(escapeRe(demo), 'gi') : null;
+  const docAccent = (opts.accent ?? '').trim().toLowerCase();
+  const counts = new Map<string, number>();
+  const missing = new Map<string, string>();
+  const bump = (label: string) => counts.set(label, (counts.get(label) ?? 0) + 1);
+
+  const out = pages.map((page) => {
+    const setText: { id: string; text: string }[] = [];
+    const setColour: { id: string; colour: string }[] = [];
+    for (const o of page.objects) {
+      if (o.type !== 'text' || o.locked) continue;
+      const before = o.text ?? '';
+      let text = before;
+      if (demoRe && brand.name) {
+        text = text.replace(demoRe, (m) => { bump(NAME.label); return inCaseOf(m, brand.name); });
+      }
+      text = text.replace(/\[[^\]\n]{1,40}\]/g, (m) => {
+        const a = PLACEHOLDERS[m.toUpperCase()];
+        if (!a) return m;
+        const v = a.value(brand);
+        if (!v) { missing.set(a.label, a.missing); return m; }
+        bump(a.label);
+        return v;
+      });
+      if (text !== before) setText.push({ id: o.id, text });
+      if (brand.accent && docAccent && (o.colour ?? '').toLowerCase() === docAccent && brand.accent.toLowerCase() !== docAccent) {
+        setColour.push({ id: o.id, colour: brand.accent });
+        bump('Accent colour');
+      }
+    }
+    return { setText, setColour };
+  });
+
+  const filled = [...counts].map(([label, n]) => (n > 1 ? `${label} (${n} places)` : label));
+  const skipped = [...missing].filter(([label]) => !counts.has(label)).map(([label, why]) => ({ label, why }));
+  if (!counts.has(NAME.label) && !missing.has(NAME.label)) skipped.push({ label: 'Business name', why: 'this design does not show a brand name to swap; type yours where it fits' });
+  if (docAccent && !brand.accent) skipped.push({ label: 'Accent colour', why: 'no accent colour saved in your card settings' });
+  skipped.push({ label: 'Logo', why: brand.logoUrl ? 'add it with Upload; the demo artwork stays as drawn' : (brand.logoWithheld ?? 'no logo on your business profile') });
+  return { pages: out, filled, skipped };
 }

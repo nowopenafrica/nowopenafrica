@@ -13,6 +13,7 @@ import {
 import { motionKitNow } from '../../lib/studio/motionTemplateClip';
 import { assetLabel } from '../../lib/studio/videoAssets';
 import RemixForBusiness from '../create/RemixForBusiness';
+import { remixTemplate } from '../../lib/create/brandRemix';
 
 /*
  * Properties of the selected clip, in tabs the way phone editors lay them
@@ -294,8 +295,11 @@ function TemplateFields({ clip, onPatch, onLength }: { clip: MotionTemplateClip;
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500">{tpl.name}: the template draws the whole frame. Change its words and colours here, and its photos and clips in the next tab.</p>
-      <RemixForBusiness compact fields={summary.fields} slots={[]}
-        onApply={(r) => onPatch({ instance: { ...clip.instance, values: { ...clip.instance.values, ...r.values } } })} />
+      <RemixForBusiness compact run={(b) => {
+        const r = remixTemplate(summary.fields, [], b);
+        onPatch({ instance: { ...clip.instance, values: { ...clip.instance.values, ...r.values } } });
+        return r;
+      }} />
       {summary.slots.some((s) => s.kind === 'image' && /logo|icon/i.test(`${s.key} ${s.label}`)) && (
         <p className="text-[11px] text-gray-500">To use your logo, add it with Add media, then choose it in the Photos and clips tab.</p>
       )}

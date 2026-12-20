@@ -4,30 +4,29 @@ import { Loader2, Wand2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { loadCardSettings } from '../../lib/cardSettings';
-import {
-  remixTemplate, toRemixBrand, type RemixBrand, type RemixBusinessRow, type RemixField, type RemixResult, type RemixSlot,
-} from '../../lib/create/brandRemix';
+import { toRemixBrand, type RemixBrand, type RemixBusinessRow } from '../../lib/create/brandRemix';
 
-const COLUMNS = 'id, name, phone, whatsapp, website, address, location, tagline, logo_url, logo_source';
+const COLUMNS = 'id, name, phone, whatsapp, website, email, address, location, tagline, logo_url, logo_source';
+
+export interface RemixReport { filled: string[]; skipped: { label: string; why: string }[] }
 
 /**
  * "Remix for my business": fills a motion template from the signed-in
  * visitor's own business (name, contact, address, tagline, saved accent
  * colour, and a logo the business supplied). Says what it filled and what it
  * could not, so nothing is changed silently. Used in the Create preview and
- * in Video Studio's template panel.
+ * in Video Studio's template panel, and in the design editor. `run` applies
+ * the brand and says what it filled.
  */
-export default function RemixForBusiness({ fields, slots, onApply, compact }: {
-  fields: readonly RemixField[];
-  slots: readonly RemixSlot[];
-  onApply: (r: RemixResult) => void;
+export default function RemixForBusiness({ run, compact }: {
+  run: (brand: RemixBrand) => RemixReport;
   compact?: boolean;
 }) {
   const { user } = useAuth();
   const [brands, setBrands] = useState<RemixBrand[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [pickId, setPickId] = useState('');
-  const [done, setDone] = useState<RemixResult | null>(null);
+  const [done, setDone] = useState<RemixReport | null>(null);
 
   useEffect(() => {
     if (!user) { setBrands(null); return; }
@@ -71,9 +70,7 @@ export default function RemixForBusiness({ fields, slots, onApply, compact }: {
 
   const brand = brands.find((b) => b.id === pickId) ?? brands[0];
   const apply = () => {
-    const r = remixTemplate(fields, slots, brand);
-    onApply(r);
-    setDone(r);
+    setDone(run(brand));
   };
 
   return (
@@ -97,7 +94,7 @@ export default function RemixForBusiness({ fields, slots, onApply, compact }: {
         <div role="status" className="space-y-1 text-gray-700 dark:text-gray-300">
           {done.filled.length > 0
             ? <p><span className="font-semibold">Filled:</span> {done.filled.join(', ')}.</p>
-            : <p>Nothing on your business profile fits this template's fields.</p>}
+            : <p>Nothing on your business profile fits this design's words.</p>}
           {done.skipped.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-4 text-gray-600 dark:text-gray-400">
               {done.skipped.map((s) => <li key={s.label}>{s.label}: {s.why}.</li>)}
