@@ -5,6 +5,9 @@
  *
  *   node scripts/template-bank/catalogue.cjs <canvas dir> <report.jsonl> [<canvas dir> <report.jsonl> ...]
  *
+ * APPEND=1 keeps every design already in templateBankData.ts and adds or
+ * replaces only the ones in these reports (a new handoff on its own).
+ *
  * A board is listed only if the converter's fidelity check passed it (85 or
  * more, nothing cut off or wrapped differently): the brief's quality gate.
  * Titles are the canvas's own ("IG post · E · Weekly deal (Mama Pot)").
@@ -71,6 +74,14 @@ const ATLAS = {
   // Audio
   'Cover art': 'podcast-cover-art', 'Episode card': 'podcast-episode-graphics', 'Guest announcement': 'podcast-episode-graphics',
   'Audiogram': 'podcast-video-graphics', 'Show banner': 'podcast-youtube-graphics', 'Playlist sleeve': 'album-cover',
+  // Promotion kits (canvas F-H, "Promotions · <sector> (<brand>)"): "Launch poster · A2 (Brisa)"
+  'Launch poster': 'promotional-poster', 'Flyer': 'promotional-flyer', 'Bus shelter': 'bus-shelter-panel',
+  'Instagram post': 'instagram-post', 'Instagram story': 'instagram-story', 'Story': 'instagram-story',
+  'Launch email': 'email-campaign-layout', 'Email': 'email-campaign-layout', 'Display banner set': 'display-ad-set',
+  'Website page': 'landing-page-design', 'Fridge shelf wobbler': 'shelf-talker', 'In-store demo table card': 'table-card',
+  'Store window vinyl': 'window-graphics', 'Counter tester display': 'pos-display', 'Showroom roll-up banner': 'roll-up-banner',
+  'Digital menu board': 'menu-board', 'ATM idle screen': 'product-interface-illustration', 'For-sale board': 'property-for-sale-sign',
+  'Swing tag & shopping bag': 'shopping-bag', 'Boarding pass & bag tag': 'event-ticket', 'In-room tent card & key card': 'table-tent',
 };
 
 const args = process.argv.slice(2);
@@ -109,6 +120,9 @@ for (let i = 0; i < args.length; i += 2) {
     /* Later batches: "Countdown · A (Ember & Yam)" names no design; the piece is its name. */
     const short = parts.length === 2 && direction.match(/^([A-H])\s*(\(.+\))$/);
     if (short) { direction = short[1]; rest = `${type} ${short[2]}`; }
+    /* Promotion kits: "Launch poster · A2 (Brisa)", a size, not a direction. */
+    const sized = parts.length === 2 && !short && direction.match(/^(.+?)\s*(\(.+\))$/);
+    if (sized) { direction = ''; rest = `${type} ${sized[2]}`; }
     if (bare) rest = `${type} ${bare[2]}`;
     const m = rest.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
     const atlasType = ATLAS[type];
@@ -137,9 +151,15 @@ for (const [key, { front, back }] of byKey) {
 }
 
 /* Some card titles name no brand ("Card · A · Bold warm"); the card shows none rather than a guess. */
+if (process.env.APPEND === '1') {
+  const have = new Set(out.map((d) => d.id));
+  const kept = fs.readFileSync(OUT, 'utf8').split(/\r?\n/).filter((l) => l.startsWith('  {')).map((l) => JSON.parse(l.trim().replace(/,$/, '')));
+  for (const k of kept) if (!have.has(k.id) && !(k.sides || []).some((id) => have.has(id))) out.push({ ...k, kept: true });
+}
 const rows = out
   .sort((a, b) => a.atlasType.localeCompare(b.atlasType) || a.direction.localeCompare(b.direction))
   .map((d) => {
+    if (d.kept) { const { kept, ...row } = d; return `  ${JSON.stringify(row)},`; }
     const row = {
       id: d.id, title: d.title, name: d.name, brand: d.brand ?? '', direction: d.direction, batch: d.batch,
       atlasType: d.atlasType, width: d.width, height: d.height, ...(d.sides ? { sides: d.sides } : {}), ...(d.pageNames ? { pageNames: d.pageNames } : {}),

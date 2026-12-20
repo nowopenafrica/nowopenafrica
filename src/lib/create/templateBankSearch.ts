@@ -23,6 +23,10 @@ const BRAND_INDUSTRY: [RegExp, string][] = [
   [/^Saffron Room/, 'hospitality'],
   [/^Kora Labs/, 'technology'],
   [/^Harbour & Hale/, 'real-estate'],
+  /* Promotion kits (canvas F-H), one fictional brand per sector. */
+  [/^Brisa/, 'hospitality'], [/^FLIP/, 'hospitality'], [/^Alder House/, 'hospitality'], [/^Cirra/, 'hospitality'],
+  [/^Nuvo/, 'technology'], [/^Pace/, 'sports'], [/^Velune/, 'beauty'], [/^Arden Sola/, 'automotive'],
+  [/^Norvale/, 'finance'], [/^Halden & Rowe/, 'real-estate'], [/^Maren Vale/, 'fashion'],
 ];
 export const brandIndustry = (brand: string): string | null =>
   BRAND_INDUSTRY.find(([re]) => re.test(brand))?.[1] ?? null;

@@ -60,7 +60,13 @@ const FACE = {
   /* With optical sizes, as Google serves it: see typefaces.ts 'expressive-text'. */
   'bricolage grotesque': 'expressive-text',
   'archivo': 'archivo',
+  /* Promotion-kit brands, faces the Studio already ships (typefaces.ts). */
+  'outfit': 'sans', 'playfair display': 'serif', 'dm serif display': 'editorial', 'fraunces': 'soft',
+  'jost': 'geometric', 'bodoni moda': 'didone', 'anton': 'impact', 'dm sans': 'clean',
 };
+
+/* Re-draw rounds: each moves what did not match into the artwork. Boards that match stop at the first. */
+const PASSES = 5;
 
 const idOf = (file) => file.replace(/\.dc\.html$/, '').toLowerCase();
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -472,14 +478,14 @@ const TYPES = { '.html': 'text/html', '.woff2': 'font/woff2', '.webp': 'image/we
     await load(boardPage);
     const original = await shot();
     /*
-     * Up to three passes. Each re-draws the document the editor's way; any
+     * Up to PASSES passes. Each re-draws the document the editor's way; any
      * text or box that does not come out like the original (a line that
      * wraps, a glyph cut off by its box, a part the artwork paints over) goes
      * back into the artwork on the next pass, so what opens is what was drawn.
      */
     const skipTexts = []; const skipShapes = [];
     let m; let artPng; let doc; let qa; let problems; let W; let H;
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < PASSES; pass++) {
       if (pass) await load(boardPage);
       m = await page.evaluate(analyse, { hide: true, skipTexts, skipShapes });
       artPng = await shot();
@@ -498,7 +504,7 @@ const TYPES = { '.html': 'text/html', '.woff2': 'font/woff2', '.webp': 'image/we
       if (process.env.KEEP_REBUILT) fs.writeFileSync(path.join(outDir, `${id}.rebuilt${pass}.png`), rebuilt);
       if (process.env.DEBUG && pass === 0) for (const o of qa.objects.filter((x) => x.ink >= 20 && x.ratio > 0.2)) { const d = doc.pages[0].objects.find((y) => y.id === o.id); console.error(id, o.id, o.ratio.toFixed(2), d.type === "text" ? [d.font, d.weight, d.italic ? "i" : "", Math.round(d.size * W), d.tracking ?? 0, d.lineHeight, JSON.stringify(d.text.slice(0, 24))].join(" ") : d.shape); }
       const bad = new Set([...problems.map((p) => p.id), ...qa.objects.filter((o) => o.ink >= 20 && o.ratio > 0.2).map((o) => o.id)]);
-      if (!bad.size || pass === 2) break;
+      if (!bad.size || pass === PASSES - 1) break;
       for (const b of bad) {
         const key = Number(b.slice(1));
         if (b[0] === 't') skipTexts.push(key); else skipShapes.push(key);
