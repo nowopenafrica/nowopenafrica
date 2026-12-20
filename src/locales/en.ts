@@ -54,6 +54,7 @@ const en: Dictionary = {
   'footer.founder': 'Meet the Founder',
   'footer.aiConnect': 'AI Connect',
   'footer.contact': 'Contact',
+  'footer.help': 'Help',
   'nav.listYourBusiness.desc': 'Tell us about it — we set up your profile',
   'footer.listYourBusiness': 'Add Your Business',
   'footer.createAccount': 'Create an Account',

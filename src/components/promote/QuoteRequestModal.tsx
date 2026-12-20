@@ -4,6 +4,8 @@ import { CheckCircle, Loader2, X } from 'lucide-react';
 import { useOptionalAuth } from '../../contexts/AuthContext';
 import { localDateISO } from '../../lib/dates';
 import { daysBetween, requestQuote } from '../../lib/promote/quotes';
+import { recordMilestone } from '../../lib/journeys/store';
+import { track } from '../../lib/telemetry';
 
 /**
  * Request a quote for one placement (Promote 2.0, Phase 4).
@@ -59,6 +61,8 @@ export default function QuoteRequestModal({ advertId, advertTitle, initialStart,
     const r = await requestQuote({ advertId, start, end, brief, company, phone });
     setSending(false);
     if (!r.ok) { setError(r.error); return; }
+    recordMilestone('requested_placement');
+    track('placement_quote_requested', { days });
     setSent(r.data.reference);
   };
 

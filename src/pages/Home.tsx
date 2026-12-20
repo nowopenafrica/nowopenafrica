@@ -20,6 +20,7 @@ import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listin
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
 import { NOWOPEN_VIDEO_TINT } from '../lib/brand';
+import WelcomeExperience from '../components/welcome/WelcomeExperience';
 
 /** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
 const formatCount = (n: number) => n.toLocaleString('en-US');
@@ -463,6 +464,10 @@ function HomeContent() {
           slider, and a search field that disappears mid-typing is worse than
           no search field. */}
       <HeroSearch onFilterChange={setHeroFilter} />
+
+      {/* First visit: what NowOpen is and the three things to do here.
+          Returning: one line to continue a chosen journey, or nothing. */}
+      <WelcomeExperience />
 
 
 

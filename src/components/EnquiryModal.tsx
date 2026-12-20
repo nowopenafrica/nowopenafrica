@@ -4,6 +4,7 @@ import { X, Send, CheckCircle, Loader2, Mail, Phone } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { track } from '../lib/telemetry';
 import { useAuth } from '../contexts/AuthContext';
+import { recordMilestone } from '../lib/journeys/store';
 
 interface EnquiryModalProps {
   businessId: string;
@@ -57,6 +58,7 @@ export default function EnquiryModal({
       // After the insert, so a failed submit never counts as a conversion.
       // No name, email or message is sent — only that it happened.
       track('enquiry_sent', { hasPhone: Boolean(phone.trim()), context: context ?? null }, businessId);
+      recordMilestone('contacted_business');
       setDone(true);
     } catch (err: any) {
       console.error('Enquiry failed:', err);

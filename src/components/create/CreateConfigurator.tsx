@@ -16,6 +16,7 @@ import { minorToMajor } from '../../lib/create/money';
 import {
   ARTWORK_BUCKET, ARTWORK_TYPES, artworkPath, checkArtwork, safeArtworkName,
 } from '../../lib/create/artwork';
+import { recordMilestone } from '../../lib/journeys/store';
 
 /**
  * Choose → Customise → Price → Order, in one panel.
@@ -182,6 +183,7 @@ export default function CreateConfigurator({
     }
 
     setBusy(false);
+    recordMilestone('requested_creative');
     track('create_order_requested', {
       sku: item.sku, total: quote.total, design: config.design, artwork: Boolean(file),
     });
