@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clapperboard, Pause, Play, Upload, X } from 'lucide-react';
+import { AlertTriangle, Clapperboard, Pause, Play, Upload, X } from 'lucide-react';
 import { loadMotionKit, type MotionKit, type TemplateInstance } from '../../lib/create/motionKit';
 import { SHAPE_LABELS, STATUS_LABELS, type MotionShape, type ShownMotionTemplate } from '../../lib/create/motionTemplates';
 import { rememberTemplateStart } from '../../lib/studio/motionTemplateClip';
@@ -198,6 +198,15 @@ export default function MotionTemplatePreview({ template, initialShape, onClose 
                     );
                   })}
                 </fieldset>
+
+                {template.notes?.length ? (
+                  <div role="note" data-testid="template-notes" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                    <p className="flex items-center gap-1.5 font-semibold"><AlertTriangle size={14} aria-hidden /> Check before you post</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-5">
+                      {template.notes.map((n) => <li key={n}>{n}</li>)}
+                    </ul>
+                  </div>
+                ) : null}
 
                 <div className="space-y-2 rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
                   <button type="button" data-testid="use-template"

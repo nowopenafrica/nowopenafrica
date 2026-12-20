@@ -47,6 +47,8 @@ export interface ShownMotionTemplate extends MotionCatalogueTemplate {
   status: MotionStatus | 'not-in-database';
   /** The published still (poster moment), when the row has one. */
   thumb?: string;
+  /** Readability warnings from QA (motion_templates.qa_notes), shown before "Use this template". */
+  notes?: string[];
 }
 
 export const SHAPE_LABELS: Record<MotionShape, string> = {
@@ -123,26 +125,38 @@ export function filterMotion<T extends MotionCatalogueTemplate>(templates: reado
 }
 
 export type MotionVisibility =
-  | { state: 'ok'; statuses: Map<string, MotionStatus>; thumbs?: Map<string, string> }
+  | { state: 'ok'; statuses: Map<string, MotionStatus>; thumbs?: Map<string, string>; notes?: Map<string, string[]> }
   | { state: 'missing' }
   | { state: 'error'; message: string };
 
 /** PostgREST says a table is unknown with PGRST205 (schema cache) or Postgres 42P01. */
 const isMissingTable = (code: string | undefined) => code === 'PGRST205' || code === '42P01';
 
+/** Postgres says a column is unknown with 42703 (qa_notes arrived with 20261220235000). */
+const isMissingColumn = (code: string | undefined) => code === '42703' || code === 'PGRST204';
+
 export async function loadMotionVisibility(): Promise<MotionVisibility> {
-  const { data, error } = await supabase.from('motion_templates').select('slug, status, thumbnail_url').limit(1000);
+  let res: { data: unknown[] | null; error: { code?: string; message: string } | null } =
+    await supabase.from('motion_templates').select('slug, status, thumbnail_url, qa_notes').limit(1000);
+  // A database without qa_notes still shows its templates, just without warnings.
+  if (res.error && isMissingColumn(res.error.code)) {
+    res = await supabase.from('motion_templates').select('slug, status, thumbnail_url').limit(1000);
+  }
+  const { data, error } = res;
   if (error) {
     if (isMissingTable(error.code)) return { state: 'missing' };
     return { state: 'error', message: error.message };
   }
   const statuses = new Map<string, MotionStatus>();
   const thumbs = new Map<string, string>();
-  for (const row of (data ?? []) as { slug: string; status: MotionStatus; thumbnail_url: string | null }[]) {
+  const notes = new Map<string, string[]>();
+  for (const row of (data ?? []) as { slug: string; status: MotionStatus; thumbnail_url: string | null; qa_notes?: string[] | null }[]) {
     statuses.set(row.slug, row.status);
     if (row.thumbnail_url) thumbs.set(row.slug, row.thumbnail_url);
+    const n = (row.qa_notes ?? []).filter((x) => typeof x === 'string' && x.trim() !== '');
+    if (n.length) notes.set(row.slug, n);
   }
-  return { state: 'ok', statuses, thumbs };
+  return { state: 'ok', statuses, thumbs, notes };
 }
 
 /**
@@ -160,7 +174,8 @@ export function shownMotionTemplates(
     return catalogue.flatMap((t) => {
       const status = visibility.statuses.get(t.id);
       const thumb = visibility.thumbs?.get(t.id);
-      return status && status !== 'archived' ? [{ ...t, status, ...(thumb ? { thumb } : {}) }] : [];
+      const notes = visibility.notes?.get(t.id);
+      return status && status !== 'archived' ? [{ ...t, status, ...(thumb ? { thumb } : {}), ...(notes?.length ? { notes } : {}) }] : [];
     });
   }
   if (visibility.state === 'missing' && dev) return catalogue.map((t) => ({ ...t, status: 'not-in-database' as const }));

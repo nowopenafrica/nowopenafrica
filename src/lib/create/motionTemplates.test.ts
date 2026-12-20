@@ -82,6 +82,14 @@ describe('who sees what', () => {
     expect(shown[0].status).toBe('published');
   });
 
+  it('carries a template\'s readability warnings, and none for a template without them', () => {
+    const note = 'Vertical size: some words sit where TikTok, Reels and Shorts show their buttons.';
+    const vis = { ...rows([[two[0].id, 'published'], [two[1].id, 'published']]), notes: new Map([[two[0].id, [note]]]) };
+    const shown = shownMotionTemplates(two, vis, false);
+    expect(shown[0].notes).toEqual([note]);
+    expect(shown[1].notes).toBeUndefined();
+  });
+
   it('shows nothing in production when the table is missing or the read failed', () => {
     expect(shownMotionTemplates(two, { state: 'missing' }, false)).toEqual([]);
     expect(shownMotionTemplates(two, { state: 'error', message: 'x' }, true)).toEqual([]);
