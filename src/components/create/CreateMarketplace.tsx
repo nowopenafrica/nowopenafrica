@@ -20,6 +20,8 @@ import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
 import TemplateBankSection, { type BankAsk } from './TemplateBankSection';
 import MotionTemplatesSection from './MotionTemplatesSection';
+import TemplateKindToggle, { type TemplateKind } from './TemplateKindToggle';
+import { BANK_DESIGNS } from '../../lib/create/templateBankData';
 import { shownBankTiles } from '../../lib/create/templateBankTiles';
 import { Gem } from 'lucide-react';
 import { PremiumContext, premiumPrice } from '../../lib/create/premiumLibrary';
@@ -138,6 +140,14 @@ function askText(need: NeedSlug, deliverable: string): string {
 
 export default function CreateMarketplace() {
   const [params, setParams] = useSearchParams();
+  /* Which template shelf shows: the address carries it (?templates=video). */
+  const [videoCount, setVideoCount] = useState(0);
+  const kind: TemplateKind = params.get('templates') === 'video' && videoCount > 0 ? 'video' : 'design';
+  const chooseKind = (k: TemplateKind) => setParams((prev) => {
+    const next = new URLSearchParams(prev);
+    if (k === 'video') next.set('templates', 'video'); else next.delete('templates');
+    return next;
+  }, { replace: true });
 
   /*
    * The same catalogue the gallery reads (code layouts plus published
@@ -177,6 +187,9 @@ export default function CreateMarketplace() {
    */
   const [ask, setAsk] = useState<BankAsk | null>(() => (initial.focus.need ? { text: askText(initial.focus.need, initial.focus.deliverable), n: 1, reveal: true } : null));
   const ask_ = (text: string, reveal = false) => setAsk((prev) => ({ text, n: (prev?.n ?? 0) + 1, reveal }));
+  /* A request is answered with designs: asking while on Video templates switches back. */
+  const asking = ask?.n ?? 0;
+  useEffect(() => { if (asking && params.get('templates') === 'video') chooseKind('design'); }, [asking]); // eslint-disable-line react-hooks/exhaustive-deps
   const asked = useRef(initial.focus.n);
 
   /*
@@ -341,17 +354,31 @@ export default function CreateMarketplace() {
       )}
 
       {/*
+        One switch between the two template shelves (founder, 12-20). Design
+        templates are the default; ?templates=video keeps the choice on
+        refresh, Back and shared links. A request or tile always answers with
+        designs, so asking switches back.
+      */}
+      <div className="flex justify-center sm:justify-start">
+        <TemplateKindToggle kind={kind} onChange={chooseKind} designs={BANK_DESIGNS.length} videos={videoCount} />
+      </div>
+
+      {/*
         Video templates (lib/create/motionTemplates.ts): shown only once the
         database has rows this visitor may read, so customers see published
         templates and nothing else.
       */}
-      <MotionTemplatesSection />
+      <div hidden={kind !== 'video'} data-template-shelf="video">
+        <MotionTemplatesSection onCount={setVideoCount} />
+      </div>
 
       {/*
         The ready-made designs (lib/create/templateBank.ts): the first answer
         to any request, then the whole library by Creative Atlas family.
       */}
-      <TemplateBankSection ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />
+      <div hidden={kind !== 'design'} data-template-shelf="design">
+        <TemplateBankSection ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />
+      </div>
 
       {servicesLane && <ServicesLane onClose={() => setServicesLane(false)} />}
 

@@ -18,8 +18,9 @@ const SHAPES = Object.keys(SHAPE_LABELS) as MotionShape[];
  * are no screenshots to go stale. The section renders nothing until the
  * database says there is something this visitor may see.
  */
-export default function MotionTemplatesSection() {
+export default function MotionTemplatesSection({ onCount }: { /** How many templates this visitor can see, once known. */ onCount?: (n: number) => void } = {}) {
   const [shown, setShown] = useState<ShownMotionTemplate[] | null>(null);
+  useEffect(() => { if (shown) onCount?.(shown.length); }, [shown, onCount]);
   const [filter, setFilter] = useState<MotionFilter>(NO_FILTER);
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<ShownMotionTemplate | null>(null);
