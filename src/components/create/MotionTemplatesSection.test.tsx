@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { videoRequestOf } from '../../lib/create/templateDemand';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import catalogueJson from '../../vendor/motion-templates/manifest/catalogue.json';
@@ -37,7 +38,7 @@ describe('video templates on the Create page', () => {
     await waitFor(() => expect(screen.getAllByTestId('motion-card')).toHaveLength(3));
     expect(screen.getAllByTestId('motion-card').map((c) => c.getAttribute('data-template'))).toEqual(pub.map((t) => t.id));
     expect(screen.queryByTestId('motion-unpublished-note')).toBeNull();
-    expect(screen.getByText(`All · 3`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Popular\s*3/ })).toBeTruthy();
   });
 
   it('tells an admin how many templates customers cannot see yet', async () => {
@@ -47,14 +48,20 @@ describe('video templates on the Create page', () => {
     await waitFor(() => expect(screen.getByTestId('motion-unpublished-note').textContent).toContain('3 templates customers cannot see yet'));
   });
 
-  it('filters by group with counts taken from the rows shown', async () => {
+  it('filters by request and by exact kind, with counts taken from the rows shown', async () => {
     const fam = 'Launch campaigns';
     const picked = catalogue.templates.filter((t) => t.group.startsWith(`${fam}: `)).slice(0, 2)
-      .concat(catalogue.templates.filter((t) => !t.group.startsWith(fam)).slice(0, 1));
+      .concat(catalogue.templates.filter((t) => videoRequestOf(t.group) !== 'launches').slice(0, 1));
     db.result = { data: picked.map((t) => ({ slug: t.id, status: 'published' })), error: null };
     at();
     await waitFor(() => expect(screen.getAllByTestId('motion-card')).toHaveLength(3));
-    fireEvent.click(screen.getByRole('button', { name: `${fam} · 2` }));
+    /* Launch campaigns sit under the "Launches & ads" request. */
+    fireEvent.click(screen.getByRole('button', { name: /Launches & ads\s*2/ }));
     expect(screen.getAllByTestId('motion-card')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /Popular\s*3/ }));
+    expect(screen.getAllByTestId('motion-card')).toHaveLength(3);
+    const sub = picked[0].group.slice(fam.length + 2);
+    fireEvent.change(screen.getByLabelText('Every kind of video templates'), { target: { value: `${fam}::${sub}` } });
+    expect(screen.getAllByTestId('motion-card').length).toBe(picked.filter((t) => t.group === picked[0].group).length);
   });
 });

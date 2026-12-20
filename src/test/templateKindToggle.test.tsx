@@ -67,8 +67,8 @@ describe('Design templates / Video templates switch', () => {
     page();
     await waitFor(() => expect(shelf('design')).toBeTruthy());
     expect(screen.queryByTestId('template-kind-toggle')).toBeNull();
-    expect(shelf('design').hidden).toBe(false);
-    expect(shelf('video').hidden).toBe(true);
+    expect((shelf('design').getAttribute('data-narrow-hidden') === 'true')).toBe(false);
+    expect((shelf('video').getAttribute('data-narrow-hidden') === 'true')).toBe(true);
   });
 
   it('switches shelves, with real counts, and keeps the choice in the address', async () => {
@@ -80,27 +80,27 @@ describe('Design templates / Video templates switch', () => {
     expect(design.textContent).toContain(BANK_DESIGNS.length.toLocaleString());
     expect(video.textContent).toContain('3');
     expect(design.getAttribute('aria-checked')).toBe('true');
-    expect(shelf('design').hidden).toBe(false);
+    expect((shelf('design').getAttribute('data-narrow-hidden') === 'true')).toBe(false);
 
     fireEvent.click(video);
-    await waitFor(() => expect(shelf('video').hidden).toBe(false));
-    expect(shelf('design').hidden).toBe(true);
+    await waitFor(() => expect((shelf('video').getAttribute('data-narrow-hidden') === 'true')).toBe(false));
+    expect((shelf('design').getAttribute('data-narrow-hidden') === 'true')).toBe(true);
     expect(video.getAttribute('aria-checked')).toBe('true');
     expect(path).toContain('templates=video');
 
     fireEvent.click(design);
-    await waitFor(() => expect(shelf('design').hidden).toBe(false));
+    await waitFor(() => expect((shelf('design').getAttribute('data-narrow-hidden') === 'true')).toBe(false));
     expect(path).not.toContain('templates=video');
   });
 
   it('opens on video from a shared link, and a request switches back to designs', async () => {
     videos.n = 3;
     page('/media?templates=video');
-    await waitFor(() => expect(shelf('video').hidden).toBe(false));
+    await waitFor(() => expect((shelf('video').getAttribute('data-narrow-hidden') === 'true')).toBe(false));
     const tile = document.querySelector('[data-bank-tile]') as HTMLElement;
     await act(async () => { fireEvent.click(tile); });
-    await waitFor(() => expect(shelf('design').hidden).toBe(false));
-    expect(shelf('video').hidden).toBe(true);
+    await waitFor(() => expect((shelf('design').getAttribute('data-narrow-hidden') === 'true')).toBe(false));
+    expect((shelf('video').getAttribute('data-narrow-hidden') === 'true')).toBe(true);
     expect(path).not.toContain('templates=video');
   });
 });

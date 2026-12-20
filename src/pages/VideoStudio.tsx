@@ -22,7 +22,7 @@ import {
   addTrack, deleteClip, duplicateClip, findClip, firstTrackFor, insertClip, removeTrack,
   setClipDuration, setClipSpeed, setTrackFlag, splitClip, updateClip,
 } from '../lib/studio/videoEdit';
-import { audioGainAt, drawVideoFrame, sourceSecondsAt, type MediaSource } from '../lib/studio/videoCompositor';
+import { audioGainAt, clipAtPoint, clipOutlineAt, drawVideoFrame, sourceSecondsAt, type MediaSource } from '../lib/studio/videoCompositor';
 import { assetLabel, checkMediaFile, mediaPath, probeMedia, type MediaFacts } from '../lib/studio/videoAssets';
 import { importFromLink, planLink, probeLink, probeMediaUrl, storageBaseUrl, type ReelFile } from '../lib/studio/videoSources';
 import { isEmbedAsset, speedOf, type AssetKind, type VideoAsset } from '../lib/studio/videoDocument';
@@ -696,9 +696,31 @@ export default function VideoStudio() {
               <canvas
                 ref={canvasRef}
                 aria-label={`Preview of ${doc.title}, ${doc.width} by ${doc.height}`}
-                className="relative block max-w-full max-h-[52vh] lg:max-h-[58vh]"
+                className="relative block max-w-full max-h-[52vh] lg:max-h-[58vh] cursor-pointer"
                 style={{ aspectRatio: `${doc.width} / ${doc.height}` }}
+                onPointerDown={(e) => {
+                  /* Click to select: the clip under the pointer at this moment, topmost first; empty black clears. */
+                  const r = e.currentTarget.getBoundingClientRect();
+                  if (r.width <= 0 || r.height <= 0) return;
+                  const hit = clipAtPoint(doc, playheadMs, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+                  setSelectedId(hit ? hit.clip.id : null);
+                }}
               />
+              {!playing && selected && (() => {
+                const box = clipOutlineAt(selected.clip, playheadMs);
+                if (!box) return null;
+                return (
+                  <div
+                    aria-hidden
+                    data-testid="video-selection-outline"
+                    className="pointer-events-none absolute rounded-sm border-2 border-green-400 shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                    style={{
+                      left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%`,
+                      transform: box.rotation ? `rotate(${box.rotation}deg)` : undefined,
+                    }}
+                  />
+                );
+              })()}
             </div>
           </div>
           <div className="flex items-center gap-2 text-sm">

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Clapperboard, Film, Search, Sparkles } from 'lucide-react';
+import { Clapperboard, Film, Sparkles } from 'lucide-react';
+import ShelfControls, { SHELF_SELECT, ShelfHeading } from './ShelfControls';
+import { arrangeVideos, videoRequestOf } from '../../lib/create/templateDemand';
 import {
   familiesOf, filterMotion, lengthLabel, loadMotionCatalogue, loadMotionVisibility, NO_FILTER,
   SHAPE_LABELS, shownMotionTemplates, sizeFor, STATUS_LABELS,
@@ -18,11 +20,18 @@ const SHAPES = Object.keys(SHAPE_LABELS) as MotionShape[];
  * are no screenshots to go stale. The section renders nothing until the
  * database says there is something this visitor may see.
  */
-export default function MotionTemplatesSection({ onCount }: { /** How many templates this visitor can see, once known. */ onCount?: (n: number) => void } = {}) {
+export default function MotionTemplatesSection({ onCount, columns = 6 }: {
+  /** How many templates this visitor can see, once known. */
+  onCount?: (n: number) => void;
+  /** 3 across in the Create split beside the designs; 6 when alone. */
+  columns?: 3 | 6;
+} = {}) {
+  const page = columns === 3 ? 9 : PAGE;
   const [shown, setShown] = useState<ShownMotionTemplate[] | null>(null);
   useEffect(() => { if (shown) onCount?.(shown.length); }, [shown, onCount]);
   const [filter, setFilter] = useState<MotionFilter>(NO_FILTER);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(page);
+  const [request, setRequest] = useState('');
   const [open, setOpen] = useState<ShownMotionTemplate | null>(null);
   const [kit, setKit] = useState<MotionKit | null>(null);
 
@@ -47,83 +56,76 @@ export default function MotionTemplatesSection({ onCount }: { /** How many templ
   }, [shown, kit]);
 
   const families = useMemo(() => familiesOf(shown ?? []), [shown]);
-  const list = useMemo(() => filterMotion(shown ?? [], filter), [shown, filter]);
-  const subs = families.find((f) => f.family === filter.family)?.subs ?? [];
+  const shelf = useMemo(() => arrangeVideos(shown ?? []), [shown]);
+  /* A request narrows to its templates in demand order; the exact-kind select and the other filters narrow further. */
+  const list = useMemo(
+    () => filterMotion(request && !filter.family ? shelf.of(request) : shelf.popular, filter),
+    [shelf, request, filter],
+  );
+  const kinds = useMemo(() => families.map((f) => ({
+    label: f.family,
+    options: f.subs.length > 0
+      ? f.subs.map((s) => ({ value: `${f.family}::${s.sub}`, label: s.sub, count: s.count }))
+      : [{ value: `${f.family}::`, label: f.family, count: f.count }],
+  })), [families]);
   const unpublished = (shown ?? []).filter((t) => t.status !== 'published').length;
 
   if (!shown?.length) return null;
 
-  const set = (patch: Partial<MotionFilter>) => { setFilter((f) => ({ ...f, ...patch })); setLimit(PAGE); };
-  const chip = (on: boolean) =>
-    `inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold ${on
-      ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
-      : 'border-gray-300 bg-white text-gray-700 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'}`;
-
+  const set = (patch: Partial<MotionFilter>) => { setFilter((f) => ({ ...f, ...patch })); setLimit(page); };
   return (
     <section data-create-section="video-templates" aria-labelledby="video-templates-title" className="space-y-4">
-      <div>
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-green-700 dark:text-green-400">
-          <Clapperboard size={12} aria-hidden /> Video templates
+      <ShelfHeading
+        id="video-templates-title"
+        icon={<Clapperboard size={12} aria-hidden />}
+        eyebrow="Video templates"
+        title="Motion designs"
+        note={<>{shown.length.toLocaleString()} videos for launches, products, menus, events and more. Add your words and your own photo or clip.</>}
+      />
+      {unpublished > 0 && (
+        <p data-testid="motion-unpublished-note" className="inline-block rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          You are seeing {unpublished} template{unpublished === 1 ? '' : 's'} customers cannot see yet. Only published templates appear for customers.
         </p>
-        <h2 id="video-templates-title" className="mt-1 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Motion designs for real businesses</h2>
-        <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
-          Launch campaigns, product showcases, openings, menus, weddings and more. Open one, type your own words and add your own photo or clip to see it play.
-        </p>
-        {unpublished > 0 && (
-          <p data-testid="motion-unpublished-note" className="mt-2 inline-block rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            You are seeing {unpublished} template{unpublished === 1 ? '' : 's'} customers cannot see yet. Only published templates appear for customers.
-          </p>
-        )}
-      </div>
-
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Template groups">
-        <button type="button" className={chip(!filter.family)} onClick={() => set({ family: null, sub: null })}>All · {shown.length}</button>
-        {families.map((f) => (
-          <button key={f.family} type="button" className={chip(filter.family === f.family)} aria-pressed={filter.family === f.family}
-            onClick={() => set({ family: f.family, sub: null })}>
-            {f.family} · {f.count}
-          </button>
-        ))}
-      </div>
-
-      {subs.length > 0 && (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={`${filter.family} by kind`}>
-          <button type="button" className={chip(!filter.sub)} onClick={() => set({ sub: null })}>Every kind</button>
-          {subs.map((s) => (
-            <button key={s.sub} type="button" className={chip(filter.sub === s.sub)} aria-pressed={filter.sub === s.sub}
-              onClick={() => set({ sub: s.sub })}>
-              {s.sub} · {s.count}
-            </button>
-          ))}
-        </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-[12rem] flex-1 sm:max-w-xs">
-          <span className="sr-only">Search video templates</span>
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden />
-          <input type="search" value={filter.query} onChange={(e) => set({ query: e.target.value })} placeholder="Search: menu, opening, airline…"
-            className="min-h-[40px] w-full rounded-xl border border-gray-300 bg-white pl-8 pr-3 text-sm dark:border-gray-700 dark:bg-gray-900" />
-        </label>
-        <select aria-label="Size" value={filter.shape ?? ''} onChange={(e) => set({ shape: (e.target.value || null) as MotionShape | null })}
-          className="min-h-[40px] rounded-xl border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
-          <option value="">Every size</option>
-          {SHAPES.map((s) => <option key={s} value={s}>{SHAPE_LABELS[s]}</option>)}
-        </select>
-        <select aria-label="Footage" value={filter.footage} onChange={(e) => set({ footage: e.target.value as MotionFilter['footage'] })}
-          className="min-h-[40px] rounded-xl border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
-          <option value="any">Video or animated</option>
-          <option value="video">Uses your video</option>
-          <option value="animated">Animated only</option>
-        </select>
-      </div>
+      <ShelfControls
+        name="video templates"
+        query={filter.query}
+        onQuery={(q) => set({ query: q })}
+        placeholder="Search: menu, opening, airline…"
+        chips={shelf.categories}
+        chip={request}
+        onChip={(id) => { setRequest(id); set({ family: null, sub: null }); }}
+        total={shown.length}
+        kinds={kinds}
+        kind={filter.family ? `${filter.family}::${filter.sub ?? ''}` : ''}
+        onKind={(v) => {
+          if (!v) { set({ family: null, sub: null }); return; }
+          const [family, sub] = v.split('::');
+          setRequest(videoRequestOf(family));
+          set({ family, sub: sub || null });
+        }}
+        extra={
+          <>
+            <select aria-label="Size" value={filter.shape ?? ''} onChange={(e) => set({ shape: (e.target.value || null) as MotionShape | null })} className={SHELF_SELECT}>
+              <option value="">Every size</option>
+              {SHAPES.map((sh) => <option key={sh} value={sh}>{SHAPE_LABELS[sh]}</option>)}
+            </select>
+            <select aria-label="Footage" value={filter.footage} onChange={(e) => set({ footage: e.target.value as MotionFilter['footage'] })} className={SHELF_SELECT}>
+              <option value="any">Video or animated</option>
+              <option value="video">Uses your video</option>
+              <option value="animated">Animated only</option>
+            </select>
+          </>
+        }
+      />
 
       {list.length === 0 ? (
         <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
           No video template matches. Try another group or size.
         </p>
       ) : (
-        <ul data-testid="motion-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <ul data-testid="motion-grid" className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${columns === 6 ? 'md:grid-cols-4 lg:grid-cols-6' : ''}`}>
           {list.slice(0, limit).map((t) => (
             <li key={t.id}>
               <MotionCard t={t} shape={filter.shape} kit={kit} onOpen={() => setOpen(t)} />
@@ -134,7 +136,7 @@ export default function MotionTemplatesSection({ onCount }: { /** How many templ
 
       {list.length > limit && (
         <div className="text-center">
-          <button type="button" onClick={() => setLimit((n) => n + PAGE)}
+          <button type="button" onClick={() => setLimit((n) => n + page)}
             className="min-h-[44px] rounded-xl border border-gray-300 px-5 text-sm font-semibold text-gray-800 hover:border-green-400 dark:border-gray-600 dark:text-gray-200">
             Show more ({list.length - limit} left)
           </button>

@@ -205,7 +205,7 @@ function timeAgo(iso: string): string {
  */
 function MotionPreview({
   opts, scenes, editMode, sceneIndex, playing, playhead, selectedLayer,
-  onProgress, onPick, onMoveElement, onSelectLayer, onMoveLayer, className,
+  onProgress, onPick, onMoveElement, onSelectLayer, onMoveLayer, onRequestEdit, className,
 }: {
   opts: SceneFrameOptions;
   scenes: DirectorScene[];
@@ -220,6 +220,8 @@ function MotionPreview({
   onMoveElement?: (key: SceneElementKey, dx: number, dy: number) => void;
   /** Called when a layer region is clicked (without dragging) so the drawer can open it. */
   onSelectLayer?: (i: number) => void;
+  /** A click on the picture while not editing: freeze the scene under the playhead so its parts can be clicked. */
+  onRequestEdit?: () => void;
   /** Called while dragging a layer, with the cumulative normalised delta. */
   onMoveLayer?: (i: number, dx: number, dy: number) => void;
   className?: string;
@@ -400,7 +402,7 @@ function MotionPreview({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!editMode) return;
+    if (!editMode) { onRequestEdit?.(); return; }
     const hit = pickAt(e);
     if (!hit) return;
     if (hit.kind === 'layer' && hit.layerIndex != null) {
@@ -424,7 +426,7 @@ function MotionPreview({
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (canvas) canvas.style.cursor = editMode ? 'crosshair' : 'default';
+    if (canvas) canvas.style.cursor = editMode ? 'crosshair' : onRequestEdit ? 'pointer' : 'default';
     const drag = dragRef.current;
     if (!drag || !canvas) return;
     if (!editMode) return;
@@ -2255,6 +2257,14 @@ export default function MotionGraphicsStudio({
                       onProgress={onProgress} onPick={pickElement}
                       onMoveElement={onMoveElement}
                       onSelectLayer={setSelectedLayer}
+                      onRequestEdit={() => {
+                        /* The scene under the playhead, so the click edits what was on screen. */
+                        if (scenes.length === 0) return;
+                        let acc = 0;
+                        const at = progressRef.current * seconds;
+                        const i = scenes.findIndex((sc) => (acc += sc.seconds) > at);
+                        selectScene(i === -1 ? scenes.length - 1 : i);
+                      }}
                       onMoveLayer={setLayerPosition}
                       className="max-w-full max-h-[68vh] w-auto h-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-black shadow-xl" />
                   </div>

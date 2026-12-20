@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePremiumGate } from '../components/create/PremiumDownloadGate';
+import { premiumKeyOf } from '../lib/create/premiumDownload';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   Loader2, Undo2, Redo2, Save, ArrowLeft, Trash2, Copy, Download, ImagePlus,
@@ -1402,6 +1404,15 @@ export default function StudioEditor() {
     }
   };
 
+  /*
+   * Premium downloads (2026-12-20): a design that began from the Premium
+   * library asks for its NOC price first; blank and Template Bank designs
+   * download straight away. Paying once covers every later download.
+   */
+  const premium = usePremiumGate();
+  const premiumKey = premiumKeyOf(doc);
+  const paidExport = (run: () => Promise<void>) => premium.gate(premiumKey, doc?.title || 'this design', run);
+
   const exportPng = async () => {
     const node = exportNodes.current[safePageIndex];
     if (!node || !plan) return;
@@ -1705,7 +1716,7 @@ export default function StudioEditor() {
           <button onClick={undo} disabled={steps.back === 0} aria-label="Undo" className="p-2 min-h-[44px] text-gray-600 dark:text-gray-300 disabled:opacity-30"><Undo2 size={16} /></button>
           <button onClick={redo} disabled={steps.forward === 0} aria-label="Redo" className="p-2 min-h-[44px] text-gray-600 dark:text-gray-300 disabled:opacity-30"><Redo2 size={16} /></button>
           <button
-            onClick={() => void exportPng()}
+            onClick={() => paidExport(exportPng)}
             disabled={exporting !== null}
             title={plan ? `PNG of this page, ${plan.label}` : undefined}
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
@@ -1713,7 +1724,7 @@ export default function StudioEditor() {
             {exporting === 'png' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PNG
           </button>
           <button
-            onClick={() => void exportTransparentPng()}
+            onClick={() => paidExport(exportTransparentPng)}
             disabled={exporting !== null}
             title="PNG with no page colour or background picture: only your text, shapes and pictures."
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
@@ -1726,7 +1737,7 @@ export default function StudioEditor() {
             * printer discovers that, not the customer after paying.
             */}
           <button
-            onClick={() => void exportPdf()}
+            onClick={() => paidExport(exportPdf)}
             disabled={exporting !== null}
             title="Every page in one PDF. The pages are images, not print-ready artwork."
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
@@ -2817,6 +2828,7 @@ export default function StudioEditor() {
           {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
         </aside>
       </div>
+      {premium.dialog}
     </div>
   );
 }

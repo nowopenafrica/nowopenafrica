@@ -354,31 +354,45 @@ export default function CreateMarketplace() {
       )}
 
       {/*
-        One switch between the two template shelves (founder, 12-20). Design
-        templates are the default; ?templates=video keeps the choice on
-        refresh, Back and shared links. A request or tile always answers with
-        designs, so asking switches back.
+        The answer to a request comes first and full width: what was asked
+        for is the point of the page.
       */}
-      <div className="flex justify-center sm:justify-start">
-        <TemplateKindToggle kind={kind} onChange={chooseKind} designs={BANK_DESIGNS.length} videos={videoCount} />
-      </div>
+      {ask && <TemplateBankSection part="results" ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />}
 
       {/*
-        Video templates (lib/create/motionTemplates.ts): shown only once the
-        database has rows this visitor may read, so customers see published
-        templates and nothing else.
+        The two template shelves (founder, 12-20): designs on the left, videos
+        on the right, three across each, from a laptop up. On a phone there is
+        no room for two, so one switch picks the shelf; design is the default
+        and ?templates=video keeps the choice on refresh, Back and shared
+        links. A request always answers with designs, so asking switches back.
+        With no video template for this visitor the designs take the width.
       */}
-      <div hidden={kind !== 'video'} data-template-shelf="video">
-        <MotionTemplatesSection onCount={setVideoCount} />
-      </div>
-
-      {/*
-        The ready-made designs (lib/create/templateBank.ts): the first answer
-        to any request, then the whole library by Creative Atlas family.
-      */}
-      <div hidden={kind !== 'design'} data-template-shelf="design">
-        <TemplateBankSection ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />
-      </div>
+      <section data-create-section="templates" aria-label="Templates" className="space-y-4">
+        <div className="flex justify-center sm:justify-start lg:hidden">
+          <TemplateKindToggle kind={kind} onChange={chooseKind} designs={BANK_DESIGNS.length} videos={videoCount} />
+        </div>
+        <div className={`grid gap-6 ${videoCount > 0 ? 'lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-gray-200 dark:lg:divide-gray-800' : ''}`}>
+          <div
+            data-template-shelf="design"
+            data-narrow-hidden={kind !== 'design' ? 'true' : undefined}
+            className={`${kind !== 'design' ? 'hidden lg:block' : ''} min-w-0 ${videoCount > 0 ? 'lg:pr-6' : ''}`}
+          >
+            <TemplateBankSection part="library" columns={videoCount > 0 ? 3 : 6} />
+          </div>
+          {/*
+            Video templates (lib/create/motionTemplates.ts): shown only once the
+            database has rows this visitor may read, so customers see published
+            templates and nothing else.
+          */}
+          <div
+            data-template-shelf="video"
+            data-narrow-hidden={kind !== 'video' ? 'true' : undefined}
+            className={`${kind !== 'video' ? 'hidden lg:block' : ''} min-w-0 ${videoCount > 0 ? 'lg:pl-6' : 'lg:hidden'}`}
+          >
+            <MotionTemplatesSection onCount={setVideoCount} columns={3} />
+          </div>
+        </div>
+      </section>
 
       {servicesLane && <ServicesLane onClose={() => setServicesLane(false)} />}
 
