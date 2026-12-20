@@ -7433,5 +7433,949 @@ export const MOTION_TEMPLATES: { id: string; name: string; duration: number; dur
       "product.product-advertising.product-comparison",
       "product.product-advertising.product-showcase"
     ]
+  },
+  {
+    "id": "jewellery-launch-poster",
+    "name": "Jewellery Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.luxury-product-commercial"
+    ]
+  },
+  {
+    "id": "jewellery-billboard",
+    "name": "Jewellery Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "jewellery-offer-flyer",
+    "name": "Jewellery Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "jewellery-feature-poster",
+    "name": "Jewellery Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.industry-specific-product-motion.luxury-product-commercial"
+    ]
+  },
+  {
+    "id": "jewellery-teaser",
+    "name": "Jewellery Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "jewellery-lifestyle-ad",
+    "name": "Jewellery Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.industry-specific-product-motion.luxury-product-commercial"
+    ]
+  },
+  {
+    "id": "jewellery-range-lineup",
+    "name": "Jewellery Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.luxury-product-commercial"
+    ]
+  },
+  {
+    "id": "jewellery-big-offer",
+    "name": "Jewellery Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "jewellery-launch-event",
+    "name": "Jewellery Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "jewellery-story-ad",
+    "name": "Jewellery Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "jewellery-spotlight",
+    "name": "Jewellery Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.industry-specific-product-motion.luxury-product-commercial"
+    ]
+  },
+  {
+    "id": "jewellery-closeup",
+    "name": "Jewellery Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "jewellery-colours",
+    "name": "Jewellery Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "jewellery-shop-card",
+    "name": "Jewellery Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "jewellery-compare",
+    "name": "Jewellery Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-launch-poster",
+    "name": "Furniture Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-billboard",
+    "name": "Furniture Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "furniture-offer-flyer",
+    "name": "Furniture Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "furniture-feature-poster",
+    "name": "Furniture Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-teaser",
+    "name": "Furniture Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "furniture-lifestyle-ad",
+    "name": "Furniture Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-range-lineup",
+    "name": "Furniture Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-big-offer",
+    "name": "Furniture Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "furniture-launch-event",
+    "name": "Furniture Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "furniture-story-ad",
+    "name": "Furniture Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "furniture-spotlight",
+    "name": "Furniture Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.industry-specific-product-motion.furniture-product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-closeup",
+    "name": "Furniture Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-colours",
+    "name": "Furniture Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "furniture-shop-card",
+    "name": "Furniture Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "furniture-compare",
+    "name": "Furniture Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "appliances-launch-poster",
+    "name": "Appliances Launch Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-product-launch-flyer",
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "product.industry-specific-product-motion.consumer-goods-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-billboard",
+    "name": "Appliances Billboard",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1920x1080",
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+      "outdoor.billboard-advertising.animated-billboard-brand-awareness-campaign"
+    ]
+  },
+  {
+    "id": "appliances-offer-flyer",
+    "name": "Appliances Offer Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-promotional-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "appliances-feature-poster",
+    "name": "Appliances Feature Poster",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-feature-animation",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "product.industry-specific-product-motion.consumer-goods-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-teaser",
+    "name": "Appliances Coming Soon Teaser",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920",
+      "1080x1350",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.instagram.stories.countdown-story",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-lifestyle-ad",
+    "name": "Appliances Lifestyle Ad",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-digital-campaign",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "product.industry-specific-product-motion.consumer-goods-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-range-lineup",
+    "name": "Appliances Range Line-up",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.product-launch-advertisement",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "product.industry-specific-product-motion.consumer-goods-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-big-offer",
+    "name": "Appliances Big Offer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-sale-poster",
+      "digital.digital-campaign-advertising.animated-promotional-offer"
+    ]
+  },
+  {
+    "id": "appliances-launch-event",
+    "name": "Appliances Launch Event Flyer",
+    "duration": 10,
+    "durations": [
+      6,
+      10,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1080x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "social.animated-flyers-and-posters.animated-event-flyer"
+    ]
+  },
+  {
+    "id": "appliances-story-ad",
+    "name": "Appliances Story Ad",
+    "duration": 10,
+    "durations": [
+      10,
+      15
+    ],
+    "size": "1080x1920",
+    "sizes": [
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "digital.digital-campaign-advertising.animated-promotional-offer",
+      "digital.digital-campaign-advertising.product-launch-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-spotlight",
+    "name": "Appliances Product Spotlight",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-showcase",
+      "product.product-advertising.product-reveal",
+      "product.industry-specific-product-motion.electronics-product-commercial",
+      "product.industry-specific-product-motion.consumer-goods-advertisement"
+    ]
+  },
+  {
+    "id": "appliances-closeup",
+    "name": "Appliances Detail Close-up",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1080",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-detail-showcase",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "appliances-colours",
+    "name": "Appliances Colours & Options",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.new-arrival-announcement",
+      "product.e-commerce.product-image-slideshow",
+      "product.product-advertising.product-showcase"
+    ]
+  },
+  {
+    "id": "appliances-shop-card",
+    "name": "Appliances Shop Card",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1080",
+    "sizes": [
+      "1080x1080",
+      "1080x1350",
+      "1080x1920"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.e-commerce.product-listing-animation",
+      "product.e-commerce.product-discount-animation",
+      "product.e-commerce.online-store-promotion"
+    ]
+  },
+  {
+    "id": "appliances-compare",
+    "name": "Appliances Side-by-side Compare",
+    "duration": 12,
+    "durations": [
+      8,
+      12,
+      15
+    ],
+    "size": "1080x1350",
+    "sizes": [
+      "1080x1350",
+      "1080x1920",
+      "1920x1080"
+    ],
+    "usesVideo": false,
+    "deliverables": [
+      "product.product-advertising.product-comparison",
+      "product.product-advertising.product-showcase"
+    ]
   }
 ];

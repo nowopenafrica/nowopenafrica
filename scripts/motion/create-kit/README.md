@@ -12,7 +12,7 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `src/templates/*.ts` | One file per template. Each one is a pure `render()` function of time, values and media. |
 | `src/editorAdapter.ts` | **The API an editor uses.** It covers listing templates, creating, checking and saving instances, timing clips, routing audio and drawing frames. |
 | `src/sceneTrace.ts` | Traces an instance into an **editable scene**: every text and media layer, bound to its field or slot, with keyframed boxes. See `SCENES.md`. |
-| `src/ads/` | Launch-campaign layouts for every industry in `src/ads/industries.ts`, with drawn placeholder products (cans, phones, shoes, TVs, planes…). Used by the "Launch campaigns" and "Product showcase" templates (`showcase.ts`, `showcaseCopy.ts`) and by the print designs. |
+| `src/ads/` | Launch-campaign layouts for every industry in `src/ads/industries.ts`, with drawn placeholder products (cans, phones, shoes, TVs, planes, rings, sofas, washing machines…). Used by the "Launch campaigns" and "Product showcase" templates (`showcase.ts`, `showcaseCopy.ts`) and by the print designs. |
 | `src/print/` | **Print designs** (static, not motion): sizes, rendering, PNG with dpi and a one-page PDF with bleed. See `PRINT.md`. |
 | `src/player.ts` | The browser player that Template Studio uses: loading media, keeping clips in step, and real-time MP4/WebM export. |
 | `src/index.ts` | Re-exports all of the above. |
@@ -23,9 +23,12 @@ Open `demo/index.html` in a browser to see every template playing. It needs no s
 | `scenes/` | One editable scene per template per size (`scenes/<id>/<size>.scene.json`), plus `scenes/index.json`. |
 | `manifest/specs.json` | The output spec presets the templates are sized for, with size, fps, length range, loop and audio rules. |
 | `thumbs/` | One JPEG per template per size, named `<id>--<size>.jpg`. |
+| `sheets/` | One contact sheet per template group (generated), for reviewing a whole group at a glance. |
 | `demo/index.html` | A standalone gallery and player. |
 | `examples/` | Integration examples: a timeline clip, frame-accurate rendering and a React inspector. |
+| `START_HERE.md` | **The handoff page** (generated): what is in this build, counted from its files; reading order; groups with contact sheets; the phased onboarding plan; the sign-off checklist. |
 | `CATALOGUE.md` | Every template with its sizes, lengths, media and purpose. |
+| `PRINT_CATALOGUE.md` | Every print design with its static product, sizes and catalogue deliverable (generated). |
 | `PRINT.md` | Print designs: what they are, sizes, bleed, PDF limits, and keeping them out of motion content. |
 | `SCENES.md` | Editable scenes: on-canvas selection, layer tracks and snapping, and what scenes are not. |
 | `ONBOARDING.md` | Step-by-step plan for adding the templates to NowOpen Create. |

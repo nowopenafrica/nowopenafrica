@@ -261,11 +261,11 @@ Thirteen more templates. Hotel and travel templates map to the catalogue's food-
 - **No Wi-Fi passwords on public screens.** The lobby screen's help text warns against it.
 - In the NowOpen Create kit these appear under the new groups **Hotels & hospitality** (with the existing hotel travel ad), **Travel & tourism** and **Logistics & transport**.
 
-### Launch campaigns (16 industries × 10 designs)
+### Launch campaigns (19 industries × 10 designs)
 
-A hundred and sixty launch-style ad designs for **drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores, airlines, hospitals, insurance and real estate developers**: the kind of work big consumer brands run for a product launch, built so any business can use it. Each industry gets the same ten layouts with its own colours, type, product drawing, motif and realistic copy (naira prices, Lagos and Abuja venues).
+A hundred and ninety launch-style ad designs for **drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores, airlines, hospitals, insurance, real estate developers, jewellery, furniture and home appliances**: the kind of work big consumer brands run for a product launch, built so any business can use it. Each industry gets the same ten layouts with its own colours, type, product drawing, motif and realistic copy (naira prices, Lagos and Abuja venues).
 
-**Brands are fictional placeholders.** Real brands (Coca-Cola, iPhone, Nike and so on) cannot be used. Each industry has a made-up brand in the same category (Zesta drinks, Novu phones, Rivo sneakers, OjaFresh, Tidewell bank, Linkra mobile, StackHouse, Ivoire, Aurex cars, Maison Adire, Wellora pharmacy, Lumexa electronics, Kestra Air, Avenmed Hospital, Covara insurance, Havenridge Homes), and the products are drawn shapes (a can, a phone, a running shoe, a vitamin bottle, a TV, an airliner, a hospital building, a shield, an apartment tower…) that copy no real product, logo or slogan. Customers replace the brand, words, colours and product with their own: every design has a product photo slot (or a lifestyle photo plus a product card, or four product photos for the range).
+**Brands are fictional placeholders.** Real brands (Coca-Cola, iPhone, Nike and so on) cannot be used. Each industry has a made-up brand in the same category (Zesta drinks, Novu phones, Rivo sneakers, OjaFresh, Tidewell bank, Linkra mobile, StackHouse, Ivoire, Aurex cars, Maison Adire, Wellora pharmacy, Lumexa electronics, Kestra Air, Avenmed Hospital, Covara insurance, Havenridge Homes, Aurelle Jewellers, Nestwell furniture, Kelvo Home appliances), and the products are drawn shapes (a can, a phone, a running shoe, a vitamin bottle, a TV, an airliner, a hospital building, a shield, an apartment tower, a solitaire ring, a three-seat sofa, a front-loading washing machine…) that copy no real product, logo or slogan. Customers replace the brand, words, colours and product with their own: every design has a product photo slot (or a lifestyle photo plus a product card, or four product photos for the range).
 
 | Design | Deliverable (catalogue) | Animated sizes | Lengths | Print version |
 |---|---|---|---|---|
@@ -280,9 +280,9 @@ A hundred and sixty launch-style ad designs for **drinks, phones, sportswear, su
 | Launch Event Flyer (`<industry>-launch-event`) | Animated event flyer | 4:5, 9:16 story, 1:1 | 6, 10, 15 s | Printed flyer, A5/A4 |
 | Story Ad (`<industry>-story-ad`) | Animated promotional offer (also product launch advertisement) | 9:16 story | 10, 15 s | Printed lamppost banner, size from the media owner |
 
-Industries with their own catalogue families also fit those deliverables: food-and-beverage and food product commercials, cosmetic product reveal, fashion product showcase and collection reveal, product launch video, electronics product commercial (electronics stores), tourism campaign (airlines) and development project introduction and property launch announcement (real estate developers). Supermarkets, banks, telecoms, pharmacies, hospitals and insurance have **no catalogue family**, so they map only to the generic deliverables above; no category was invented.
+Industries with their own catalogue families also fit those deliverables: food-and-beverage and food product commercials, cosmetic product reveal, fashion product showcase and collection reveal, product launch video, electronics product commercial (electronics stores), tourism campaign (airlines) and development project introduction and property launch announcement (real estate developers), luxury product commercial (jewellery), furniture product showcase (furniture) and electronics product commercial and consumer goods advertisement (home appliances). Supermarkets, banks, telecoms, pharmacies, hospitals and insurance have **no catalogue family**, so they map only to the generic deliverables above; no category was invented.
 
-![Launch campaigns: 16 industries × 10 designs](launch-campaigns-sheet.jpg)
+![Launch campaigns: 19 industries × 10 designs](launch-campaigns-sheet.jpg)
 
 **Print designs** (`/print`, code in `src/print/`): every design also comes as a static print piece, drawn by the same layout at its finished frame.
 - **They are print deliverables, not motion content.** They are not motion templates, are not in `motion_templates`, and do not count towards template totals.
@@ -301,14 +301,16 @@ Industries with their own catalogue families also fit those deliverables: food-a
 - **Hospitals:** no promised outcomes or cures; health-check results are "a guide; your doctor will advise"; the help text asks for facility registration details and written consent for patient stories or photos.
 - **Insurance:** prices are marked as examples ("Get your own quote"), cover is "subject to policy terms and exclusions", and the help text asks for the licence statement and the main exclusions.
 - **Real estate developers:** drawings are an "Artist's impression", prices and payment plans are "subject to contract", and the help text asks for title or approval status.
+- **Jewellers:** metal and purity (18-carat gold) and stone details only as hallmarked or certified; "certificates on request"; the help text asks for full prices and when a gold rate was set.
+- **Home appliances:** energy, noise and capacity figures are "from the manufacturer"; instalment offers show the full price; the help text asks for warranty terms and any fees.
 - **Offers:** terms are always shown.
 - **Prices** are shown exactly as typed.
 
 **In the NowOpen Create kit:** these appear in one group per industry, "Launch campaigns: <industry>". The print designs are in `manifest/print-designs.json` with `PRINT.md`, kept apart from the motion templates.
 
-### Product showcase (5 layouts × 16 industries)
+### Product showcase (5 layouts × 19 industries)
 
-Eighty templates that put **one product** at the centre (or two, compared), for every launch-campaign industry, with the same fictional brands and drawn products. Code: `src/motion/ads/showcase.ts` (layouts) and `showcaseCopy.ts` (default words). Every sequence finishes by about 6.5 s and holds, so any length from 8 s shows the finished design.
+Ninety-five templates that put **one product** at the centre (or two, compared), for every launch-campaign industry, with the same fictional brands and drawn products. Code: `src/motion/ads/showcase.ts` (layouts) and `showcaseCopy.ts` (default words). Every sequence finishes by about 6.5 s and holds, so any length from 8 s shows the finished design.
 
 | Layout | Deliverable (catalogue) | Also fits | Sizes | Lengths | Print version |
 |---|---|---|---|---|---|
@@ -322,10 +324,10 @@ Eighty templates that put **one product** at the centre (or two, compared), for 
 - **Plans and services as products:** where the "product" is a plan, a room type or a ticket (banks' cards, telecom bundles, insurance cover, health-check packages, floor plans, fares, supermarket boxes), the options and comparisons use a labelled plan card, floor plan, boarding pass or pack.
 - **No invented reviews:** the shop card's star rating and review count are **empty by default** and only shown when typed; the help text says "Only a real average from real reviews". "Was" prices must be prices really charged before.
 - **Comparisons state facts, not winners:** the compare layout shows both values side by side and never marks one as better.
-- **Print:** only Spotlight and Compare have print versions (32 designs, printed poster, staticOf the product launch flyer and the promotional poster). The other three are motion only, because a still of a lens, a wipe or a tap is not a print piece.
-- **In the NowOpen Create kit:** five groups, "Product showcase: <layout>", each with all sixteen industries.
+- **Print:** only Spotlight and Compare have print versions (38 designs, printed poster, staticOf the product launch flyer and the promotional poster). The other three are motion only, because a still of a lens, a wipe or a tap is not a print piece.
+- **In the NowOpen Create kit:** five groups, "Product showcase: <layout>", each with all nineteen industries.
 
-![Product showcase: 5 layouts × 16 industries](product-showcase-sheet.jpg)
+![Product showcase: 5 layouts × 19 industries](product-showcase-sheet.jpg)
 
 ## Kit for NowOpen Create (video editor)
 
