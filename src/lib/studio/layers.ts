@@ -113,3 +113,39 @@ export function layerLabel(object: DesignObject): string {
   }
   return object.type.charAt(0).toUpperCase() + object.type.slice(1);
 }
+
+/**
+ * Drag and drop in the layers list: put a layer directly above or below
+ * another one. (Create 2.0 stage 1.)
+ *
+ * A group travels as a BLOCK — the group object and every member — so
+ * dragging a group never strands half of it behind something else. Dropping
+ * on a group lands outside its block, never inside it: joining a group is
+ * what the Group command is for, and doing it by accident is how a layer goes
+ * missing. Renumbered 1..n like every other reorder; same page back when the
+ * drop changes nothing.
+ */
+export function moveLayerTo(page: DesignPage, id: string, targetId: string, place: 'above' | 'below'): DesignPage {
+  if (id === targetId) return page;
+  const order = inPaintOrder(page);
+  const block = (rootId: string): Set<string> => {
+    const ids = new Set([rootId]);
+    for (const o of order) if (o.parentId === rootId) ids.add(o.id);
+    return ids;
+  };
+  const moving = block(id);
+  if (!order.some((o) => o.id === id) || moving.has(targetId)) return page;
+  const target = block(targetId);
+
+  const rest = order.filter((o) => !moving.has(o.id));
+  const movers = order.filter((o) => moving.has(o.id));
+  const positions = rest.map((o, i) => (target.has(o.id) ? i : -1)).filter((i) => i >= 0);
+  if (positions.length === 0) return page;
+  /* "above" in the list means painted later, so after the target block. */
+  const at = place === 'above' ? Math.max(...positions) + 1 : Math.min(...positions);
+  const next = [...rest.slice(0, at), ...movers, ...rest.slice(at)];
+
+  if (next.every((o, i) => o.id === order[i].id)) return page;
+  const depth = new Map(next.map((o, i) => [o.id, i + 1]));
+  return { ...page, objects: page.objects.map((o) => ({ ...o, z: depth.get(o.id) ?? o.z })) };
+}
