@@ -9,7 +9,7 @@ They are **static print deliverables, not motion content.** Keep them apart from
 
 ## What they are
 
-The ten launch-campaign designs exist for each industry in `src/ads/`: drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores, airlines, hospitals, insurance and real estate developers. Two of the five product-showcase layouts (Product Spotlight and Side-by-side Compare) also have print versions; the other three are motion only.
+The ten launch-campaign designs exist for each industry in `src/ads/`: drinks, phones, sportswear, supermarkets, banks, telecoms, fast food, beauty, cars, fashion, pharmacies, electronics stores, airlines, hospitals, insurance, real estate developers, jewellery, furniture and home appliances. Two of the five product-showcase layouts (Product Spotlight and Side-by-side Compare) also have print versions; the other three are motion only.
 
 - Every design has an **animated template** with the same id. It is in `manifest/templates.json`, in the group "Launch campaigns: <industry>" or "Product showcase: <layout>".
 - Every design also has a **print design** with that id, drawn by the same layout at its finished frame.

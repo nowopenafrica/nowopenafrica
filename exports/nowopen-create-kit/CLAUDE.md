@@ -2,9 +2,10 @@
 
 You are adding NowOpen's motion and video templates to **NowOpen Create**, a video editor. This folder is the kit. Read these files in this order:
 
-1. `README.md`
-2. `ONBOARDING.md`
-3. `INTEGRATION.md`
+1. `START_HERE.md` (what is in this build, the plan and the sign-off checklist)
+2. `README.md`
+3. `ONBOARDING.md`
+4. `INTEGRATION.md`
 
 Use `CATALOGUE.md` and `manifest/templates.json` for template details.
 

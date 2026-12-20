@@ -1,8 +1,8 @@
 # Template catalogue
 
-GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not edit by hand.
+GENERATED from `manifest/templates.json` (401 templates, commit d3c61b5). Do not edit by hand.
 
-## Product showcase: Product Spotlight (16)
+## Product showcase: Product Spotlight (19)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -22,8 +22,11 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Hospital Product Spotlight** `hospital-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
 | **Insurance Product Spotlight** `insurance-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
 | **Developer Product Spotlight** `realestate-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Jewellery Product Spotlight** `jewellery-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Furniture Product Spotlight** `furniture-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
+| **Appliances Product Spotlight** `appliances-spotlight` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo, logo | Product Showcase |
 
-## Product showcase: Detail Close-up (16)
+## Product showcase: Detail Close-up (19)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -43,8 +46,11 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Hospital Detail Close-up** `hospital-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
 | **Insurance Detail Close-up** `insurance-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
 | **Developer Detail Close-up** `realestate-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Jewellery Detail Close-up** `jewellery-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Furniture Detail Close-up** `furniture-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
+| **Appliances Detail Close-up** `appliances-closeup` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Detail Showcase |
 
-## Product showcase: Colours & Options (16)
+## Product showcase: Colours & Options (19)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -64,8 +70,11 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Hospital Colours & Options** `hospital-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
 | **Insurance Colours & Options** `insurance-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
 | **Developer Colours & Options** `realestate-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Jewellery Colours & Options** `jewellery-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Furniture Colours & Options** `furniture-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
+| **Appliances Colours & Options** `appliances-colours` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo1, photo2, photo3, photo4, logo | New Arrival Announcement |
 
-## Product showcase: Shop Card (16)
+## Product showcase: Shop Card (19)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -85,8 +94,11 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Hospital Shop Card** `hospital-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
 | **Insurance Shop Card** `insurance-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
 | **Developer Shop Card** `realestate-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Jewellery Shop Card** `jewellery-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Furniture Shop Card** `furniture-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
+| **Appliances Shop Card** `appliances-shop-card` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920) | 8 / 12 / 15 s | photo, logo | Product Listing Animation |
 
-## Product showcase: Side-by-side Compare (16)
+## Product showcase: Side-by-side Compare (19)
 
 | Template | Sizes | Lengths | Media | Built for |
 |---|---|---|---|---|
@@ -106,6 +118,9 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Hospital Side-by-side Compare** `hospital-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
 | **Insurance Side-by-side Compare** `insurance-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
 | **Developer Side-by-side Compare** `realestate-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Jewellery Side-by-side Compare** `jewellery-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Furniture Side-by-side Compare** `furniture-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
+| **Appliances Side-by-side Compare** `appliances-compare` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 8 / 12 / 15 s | photo1, photo2, logo | Product Comparison |
 
 ## Launch campaigns: Drinks & beverages (10)
 
@@ -346,6 +361,51 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 | **Developer Big Offer** `realestate-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
 | **Developer Launch Event Flyer** `realestate-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
 | **Developer Story Ad** `realestate-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Jewellery (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Jewellery Launch Poster** `jewellery-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Jewellery Billboard** `jewellery-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Jewellery Offer Flyer** `jewellery-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Jewellery Feature Poster** `jewellery-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Jewellery Coming Soon Teaser** `jewellery-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Jewellery Lifestyle Ad** `jewellery-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Jewellery Range Line-up** `jewellery-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Jewellery Big Offer** `jewellery-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Jewellery Launch Event Flyer** `jewellery-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Jewellery Story Ad** `jewellery-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Furniture & home (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Furniture Launch Poster** `furniture-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Furniture Billboard** `furniture-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Furniture Offer Flyer** `furniture-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Furniture Feature Poster** `furniture-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Furniture Coming Soon Teaser** `furniture-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Furniture Lifestyle Ad** `furniture-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Furniture Range Line-up** `furniture-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Furniture Big Offer** `furniture-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Furniture Launch Event Flyer** `furniture-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Furniture Story Ad** `furniture-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
+
+## Launch campaigns: Home appliances (10)
+
+| Template | Sizes | Lengths | Media | Built for |
+|---|---|---|---|---|
+| **Appliances Launch Poster** `appliances-launch-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Product Launch Flyer |
+| **Appliances Billboard** `appliances-billboard` | Landscape 16:9 (1920×1080)<br>Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Billboard Product Advertisement |
+| **Appliances Offer Flyer** `appliances-offer-flyer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Promotional Poster |
+| **Appliances Feature Poster** `appliances-feature-poster` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo, logo | Product Feature Animation |
+| **Appliances Coming Soon Teaser** `appliances-teaser` | Vertical 9:16 (1080×1920)<br>Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Countdown Story |
+| **Appliances Lifestyle Ad** `appliances-lifestyle-ad` | Portrait 4:5 (1080×1350)<br>Square 1:1 (1080×1080)<br>Vertical 9:16 (1080×1920) | 6 / 10 / 15 s | photo, pack, logo | Animated Digital Campaign |
+| **Appliances Range Line-up** `appliances-range-lineup` | Square 1:1 (1080×1080)<br>Portrait 4:5 (1080×1350)<br>Landscape 16:9 (1920×1080) | 6 / 10 / 15 s | photo1, photo2, photo3, photo4, logo | Product Launch Advertisement |
+| **Appliances Big Offer** `appliances-big-offer` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Sale Poster |
+| **Appliances Launch Event Flyer** `appliances-launch-event` | Portrait 4:5 (1080×1350)<br>Vertical 9:16 (1080×1920)<br>Square 1:1 (1080×1080) | 6 / 10 / 15 s | photo, logo | Animated Event Flyer |
+| **Appliances Story Ad** `appliances-story-ad` | Vertical 9:16 (1080×1920) | 10 / 15 s | photo, logo | Animated Promotional Offer |
 
 ## Product showcase & e-commerce (7)
 
@@ -1993,3 +2053,183 @@ GENERATED from `manifest/templates.json` (356 templates, commit 13abb9e). Do not
 **Developer Side-by-side Compare** `realestate-compare` — For real estate developers: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn apartment towers. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
 
 <img src="thumbs/realestate-compare--portrait.jpg" alt="Developer Side-by-side Compare, portrait" height="120"> <img src="thumbs/realestate-compare--vertical.jpg" alt="Developer Side-by-side Compare, vertical" height="120"> <img src="thumbs/realestate-compare--landscape.jpg" alt="Developer Side-by-side Compare, landscape" height="120">
+
+**Jewellery Launch Poster** `jewellery-launch-poster` — For jewellery: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-launch-poster--portrait.jpg" alt="Jewellery Launch Poster, portrait" height="120"> <img src="thumbs/jewellery-launch-poster--vertical.jpg" alt="Jewellery Launch Poster, vertical" height="120"> <img src="thumbs/jewellery-launch-poster--square.jpg" alt="Jewellery Launch Poster, square" height="120">
+
+**Jewellery Billboard** `jewellery-billboard` — For jewellery: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-billboard--landscape.jpg" alt="Jewellery Billboard, landscape" height="120"> <img src="thumbs/jewellery-billboard--vertical.jpg" alt="Jewellery Billboard, vertical" height="120">
+
+**Jewellery Offer Flyer** `jewellery-offer-flyer` — For jewellery: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-offer-flyer--portrait.jpg" alt="Jewellery Offer Flyer, portrait" height="120"> <img src="thumbs/jewellery-offer-flyer--vertical.jpg" alt="Jewellery Offer Flyer, vertical" height="120"> <img src="thumbs/jewellery-offer-flyer--square.jpg" alt="Jewellery Offer Flyer, square" height="120">
+
+**Jewellery Feature Poster** `jewellery-feature-poster` — For jewellery: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-feature-poster--portrait.jpg" alt="Jewellery Feature Poster, portrait" height="120"> <img src="thumbs/jewellery-feature-poster--vertical.jpg" alt="Jewellery Feature Poster, vertical" height="120"> <img src="thumbs/jewellery-feature-poster--landscape.jpg" alt="Jewellery Feature Poster, landscape" height="120">
+
+**Jewellery Coming Soon Teaser** `jewellery-teaser` — For jewellery: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-teaser--vertical.jpg" alt="Jewellery Coming Soon Teaser, vertical" height="120"> <img src="thumbs/jewellery-teaser--portrait.jpg" alt="Jewellery Coming Soon Teaser, portrait" height="120"> <img src="thumbs/jewellery-teaser--square.jpg" alt="Jewellery Coming Soon Teaser, square" height="120">
+
+**Jewellery Lifestyle Ad** `jewellery-lifestyle-ad` — For jewellery: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-lifestyle-ad--portrait.jpg" alt="Jewellery Lifestyle Ad, portrait" height="120"> <img src="thumbs/jewellery-lifestyle-ad--square.jpg" alt="Jewellery Lifestyle Ad, square" height="120"> <img src="thumbs/jewellery-lifestyle-ad--vertical.jpg" alt="Jewellery Lifestyle Ad, vertical" height="120">
+
+**Jewellery Range Line-up** `jewellery-range-lineup` — For jewellery: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn rings in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-range-lineup--square.jpg" alt="Jewellery Range Line-up, square" height="120"> <img src="thumbs/jewellery-range-lineup--portrait.jpg" alt="Jewellery Range Line-up, portrait" height="120"> <img src="thumbs/jewellery-range-lineup--landscape.jpg" alt="Jewellery Range Line-up, landscape" height="120">
+
+**Jewellery Big Offer** `jewellery-big-offer` — For jewellery: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-big-offer--portrait.jpg" alt="Jewellery Big Offer, portrait" height="120"> <img src="thumbs/jewellery-big-offer--vertical.jpg" alt="Jewellery Big Offer, vertical" height="120"> <img src="thumbs/jewellery-big-offer--square.jpg" alt="Jewellery Big Offer, square" height="120">
+
+**Jewellery Launch Event Flyer** `jewellery-launch-event` — For jewellery: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-launch-event--portrait.jpg" alt="Jewellery Launch Event Flyer, portrait" height="120"> <img src="thumbs/jewellery-launch-event--vertical.jpg" alt="Jewellery Launch Event Flyer, vertical" height="120"> <img src="thumbs/jewellery-launch-event--square.jpg" alt="Jewellery Launch Event Flyer, square" height="120">
+
+**Jewellery Story Ad** `jewellery-story-ad` — For jewellery: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-story-ad--vertical.jpg" alt="Jewellery Story Ad, vertical" height="120">
+
+**Jewellery Product Spotlight** `jewellery-spotlight` — For jewellery: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-spotlight--portrait.jpg" alt="Jewellery Product Spotlight, portrait" height="120"> <img src="thumbs/jewellery-spotlight--vertical.jpg" alt="Jewellery Product Spotlight, vertical" height="120"> <img src="thumbs/jewellery-spotlight--landscape.jpg" alt="Jewellery Product Spotlight, landscape" height="120">
+
+**Jewellery Detail Close-up** `jewellery-closeup` — For jewellery: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/jewellery-closeup--portrait.jpg" alt="Jewellery Detail Close-up, portrait" height="120"> <img src="thumbs/jewellery-closeup--square.jpg" alt="Jewellery Detail Close-up, square" height="120"> <img src="thumbs/jewellery-closeup--vertical.jpg" alt="Jewellery Detail Close-up, vertical" height="120">
+
+**Jewellery Colours & Options** `jewellery-colours` — For jewellery: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn rings in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/jewellery-colours--square.jpg" alt="Jewellery Colours & Options, square" height="120"> <img src="thumbs/jewellery-colours--portrait.jpg" alt="Jewellery Colours & Options, portrait" height="120"> <img src="thumbs/jewellery-colours--vertical.jpg" alt="Jewellery Colours & Options, vertical" height="120">
+
+**Jewellery Shop Card** `jewellery-shop-card` — For jewellery: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn ring. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/jewellery-shop-card--square.jpg" alt="Jewellery Shop Card, square" height="120"> <img src="thumbs/jewellery-shop-card--portrait.jpg" alt="Jewellery Shop Card, portrait" height="120"> <img src="thumbs/jewellery-shop-card--vertical.jpg" alt="Jewellery Shop Card, vertical" height="120">
+
+**Jewellery Side-by-side Compare** `jewellery-compare` — For jewellery: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn rings. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/jewellery-compare--portrait.jpg" alt="Jewellery Side-by-side Compare, portrait" height="120"> <img src="thumbs/jewellery-compare--vertical.jpg" alt="Jewellery Side-by-side Compare, vertical" height="120"> <img src="thumbs/jewellery-compare--landscape.jpg" alt="Jewellery Side-by-side Compare, landscape" height="120">
+
+**Furniture Launch Poster** `furniture-launch-poster` — For furniture & home: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-launch-poster--portrait.jpg" alt="Furniture Launch Poster, portrait" height="120"> <img src="thumbs/furniture-launch-poster--vertical.jpg" alt="Furniture Launch Poster, vertical" height="120"> <img src="thumbs/furniture-launch-poster--square.jpg" alt="Furniture Launch Poster, square" height="120">
+
+**Furniture Billboard** `furniture-billboard` — For furniture & home: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-billboard--landscape.jpg" alt="Furniture Billboard, landscape" height="120"> <img src="thumbs/furniture-billboard--vertical.jpg" alt="Furniture Billboard, vertical" height="120">
+
+**Furniture Offer Flyer** `furniture-offer-flyer` — For furniture & home: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-offer-flyer--portrait.jpg" alt="Furniture Offer Flyer, portrait" height="120"> <img src="thumbs/furniture-offer-flyer--vertical.jpg" alt="Furniture Offer Flyer, vertical" height="120"> <img src="thumbs/furniture-offer-flyer--square.jpg" alt="Furniture Offer Flyer, square" height="120">
+
+**Furniture Feature Poster** `furniture-feature-poster` — For furniture & home: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-feature-poster--portrait.jpg" alt="Furniture Feature Poster, portrait" height="120"> <img src="thumbs/furniture-feature-poster--vertical.jpg" alt="Furniture Feature Poster, vertical" height="120"> <img src="thumbs/furniture-feature-poster--landscape.jpg" alt="Furniture Feature Poster, landscape" height="120">
+
+**Furniture Coming Soon Teaser** `furniture-teaser` — For furniture & home: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-teaser--vertical.jpg" alt="Furniture Coming Soon Teaser, vertical" height="120"> <img src="thumbs/furniture-teaser--portrait.jpg" alt="Furniture Coming Soon Teaser, portrait" height="120"> <img src="thumbs/furniture-teaser--square.jpg" alt="Furniture Coming Soon Teaser, square" height="120">
+
+**Furniture Lifestyle Ad** `furniture-lifestyle-ad` — For furniture & home: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-lifestyle-ad--portrait.jpg" alt="Furniture Lifestyle Ad, portrait" height="120"> <img src="thumbs/furniture-lifestyle-ad--square.jpg" alt="Furniture Lifestyle Ad, square" height="120"> <img src="thumbs/furniture-lifestyle-ad--vertical.jpg" alt="Furniture Lifestyle Ad, vertical" height="120">
+
+**Furniture Range Line-up** `furniture-range-lineup` — For furniture & home: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn sofas in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-range-lineup--square.jpg" alt="Furniture Range Line-up, square" height="120"> <img src="thumbs/furniture-range-lineup--portrait.jpg" alt="Furniture Range Line-up, portrait" height="120"> <img src="thumbs/furniture-range-lineup--landscape.jpg" alt="Furniture Range Line-up, landscape" height="120">
+
+**Furniture Big Offer** `furniture-big-offer` — For furniture & home: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-big-offer--portrait.jpg" alt="Furniture Big Offer, portrait" height="120"> <img src="thumbs/furniture-big-offer--vertical.jpg" alt="Furniture Big Offer, vertical" height="120"> <img src="thumbs/furniture-big-offer--square.jpg" alt="Furniture Big Offer, square" height="120">
+
+**Furniture Launch Event Flyer** `furniture-launch-event` — For furniture & home: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-launch-event--portrait.jpg" alt="Furniture Launch Event Flyer, portrait" height="120"> <img src="thumbs/furniture-launch-event--vertical.jpg" alt="Furniture Launch Event Flyer, vertical" height="120"> <img src="thumbs/furniture-launch-event--square.jpg" alt="Furniture Launch Event Flyer, square" height="120">
+
+**Furniture Story Ad** `furniture-story-ad` — For furniture & home: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-story-ad--vertical.jpg" alt="Furniture Story Ad, vertical" height="120">
+
+**Furniture Product Spotlight** `furniture-spotlight` — For furniture & home: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-spotlight--portrait.jpg" alt="Furniture Product Spotlight, portrait" height="120"> <img src="thumbs/furniture-spotlight--vertical.jpg" alt="Furniture Product Spotlight, vertical" height="120"> <img src="thumbs/furniture-spotlight--landscape.jpg" alt="Furniture Product Spotlight, landscape" height="120">
+
+**Furniture Detail Close-up** `furniture-closeup` — For furniture & home: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/furniture-closeup--portrait.jpg" alt="Furniture Detail Close-up, portrait" height="120"> <img src="thumbs/furniture-closeup--square.jpg" alt="Furniture Detail Close-up, square" height="120"> <img src="thumbs/furniture-closeup--vertical.jpg" alt="Furniture Detail Close-up, vertical" height="120">
+
+**Furniture Colours & Options** `furniture-colours` — For furniture & home: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn sofas in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/furniture-colours--square.jpg" alt="Furniture Colours & Options, square" height="120"> <img src="thumbs/furniture-colours--portrait.jpg" alt="Furniture Colours & Options, portrait" height="120"> <img src="thumbs/furniture-colours--vertical.jpg" alt="Furniture Colours & Options, vertical" height="120">
+
+**Furniture Shop Card** `furniture-shop-card` — For furniture & home: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn sofa. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/furniture-shop-card--square.jpg" alt="Furniture Shop Card, square" height="120"> <img src="thumbs/furniture-shop-card--portrait.jpg" alt="Furniture Shop Card, portrait" height="120"> <img src="thumbs/furniture-shop-card--vertical.jpg" alt="Furniture Shop Card, vertical" height="120">
+
+**Furniture Side-by-side Compare** `furniture-compare` — For furniture & home: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn sofas. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/furniture-compare--portrait.jpg" alt="Furniture Side-by-side Compare, portrait" height="120"> <img src="thumbs/furniture-compare--vertical.jpg" alt="Furniture Side-by-side Compare, vertical" height="120"> <img src="thumbs/furniture-compare--landscape.jpg" alt="Furniture Side-by-side Compare, landscape" height="120">
+
+**Appliances Launch Poster** `appliances-launch-poster` — For home appliances: a launch poster: the product rises into a spotlight, then the name, tagline, launch date and call to action. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-launch-poster--portrait.jpg" alt="Appliances Launch Poster, portrait" height="120"> <img src="thumbs/appliances-launch-poster--vertical.jpg" alt="Appliances Launch Poster, vertical" height="120"> <img src="thumbs/appliances-launch-poster--square.jpg" alt="Appliances Launch Poster, square" height="120">
+
+**Appliances Billboard** `appliances-billboard` — For home appliances: a billboard: a few big words beside a big product, the headline giving way to a second line half way and coming back so the loop is seamless. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: landscape, vertical. Choose 10 or 15 seconds; it loops. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-billboard--landscape.jpg" alt="Appliances Billboard, landscape" height="120"> <img src="thumbs/appliances-billboard--vertical.jpg" alt="Appliances Billboard, vertical" height="120">
+
+**Appliances Offer Flyer** `appliances-offer-flyer` — For home appliances: an offer flyer: a title and dates, then up to six items, each with its price, then the call to action. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-offer-flyer--portrait.jpg" alt="Appliances Offer Flyer, portrait" height="120"> <img src="thumbs/appliances-offer-flyer--vertical.jpg" alt="Appliances Offer Flyer, vertical" height="120"> <img src="thumbs/appliances-offer-flyer--square.jpg" alt="Appliances Offer Flyer, square" height="120">
+
+**Appliances Feature Poster** `appliances-feature-poster` — For home appliances: a feature poster: the product in the middle and four labelled call-outs drawn to it, with the price and call to action. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-feature-poster--portrait.jpg" alt="Appliances Feature Poster, portrait" height="120"> <img src="thumbs/appliances-feature-poster--vertical.jpg" alt="Appliances Feature Poster, vertical" height="120"> <img src="thumbs/appliances-feature-poster--landscape.jpg" alt="Appliances Feature Poster, landscape" height="120">
+
+**Appliances Coming Soon Teaser** `appliances-teaser` — For home appliances: a coming-soon teaser: the product in shadow with a band of light sweeping over it, the launch date filling in and a days-to-go count. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: vertical, portrait, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-teaser--vertical.jpg" alt="Appliances Coming Soon Teaser, vertical" height="120"> <img src="thumbs/appliances-teaser--portrait.jpg" alt="Appliances Coming Soon Teaser, portrait" height="120"> <img src="thumbs/appliances-teaser--square.jpg" alt="Appliances Coming Soon Teaser, square" height="120">
+
+**Appliances Lifestyle Ad** `appliances-lifestyle-ad` — For home appliances: a lifestyle ad: your photo full-bleed, the headline over a soft scrim and a pack shot on a card. Add your own lifestyle photo, and a product photo for the card. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-lifestyle-ad--portrait.jpg" alt="Appliances Lifestyle Ad, portrait" height="120"> <img src="thumbs/appliances-lifestyle-ad--square.jpg" alt="Appliances Lifestyle Ad, square" height="120"> <img src="thumbs/appliances-lifestyle-ad--vertical.jpg" alt="Appliances Lifestyle Ad, vertical" height="120">
+
+**Appliances Range Line-up** `appliances-range-lineup` — For home appliances: a range line-up: up to four variants (flavours, colours, plans, cards) drop onto a shelf, each with its name. Add a photo for each product, or keep the drawn washing machines in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, landscape. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-range-lineup--square.jpg" alt="Appliances Range Line-up, square" height="120"> <img src="thumbs/appliances-range-lineup--portrait.jpg" alt="Appliances Range Line-up, portrait" height="120"> <img src="thumbs/appliances-range-lineup--landscape.jpg" alt="Appliances Range Line-up, landscape" height="120">
+
+**Appliances Big Offer** `appliances-big-offer` — For home appliances: a big-figure offer: one figure (a discount, a rate, double data) counts up over a burst, with the terms always in view. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-big-offer--portrait.jpg" alt="Appliances Big Offer, portrait" height="120"> <img src="thumbs/appliances-big-offer--vertical.jpg" alt="Appliances Big Offer, vertical" height="120"> <img src="thumbs/appliances-big-offer--square.jpg" alt="Appliances Big Offer, square" height="120">
+
+**Appliances Launch Event Flyer** `appliances-launch-event` — For home appliances: an event flyer for a launch, opening, workshop or pop-up: a date tile, time and venue, what happens, and the RSVP. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, square. Choose 6, 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-launch-event--portrait.jpg" alt="Appliances Launch Event Flyer, portrait" height="120"> <img src="thumbs/appliances-launch-event--vertical.jpg" alt="Appliances Launch Event Flyer, vertical" height="120"> <img src="thumbs/appliances-launch-event--square.jpg" alt="Appliances Launch Event Flyer, square" height="120">
+
+**Appliances Story Ad** `appliances-story-ad` — For home appliances: a three-beat story ad: the problem, the product, then the offer and the button. The last frame keeps all three, so it also prints as a tall banner. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: vertical. Choose 10 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-story-ad--vertical.jpg" alt="Appliances Story Ad, vertical" height="120">
+
+**Appliances Product Spotlight** `appliances-spotlight` — For home appliances: a product spotlight: the product rises and turns under a spotlight, three selling points pop in around it, then the price tag swings in beside the button. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-spotlight--portrait.jpg" alt="Appliances Product Spotlight, portrait" height="120"> <img src="thumbs/appliances-spotlight--vertical.jpg" alt="Appliances Product Spotlight, vertical" height="120"> <img src="thumbs/appliances-spotlight--landscape.jpg" alt="Appliances Product Spotlight, landscape" height="120">
+
+**Appliances Detail Close-up** `appliances-closeup` — For home appliances: a detail close-up: a magnifying lens moves over three parts of the product, each explained in turn, and numbered markers stay so the finished frame reads on its own. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: portrait, square, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/appliances-closeup--portrait.jpg" alt="Appliances Detail Close-up, portrait" height="120"> <img src="thumbs/appliances-closeup--square.jpg" alt="Appliances Detail Close-up, square" height="120"> <img src="thumbs/appliances-closeup--vertical.jpg" alt="Appliances Detail Close-up, vertical" height="120">
+
+**Appliances Colours & Options** `appliances-colours` — For home appliances: a colours-and-options reveal: the product switches through its colours, sizes or plans with a circular wipe from each swatch, and settles on the first. Add a photo for each option, or keep the drawn washing machines in your colours. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/appliances-colours--square.jpg" alt="Appliances Colours & Options, square" height="120"> <img src="thumbs/appliances-colours--portrait.jpg" alt="Appliances Colours & Options, portrait" height="120"> <img src="thumbs/appliances-colours--vertical.jpg" alt="Appliances Colours & Options, vertical" height="120">
+
+**Appliances Shop Card** `appliances-shop-card` — For home appliances: a shop card: the product listing builds up (badge, name, price, options, delivery), the button is tapped and the cart count goes up. Add your own product photo, or keep the drawn washing machine. The brand and words are placeholders to replace with your own. Sizes: square, portrait, vertical. Choose 8, 12 or 15 seconds.
+
+<img src="thumbs/appliances-shop-card--square.jpg" alt="Appliances Shop Card, square" height="120"> <img src="thumbs/appliances-shop-card--portrait.jpg" alt="Appliances Shop Card, portrait" height="120"> <img src="thumbs/appliances-shop-card--vertical.jpg" alt="Appliances Shop Card, vertical" height="120">
+
+**Appliances Side-by-side Compare** `appliances-compare` — For home appliances: a side-by-side comparison of two products or plans: both rise in, then a table fills row by row, with both prices and one button. Add a photo of each product, or keep the drawn washing machines. The brand and words are placeholders to replace with your own. Sizes: portrait, vertical, landscape. Choose 8, 12 or 15 seconds. A matching print version is in Print designs.
+
+<img src="thumbs/appliances-compare--portrait.jpg" alt="Appliances Side-by-side Compare, portrait" height="120"> <img src="thumbs/appliances-compare--vertical.jpg" alt="Appliances Side-by-side Compare, vertical" height="120"> <img src="thumbs/appliances-compare--landscape.jpg" alt="Appliances Side-by-side Compare, landscape" height="120">

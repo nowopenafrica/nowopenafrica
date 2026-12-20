@@ -2,10 +2,10 @@
   "generatedFrom": {
     "repo": "nowopenafrica/nowopenafrica",
     "branch": "claude/motion-graphics-bible",
-    "commit": "13abb9e"
+    "commit": "d3c61b5"
   },
-  "generatedAt": "2026-12-19T23:26:33.082Z",
-  "count": 192,
+  "generatedAt": "2026-12-20T00:28:20.910Z",
+  "count": 228,
   "note": "Static print designs (not motion content). Sizes: ISO 216 A-series, or custom sizes typed by the customer from their printer or media owner. Output: PNG (with dpi) and a one-page RGB PDF with bleed; no CMYK conversion, no crop marks.",
   "designs": [
     {
@@ -18325,6 +18325,3441 @@
           "label": "Background",
           "type": "color",
           "default": "#13241D"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-launch-poster",
+      "name": "Jewellery Launch poster",
+      "description": "A print launch poster for jewellery, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New collection",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Ìfẹ́ Bridal Collection",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Engagement rings, made by hand in Lagos.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "In store from 14 February",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a private viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "18-carat gold. Stones certified; certificates on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-billboard",
+      "name": "Jewellery Billboard",
+      "description": "A print billboard for jewellery, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "jewellery-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Say it forever.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-offer-flyer",
+      "name": "Jewellery Offer flyer",
+      "description": "A print offer flyer for jewellery, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Engagement rings",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Solitaire — ₦850,000 — 18ct gold, 0.3ct\nHalo — ₦1,250,000 — 18ct gold, 0.5ct\nThree stone — ₦1,600,000 — Platinum\nWedding band — ₦280,000 — 18ct gold\nMatching set — ₦1,050,000 — Ring and band",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Free sizing and engraving",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "0800 000 0000 · aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Prices include VAT. Stone weights are approximate; certificates on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-feature-poster",
+      "name": "Jewellery Feature poster",
+      "description": "A print feature poster for jewellery, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Aurelle Solitaire",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "18-carat gold — Hallmarked\nCertified stone — Certificate included\nFree engraving — Up to 20 letters\nLifetime care — Free cleaning and checks",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦850,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Hallmark and certificate details on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-teaser",
+      "name": "Jewellery Teaser poster",
+      "description": "A print teaser poster for jewellery, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Something precious is coming",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "A new bridal collection",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "14.02",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "14",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Join the list",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@aurellejewellers",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-lifestyle-ad",
+      "name": "Jewellery Lifestyle poster",
+      "description": "A print lifestyle poster for jewellery, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Made for your forever",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Handmade engagement rings in yellow, rose and white gold.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-range-lineup",
+      "name": "Jewellery Range poster",
+      "description": "A print range poster for jewellery, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "jewellery-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Choose your metal",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Every ring hallmarked",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Yellow gold — 18 carat\nRose gold — 18 carat\nWhite gold — 18 carat\nPlatinum — 950",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-big-offer",
+      "name": "Jewellery Big offer poster",
+      "description": "A print big offer poster for jewellery, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Wedding season",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "15%",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "wedding bands",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "On wedding bands bought with an engagement ring, 1–31 March. Not with other offers.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-launch-event",
+      "name": "Jewellery Event flyer",
+      "description": "A print event flyer for jewellery, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Private evening",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Bridal Collection Preview",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "8 February",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "6pm – 9pm",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Aurelle Jewellers, Admiralty Way, Lekki, Lagos",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "See the new collection first\nMeet our goldsmiths\nRing sizing on the night",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Reserve a place",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example/preview",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-story-ad",
+      "name": "Jewellery Street pole banner",
+      "description": "A print street pole banner for jewellery, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "jewellery-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Ready to ask the question?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Handmade rings from Aurelle",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "From ₦850,000",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "18-carat gold. Certificates on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-spotlight",
+      "name": "Jewellery Product spotlight poster",
+      "description": "A print product spotlight poster for jewellery, the still version of the animated product spotlight. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-spotlight",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Aurelle Solitaire",
+          "maxLength": 60
+        },
+        {
+          "key": "specs",
+          "label": "Selling points (one per line, up to 3)",
+          "type": "longtext",
+          "default": "18-carat gold\nCertified stone\nFree engraving",
+          "maxLength": 120
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦850,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Hallmark and certificate details on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "jewellery-compare",
+      "name": "Jewellery Comparison poster",
+      "description": "A print comparison poster for jewellery, the still version of the animated side-by-side compare. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "jewellery",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "jewellery-compare",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "First product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Second product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Aurelle Jewellers",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Solitaire or halo?",
+          "maxLength": 50
+        },
+        {
+          "key": "nameA",
+          "label": "First product",
+          "type": "text",
+          "default": "Solitaire",
+          "maxLength": 24
+        },
+        {
+          "key": "nameB",
+          "label": "Second product",
+          "type": "text",
+          "default": "Halo",
+          "maxLength": 24
+        },
+        {
+          "key": "rows",
+          "label": "Comparison rows (one per line: What — first — second, up to 4)",
+          "type": "longtext",
+          "default": "Centre stone — 0.3ct — 0.5ct\nSide stones — None — 16 small stones\nMetal — 18ct gold — 18ct gold\nLook — Classic — Extra sparkle",
+          "maxLength": 320
+        },
+        {
+          "key": "priceA",
+          "label": "First price",
+          "type": "text",
+          "default": "₦850,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "priceB",
+          "label": "Second price",
+          "type": "text",
+          "default": "₦1,250,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a viewing",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "aurelle.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Stone weights approximate; certificates on request.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#D4AF37"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#16110C"
+        }
+      ]
+    },
+    {
+      "id": "furniture-launch-poster",
+      "name": "Furniture Launch poster",
+      "description": "A print launch poster for furniture & home, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New in",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Ọ̀la Sofa",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Deep seats, solid wood, made in Nigeria.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "In showrooms from 1 March",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Visit a showroom",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Delivery fees depend on your area.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-billboard",
+      "name": "Furniture Billboard",
+      "description": "A print billboard for furniture & home, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "furniture-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Sit back. You’re home.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-offer-flyer",
+      "name": "Furniture Offer flyer",
+      "description": "A print offer flyer for furniture & home, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Living room deals",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "3-seat sofa — ₦720,000 — 4 colours\nArmchair — ₦310,000 — Matching fabric\nCoffee table — ₦185,000 — Solid iroko\nTV unit — ₦240,000 — 180cm\nRug — ₦95,000 — 160 × 230cm",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Offer ends 31 March",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the room",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "0800 000 0000 · nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "While stocks last. Delivery fees depend on your area.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-feature-poster",
+      "name": "Furniture Feature poster",
+      "description": "A print feature poster for furniture & home, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Ọ̀la Sofa",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "Solid wood frame — 10-year guarantee\nDeep seats — 62cm seat depth\nRemovable covers — Washable\nMade in Nigeria — Lagos workshop",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦720,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Visit a showroom",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Guarantee terms in store.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-teaser",
+      "name": "Furniture Teaser poster",
+      "description": "A print teaser poster for furniture & home, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Coming soon",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "A new living room collection",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "01.03",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "10",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get early access",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@nestwellhome",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-lifestyle-ad",
+      "name": "Furniture Lifestyle poster",
+      "description": "A print lifestyle poster for furniture & home, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Make room for Sunday",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Sofas, tables and rugs for the way you live.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the collection",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-range-lineup",
+      "name": "Furniture Range poster",
+      "description": "A print range poster for furniture & home, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "furniture-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Four fabrics, one sofa",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Free fabric samples",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Sage — Soft weave\nTerracotta — Velvet\nNavy — Linen blend\nOatmeal — Boucle",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Order samples",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-big-offer",
+      "name": "Furniture Big offer poster",
+      "description": "A print big offer poster for furniture & home, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Showroom sale",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "25%",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "dining sets",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "On dining sets bought in store or online, 1–15 April. While stocks last.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the sale",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-launch-event",
+      "name": "Furniture Event flyer",
+      "description": "A print event flyer for furniture & home, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Showroom opening",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Nestwell Ikeja Opens",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "22 March",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "10am – 6pm",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Nestwell Showroom, Allen Avenue, Ikeja, Lagos",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "See the new collection\nFree interior design advice\nOpening-day prices",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Plan your visit",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example/ikeja",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-story-ad",
+      "name": "Furniture Street pole banner",
+      "description": "A print street pole banner for furniture & home, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "furniture-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Living room feeling tired?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Meet the Ọ̀la Sofa",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "Pay over 6 months",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to shop",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Instalments subject to approval. Terms apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-spotlight",
+      "name": "Furniture Product spotlight poster",
+      "description": "A print product spotlight poster for furniture & home, the still version of the animated product spotlight. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-spotlight",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New in",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Ọ̀la Sofa",
+          "maxLength": 60
+        },
+        {
+          "key": "specs",
+          "label": "Selling points (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Solid wood frame\nWashable covers\n3 seats",
+          "maxLength": 120
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "From ₦720,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Visit a showroom",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "furniture-compare",
+      "name": "Furniture Comparison poster",
+      "description": "A print comparison poster for furniture & home, the still version of the animated side-by-side compare. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "furniture",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "furniture-compare",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "First product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Second product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Nestwell",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "2-seat or 3-seat?",
+          "maxLength": 50
+        },
+        {
+          "key": "nameA",
+          "label": "First product",
+          "type": "text",
+          "default": "2-seat",
+          "maxLength": 24
+        },
+        {
+          "key": "nameB",
+          "label": "Second product",
+          "type": "text",
+          "default": "3-seat",
+          "maxLength": 24
+        },
+        {
+          "key": "rows",
+          "label": "Comparison rows (one per line: What — first — second, up to 4)",
+          "type": "longtext",
+          "default": "Width — 170cm — 220cm\nSeats — 2 — 3\nSeat depth — 62cm — 62cm\nBest for — Flats — Family rooms",
+          "maxLength": 320
+        },
+        {
+          "key": "priceA",
+          "label": "First price",
+          "type": "text",
+          "default": "₦560,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "priceB",
+          "label": "Second price",
+          "type": "text",
+          "default": "₦720,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Visit a showroom",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "nestwell.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Measurements approximate.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#B5562E"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#F2ECE3"
+        }
+      ]
+    },
+    {
+      "id": "appliances-launch-poster",
+      "name": "Appliances Launch poster",
+      "description": "A print launch poster for home appliances, the still version of the animated launch poster. Sizes: A4, A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-launch-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Kelvo QuietWash 9kg",
+          "maxLength": 60
+        },
+        {
+          "key": "tagline",
+          "label": "Tagline",
+          "type": "text",
+          "default": "Big loads, low noise, inverter motor.",
+          "maxLength": 70
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "In stores from 10 March",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find a store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Energy and noise figures from the manufacturer’s tests.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-billboard",
+      "name": "Appliances Billboard",
+      "description": "A print billboard for home appliances, the still version of the animated billboard. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed billboard (static artwork)",
+      "staticOf": {
+        "id": "outdoor.billboard-advertising.animated-billboard-product-advertisement",
+        "name": "Animated Billboard Product Advertisement"
+      },
+      "papers": "custom",
+      "orientation": "wide",
+      "animatedTemplate": "appliances-billboard",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Laundry, done quietly.",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-offer-flyer",
+      "name": "Appliances Offer flyer",
+      "description": "A print offer flyer for home appliances, the still version of the animated offer flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-offer-flyer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Home appliance deals",
+          "maxLength": 40
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Washer 9kg — ₦545,000 — Inverter\nFridge 350L — ₦690,000 — Frost free\nMicrowave 25L — ₦98,000 — With grill\nAir conditioner 1.5HP — ₦480,000 — Inverter\nBlender 1.5L — ₦45,000 — 6 speeds",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "valid",
+          "label": "When the offer is valid",
+          "type": "text",
+          "default": "Offer ends 30 April",
+          "maxLength": 50
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop the deals",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "0800 000 0000 · kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "While stocks last. Installation charged separately where shown.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-feature-poster",
+      "name": "Appliances Feature poster",
+      "description": "A print feature poster for home appliances, the still version of the animated feature poster. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-feature-poster",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Kelvo QuietWash 9kg",
+          "maxLength": 60
+        },
+        {
+          "key": "features",
+          "label": "Features (one per line: Title — detail, up to 4)",
+          "type": "longtext",
+          "default": "Inverter motor — Quieter and lower power\n15-minute quick wash — For small loads\nSteam refresh — Fewer creases\n2-year warranty — Parts and labour",
+          "maxLength": 280
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦545,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find a store",
+          "maxLength": 30
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Warranty terms in store. Figures from the manufacturer.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-teaser",
+      "name": "Appliances Teaser poster",
+      "description": "A print teaser poster for home appliances, the still version of the animated coming soon teaser. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-teaser",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Coming soon",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "A quieter way to do laundry",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "10.03",
+          "maxLength": 40
+        },
+        {
+          "key": "days",
+          "label": "Days to go (a number or short text)",
+          "type": "text",
+          "default": "7",
+          "maxLength": 20
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Get notified",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "@kelvohome",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-lifestyle-ad",
+      "name": "Appliances Lifestyle poster",
+      "description": "A print lifestyle poster for home appliances, the still version of the animated lifestyle ad. Sizes: A3, A2, A1 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A3",
+        "A2",
+        "A1"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-lifestyle-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Lifestyle photo (fills the frame)",
+          "type": "image"
+        },
+        {
+          "key": "pack",
+          "label": "Product photo for the card (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "More time for the weekend",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Appliances that do the hard work quietly.",
+          "maxLength": 90
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop appliances",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-range-lineup",
+      "name": "Appliances Range poster",
+      "description": "A print range poster for home appliances, the still version of the animated range line-up. Sizes: A4, A3, A2 (landscape). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "landscape",
+      "animatedTemplate": "appliances-range-lineup",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "Product 1 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Product 2 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo3",
+          "label": "Product 3 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo4",
+          "label": "Product 4 photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "The Kelvo kitchen",
+          "maxLength": 60
+        },
+        {
+          "key": "sub",
+          "label": "Supporting line",
+          "type": "text",
+          "default": "Free delivery in Lagos and Abuja",
+          "maxLength": 90
+        },
+        {
+          "key": "items",
+          "label": "Items (one per line: Name — price — note, up to 6)",
+          "type": "longtext",
+          "default": "Washer — 9kg\nFridge — 350L\nMicrowave — 25L\nAir conditioner — 1.5HP",
+          "maxLength": 360,
+          "help": "Show the full price a customer pays."
+        },
+        {
+          "key": "colors",
+          "label": "Product colours (optional: up to 4 hex codes, e.g. #FFC21A, #C2185B)",
+          "type": "text",
+          "default": "",
+          "maxLength": 60
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Shop appliances",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-big-offer",
+      "name": "Appliances Big offer poster",
+      "description": "A print big offer poster for home appliances, the still version of the animated big offer. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-sale-poster",
+        "name": "Animated Sale Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-big-offer",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Trade-in week",
+          "maxLength": 40
+        },
+        {
+          "key": "figure",
+          "label": "Big figure",
+          "type": "text",
+          "default": "₦50k",
+          "maxLength": 10,
+          "help": "Short: a discount (30%), a rate (12%), a multiplier (2×) or a price. Back it up in the terms."
+        },
+        {
+          "key": "label",
+          "label": "Word under the figure",
+          "type": "text",
+          "default": "OFF",
+          "maxLength": 14
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "when you trade in an old washer",
+          "maxLength": 60
+        },
+        {
+          "key": "terms",
+          "label": "Terms (always shown)",
+          "type": "text",
+          "default": "Off a new Kelvo washer when you trade in a working or non-working washer, 1–7 May. One per customer.",
+          "maxLength": 200,
+          "help": "Who qualifies, when it ends and any conditions. Required for any offer. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Book a trade-in",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-launch-event",
+      "name": "Appliances Event flyer",
+      "description": "A print event flyer for home appliances, the still version of the animated launch event flyer. Sizes: A5, A4 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed flyer",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-event-flyer",
+        "name": "Animated Event Flyer"
+      },
+      "papers": [
+        "A5",
+        "A4"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-launch-event",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "Live demo",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Kelvo Cooking Day",
+          "maxLength": 60
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "text",
+          "default": "5 April",
+          "maxLength": 40
+        },
+        {
+          "key": "time",
+          "label": "Time",
+          "type": "text",
+          "default": "11am – 4pm",
+          "maxLength": 30
+        },
+        {
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "default": "Kelvo Experience Store, Wuse 2, Abuja",
+          "maxLength": 70
+        },
+        {
+          "key": "details",
+          "label": "What happens (one per line, up to 4)",
+          "type": "longtext",
+          "default": "Watch live cooking demos\nTry the new appliances\nSame-day delivery on orders",
+          "maxLength": 200
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Reserve a place",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example/demo",
+          "maxLength": 50
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-story-ad",
+      "name": "Appliances Street pole banner",
+      "description": "A print street pole banner for home appliances, the still version of the animated story ad. Sizes: any size you type in, from your printer or media owner. The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed lamppost banner",
+      "staticOf": {
+        "id": "outdoor.lamppost-and-street-pole-advertising.animated-street-pole-display",
+        "name": "Animated Street Pole Display"
+      },
+      "papers": "custom",
+      "orientation": "tall",
+      "animatedTemplate": "appliances-story-ad",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "beat1",
+          "label": "Beat 1: the hook",
+          "type": "text",
+          "default": "Washing by hand again?",
+          "maxLength": 50
+        },
+        {
+          "key": "beat2",
+          "label": "Beat 2: the product",
+          "type": "text",
+          "default": "Kelvo QuietWash 9kg",
+          "maxLength": 60
+        },
+        {
+          "key": "beat3",
+          "label": "Beat 3: the offer",
+          "type": "text",
+          "default": "Pay over 12 months",
+          "maxLength": 40
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Tap to shop",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Instalments subject to approval; full price ₦545,000. Terms apply.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-spotlight",
+      "name": "Appliances Product spotlight poster",
+      "description": "A print product spotlight poster for home appliances, the still version of the animated product spotlight. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-product-launch-flyer",
+        "name": "Animated Product Launch Flyer"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-spotlight",
+      "fields": [
+        {
+          "key": "photo",
+          "label": "Product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "kicker",
+          "label": "Kicker (small line above the headline)",
+          "type": "text",
+          "default": "New",
+          "maxLength": 40
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "default": "Kelvo QuietWash 9kg",
+          "maxLength": 60
+        },
+        {
+          "key": "specs",
+          "label": "Selling points (one per line, up to 3)",
+          "type": "longtext",
+          "default": "Inverter motor\n15-minute quick wash\n2-year warranty",
+          "maxLength": 120
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "text",
+          "default": "₦545,000",
+          "maxLength": 40,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find a store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Figures from the manufacturer’s tests.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
+        }
+      ]
+    },
+    {
+      "id": "appliances-compare",
+      "name": "Appliances Comparison poster",
+      "description": "A print comparison poster for home appliances, the still version of the animated side-by-side compare. Sizes: A4, A3, A2 (portrait). The brand and words are placeholders to replace with your own. Download a PNG or a PDF with bleed.",
+      "industry": "appliances",
+      "kind": "Printed poster",
+      "staticOf": {
+        "id": "social.animated-flyers-and-posters.animated-promotional-poster",
+        "name": "Animated Promotional Poster"
+      },
+      "papers": [
+        "A4",
+        "A3",
+        "A2"
+      ],
+      "orientation": "portrait",
+      "animatedTemplate": "appliances-compare",
+      "fields": [
+        {
+          "key": "photo1",
+          "label": "First product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "photo2",
+          "label": "Second product photo (optional; replaces the drawing)",
+          "type": "image"
+        },
+        {
+          "key": "logo",
+          "label": "Logo (optional)",
+          "type": "image"
+        },
+        {
+          "key": "brand",
+          "label": "Brand name",
+          "type": "text",
+          "default": "Kelvo Home",
+          "maxLength": 30
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "7kg or 9kg?",
+          "maxLength": 50
+        },
+        {
+          "key": "nameA",
+          "label": "First product",
+          "type": "text",
+          "default": "7kg",
+          "maxLength": 24
+        },
+        {
+          "key": "nameB",
+          "label": "Second product",
+          "type": "text",
+          "default": "9kg",
+          "maxLength": 24
+        },
+        {
+          "key": "rows",
+          "label": "Comparison rows (one per line: What — first — second, up to 4)",
+          "type": "longtext",
+          "default": "Best for — 1–2 people — Families\nMotor — Standard — Inverter\nQuick wash — 30 min — 15 min\nWarranty — 1 year — 2 years",
+          "maxLength": 320
+        },
+        {
+          "key": "priceA",
+          "label": "First price",
+          "type": "text",
+          "default": "₦385,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "priceB",
+          "label": "Second price",
+          "type": "text",
+          "default": "₦545,000",
+          "maxLength": 30,
+          "help": "The full price a customer pays."
+        },
+        {
+          "key": "cta",
+          "label": "Call to action",
+          "type": "text",
+          "default": "Find a store",
+          "maxLength": 30
+        },
+        {
+          "key": "contact",
+          "label": "Website, phone or social handle",
+          "type": "text",
+          "default": "kelvo.example",
+          "maxLength": 50
+        },
+        {
+          "key": "legal",
+          "label": "Small print",
+          "type": "text",
+          "default": "Figures from the manufacturer.",
+          "maxLength": 160,
+          "help": "Keep required statements here (terms, licence numbers, allergens). It stays on the design in a readable size. Use your own published rates, prices and terms, and your licence statement where the law asks for it. State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees."
+        },
+        {
+          "key": "accent",
+          "label": "Accent colour",
+          "type": "color",
+          "default": "#0077C8"
+        },
+        {
+          "key": "background",
+          "label": "Background",
+          "type": "color",
+          "default": "#E9F2F8"
         }
       ]
     }

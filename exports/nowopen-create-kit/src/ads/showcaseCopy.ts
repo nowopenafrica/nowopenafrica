@@ -127,4 +127,25 @@ export const SHOWCASE_COPY: Record<IndustryId, Copy> = {
     shopcard: { badge: 'NEW LAUNCH', headline: '2-bed apartment, The Havenridge', rating: '', reviews: '', price: '₦165,000,000', was: '', options: '30% deposit\n36 months', delivery: 'Completion December 2027', cta: 'Reserve now', contact: 'havenridge.example', legal: 'Artist’s impression. Subject to contract.' },
     compare: { title: '2-bed or 3-bed?', nameA: '2-bed', nameB: '3-bed', rows: 'Size — 110 m² — 165 m²\nBathrooms — 2 — 3\nBalconies — 1 — 2\nParking — 1 space — 2 spaces', priceA: '₦165,000,000', priceB: '₦210,000,000', cta: 'Book a viewing', contact: 'havenridge.example', legal: 'Subject to contract. Sizes approximate.' },
   },
+  jewellery: {
+    spotlight: { kicker: 'New', headline: 'The Aurelle Solitaire', specs: '18-carat gold\nCertified stone\nFree engraving', price: 'From ₦850,000', cta: 'Book a viewing', contact: 'aurelle.example', legal: 'Hallmark and certificate details on request.' },
+    closeup: { headline: 'Crafted by hand', details: 'The stone — Certified, hand-set\nThe setting — Four claws, raised high\nThe band — 18-carat gold, hallmarked', price: 'From ₦850,000', cta: 'Book a viewing', contact: 'aurelle.example', legal: 'Certificates on request.' },
+    colours: { headline: 'Choose your metal', swatches: 'Yellow gold — 18 carat\nRose gold — 18 carat\nWhite gold — 18 carat\nPlatinum — 950', price: 'From ₦850,000', cta: 'Book a viewing', contact: 'aurelle.example' },
+    shopcard: { badge: 'BESTSELLER', headline: 'Solitaire ring, 18ct gold, 0.3ct', rating: '', reviews: '', price: '₦850,000', was: '', options: 'Size J\nSize L\nSize N\nSize P', delivery: 'Free insured delivery in Lagos', cta: 'Add to bag', contact: 'aurelle.example', legal: 'Free resizing within 30 days.' },
+    compare: { title: 'Solitaire or halo?', nameA: 'Solitaire', nameB: 'Halo', rows: 'Centre stone — 0.3ct — 0.5ct\nSide stones — None — 16 small stones\nMetal — 18ct gold — 18ct gold\nLook — Classic — Extra sparkle', priceA: '₦850,000', priceB: '₦1,250,000', cta: 'Book a viewing', contact: 'aurelle.example', legal: 'Stone weights approximate; certificates on request.' },
+  },
+  furniture: {
+    spotlight: { kicker: 'New in', headline: 'The Ọ̀la Sofa', specs: 'Solid wood frame\nWashable covers\n3 seats', price: 'From ₦720,000', cta: 'Visit a showroom', contact: 'nestwell.example', legal: '' },
+    closeup: { headline: 'Built to be lived on', details: 'Back cushions — Feather and foam\nRolled arms — Wide enough for a cup\nSolid legs — Iroko, hand-finished', price: 'From ₦720,000', cta: 'Visit a showroom', contact: 'nestwell.example', legal: '' },
+    colours: { headline: 'Four fabrics, one sofa', swatches: 'Sage — Soft weave\nTerracotta — Velvet\nNavy — Linen blend\nOatmeal — Boucle', price: 'From ₦720,000', cta: 'Order free samples', contact: 'nestwell.example' },
+    shopcard: { badge: 'NEW', headline: 'Ọ̀la 3-seat sofa', rating: '', reviews: '', price: '₦720,000', was: '', options: 'Sage\nTerracotta\nNavy\nOatmeal', delivery: 'Delivered and assembled in 7 days', cta: 'Add to basket', contact: 'nestwell.example', legal: 'Delivery fees depend on your area.' },
+    compare: { title: '2-seat or 3-seat?', nameA: '2-seat', nameB: '3-seat', rows: 'Width — 170cm — 220cm\nSeats — 2 — 3\nSeat depth — 62cm — 62cm\nBest for — Flats — Family rooms', priceA: '₦560,000', priceB: '₦720,000', cta: 'Visit a showroom', contact: 'nestwell.example', legal: 'Measurements approximate.' },
+  },
+  appliances: {
+    spotlight: { kicker: 'New', headline: 'Kelvo QuietWash 9kg', specs: 'Inverter motor\n15-minute quick wash\n2-year warranty', price: '₦545,000', cta: 'Find a store', contact: 'kelvo.example', legal: 'Figures from the manufacturer’s tests.' },
+    closeup: { headline: 'Look inside', details: 'Big door — 9kg drum, easy to load\nSmart display — Shows time left\nOne dial — 14 programmes', price: '₦545,000', cta: 'Find a store', contact: 'kelvo.example', legal: '' },
+    colours: { headline: 'Pick your finish', swatches: 'White — Classic\nSilver — Brushed look\nGraphite — Dark and sleek\nSteel blue — Limited run', price: '₦545,000', cta: 'Find a store', contact: 'kelvo.example' },
+    shopcard: { badge: '-10%', headline: 'Kelvo QuietWash 9kg washer', rating: '', reviews: '', price: '₦490,500', was: '₦545,000', options: 'White\nSilver\nGraphite', delivery: 'Free delivery and installation in Lagos', cta: 'Add to cart', contact: 'kelvo.example', legal: 'Was price charged 1–28 February. Offer ends 31 March.' },
+    compare: { title: '7kg or 9kg?', nameA: '7kg', nameB: '9kg', rows: 'Best for — 1–2 people — Families\nMotor — Standard — Inverter\nQuick wash — 30 min — 15 min\nWarranty — 1 year — 2 years', priceA: '₦385,000', priceB: '₦545,000', cta: 'Find a store', contact: 'kelvo.example', legal: 'Figures from the manufacturer.' },
+  },
 };

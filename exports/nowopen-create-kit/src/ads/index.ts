@@ -236,13 +236,15 @@ const LABEL: Record<string, [string, number, string?]> = {
 
 const LONG = new Set(['items', 'features', 'details', 'specs', 'swatches', 'options', 'rows']);
 
-const REGULATED: Industry['id'][] = ['bank', 'telecom', 'cars', 'pharmacy', 'airline', 'hospital', 'insurance', 'realestate'];
+const REGULATED: Industry['id'][] = ['bank', 'telecom', 'cars', 'pharmacy', 'airline', 'hospital', 'insurance', 'realestate', 'jewellery', 'appliances'];
 /** Extra help on the small print for industries with advertising rules. */
 const REG_HELP: Partial<Record<Industry['id'], string>> = {
   pharmacy: 'Do not advertise prescription-only medicines. Adverts for medicines and health products may need approval from your medicines regulator; add your premises or registration details where required.',
   airline: 'Show the full fare including taxes and charges, the route and the main conditions (bags, dates, seats available).',
   hospital: 'Do not promise outcomes or cures. Add your facility registration details where required, and use patient stories or photos only with written consent.',
   insurance: 'Add your licence statement. Show real quotes, or mark prices as examples, and name the main exclusions.',
+  jewellery: 'State the metal and purity (for example 18-carat gold) and stone details only as hallmarked or certified. Show the full price; gold-rate prices must say when the rate was set.',
+  appliances: 'State energy ratings, capacities and warranty terms exactly as the manufacturer gives them. Instalment plans need the full price, the number of payments and any fees.',
   realestate: 'Mark drawings as an artist’s impression. Show the real price and payment plan, the title or approval status, and “subject to contract”.',
 };
 
@@ -306,6 +308,9 @@ const ART_NOUN: Record<Industry['art'], string> = {
   hospital: 'hospital',
   shield: 'shield',
   tower: 'apartment tower',
+  ring: 'ring',
+  sofa: 'sofa',
+  washer: 'washing machine',
 };
 
 export interface AdDesign {

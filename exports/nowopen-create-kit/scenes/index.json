@@ -7524,6 +7524,978 @@
         "height": 1080,
         "duration": 12
       }
+    },
+    "jewellery-launch-poster": {
+      "portrait": {
+        "file": "jewellery-launch-poster/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-launch-poster/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-billboard": {
+      "landscape": {
+        "file": "jewellery-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-billboard/vertical.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "jewellery-offer-flyer": {
+      "portrait": {
+        "file": "jewellery-offer-flyer/portrait.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-offer-flyer/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-offer-flyer/square.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-feature-poster": {
+      "portrait": {
+        "file": "jewellery-feature-poster/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-feature-poster/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "jewellery-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-teaser": {
+      "vertical": {
+        "file": "jewellery-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "jewellery-teaser/portrait.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-lifestyle-ad": {
+      "portrait": {
+        "file": "jewellery-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "jewellery-range-lineup": {
+      "square": {
+        "file": "jewellery-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "jewellery-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "jewellery-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-big-offer": {
+      "portrait": {
+        "file": "jewellery-big-offer/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-big-offer/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-launch-event": {
+      "portrait": {
+        "file": "jewellery-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "jewellery-launch-event/vertical.scene.json",
+        "layers": 17,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "jewellery-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "jewellery-story-ad": {
+      "vertical": {
+        "file": "jewellery-story-ad/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "jewellery-spotlight": {
+      "portrait": {
+        "file": "jewellery-spotlight/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "jewellery-spotlight/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "jewellery-spotlight/landscape.scene.json",
+        "layers": 13,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "jewellery-closeup": {
+      "portrait": {
+        "file": "jewellery-closeup/portrait.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "square": {
+        "file": "jewellery-closeup/square.scene.json",
+        "layers": 22,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "jewellery-closeup/vertical.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "jewellery-colours": {
+      "square": {
+        "file": "jewellery-colours/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "jewellery-colours/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "jewellery-colours/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "jewellery-shop-card": {
+      "square": {
+        "file": "jewellery-shop-card/square.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "jewellery-shop-card/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "jewellery-shop-card/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "jewellery-compare": {
+      "portrait": {
+        "file": "jewellery-compare/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "jewellery-compare/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "jewellery-compare/landscape.scene.json",
+        "layers": 26,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "furniture-launch-poster": {
+      "portrait": {
+        "file": "furniture-launch-poster/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-launch-poster/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-launch-poster/square.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-billboard": {
+      "landscape": {
+        "file": "furniture-billboard/landscape.scene.json",
+        "layers": 9,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-billboard/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "furniture-offer-flyer": {
+      "portrait": {
+        "file": "furniture-offer-flyer/portrait.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-offer-flyer/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-offer-flyer/square.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-feature-poster": {
+      "portrait": {
+        "file": "furniture-feature-poster/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-feature-poster/vertical.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "furniture-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-teaser": {
+      "vertical": {
+        "file": "furniture-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "furniture-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-lifestyle-ad": {
+      "portrait": {
+        "file": "furniture-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "furniture-range-lineup": {
+      "square": {
+        "file": "furniture-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "furniture-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "furniture-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-big-offer": {
+      "portrait": {
+        "file": "furniture-big-offer/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-big-offer/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-big-offer/square.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-launch-event": {
+      "portrait": {
+        "file": "furniture-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "furniture-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "furniture-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "furniture-story-ad": {
+      "vertical": {
+        "file": "furniture-story-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "furniture-spotlight": {
+      "portrait": {
+        "file": "furniture-spotlight/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "furniture-spotlight/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "furniture-spotlight/landscape.scene.json",
+        "layers": 11,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "furniture-closeup": {
+      "portrait": {
+        "file": "furniture-closeup/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "square": {
+        "file": "furniture-closeup/square.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "furniture-closeup/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "furniture-colours": {
+      "square": {
+        "file": "furniture-colours/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "furniture-colours/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "furniture-colours/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "furniture-shop-card": {
+      "square": {
+        "file": "furniture-shop-card/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "furniture-shop-card/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "furniture-shop-card/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "furniture-compare": {
+      "portrait": {
+        "file": "furniture-compare/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "furniture-compare/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "furniture-compare/landscape.scene.json",
+        "layers": 26,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "appliances-launch-poster": {
+      "portrait": {
+        "file": "appliances-launch-poster/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-launch-poster/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-launch-poster/square.scene.json",
+        "layers": 14,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-billboard": {
+      "landscape": {
+        "file": "appliances-billboard/landscape.scene.json",
+        "layers": 10,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-billboard/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "appliances-offer-flyer": {
+      "portrait": {
+        "file": "appliances-offer-flyer/portrait.scene.json",
+        "layers": 26,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-offer-flyer/vertical.scene.json",
+        "layers": 24,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-offer-flyer/square.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-feature-poster": {
+      "portrait": {
+        "file": "appliances-feature-poster/portrait.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-feature-poster/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "appliances-feature-poster/landscape.scene.json",
+        "layers": 15,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-teaser": {
+      "vertical": {
+        "file": "appliances-teaser/vertical.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "appliances-teaser/portrait.scene.json",
+        "layers": 9,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-teaser/square.scene.json",
+        "layers": 8,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-lifestyle-ad": {
+      "portrait": {
+        "file": "appliances-lifestyle-ad/portrait.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-lifestyle-ad/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-lifestyle-ad/vertical.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "appliances-range-lineup": {
+      "square": {
+        "file": "appliances-range-lineup/square.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      },
+      "portrait": {
+        "file": "appliances-range-lineup/portrait.scene.json",
+        "layers": 18,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "landscape": {
+        "file": "appliances-range-lineup/landscape.scene.json",
+        "layers": 18,
+        "width": 1920,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-big-offer": {
+      "portrait": {
+        "file": "appliances-big-offer/portrait.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-big-offer/vertical.scene.json",
+        "layers": 12,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-big-offer/square.scene.json",
+        "layers": 10,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-launch-event": {
+      "portrait": {
+        "file": "appliances-launch-event/portrait.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1350,
+        "duration": 10
+      },
+      "vertical": {
+        "file": "appliances-launch-event/vertical.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      },
+      "square": {
+        "file": "appliances-launch-event/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 10
+      }
+    },
+    "appliances-story-ad": {
+      "vertical": {
+        "file": "appliances-story-ad/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 10
+      }
+    },
+    "appliances-spotlight": {
+      "portrait": {
+        "file": "appliances-spotlight/portrait.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "appliances-spotlight/vertical.scene.json",
+        "layers": 13,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "appliances-spotlight/landscape.scene.json",
+        "layers": 13,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
+    },
+    "appliances-closeup": {
+      "portrait": {
+        "file": "appliances-closeup/portrait.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "square": {
+        "file": "appliances-closeup/square.scene.json",
+        "layers": 21,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "appliances-closeup/vertical.scene.json",
+        "layers": 20,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "appliances-colours": {
+      "square": {
+        "file": "appliances-colours/square.scene.json",
+        "layers": 19,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "appliances-colours/portrait.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "appliances-colours/vertical.scene.json",
+        "layers": 11,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "appliances-shop-card": {
+      "square": {
+        "file": "appliances-shop-card/square.scene.json",
+        "layers": 16,
+        "width": 1080,
+        "height": 1080,
+        "duration": 12
+      },
+      "portrait": {
+        "file": "appliances-shop-card/portrait.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "appliances-shop-card/vertical.scene.json",
+        "layers": 15,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      }
+    },
+    "appliances-compare": {
+      "portrait": {
+        "file": "appliances-compare/portrait.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1350,
+        "duration": 12
+      },
+      "vertical": {
+        "file": "appliances-compare/vertical.scene.json",
+        "layers": 25,
+        "width": 1080,
+        "height": 1920,
+        "duration": 12
+      },
+      "landscape": {
+        "file": "appliances-compare/landscape.scene.json",
+        "layers": 25,
+        "width": 1920,
+        "height": 1080,
+        "duration": 12
+      }
     }
   }
 }

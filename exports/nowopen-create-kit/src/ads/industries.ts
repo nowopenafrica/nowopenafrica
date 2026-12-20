@@ -4,7 +4,7 @@ import type { ArtKind, Motif } from './art.ts';
 // and address here is invented and is only a default for the customer to type
 // over: no real company, product, logo or slogan is used or imitated. Prices
 // are examples in naira; banks, telecoms, car dealers, pharmacies, airlines,
-// hospitals, insurers and property developers must replace rates, prices and
+// hospitals, insurers, property developers, jewellers and appliance sellers must replace rates, prices and
 // the small print with their own published terms.
 
 export type LaunchArchetype = 'launch' | 'billboard' | 'offer' | 'features' | 'teaser' | 'lifestyle' | 'lineup' | 'bignum' | 'event' | 'story';
@@ -12,7 +12,7 @@ export type LaunchArchetype = 'launch' | 'billboard' | 'offer' | 'features' | 't
 export type ShowcaseArchetype = 'spotlight' | 'closeup' | 'colours' | 'shopcard' | 'compare';
 export type Archetype = LaunchArchetype | ShowcaseArchetype;
 
-export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion' | 'pharmacy' | 'electronics' | 'airline' | 'hospital' | 'insurance' | 'realestate';
+export type IndustryId = 'drinks' | 'phones' | 'sportswear' | 'supermarket' | 'bank' | 'telecom' | 'food' | 'beauty' | 'cars' | 'fashion' | 'pharmacy' | 'electronics' | 'airline' | 'hospital' | 'insurance' | 'realestate' | 'jewellery' | 'furniture' | 'appliances';
 
 export interface Industry {
   id: IndustryId;
@@ -551,6 +551,102 @@ export const INDUSTRIES: Industry[] = [
       bignum: { kicker: 'Launch offer', figure: '10%', label: 'OFF', headline: 'for the first 20 buyers', terms: 'Off the list price for the first 20 signed contracts with a 30% deposit. Ends 30 June. Subject to contract.', cta: 'Reserve now', contact: 'havenridge.example' },
       event: { kicker: 'Open house', headline: 'See The Havenridge', date: '14–15 June', time: '10am – 5pm', venue: 'Havenridge Sales Suite, Admiralty Way, Lekki, Lagos', details: 'Tour the show apartment\nMeet the architects\nPayment plan advice on the day', cta: 'Book a slot', contact: 'havenridge.example/openhouse' },
       story: { beat1: 'Tired of renting?', beat2: 'Own an apartment by the lagoon', beat3: '30% deposit, 36 months to pay', cta: 'Tap to book a visit', contact: 'havenridge.example', legal: 'Subject to contract.' },
+    },
+  },
+  {
+    id: 'jewellery',
+    label: 'Jewellery',
+    short: 'Jewellery',
+    brand: 'Aurelle Jewellers',
+    art: 'ring',
+    motif: 'bokeh',
+    bg: '#16110C',
+    accent: '#D4AF37',
+    alt: '#F3E5C0',
+    serif: true,
+    slant: false,
+    variants: [
+      { name: 'Yellow gold', color: '#D4AF37' },
+      { name: 'Rose gold', color: '#D9967A' },
+      { name: 'White gold', color: '#E4E4E2' },
+      { name: 'Platinum', color: '#BFC4C9' },
+    ],
+    alsoFits: ['product.industry-specific-product-motion.luxury-product-commercial'],
+    copy: {
+      launch: { kicker: 'New collection', headline: 'The Ìfẹ́ Bridal Collection', tagline: 'Engagement rings, made by hand in Lagos.', date: 'In store from 14 February', cta: 'Book a private viewing', contact: 'aurelle.example', legal: '18-carat gold. Stones certified; certificates on request.' },
+      billboard: { headline: 'Say it forever.', line2: 'Engagement rings from ₦850,000.', cta: 'aurelle.example', legal: '' },
+      offer: { title: 'Engagement rings', items: 'Solitaire — ₦850,000 — 18ct gold, 0.3ct\nHalo — ₦1,250,000 — 18ct gold, 0.5ct\nThree stone — ₦1,600,000 — Platinum\nWedding band — ₦280,000 — 18ct gold\nMatching set — ₦1,050,000 — Ring and band', valid: 'Free sizing and engraving', cta: 'Book a viewing', contact: '0800 000 0000 · aurelle.example', legal: 'Prices include VAT. Stone weights are approximate; certificates on request.' },
+      features: { headline: 'The Aurelle Solitaire', features: '18-carat gold — Hallmarked\nCertified stone — Certificate included\nFree engraving — Up to 20 letters\nLifetime care — Free cleaning and checks', price: 'From ₦850,000', cta: 'Book a viewing', legal: 'Hallmark and certificate details on request.' },
+      teaser: { kicker: 'Something precious is coming', headline: 'A new bridal collection', date: '14.02', days: '14', cta: 'Join the list', contact: '@aurellejewellers' },
+      lifestyle: { headline: 'Made for your forever', sub: 'Handmade engagement rings in yellow, rose and white gold.', cta: 'Book a viewing', contact: 'aurelle.example', legal: '' },
+      lineup: { headline: 'Choose your metal', items: 'Yellow gold — 18 carat\nRose gold — 18 carat\nWhite gold — 18 carat\nPlatinum — 950', sub: 'Every ring hallmarked', cta: 'Book a viewing', contact: 'aurelle.example' },
+      bignum: { kicker: 'Wedding season', figure: '15%', label: 'OFF', headline: 'wedding bands', terms: 'On wedding bands bought with an engagement ring, 1–31 March. Not with other offers.', cta: 'Book a viewing', contact: 'aurelle.example' },
+      event: { kicker: 'Private evening', headline: 'Bridal Collection Preview', date: '8 February', time: '6pm – 9pm', venue: 'Aurelle Jewellers, Admiralty Way, Lekki, Lagos', details: 'See the new collection first\nMeet our goldsmiths\nRing sizing on the night', cta: 'Reserve a place', contact: 'aurelle.example/preview' },
+      story: { beat1: 'Ready to ask the question?', beat2: 'Handmade rings from Aurelle', beat3: 'From ₦850,000', cta: 'Tap to book a viewing', contact: 'aurelle.example', legal: '18-carat gold. Certificates on request.' },
+    },
+  },
+  {
+    id: 'furniture',
+    label: 'Furniture & home',
+    short: 'Furniture',
+    brand: 'Nestwell',
+    art: 'sofa',
+    motif: 'editorial',
+    bg: '#F2ECE3',
+    accent: '#B5562E',
+    alt: '#2F4A3A',
+    serif: true,
+    slant: false,
+    variants: [
+      { name: 'Sage', color: '#8BA888' },
+      { name: 'Terracotta', color: '#C0643C' },
+      { name: 'Navy', color: '#2E3F5C' },
+      { name: 'Oatmeal', color: '#CDBFA6' },
+    ],
+    alsoFits: ['product.industry-specific-product-motion.furniture-product-showcase'],
+    copy: {
+      launch: { kicker: 'New in', headline: 'The Ọ̀la Sofa', tagline: 'Deep seats, solid wood, made in Nigeria.', date: 'In showrooms from 1 March', cta: 'Visit a showroom', contact: 'nestwell.example', legal: 'Delivery fees depend on your area.' },
+      billboard: { headline: 'Sit back. You’re home.', line2: 'The Ọ̀la Sofa, from ₦720,000.', cta: 'nestwell.example', legal: '' },
+      offer: { title: 'Living room deals', items: '3-seat sofa — ₦720,000 — 4 colours\nArmchair — ₦310,000 — Matching fabric\nCoffee table — ₦185,000 — Solid iroko\nTV unit — ₦240,000 — 180cm\nRug — ₦95,000 — 160 × 230cm', valid: 'Offer ends 31 March', cta: 'Shop the room', contact: '0800 000 0000 · nestwell.example', legal: 'While stocks last. Delivery fees depend on your area.' },
+      features: { headline: 'The Ọ̀la Sofa', features: 'Solid wood frame — 10-year guarantee\nDeep seats — 62cm seat depth\nRemovable covers — Washable\nMade in Nigeria — Lagos workshop', price: 'From ₦720,000', cta: 'Visit a showroom', legal: 'Guarantee terms in store.' },
+      teaser: { kicker: 'Coming soon', headline: 'A new living room collection', date: '01.03', days: '10', cta: 'Get early access', contact: '@nestwellhome' },
+      lifestyle: { headline: 'Make room for Sunday', sub: 'Sofas, tables and rugs for the way you live.', cta: 'Shop the collection', contact: 'nestwell.example', legal: '' },
+      lineup: { headline: 'Four fabrics, one sofa', items: 'Sage — Soft weave\nTerracotta — Velvet\nNavy — Linen blend\nOatmeal — Boucle', sub: 'Free fabric samples', cta: 'Order samples', contact: 'nestwell.example' },
+      bignum: { kicker: 'Showroom sale', figure: '25%', label: 'OFF', headline: 'dining sets', terms: 'On dining sets bought in store or online, 1–15 April. While stocks last.', cta: 'Shop the sale', contact: 'nestwell.example' },
+      event: { kicker: 'Showroom opening', headline: 'Nestwell Ikeja Opens', date: '22 March', time: '10am – 6pm', venue: 'Nestwell Showroom, Allen Avenue, Ikeja, Lagos', details: 'See the new collection\nFree interior design advice\nOpening-day prices', cta: 'Plan your visit', contact: 'nestwell.example/ikeja' },
+      story: { beat1: 'Living room feeling tired?', beat2: 'Meet the Ọ̀la Sofa', beat3: 'Pay over 6 months', cta: 'Tap to shop', contact: 'nestwell.example', legal: 'Instalments subject to approval. Terms apply.' },
+    },
+  },
+  {
+    id: 'appliances',
+    label: 'Home appliances',
+    short: 'Appliances',
+    brand: 'Kelvo Home',
+    art: 'washer',
+    motif: 'glow',
+    bg: '#E9F2F8',
+    accent: '#0077C8',
+    alt: '#00B39F',
+    serif: false,
+    slant: false,
+    variants: [
+      { name: 'White', color: '#F4F6F8' },
+      { name: 'Silver', color: '#C7CCD1' },
+      { name: 'Graphite', color: '#3A3F45' },
+      { name: 'Steel blue', color: '#6E8CA8' },
+    ],
+    alsoFits: ['product.industry-specific-product-motion.electronics-product-commercial', 'product.industry-specific-product-motion.consumer-goods-advertisement'],
+    copy: {
+      launch: { kicker: 'New', headline: 'Kelvo QuietWash 9kg', tagline: 'Big loads, low noise, inverter motor.', date: 'In stores from 10 March', cta: 'Find a store', contact: 'kelvo.example', legal: 'Energy and noise figures from the manufacturer’s tests.' },
+      billboard: { headline: 'Laundry, done quietly.', line2: 'Kelvo QuietWash 9kg, from ₦545,000.', cta: 'kelvo.example', legal: '' },
+      offer: { title: 'Home appliance deals', items: 'Washer 9kg — ₦545,000 — Inverter\nFridge 350L — ₦690,000 — Frost free\nMicrowave 25L — ₦98,000 — With grill\nAir conditioner 1.5HP — ₦480,000 — Inverter\nBlender 1.5L — ₦45,000 — 6 speeds', valid: 'Offer ends 30 April', cta: 'Shop the deals', contact: '0800 000 0000 · kelvo.example', legal: 'While stocks last. Installation charged separately where shown.' },
+      features: { headline: 'Kelvo QuietWash 9kg', features: 'Inverter motor — Quieter and lower power\n15-minute quick wash — For small loads\nSteam refresh — Fewer creases\n2-year warranty — Parts and labour', price: '₦545,000', cta: 'Find a store', legal: 'Warranty terms in store. Figures from the manufacturer.' },
+      teaser: { kicker: 'Coming soon', headline: 'A quieter way to do laundry', date: '10.03', days: '7', cta: 'Get notified', contact: '@kelvohome' },
+      lifestyle: { headline: 'More time for the weekend', sub: 'Appliances that do the hard work quietly.', cta: 'Shop appliances', contact: 'kelvo.example', legal: '' },
+      lineup: { headline: 'The Kelvo kitchen', items: 'Washer — 9kg\nFridge — 350L\nMicrowave — 25L\nAir conditioner — 1.5HP', sub: 'Free delivery in Lagos and Abuja', cta: 'Shop appliances', contact: 'kelvo.example' },
+      bignum: { kicker: 'Trade-in week', figure: '₦50k', label: 'OFF', headline: 'when you trade in an old washer', terms: 'Off a new Kelvo washer when you trade in a working or non-working washer, 1–7 May. One per customer.', cta: 'Book a trade-in', contact: 'kelvo.example' },
+      event: { kicker: 'Live demo', headline: 'Kelvo Cooking Day', date: '5 April', time: '11am – 4pm', venue: 'Kelvo Experience Store, Wuse 2, Abuja', details: 'Watch live cooking demos\nTry the new appliances\nSame-day delivery on orders', cta: 'Reserve a place', contact: 'kelvo.example/demo' },
+      story: { beat1: 'Washing by hand again?', beat2: 'Kelvo QuietWash 9kg', beat3: 'Pay over 12 months', cta: 'Tap to shop', contact: 'kelvo.example', legal: 'Instalments subject to approval; full price ₦545,000. Terms apply.' },
     },
   },
 ];

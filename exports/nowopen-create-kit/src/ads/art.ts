@@ -7,7 +7,7 @@ import type { Box } from '../templates/videoKit.ts';
 // can, phone, shoe, card and so on are generic shapes with the customer's
 // brand name on them. A customer's own product photo replaces the drawing.
 
-export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag' | 'bottle' | 'tv' | 'plane' | 'hospital' | 'shield' | 'tower';
+export type ArtKind = 'can' | 'phone' | 'sneaker' | 'bag' | 'card' | 'sim' | 'burger' | 'lipstick' | 'car' | 'handbag' | 'bottle' | 'tv' | 'plane' | 'hospital' | 'shield' | 'tower' | 'ring' | 'sofa' | 'washer';
 
 /** Width / height of each drawing, so it can be fitted inside a box. */
 export const ART_ASPECT: Record<ArtKind, number> = {
@@ -27,6 +27,9 @@ export const ART_ASPECT: Record<ArtKind, number> = {
   hospital: 1.5,
   shield: 0.82,
   tower: 0.62,
+  ring: 0.86,
+  sofa: 2.3,
+  washer: 0.84,
 };
 
 /** In a range line-up, some products read better as a labelled pack. */
@@ -133,6 +136,15 @@ export function drawArt(ctx: CanvasRenderingContext2D, kind: ArtKind, box: Box, 
     case 'shield':
       if (o.mode === 'range') planCard(ctx, b, o, 'shield');
       else shield(ctx, b, o);
+      break;
+    case 'ring':
+      ring(ctx, b, o);
+      break;
+    case 'sofa':
+      sofa(ctx, b, o);
+      break;
+    case 'washer':
+      washer(ctx, b, o);
       break;
     case 'tower':
       if (o.mode === 'range') floorPlan(ctx, b, o);
@@ -1234,6 +1246,9 @@ function boardingPass(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
  * magnifier in the close-up layout. Photos use the generic set.
  */
 export const ZOOM_POINTS: Record<ArtKind | 'photo', [number, number][]> = {
+  ring: [[0.5, 0.17], [0.5, 0.34], [0.2, 0.68]],
+  sofa: [[0.5, 0.3], [0.08, 0.55], [0.15, 0.95]],
+  washer: [[0.5, 0.58], [0.56, 0.11], [0.82, 0.11]],
   can: [[0.5, 0.05], [0.5, 0.45], [0.5, 0.93]],
   phone: [[0.3, 0.12], [0.5, 0.5], [0.5, 0.93]],
   sneaker: [[0.3, 0.35], [0.55, 0.62], [0.5, 0.9]],
@@ -1827,4 +1842,256 @@ export function drawMotif(ctx: CanvasRenderingContext2D, m: Motif, w: number, h:
     }
   }
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Jewellery, furniture and home appliances
+// ---------------------------------------------------------------------------
+
+/** A solitaire ring seen from slightly above: a metal band and a cut stone in prongs. */
+function ring(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  const { x, y, w, h } = b;
+  const cx = x + w / 2;
+  const by = y + h * 0.66;
+  const rx = w * 0.46;
+  const ry = h * 0.3;
+  const band = Math.max(2, w * 0.075);
+  const metalG = (top: number, bottom: number) => {
+    const g = ctx.createLinearGradient(0, top, 0, bottom);
+    g.addColorStop(0, tint(o.color, 0.55));
+    g.addColorStop(0.35, o.color);
+    g.addColorStop(0.6, shade(o.color, 0.35));
+    g.addColorStop(0.8, tint(o.color, 0.3));
+    g.addColorStop(1, shade(o.color, 0.5));
+    return g;
+  };
+  // Band: the back half first, then the stone's setting, then the front half.
+  ctx.lineWidth = band;
+  ctx.strokeStyle = metalG(by - ry, by + ry);
+  ctx.beginPath();
+  ctx.ellipse(cx, by, rx - band / 2, ry - band / 2, 0, Math.PI, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = rgba('#000000', 0.25);
+  ctx.lineWidth = band * 0.25;
+  ctx.beginPath();
+  ctx.ellipse(cx, by + band * 0.2, rx - band, ry - band, 0, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.stroke();
+  // Setting: a small basket under the stone.
+  const sy = y + h * 0.36;
+  ctx.fillStyle = metalG(sy, by - ry + band);
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.13, sy);
+  ctx.lineTo(cx + w * 0.13, sy);
+  ctx.lineTo(cx + w * 0.07, by - ry + band * 0.6);
+  ctx.lineTo(cx - w * 0.07, by - ry + band * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  // Stone: table, crown and pavilion facets.
+  const gw = w * 0.42;
+  const top = y + h * 0.05;
+  const girdle = y + h * 0.17;
+  const tip = y + h * 0.38;
+  const table = gw * 0.5;
+  const facet = (pts: number[][], c: string) => {
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.closePath();
+    ctx.fillStyle = c;
+    ctx.fill();
+  };
+  facet([[cx - table / 2, top], [cx + table / 2, top], [cx + gw / 2, girdle], [cx - gw / 2, girdle]], '#EAF6FF');
+  facet([[cx - table / 2, top], [cx, top], [cx - gw * 0.18, girdle], [cx - gw / 2, girdle]], '#FFFFFF');
+  facet([[cx + table / 2, top], [cx + gw / 2, girdle], [cx + gw * 0.2, girdle]], '#B9D8EE');
+  facet([[cx - gw / 2, girdle], [cx, tip], [cx - gw * 0.15, girdle]], '#CFE6F7');
+  facet([[cx - gw * 0.15, girdle], [cx, tip], [cx + gw * 0.15, girdle]], '#F7FCFF');
+  facet([[cx + gw * 0.15, girdle], [cx, tip], [cx + gw / 2, girdle]], '#9DC3E0');
+  ctx.strokeStyle = rgba('#5C7F99', 0.5);
+  ctx.lineWidth = Math.max(1, w * 0.004);
+  ctx.beginPath();
+  ctx.moveTo(cx - gw / 2, girdle);
+  ctx.lineTo(cx + gw / 2, girdle);
+  ctx.stroke();
+  // Prongs.
+  ctx.fillStyle = metalG(top, tip);
+  for (const px of [-0.48, 0.48]) {
+    roundRect(ctx, cx + gw * px - w * 0.013, girdle - h * 0.035, w * 0.026, h * 0.12, w * 0.013);
+    ctx.fill();
+  }
+  // Front half of the band over the setting.
+  ctx.lineWidth = band;
+  ctx.strokeStyle = metalG(by - ry, by + ry);
+  ctx.beginPath();
+  ctx.ellipse(cx, by, rx - band / 2, ry - band / 2, 0, 0, Math.PI);
+  ctx.stroke();
+  ctx.strokeStyle = rgba('#ffffff', 0.55);
+  ctx.lineWidth = band * 0.18;
+  ctx.beginPath();
+  ctx.ellipse(cx, by - band * 0.18, rx - band / 2, ry - band / 2, 0, Math.PI * 0.15, Math.PI * 0.55);
+  ctx.stroke();
+  // Sparkle on the stone, gently pulsing.
+  const sp = 0.6 + 0.4 * Math.sin(o.t * 2.4);
+  const sx = cx - gw * 0.12;
+  const sy2 = top + (girdle - top) * 0.4;
+  const sr = w * 0.07 * sp;
+  ctx.fillStyle = rgba('#ffffff', 0.9);
+  ctx.beginPath();
+  ctx.moveTo(sx, sy2 - sr);
+  ctx.lineTo(sx + sr * 0.18, sy2 - sr * 0.18);
+  ctx.lineTo(sx + sr, sy2);
+  ctx.lineTo(sx + sr * 0.18, sy2 + sr * 0.18);
+  ctx.lineTo(sx, sy2 + sr);
+  ctx.lineTo(sx - sr * 0.18, sy2 + sr * 0.18);
+  ctx.lineTo(sx - sr, sy2);
+  ctx.lineTo(sx - sr * 0.18, sy2 - sr * 0.18);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** A three-seat sofa: back cushions, rolled arms, seat cushions and wooden legs. */
+function sofa(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  const { x, y, w, h } = b;
+  const c = o.color;
+  const soft = (bx: number, by: number, bw: number, bh: number, r: number, base: string) => {
+    const g = ctx.createLinearGradient(0, by, 0, by + bh);
+    g.addColorStop(0, tint(base, 0.18));
+    g.addColorStop(0.55, base);
+    g.addColorStop(1, shade(base, 0.22));
+    roundRect(ctx, bx, by, bw, bh, r);
+    ctx.fillStyle = g;
+    ctx.fill();
+  };
+  // Legs.
+  ctx.fillStyle = '#7A5230';
+  for (const lx of [0.1, 0.87]) {
+    ctx.beginPath();
+    ctx.moveTo(x + w * lx, y + h * 0.86);
+    ctx.lineTo(x + w * (lx + 0.03), y + h * 0.86);
+    ctx.lineTo(x + w * (lx + 0.025), y + h);
+    ctx.lineTo(x + w * (lx + 0.008), y + h);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Frame and back.
+  soft(x + w * 0.06, y + h * 0.04, w * 0.88, h * 0.62, h * 0.1, shade(c, 0.12));
+  for (let i = 0; i < 3; i++) soft(x + w * (0.12 + i * 0.255), y + h * 0.1, w * 0.245, h * 0.42, h * 0.1, c);
+  // Seat base and cushions.
+  soft(x + w * 0.06, y + h * 0.6, w * 0.88, h * 0.28, h * 0.06, shade(c, 0.18));
+  for (let i = 0; i < 3; i++) soft(x + w * (0.115 + i * 0.257), y + h * 0.5, w * 0.252, h * 0.2, h * 0.07, tint(c, 0.05));
+  // Arms.
+  soft(x, y + h * 0.3, w * 0.12, h * 0.58, h * 0.08, c);
+  soft(x + w * 0.88, y + h * 0.3, w * 0.12, h * 0.58, h * 0.08, c);
+  ctx.fillStyle = rgba('#ffffff', 0.16);
+  roundRect(ctx, x + w * 0.012, y + h * 0.32, w * 0.096, h * 0.08, h * 0.04);
+  ctx.fill();
+  roundRect(ctx, x + w * 0.892, y + h * 0.32, w * 0.096, h * 0.08, h * 0.04);
+  ctx.fill();
+  // Seams.
+  ctx.strokeStyle = rgba('#000000', 0.18);
+  ctx.lineWidth = Math.max(1, h * 0.008);
+  for (let i = 1; i < 3; i++) {
+    const sx = x + w * (0.115 + i * 0.257) - w * 0.003;
+    ctx.beginPath();
+    ctx.moveTo(sx, y + h * 0.52);
+    ctx.lineTo(sx, y + h * 0.69);
+    ctx.stroke();
+  }
+  // A throw cushion in the accent colour.
+  ctx.save();
+  ctx.translate(x + w * 0.24, y + h * 0.38);
+  ctx.rotate(-0.12);
+  soft(-w * 0.075, -h * 0.13, w * 0.15, h * 0.24, h * 0.07, o.accent);
+  ctx.restore();
+}
+
+/** A front-loading washing machine: control panel, display, dial and a round door with turning water. */
+function washer(ctx: CanvasRenderingContext2D, b: Box, o: ArtOpts) {
+  const { x, y, w, h } = b;
+  const c = o.color;
+  const ink = isLight(c) ? '#2A2F36' : '#F2F4F6';
+  // Body.
+  const g = ctx.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, shade(c, 0.12));
+  g.addColorStop(0.25, tint(c, 0.15));
+  g.addColorStop(0.7, c);
+  g.addColorStop(1, shade(c, 0.2));
+  roundRect(ctx, x, y, w, h * 0.97, w * 0.05);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.fillStyle = shade(c, 0.4);
+  ctx.fillRect(x + w * 0.06, y + h * 0.965, w * 0.12, h * 0.035);
+  ctx.fillRect(x + w * 0.82, y + h * 0.965, w * 0.12, h * 0.035);
+  // Control panel.
+  const ph = h * 0.17;
+  roundRect(ctx, x + w * 0.04, y + h * 0.025, w * 0.92, ph, w * 0.03);
+  ctx.fillStyle = shade(c, 0.08);
+  ctx.fill();
+  ctx.strokeStyle = rgba('#000000', 0.12);
+  ctx.lineWidth = Math.max(1, w * 0.004);
+  ctx.stroke();
+  text(ctx, o.brand.split(/\s+/)[0].toUpperCase(), x + w * 0.09, y + h * 0.025 + ph / 2, { size: fitText(ctx, o.brand.split(/\s+/)[0].toUpperCase(), ph * 0.22, 800, w * 0.28), weight: 800, color: ink, align: 'left', spacing: w * 0.004 });
+  // Display.
+  roundRect(ctx, x + w * 0.44, y + h * 0.055, w * 0.24, ph * 0.6, w * 0.015);
+  ctx.fillStyle = '#10161D';
+  ctx.fill();
+  text(ctx, o.label || '1:25', x + w * 0.56, y + h * 0.055 + ph * 0.3, { size: fitText(ctx, o.label || '1:25', ph * 0.3, 700, w * 0.2), weight: 700, color: o.accent, family: 'monospace' });
+  // Dial.
+  const dx = x + w * 0.82;
+  const dy = y + h * 0.025 + ph / 2;
+  ctx.beginPath();
+  ctx.arc(dx, dy, ph * 0.33, 0, Math.PI * 2);
+  ctx.fillStyle = metal(ctx, dx - ph * 0.33, ph * 0.66);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(dx, dy);
+  ctx.rotate(-0.6);
+  ctx.fillStyle = '#333333';
+  ctx.fillRect(-ph * 0.025, -ph * 0.3, ph * 0.05, ph * 0.16);
+  ctx.restore();
+  // Door: chrome ring, dark glass, turning water and clothes.
+  const cx = x + w / 2;
+  const cy = y + h * 0.58;
+  const R = w * 0.36;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = metal(ctx, cx - R, R * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.8, 0, Math.PI * 2);
+  ctx.fillStyle = '#1C2A36';
+  ctx.fill();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2);
+  ctx.clip();
+  const spin = o.t * 2.2;
+  ctx.fillStyle = rgba('#5FB7E8', 0.55);
+  ctx.beginPath();
+  ctx.moveTo(cx - R, cy + R * 0.15);
+  for (let i = 0; i <= 20; i++) {
+    const px = cx - R + (i / 20) * R * 2;
+    ctx.lineTo(px, cy + R * 0.12 + Math.sin(i * 0.9 + spin * 2) * R * 0.05);
+  }
+  ctx.lineTo(cx + R, cy + R);
+  ctx.lineTo(cx - R, cy + R);
+  ctx.closePath();
+  ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const a = spin + (i * Math.PI * 2) / 3;
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.cos(a) * R * 0.38, cy + Math.sin(a) * R * 0.38, R * 0.2, R * 0.12, a, 0, Math.PI * 2);
+    ctx.fillStyle = [o.accent, '#F4F1EA', '#E06B5A'][i];
+    ctx.globalAlpha = 0.75;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // Glass shine and handle.
+  ctx.strokeStyle = rgba('#ffffff', 0.4);
+  ctx.lineWidth = R * 0.06;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.62, Math.PI * 1.1, Math.PI * 1.45);
+  ctx.stroke();
+  roundRect(ctx, cx + R * 0.82, cy - R * 0.25, R * 0.12, R * 0.5, R * 0.05);
+  ctx.fillStyle = shade(c, 0.35);
+  ctx.fill();
 }
