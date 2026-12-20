@@ -4,7 +4,7 @@ import {
   LayoutDashboard, PenTool, Clapperboard, Video, Instagram, Rocket, FileText, MessageCircle,
   Boxes, Newspaper, Users, Bot, TrendingUp, Radar, Braces, LayoutTemplate, Component,
   BookOpen, Crown, ChevronDown, ArrowLeft, Sparkles, UsersRound, Kanban, ClipboardCheck,
-  Factory, Search, ClipboardList, FolderOpen, FileSignature, Inbox, Image, FileCheck2, Activity, Globe2, Compass, Share2, type LucideIcon,
+  Factory, Search, ClipboardList, FolderOpen, FileSignature, Inbox, Image, FileCheck2, Activity, Globe2, Compass, Share2, Terminal, type LucideIcon,
 } from 'lucide-react';
 import {
   ADMIN_SECTIONS, ADMIN_GROUPS, sectionById,
@@ -48,6 +48,7 @@ import ApplicationsReview from './ApplicationsReview';
 import AiCommandCenter from './AiCommandCenter';
 import ModelAvailability from './ModelAvailability';
 import AiOperationsPanel from './AiOperationsPanel';
+import ClaudeCodeLauncher from './ClaudeCodeLauncher';
 import AiModelRegistry from './AiModelRegistry';
 import AiGatewayPanel from './AiGatewayPanel';
 import MediaIntelligencePanel from './MediaIntelligencePanel';
@@ -109,6 +110,7 @@ const LIVE_MODULES: Record<string, (open: (id: string) => void) => JSX.Element> 
       <AiCommandCenter onOpenSection={open} />
     </div>
   ),
+  'claude-code': () => <ClaudeCodeLauncher />,
   'media-intelligence': () => <MediaIntelligencePanel />,
   'change-proposals': () => <ChangeProposalsPanel />,
   'enrichment-ops': () => <EnrichmentOpsPanel />,
@@ -154,6 +156,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   launch: Rocket,
   knowledge: BookOpen,
   'ai-command': Sparkles,
+  'claude-code': Terminal,
   'media-intelligence': Image,
   'change-proposals': FileCheck2,
   'enrichment-ops': Activity,
