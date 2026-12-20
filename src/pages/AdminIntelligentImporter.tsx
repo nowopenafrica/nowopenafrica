@@ -8,7 +8,7 @@ import { confidenceTone, money, rejectImports, saveDraft, type ImportDraft } fro
 import {
   ACTIVE, JOB_STATUS_LABEL, MODULE_LABEL, RELATIONSHIP_LABEL,
   approveService, commissionFor, draftsToCsv, jobProgress, keepWorking, loadJobs, loadOverview, loadPages, loadPlacementDrafts,
-  loadSources, pricingWords, publishPlacements, recordAgreement, setRoute, splitLinks, startImport, stopJob, updateSource,
+  loadSources, pricingWords, publishPathFor, publishPlacements, publishPublic, publishResultText, recordAgreement, setRoute, upgradePublic, splitLinks, startImport, stopJob, updateSource,
   type ImporterJob, type ImporterOverview, type ImporterPage, type ImporterSource, type JobProgress, type Module,
   type PlacementDraftRow, type PricingKind, type Relationship,
 } from '../lib/importer';
@@ -199,7 +199,8 @@ function PlacementCard({ row, source, selected, onSelect, onChanged }: {
   const [draft, setDraft] = useState<ImportDraft>(row.draft);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const image = row.extraction?.images?.[0];
+  // The photo that will be published (the draft's), not every image the page held.
+  const image = row.draft?.image_urls?.[0];
   const missing = row.extraction?.dropped?.length ?? 0;
   const save = async () => {
     setSaving(true); setErr(null);
@@ -306,15 +307,26 @@ function ReviewTab({ sources, refreshKey, onChanged }: { sources: ImporterSource
 
   const srcOf = (r: PlacementDraftRow) => byId.get(pageSource.get(r.importer_page_id ?? '') ?? '');
   const chosen = placements.filter((r) => sel.has(r.id));
+  // The vendor this screen is about: the one picked in the filter, else the one all chosen drafts share.
+  const chosenSources = [...new Set(chosen.map((r) => srcOf(r)?.id).filter((x): x is string => !!x))];
+  const focus = byId.get(sourceId) ?? (chosenSources.length === 1 ? byId.get(chosenSources[0]) : undefined);
+  const allPublic = chosen.length > 0 && chosen.every((r) => publishPathFor(srcOf(r)) === 'public');
+  const [agreeOpen, setAgreeOpen] = useState(false);
 
   const publish = async () => {
     setBusy(true); setMsg(null);
     try {
       const groups = new Map<string, string[]>();
       for (const r of chosen) { const k = srcOf(r)?.id ?? '?'; groups.set(k, [...(groups.get(k) ?? []), r.id]); }
-      let pub = 0; let held = 0;
-      for (const ids of groups.values()) { const out = await publishPlacements(ids); pub += out.published; held += out.held; }
-      setMsg({ tone: 'ok', text: `Published ${pub}.${held ? ` ${held} held for a person (possible duplicate or a big price change): see Promote integrations, Sync runs.` : ''}` });
+      const tally = { partner: 0, public: 0, held: 0, duplicates: 0, incomplete: 0 };
+      for (const [srcId, ids] of groups) {
+        if (publishPathFor(byId.get(srcId)) === 'partner') {
+          const out = await publishPlacements(ids); tally.partner += out.published; tally.held += out.held;
+        } else {
+          const out = await publishPublic(ids); tally.public += out.published; tally.duplicates += out.duplicates; tally.incomplete += out.incomplete;
+        }
+      }
+      setMsg({ tone: tally.partner + tally.public > 0 ? 'ok' : 'err', text: publishResultText(tally) });
       onChanged(); await load();
     } catch (e) { setMsg({ tone: 'err', text: errText(e) }); }
     finally { setBusy(false); }
@@ -365,13 +377,28 @@ function ReviewTab({ sources, refreshKey, onChanged }: { sources: ImporterSource
                 onChange={(e) => setSel(e.target.checked ? new Set(placements.map((r) => r.id)) : new Set())} /> All
             </label>
             <span className="text-sm text-gray-600 dark:text-gray-400">{sel.size} chosen</span>
-            <button type="button" className={ui.primary} disabled={busy || sel.size === 0} onClick={publish}>Publish chosen</button>
+            <button type="button" className={ui.primary} disabled={busy || sel.size === 0} onClick={publish}>
+              {busy ? 'Publishing…' : allPublic ? 'Publish as public listings' : 'Publish chosen'}
+            </button>
             <button type="button" className={ui.btn} disabled={busy || sel.size === 0} onClick={reject}>Reject chosen</button>
             <input className={`${ui.field} w-44`} placeholder="category code" value={bulkCat} onChange={(e) => setBulkCat(e.target.value)} aria-label="Category for chosen" />
             <button type="button" className={ui.btn} disabled={busy || sel.size === 0 || !bulkCat} onClick={applyCategory}>Set category</button>
             <button type="button" className={ui.btn} onClick={exportCsv}><Download size={14} /> Export CSV</button>
           </div>
-          <p className="text-[12px] text-gray-500">Publishing lists the placement on Promote with the vendor's price plus the commission in its agreement (Source Library). A vendor with no recorded agreement cannot be published.</p>
+          <p className="text-[12px] text-gray-500">
+            A vendor with a recorded agreement is published as a partner: its price plus the commission in the agreement.
+            A vendor without one is published as public listings: marked "listed on the vendor's website", availability to be confirmed,
+            its own stated price shown as indicative (or "ask for a quote"), never a partner badge. Recording an agreement later turns them into partner listings.
+          </p>
+          {focus && publishPathFor(focus) === 'public' && focus.relationship !== 'do_not_import' && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              <p><span className="font-semibold">{focus.name}</span> has no recorded agreement, so its drafts go live as public listings.
+                {' '}If you have terms with them, record them here first and they go live as partner listings instead.</p>
+              {agreeOpen
+                ? <AgreementForm source={focus} onDone={() => { setAgreeOpen(false); onChanged(); }} />
+                : <button type="button" className={`${ui.btn} mt-2`} onClick={() => setAgreeOpen(true)}>Record agreement with {focus.name}</button>}
+            </div>
+          )}
           {placements.map((r) => (
             <PlacementCard key={r.id} row={r} source={srcOf(r)} selected={sel.has(r.id)}
               onSelect={(v) => setSel((s) => { const n = new Set(s); if (v) n.add(r.id); else n.delete(r.id); return n; })}
@@ -428,6 +455,8 @@ function AgreementForm({ source, onDone }: { source: ImporterSource; onDone: () 
     setBusy(true); setErr(null);
     try {
       await recordAgreement(source.id, { model, pricingKind: kind, pct: kind === 'fixed' ? null : n(pct), fixed: n(fixed), min: n(min), max: n(max), note });
+      // Its listings already live as public listings become partner listings now.
+      await upgradePublic(source.id);
       onDone();
     } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   };
@@ -435,7 +464,7 @@ function AgreementForm({ source, onDone }: { source: ImporterSource; onDone: () 
     <div className="mt-3 space-y-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
       <p className="text-[13px] text-gray-700 dark:text-gray-300">
         Recording an agreement says NowOpen has terms with {source.name}. It creates the supplier, its commission terms and an active Promote source,
-        so its listings can be priced and published. It is logged with your name.
+        so its listings are priced and published as partner listings, and any of its public listings already live become partner listings. It is logged with your name.
       </p>
       <div className="grid gap-2 sm:grid-cols-3">
         <div><label className={ui.label}>Model</label>

@@ -140,6 +140,33 @@ export function isPlaceholderImage(url: string): boolean {
   return false;
 }
 
+/** Generic share-card names a site uses on every page. */
+const SHARE_IMAGE = /^(og|opengraph|open-graph|social|share|twitter|default|meta)[-_]?(image|img|card|banner|share|preview)?$/i;
+/** Wordmark variants: "buymedia-light", "buymediatext-dark", "brand_white_2x". */
+const BRAND_SUFFIX = /^(text|word(mark)?|mark|name|light|dark|white|black|colou?r|mono|full|small|large|header|footer|nav|main|primary|secondary|alt|[-_]|@?\d+x?)*$/i;
+
+/**
+ * True when the image is a site-wide brand image (the vendor's share banner or
+ * its own wordmark), not a photo of the listing. Reads through optimiser
+ * proxies such as /_next/image?url=... . A real photo that merely includes the
+ * brand ("buymedia-abuja-wuye-01.jpg") is kept.
+ */
+export function isSiteBrandImage(url: string, pageUrl: string): boolean {
+  try {
+    let u = new URL(url, pageUrl);
+    const inner = u.searchParams.get('url');
+    if (inner) u = new URL(inner, u.origin);
+    const file = decodeURIComponent(u.pathname.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '');
+    if (!file) return false;
+    if (SHARE_IMAGE.test(file) || SKIP_IMAGE.test(file)) return true;
+    const host = new URL(pageUrl).hostname.replace(/^www\./, '');
+    const stem = host.split('.')[0].toLowerCase();
+    if (stem.length < 4) return false;
+    const f = file.toLowerCase();
+    return f.startsWith(stem) && BRAND_SUFFIX.test(f.slice(stem.length));
+  } catch { return false; }
+}
+
 /** Read JSON-LD, Open Graph and meta tags. Never throws. */
 export function readStructured(html: string, baseUrl: string): Structured {
   const s: Structured = { images: [], strings: [] };
@@ -202,7 +229,7 @@ export function readStructured(html: string, baseUrl: string): Structured {
   }
   const og = meta('og:image');
   const ogAbs = og ? absolute(og, baseUrl) : null;
-  if (ogAbs && !listingNamedImages && !isPlaceholderImage(ogAbs) && !s.images.includes(ogAbs)) s.images.unshift(ogAbs);
+  if (ogAbs && !listingNamedImages && !isPlaceholderImage(ogAbs) && !isSiteBrandImage(ogAbs, baseUrl) && !s.images.includes(ogAbs)) s.images.unshift(ogAbs);
 
   for (const m of html.matchAll(/<img[^>]+>/gi)) {
     if (listingNamedImages || s.images.length >= 12) break;
@@ -212,7 +239,7 @@ export function readStructured(html: string, baseUrl: string): Structured {
     const w = Number(tag.match(/\swidth=["']?(\d+)/i)?.[1] ?? 0);
     if (w && w < 200) continue;
     const abs = absolute(src, baseUrl);
-    if (abs && !isPlaceholderImage(abs) && !s.images.includes(abs)) s.images.push(abs);
+    if (abs && !isPlaceholderImage(abs) && !isSiteBrandImage(abs, baseUrl) && !s.images.includes(abs)) s.images.push(abs);
   }
   s.images = s.images.slice(0, 12);
   return s;

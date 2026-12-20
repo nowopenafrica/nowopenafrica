@@ -51,6 +51,19 @@ describe('readStructured', () => {
     expect(s.images).toContain('https://www.example-outdoor.com/img/board-night.jpg');
     expect(s.images.some((u) => u.includes('logo'))).toBe(false);
   });
+  it('drops site-wide brand images: the share banner and the vendor\'s own wordmarks', () => {
+    // buymedia.ng/listings/<id>: photos load in the browser; the HTML holds only brand images.
+    const page = `<meta property="og:image" content="https://buymedia.ng/og-image.png">
+<img src="/_next/image?url=%2Fbuymedia-light.png&w=3840&q=75" width="3840">
+<img src="/_next/image?url=%2Fbuymediatext-dark.png&w=3840&q=75" width="3840">
+<img src="https://cdn.example/share-image.jpg" width="1200">`;
+    expect(readStructured(page, 'https://buymedia.ng/listings/wuye-market-i5miq').images).toEqual([]);
+    const real = `<meta property="og:image" content="https://buymedia.ng/uploads/wuye-market-board.jpg">
+<img src="https://buymedia.ng/uploads/buymedia-abuja-wuye-01.jpg" width="1200">`;
+    expect(readStructured(real, 'https://buymedia.ng/listings/wuye-market-i5miq').images).toEqual([
+      'https://buymedia.ng/uploads/wuye-market-board.jpg', 'https://buymedia.ng/uploads/buymedia-abuja-wuye-01.jpg',
+    ]);
+  });
   it('never throws on broken JSON-LD', () => {
     expect(() => readStructured('<script type="application/ld+json">{nope</script>', URL_)).not.toThrow();
   });

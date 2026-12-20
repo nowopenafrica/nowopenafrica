@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./supabase', () => ({ supabase: {} }));
 
-import { commissionFor, draftsToCsv, pricingWords, splitLinks } from './importer';
+import { commissionFor, draftsToCsv, pricingWords, publishPathFor, publishResultText, splitLinks } from './importer';
 
 describe('splitLinks', () => {
   it('splits, adds https and dedupes', () => {
@@ -35,5 +35,23 @@ describe('draftsToCsv', () => {
     const [head, row] = csv.split('\n');
     expect(head.startsWith('source,title')).toBe(true);
     expect(row.startsWith('"XL, Nigeria","Board ""A"""')).toBe(true);
+  });
+});
+
+describe('publishPathFor', () => {
+  it('publishes under the agreement when one is recorded, otherwise as a public-source listing', () => {
+    expect(publishPathFor({ promote_source_id: 'p1' })).toBe('partner');
+    expect(publishPathFor({ promote_source_id: null })).toBe('public');
+    expect(publishPathFor(undefined)).toBe('public');
+  });
+});
+
+describe('publishResultText', () => {
+  it('says what went live and why anything was left', () => {
+    expect(publishResultText({ partner: 3, public: 0, held: 0, duplicates: 0, incomplete: 0 })).toBe('Published 3 under the vendor agreement.');
+    expect(publishResultText({ partner: 0, public: 4, held: 0, duplicates: 1, incomplete: 2 })).toBe(
+      'Published 4 as public listings (marked "listed on the vendor\'s website", ask for a quote). 1 skipped as already listed. 2 need a title, city, country and category first.');
+    expect(publishResultText({ partner: 0, public: 0, held: 2, duplicates: 0, incomplete: 0 })).toBe(
+      'Nothing published. 2 held for a person (possible duplicate or a big price change): see Promote integrations, Sync runs.');
   });
 });
