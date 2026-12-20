@@ -204,6 +204,37 @@ export const approveService = (pageId: string, draft: Record<string, unknown> | 
 export const publishPlacements = (importIds: string[]) =>
   rpc<{ run_id?: string; published: number; held: number; note?: string }>('importer_publish_placements', { p_import_ids: importIds, p_approve: true });
 
+/**
+ * Publish chosen drafts of one vendor that has no recorded agreement, as
+ * public-source listings: labelled "source listed", availability to be
+ * confirmed, the vendor's own price (if its page states one) shown as listed on
+ * its website. Never a partner badge. See migration 20261220233000.
+ */
+export const publishPublic = (importIds: string[]) =>
+  rpc<{ published: number; duplicates: number; incomplete: number }>('importer_publish_public', { p_import_ids: importIds });
+
+/** After an agreement is recorded: the vendor's public-source listings become partner listings. */
+export const upgradePublic = (sourceId: string) => rpc<{ upgraded: number }>('importer_upgrade_public', { p_source_id: sourceId });
+
+/** A vendor with a recorded agreement publishes as a partner; any other as public-source listings. */
+export function publishPathFor(source: { promote_source_id: string | null } | undefined): 'partner' | 'public' {
+  return source?.promote_source_id ? 'partner' : 'public';
+}
+
+export interface PublishTally { partner: number; public: number; held: number; duplicates: number; incomplete: number }
+
+/** One plain sentence (or a few) about a publish: what went live, and why anything was left. */
+export function publishResultText(t: PublishTally): string {
+  const parts: string[] = [];
+  if (t.partner) parts.push(`Published ${t.partner} under the vendor agreement.`);
+  if (t.public) parts.push(`Published ${t.public} as public listings (marked "listed on the vendor's website", ask for a quote).`);
+  if (!t.partner && !t.public) parts.push('Nothing published.');
+  if (t.held) parts.push(`${t.held} held for a person (possible duplicate or a big price change): see Promote integrations, Sync runs.`);
+  if (t.duplicates) parts.push(`${t.duplicates} skipped as already listed.`);
+  if (t.incomplete) parts.push(`${t.incomplete} need a title, city, country and category first.`);
+  return parts.join(' ');
+}
+
 export async function recordAgreement(sourceId: string, t: {
   model: 'reseller' | 'referral'; pricingKind: PricingKind; pct: number | null; fixed: number | null; min: number | null; max: number | null; note: string;
 }) {
