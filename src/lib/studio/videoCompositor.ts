@@ -22,6 +22,7 @@ import {
   type Clip, type Ease, type KeyframeProp, type MediaFit, type MotionSceneClip, type TextClip, type Track, type Transform, type VideoDocument,
 } from './videoDocument';
 import { clipTransitionLook, cssFilter, effectiveEffects, textAnimAt, type TransitionLook } from './videoEffects';
+import { drawMotionTemplate } from './motionTemplateClip';
 
 export type MediaSource = HTMLImageElement | HTMLVideoElement;
 
@@ -385,6 +386,14 @@ export function drawVideoFrame(ctx: CanvasRenderingContext2D, doc: VideoDocument
       ctx.globalAlpha = look.alpha;
       ctx.translate(look.dx * W, look.dy * H);
       drawMotionScene(ctx, doc, track, clip, local);
+      if (look.overlay) { ctx.globalAlpha = look.overlay.alpha; ctx.fillStyle = look.overlay.color; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+      continue;
+    }
+    if (clip.type === 'motion-template') {
+      ctx.globalAlpha = look.alpha;
+      ctx.translate(look.dx * W, look.dy * H);
+      drawMotionTemplate(ctx, W, H, clip, local, (id) => res.media(id));
       if (look.overlay) { ctx.globalAlpha = look.overlay.alpha; ctx.fillStyle = look.overlay.color; ctx.fillRect(0, 0, W, H); }
       ctx.restore();
       continue;

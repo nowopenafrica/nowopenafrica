@@ -19,6 +19,7 @@ import TemplateCustomiser from './TemplateCustomiser';
 import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
 import TemplateBankSection, { type BankAsk } from './TemplateBankSection';
+import MotionTemplatesSection from './MotionTemplatesSection';
 import { shownBankTiles } from '../../lib/create/templateBankTiles';
 import { Gem } from 'lucide-react';
 import { PremiumContext, premiumPrice } from '../../lib/create/premiumLibrary';
@@ -338,6 +339,13 @@ export default function CreateMarketplace() {
           <PopularNow items={popular} active={focus} onPick={(p) => open(p.need, p.deliverable)} />
         </section>
       )}
+
+      {/*
+        Video templates (lib/create/motionTemplates.ts): shown only once the
+        database has rows this visitor may read, so customers see published
+        templates and nothing else.
+      */}
+      <MotionTemplatesSection />
 
       {/*
         The ready-made designs (lib/create/templateBank.ts): the first answer
@@ -720,7 +728,7 @@ function ItemCard({ item, onConfigure }: { item: CatalogueItem; onConfigure: () 
 /*
  * The editors, by what they make. Designs are reached through the needs and
  * galleries above; this band is the way in for starting from a blank page —
- * and the only way in to Video Studio, which has no templates yet.
+ * and the way in to Video Studio for a video that starts from nothing.
  */
 const STUDIOS = [
   { to: '/media/studio', icon: PenTool, label: 'Design Editor', blurb: 'A blank page for flyers, posts, posters and print.', badge: null },

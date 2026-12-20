@@ -16,7 +16,7 @@ import { autosaveDecision, AUTOSAVE_DELAY_MS, SAVE_LABEL, type SaveState } from 
 import { emptyHistory, record, redo as redoStep, undo as undoStep, canUndo, canRedo, type History } from '../lib/studio/history';
 import {
   blankVideoDocument, checkFrameSize, clipAt, formatTime, MAX_PIXELS_PER_SIDE, MIN_PIXELS_PER_SIDE, readVideoDocument, videoDurationMs, videoId,
-  type AudioClip, type Clip, type MediaClip, type TextClip, type TrackKind, type VideoDocument,
+  type AudioClip, type Clip, type MediaClip, type MotionTemplateInstance, type TextClip, type TrackKind, type VideoDocument,
 } from '../lib/studio/videoDocument';
 import {
   addTrack, deleteClip, duplicateClip, findClip, firstTrackFor, insertClip, removeTrack,
@@ -35,6 +35,10 @@ const EMBED_DEFAULT_MS = 15_000;
 /* The camera is large and most edits never open it. */
 const OpenReelCapture = lazy(() => import('../components/dashboard/OpenReelCapture'));
 import { fromMotionProject } from '../lib/studio/fromMotionProject';
+import {
+  clearTemplateStart, docUsesTemplates, documentFromTemplate, ensureMotionKit, motionKitNow, readTemplateStart,
+  templateSlotTimes, templateSoundAsset,
+} from '../lib/studio/motionTemplateClip';
 import { resolveWeight } from '../lib/studio/textStyle';
 import { loadMotionProjects, type MotionProject } from '../lib/motionProject';
 import VideoTimeline from '../components/video/VideoTimeline';
@@ -189,6 +193,37 @@ export default function VideoStudio() {
     return () => window.clearTimeout(t);
   }, [autosave.save, doc]);
 
+  // ── motion templates ───────────────────────────────────────────────────
+
+  /* Template clips draw from code that loads on demand; the tick re-renders labels and the inspector once it has. */
+  const [, setKitTick] = useState(0);
+  useEffect(() => {
+    if (!doc || motionKitNow() || !docUsesTemplates(doc)) return;
+    void ensureMotionKit(doc).then(() => setKitTick((n) => n + 1)).catch(() => toast.error('The template could not load. Check your connection and reload.'));
+  }, [doc]);
+
+  /* /media/video?template=<id> (from the Create page): a new project holding that template. */
+  const templateParam = id ? null : params.get('template');
+  const [templateProblem, setTemplateProblem] = useState<string | null>(null);
+  useEffect(() => {
+    if (!templateParam || docRef.current) return;
+    let live = true;
+    void ensureMotionKit().then(async (k) => {
+      if (!live || !k) return;
+      const sizeParam = params.get('size');
+      const start = readTemplateStart(templateParam)
+        ?? { templateId: templateParam, size: (sizeParam ?? undefined) as MotionTemplateInstance['size'] | undefined };
+      const d = documentFromTemplate(k, start);
+      if (!d) { setTemplateProblem('That template does not exist. Pick another on the Create page.'); return; }
+      clearTemplateStart();
+      setDocState(d);
+      setHistory(emptyHistory());
+      if (user) await insertProject(d);
+      else setSaveState('unsaved');
+    }).catch(() => { if (live) setTemplateProblem('The template could not load. Check your connection and try again.'); });
+    return () => { live = false; };
+  }, [templateParam, params, user, insertProject]);
+
   // ── media elements ─────────────────────────────────────────────────────
 
   useEffect(() => {
@@ -237,6 +272,27 @@ export default function VideoStudio() {
     const active = new Set<HTMLMediaElement>();
     for (const t of d.tracks) {
       const c = clipAt(t, ms);
+      if (c?.type === 'motion-template') {
+        /* Footage in a template's slots: seeked where the template wants it; only the slot its sound field names is heard. */
+        const sound = templateSoundAsset(d, c);
+        const lengthOf = (assetId: string) => { const v = media.current.get(assetId); return v instanceof HTMLVideoElement && Number.isFinite(v.duration) ? v.duration : undefined; };
+        for (const st of templateSlotTimes(d, c, ms - c.startMs, lengthOf)) {
+          const el = media.current.get(st.assetId);
+          if (!(el instanceof HTMLVideoElement)) continue;
+          active.add(el);
+          if (el.playbackRate !== 1) el.playbackRate = 1;
+          el.volume = Math.min(1, Math.max(0, c.volume ?? 1));
+          el.muted = t.muted || t.hidden || st.assetId !== sound || st.seconds === null;
+          const want = st.seconds ?? st.holdAt;
+          const run = isPlaying && st.seconds !== null;
+          if (Math.abs(el.currentTime - want) > (run ? 0.3 : 0.04)) {
+            try { el.currentTime = want; } catch { /* not seekable yet */ }
+          }
+          if (run && el.paused) void el.play().catch(() => { /* autoplay refused until a gesture */ });
+          if (!run && !el.paused) el.pause();
+        }
+        continue;
+      }
       if (!c || (c.type !== 'media' && c.type !== 'audio')) continue;
       const el = media.current.get(c.assetId);
       if (!el || el instanceof HTMLImageElement) continue;
@@ -558,6 +614,21 @@ export default function VideoStudio() {
     );
   }
 
+  if (!doc && templateParam) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-gray-50 dark:bg-gray-950 px-4 text-center">
+        {templateProblem ? (
+          <div className="space-y-3">
+            <p className="text-sm text-gray-700 dark:text-gray-300">{templateProblem}</p>
+            <Link to="/media" className="text-sm underline">Back to Create</Link>
+          </div>
+        ) : (
+          <p className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><Loader2 size={16} className="animate-spin" /> Opening the template…</p>
+        )}
+      </div>
+    );
+  }
+
   if (!doc) {
     return <StartScreen
       onBlank={(w, h) => { setDocState(blankVideoDocument(w, h)); setHistory(emptyHistory()); setSaveState('unsaved'); }}
@@ -662,7 +733,7 @@ export default function VideoStudio() {
           {selected ? (
             <>
               <div className="flex items-center gap-1 mb-3">
-                <h2 className="flex-1 text-sm font-semibold capitalize">{selected.clip.type === 'motion-scene' ? 'Motion scene' : selected.clip.type === 'media' ? 'Picture' : selected.clip.type}</h2>
+                <h2 className="flex-1 text-sm font-semibold capitalize">{selected.clip.type === 'motion-scene' ? 'Motion scene' : selected.clip.type === 'motion-template' ? 'Motion template' : selected.clip.type === 'media' ? 'Picture' : selected.clip.type}</h2>
                 <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Split at playhead (S)" title="Split at playhead (S)" onClick={splitAtPlayhead}><Scissors size={14} /></button>
                 <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Duplicate (Ctrl+D)" title="Duplicate (Ctrl+D)" onClick={duplicateSelected}><Copy size={14} /></button>
                 <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Delete (Del)" title="Delete (Del)" onClick={removeSelected}><Trash2 size={14} /></button>
@@ -678,6 +749,14 @@ export default function VideoStudio() {
                   mutate(next);
                 }}
                 onSpeed={(speed) => mutate(setClipSpeed(doc, selected.clip.id, speed))}
+                onTemplateLength={(seconds) => {
+                  const c = selected.clip;
+                  if (c.type !== 'motion-template') return;
+                  const room = Math.round(seconds * 1000) - c.inMs;
+                  if (room < 100) { refuse('This clip starts after that length ends. Pull its start back first.'); return; }
+                  const longer = updateClip(doc, c.id, { instance: { ...c.instance, duration: seconds } } as never);
+                  mutate(setClipDuration(longer, c.id, room));
+                }}
               />
             </>
           ) : (
