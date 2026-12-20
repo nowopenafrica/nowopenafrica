@@ -479,7 +479,18 @@ export default function StudioEditor() {
         ...edits.setText.map((e) => ({ op: 'setText' as const, id: e.id, text: e.text })),
         ...edits.setColour.map((e) => ({ op: 'setColour' as const, id: e.id, colour: e.colour })),
       ];
-      return ops.length ? applyPatch(pg, ops).page : pg;
+      if (!ops.length) return pg;
+      const next = applyPatch(pg, ops).page;
+      /* A layer named after its old words is renamed with them, so the Layers list matches the canvas. */
+      const renamed = new Map(edits.setText.map((e) => [e.id, e.text.split('\n')[0].slice(0, 40)]));
+      return {
+        ...next,
+        objects: next.objects.map((o) => {
+          const before = pg.objects.find((x) => x.id === o.id);
+          const name = renamed.get(o.id);
+          return name && before && before.type === 'text' && before.name && (before.text ?? '').startsWith(before.name) ? { ...o, name } : o;
+        }),
+      };
     });
     if (pages.some((pg, i) => pg !== d.pages[i])) {
       snapshot();
