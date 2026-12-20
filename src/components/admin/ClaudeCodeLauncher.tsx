@@ -111,7 +111,8 @@ export default function ClaudeCodeLauncher() {
   };
 
   const desktop = desktopUrl(brief, { localFolder: folder });
-  const opts = { branch, planFirst: input.planFirst && !readOnly };
+  // Plan mode cannot edit files: right for a planned job, and for read-only jobs always.
+  const opts = { branch, planFirst: readOnly || input.planFirst };
 
   return (
     <div className="space-y-5">
