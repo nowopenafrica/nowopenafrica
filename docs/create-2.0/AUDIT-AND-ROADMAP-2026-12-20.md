@@ -82,3 +82,11 @@ Smart Create (one brief -> flyer, post, story, banner, video, all editable) sits
 - **Icon bank**: 1,435 Lucide icons (ISC licence, free to use commercially). The icon library loads only when the Icons panel opens. Search matches every typed word, 8 curated shelves show icons before you search, and Favourites and Recently used are kept in this browser. Each inserted icon is a new `icon` object that carries its own whitelisted vector shapes, with colour, line weight, solid fill, shadow, blend and flip.
 - **Not live until**: the migration is applied by hand and recorded in the ledger, `remove-background` is deployed, and the site is deployed. Turning on paid removals is the founder's call (price, and the fal bill of roughly $0.01–0.02 per image).
 - **Not checked**: a real background removal end to end (needs the function deployed and a signed-in upload); downloading a transparent PNG in the browser (the rendering is unit-tested; the download was not clicked).
+
+### Background removal provider (12-20, after launch)
+
+- On launch day the fal account ran out of balance ("User is locked. Exhausted balance"), so every removal failed.
+- **Cloudflare Images is now the first choice.** The function calls the Worker `nowopen-bg-segment` (in `cloudflare/bg-segment`, deployed to the founder's Cloudflare account, at https://nowopen-bg-segment.bg-segment.workers.dev). The Worker runs Cloudflare Images `segment: "foreground"`, which is BiRefNet (MIT).
+  - **Cost:** free for 5,000 unique transformations a month. Past that Cloudflare refuses with err 9422 and bills nothing.
+  - **Locked down:** the Worker only works with the `x-segment-key` secret (Worker `SEGMENT_KEY` = Supabase `BG_SEGMENT_KEY`; the address is in `BG_SEGMENT_URL`), and only fetches from our storage host and images.pexels.com.
+- **fal is the fallback**, used only when Cloudflare reports it is paused.
