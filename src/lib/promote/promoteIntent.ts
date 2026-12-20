@@ -19,6 +19,8 @@ const GOAL_WORDS: Record<GoalSlug, string[]> = {
   event: ['event', 'concert', 'party', 'festival', 'conference', 'tickets', 'seminar', 'workshop', 'fundraiser'],
   awareness: ['awareness', 'brand awareness', 'billboard', 'visibility', 'reach more'],
   hiring: ['hiring', 'hire', 'vacancy', 'vacancies', 'job', 'jobs', 'recruit', 'recruiting', 'cashier', 'cashiers'],
+  bookings: ['booking', 'bookings', 'reservation', 'reservations', 'appointment', 'appointments', 'book a table', 'occupancy'],
+  online: ['sell online', 'online store', 'online shop', 'online sales', 'ecommerce', 'e commerce', 'online orders', 'orders online'],
 };
 
 /** Whole-word / whole-phrase test on normalised text. */

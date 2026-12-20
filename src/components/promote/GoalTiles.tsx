@@ -1,5 +1,5 @@
 import {
-  BadgePercent, Briefcase, CalendarHeart, MapPin, Megaphone, Rocket, type LucideIcon,
+  BadgePercent, Briefcase, CalendarCheck, CalendarHeart, MapPin, Megaphone, Rocket, ShoppingBag, type LucideIcon,
 } from 'lucide-react';
 
 import type { Goal, GoalSlug } from '../../lib/promote/goals';
@@ -12,28 +12,47 @@ const ICON: Record<GoalSlug, LucideIcon> = {
   event: CalendarHeart,
   awareness: Megaphone,
   hiring: Briefcase,
+  bookings: CalendarCheck,
+  online: ShoppingBag,
 };
 
 /**
- * The six goal tiles, under the Promote request bar.
+ * The eight goal tiles, under the Promote request bar.
  *
  * Built exactly like Create's NeedTiles — same card, same radius — so the two
  * pages read as one product. The accent is Promote's own orange, not Create's
  * green: the two hubs share a shape but not a colour, so a glance at the page
  * says which half of the business you are in. Two across on a phone and
- * three from `sm`, so six goals sit as a clean 3 × 2. The one-line `line`
+ * three from `sm` and four from `lg`, as Create's NeedTiles (founder, 2026-12-20). The one-line `line`
  * is hidden on a phone, where the label alone has to carry the tile.
  */
+/*
+ * 2 across on a phone, 3 from `sm`, 4 from `lg` (as Create's NeedTiles). The
+ * grid underneath is 2 / 6 / 12 columns so the tiles of a short last row can
+ * stretch and fill it (founder, 2026-12-20: "fill up"): eight goals are two full
+ * rows of four; at three across the last two tiles share their row. Literal class
+ * names, so Tailwind keeps them.
+ */
+const SM_LAST: Record<number, string> = { 1: 'sm:col-span-6', 2: 'sm:col-span-3' };
+const LG_LAST: Record<number, string> = { 1: 'lg:col-span-12', 2: 'lg:col-span-6', 3: 'lg:col-span-4' };
+export function tileSpan(i: number, n: number): string {
+  const lastRow = (cols: number) => { const r = n % cols; return r !== 0 && i >= n - r ? r : 0; };
+  const base = lastRow(2) ? 'col-span-2' : 'col-span-1';
+  const sm = SM_LAST[lastRow(3)] ?? 'sm:col-span-2';
+  const lg = LG_LAST[lastRow(4)] ?? 'lg:col-span-3';
+  return `${base} ${sm} ${lg}`;
+}
+
 export default function GoalTiles({
   goals, active, onPick,
 }: { goals: Goal[]; active: GoalSlug | ''; onPick: (goal: GoalSlug) => void }) {
   return (
-    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3" aria-label="What do you want to achieve?">
-      {goals.map((g) => {
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-6 sm:gap-3 lg:grid-cols-12" aria-label="What do you want to achieve?">
+      {goals.map((g, i) => {
         const Icon = ICON[g.slug];
         const on = active === g.slug;
         return (
-          <li key={g.slug} className="min-w-0">
+          <li key={g.slug} className={`min-w-0 ${tileSpan(i, goals.length)}`}>
             <button
               type="button"
               data-testid="goal-tile"

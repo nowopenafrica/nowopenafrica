@@ -10,8 +10,8 @@ const PRODUCTS = [
 ];
 
 describe('promote goals', () => {
-  it('has the six goals in order', () => {
-    expect(GOALS.map((g) => g.slug)).toEqual(['nearby', 'launch', 'sale', 'event', 'awareness', 'hiring']);
+  it('has the eight goals in order', () => {
+    expect(GOALS.map((g) => g.slug)).toEqual(['nearby', 'launch', 'sale', 'event', 'awareness', 'hiring', 'bookings', 'online']);
   });
 
   it('uses the spec labels and lines verbatim', () => {
@@ -22,6 +22,8 @@ describe('promote goals', () => {
       ['Fill an event', 'Put the date in front of the right crowd'],
       ['Build awareness', 'Be the name people already know'],
       ['Hire staff', 'Reach people looking for work near you'],
+      ['Get more bookings', 'Fill your diary, tables or rooms'],
+      ['Sell more online', 'Bring buyers to your shop page and orders'],
     ]);
   });
 
@@ -65,6 +67,8 @@ describe('parsePromoteIntent', () => {
     expect(parsePromoteIntent('concert in Abuja')).toEqual({ goal: 'event', city: 'Abuja' });
     expect(parsePromoteIntent('we are hiring cashiers').goal).toBe('hiring');
     expect(parsePromoteIntent('brand awareness billboard').goal).toBe('awareness');
+    expect(parsePromoteIntent('more bookings for my salon').goal).toBe('bookings');
+    expect(parsePromoteIntent('sell online in Abuja')).toEqual({ goal: 'online', city: 'Abuja' });
   });
 
   it('does not misread loose words', () => {
