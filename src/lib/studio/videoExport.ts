@@ -26,6 +26,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { zipSync } from 'fflate';
 
 import { drawVideoFrame, type MediaSource } from './videoCompositor';
+import { ensureMotionKit, templateAssets, templateSlotTimes, templateSoundSpan } from './motionTemplateClip';
 import { clipAt, isEmbedAsset, speedOf, videoDurationMs, type VideoAsset, type VideoDocument } from './videoDocument';
 import { GifEncoder } from './gifEncoder';
 
@@ -92,7 +93,10 @@ export function checkExport(doc: VideoDocument, opts: ExportOptions, support: { 
   const blocking: string[] = [];
   const warnings: string[] = [];
   const used = new Set<string>();
-  for (const t of doc.tracks) for (const c of t.clips) if (c.type === 'media' || c.type === 'audio') used.add(c.assetId);
+  for (const t of doc.tracks) for (const c of t.clips) {
+    if (c.type === 'media' || c.type === 'audio') used.add(c.assetId);
+    else if (c.type === 'motion-template') templateAssets(c).forEach((id) => used.add(id));
+  }
   const assets = [...used].map((id) => doc.assets[id]).filter(Boolean) as VideoAsset[];
   if (assets.some(isEmbedAsset)) warnings.push('YouTube, Vimeo and other platform videos only play in their own player, so they are left out of the file (black where they were).');
   if (assets.some((a) => !a.path && !isEmbedAsset(a))) blocking.push('A clip is still playing from another site’s link. Upload that file (or wait until it has been copied into your files), then export.');
@@ -124,7 +128,10 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 async function loadMedia(doc: VideoDocument, ctx: ExportContext): Promise<Map<string, HTMLImageElement | HTMLVideoElement>> {
   const map = new Map<string, HTMLImageElement | HTMLVideoElement>();
   const used = new Set<string>();
-  for (const t of doc.tracks) if (t.kind !== 'audio') for (const c of t.clips) if (c.type === 'media') used.add(c.assetId);
+  for (const t of doc.tracks) if (t.kind !== 'audio') for (const c of t.clips) {
+    if (c.type === 'media') used.add(c.assetId);
+    else if (c.type === 'motion-template') templateAssets(c).forEach((id) => used.add(id));
+  }
   await Promise.all([...used].map(async (id) => {
     const a = doc.assets[id];
     if (!a || !a.path || a.kind === 'audio') return;
@@ -165,6 +172,13 @@ async function prepareFrame(doc: VideoDocument, ms: number, media: Map<string, H
   for (const t of doc.tracks) {
     if (t.kind === 'audio' || t.hidden) continue;
     const c = clipAt(t, ms);
+    if (c?.type === 'motion-template') {
+      for (const st of templateSlotTimes(doc, c, ms - c.startMs, (id) => { const v = media.get(id); return v instanceof HTMLVideoElement && Number.isFinite(v.duration) ? v.duration : undefined; })) {
+        const el = media.get(st.assetId);
+        if (el instanceof HTMLVideoElement) waits.push(seek(el, st.seconds ?? st.holdAt));
+      }
+      continue;
+    }
     if (!c || c.type !== 'media') continue;
     const el = media.get(c.assetId);
     if (el instanceof HTMLVideoElement) waits.push(seek(el, (c.inMs + (ms - c.startMs) * speedOf(c)) / 1000));
@@ -205,6 +219,13 @@ export async function mixAudio(doc: VideoDocument, ctx: ExportContext, startMs: 
     if (t.muted || (t.kind !== 'audio' && t.hidden)) continue;
     for (const c of t.clips) {
       if (c.type === 'audio') items.push({ assetId: c.assetId, startMs: c.startMs, durationMs: c.durationMs, inMs: c.inMs, speed: speedOf(c), volume: c.volume, fadeInMs: c.fadeInMs, fadeOutMs: c.fadeOutMs });
+      else if (c.type === 'motion-template' && (c.volume ?? 1) > 0) {
+        /* Only the slot the template's sound field names is heard. */
+        const span = templateSoundSpan(doc, c);
+        if (span && span.offsetMs < c.durationMs) {
+          items.push({ assetId: span.assetId, startMs: c.startMs + span.offsetMs, durationMs: c.durationMs - span.offsetMs, inMs: span.sourceMs, speed: 1, volume: c.volume ?? 1, fadeInMs: 0, fadeOutMs: 0 });
+        }
+      }
       else if (c.type === 'media' && doc.assets[c.assetId]?.kind === 'video' && (c.volume ?? 1) > 0) {
         items.push({ assetId: c.assetId, startMs: c.startMs, durationMs: c.durationMs, inMs: c.inMs, speed: speedOf(c), volume: c.volume ?? 1, fadeInMs: 0, fadeOutMs: 0 });
       }
@@ -433,6 +454,8 @@ export async function exportVideo(doc: VideoDocument, opts: ExportOptions, ctx: 
   const name = `${base}-${size.width}x${size.height}.${FORMAT_INFO[opts.format].ext}`;
   let blob: Blob;
   let notes: string[] = [];
+  /* Template clips draw from code that loads on demand: have it before the first frame. */
+  await ensureMotionKit(doc);
   switch (opts.format) {
     case 'mp4': ({ blob, notes } = await exportMp4(doc, opts, ctx, size, startMs, endMs)); break;
     case 'webm': ({ blob, notes } = await exportWebm(doc, opts, ctx, size, startMs, endMs)); break;

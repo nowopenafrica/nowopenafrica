@@ -6,6 +6,9 @@ import {
 } from 'lucide-react';
 
 import TemplateSurface, { type TemplateContent } from '../studio/TemplateSurface';
+import { usePremiumGate } from './PremiumDownloadGate';
+import { premiumPrice } from '../../lib/create/premiumLibrary';
+import { useTemplateTiers } from '../../lib/create/tiers';
 import { defaultMediaScrim, pageTemplate, type DesignTemplate, type SlotRole } from '../../lib/designTemplates';
 import { DESIGN_STYLES, applyStyle, contrastRatio, styleColours, styleOf } from '../../lib/design/styles';
 import { TYPE_PAIRINGS, ensureTypefacesReady, typefaceOf } from '../../lib/design/typefaces';
@@ -106,9 +109,15 @@ const LOCKS: { part: LookPart; label: string }[] = [
 ];
 
 export default function TemplateCustomiser({
-  template, initialStyle, initialBrand, initialLook, onClose,
+  template, initialStyle, initialBrand, initialLook, onClose, premiumKey,
 }: {
   template: DesignTemplate;
+  /**
+   * The key a download is charged under. Every design that opens here is a
+   * Premium library design, so it defaults to the template's own key; null
+   * downloads free (tests that are about the export, not the payment).
+   */
+  premiumKey?: string | null;
   initialStyle: string;
   initialBrand: string;
   /** A `?look=` value from a shared link: a bare seed (open remixed) or a full look. */
@@ -116,6 +125,9 @@ export default function TemplateCustomiser({
   onClose: () => void;
 }) {
   const [styleKey, setStyleKey] = useState(initialStyle);
+  const premium = usePremiumGate();
+  const chargeKey = premiumKey === undefined ? template.key : premiumKey;
+  const price = premiumPrice(useTemplateTiers());
   const [pairingKey, setPairingKey] = useState<string>('');
   /*
    * The look: what the customer changed on top of the template's own.
@@ -461,9 +473,14 @@ export default function TemplateCustomiser({
     if (media?.kind === 'video') URL.revokeObjectURL(media.url);
   }, [media]);
 
-  const download = async () => {
+  /* Asks first when the design is Premium (PremiumDownloadGate); the file itself is made here. */
+  const download = () => premium.gate(chargeKey, template.label, async () => {
+    if (!(await exportFile())) throw new Error('export failed');
+  });
+
+  const exportFile = async (): Promise<boolean> => {
     const node = frame.current;
-    if (!node) return;
+    if (!node) return false;
     setBusy(true);
     /*
      * A rasteriser cannot read a <video>; it produces a hole where the
@@ -490,9 +507,11 @@ export default function TemplateCustomiser({
       });
       downloadUrl(url, `${slugForFile(`${template.label}-${format.key}`)}.png`);
       track('studio_export', { template: template.key, style: styleKey, format: format.key, from: 'create_page' });
-      toast.success('Downloaded. No account needed.');
+      toast.success('Downloaded.');
+      return true;
     } catch {
       toast.error('That did not export. Try a smaller size.');
+      return false;
     } finally {
       setFlattening(false);
       setBusy(false);
@@ -865,7 +884,7 @@ export default function TemplateCustomiser({
         </div>
 
         <footer className="border-t border-gray-200 dark:border-gray-700 px-5 py-3 flex flex-wrap items-center gap-2">
-          <button onClick={() => void download()} disabled={busy}
+          <button onClick={download} disabled={busy}
             className="inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl bg-green-700 text-white font-bold hover:bg-green-800 disabled:opacity-50">
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             Download PNG
@@ -878,10 +897,13 @@ export default function TemplateCustomiser({
             <ExternalLink size={15} /> Open in Studio
           </Link>
           <p className="text-[11px] text-gray-500 dark:text-gray-400 flex-1 min-w-[12rem]">
-            Free, no account. Studio adds your real logo, your saved brand kit, campaigns and print.
+            {chargeKey
+              ? <>Premium design{price.short ? <>: {price.long ?? price.short} to download, once</> : null}. You see the price before anything is taken.</>
+              : <>Studio adds your real logo, your saved brand kit, campaigns and print.</>}
           </p>
         </footer>
       </div>
+      {premium.dialog}
     </div>
   );
 }

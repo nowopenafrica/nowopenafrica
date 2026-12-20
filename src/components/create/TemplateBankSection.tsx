@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, LayoutTemplate, X } from 'lucide-react';
 
 import { bankPreview, type BankDesign } from '../../lib/create/templateBank';
 import { BANK_DESIGNS } from '../../lib/create/templateBankData';
-import { groupByFamily, groupByType, interleaved, placeOf } from '../../lib/create/templateBankGroups';
+import { groupByFamily, groupByType, placeOf } from '../../lib/create/templateBankGroups';
+import { arrangeDesigns, designRequestOf } from '../../lib/create/templateDemand';
+import ShelfControls, { ShelfHeading } from './ShelfControls';
 import { searchBank } from '../../lib/create/templateBankSearch';
 import { bankTileDesigns } from '../../lib/create/templateBankTiles';
 
@@ -32,9 +34,13 @@ const MORE = 24;
 export interface BankAsk { text: string; n: number; reveal?: boolean; /** A bank tile (templateBankTiles.ts): its families, not a word search. */ tile?: string }
 
 export default function TemplateBankSection({
-  designs = BANK_DESIGNS, ask = null, onClear,
+  designs = BANK_DESIGNS, ask = null, onClear, part = 'both', columns = 6,
 }: {
   designs?: readonly BankDesign[];
+  /** Create shows the answer to a request full width, above the split shelves, and the library in the left column. */
+  part?: 'both' | 'results' | 'library';
+  /** 3 across in the Create split; 6 across when the library has the page width to itself. */
+  columns?: 3 | 6;
   /** What was asked for; null shows the library alone. */
   ask?: BankAsk | null;
   onClear?: () => void;
@@ -42,8 +48,8 @@ export default function TemplateBankSection({
   if (designs.length === 0) return null;
   return (
     <div className="space-y-10">
-      {ask && <BankResults key={ask.n} designs={designs} text={ask.text} tile={ask.tile} reveal={!!ask.reveal} onClear={onClear} />}
-      <BankLibrary designs={designs} />
+      {ask && part !== 'library' && <BankResults key={ask.n} designs={designs} text={ask.text} tile={ask.tile} reveal={!!ask.reveal} onClear={onClear} />}
+      {part !== 'results' && <BankLibrary designs={designs} columns={columns} />}
     </div>
   );
 }
@@ -123,89 +129,65 @@ function BankResults({ designs, text, tile, reveal, onClear }: { designs: readon
   );
 }
 
-function BankLibrary({ designs }: { designs: readonly BankDesign[] }) {
+function BankLibrary({ designs, columns }: { designs: readonly BankDesign[]; columns: 3 | 6 }) {
+  /* A fresh deal on every visit (founder, 12-20: always shuffle). */
+  const shelf = useMemo(() => arrangeDesigns(designs, Math.random), [designs]);
   const families = useMemo(() => groupByFamily(designs), [designs]);
-  const mixed = useMemo(() => interleaved(designs), [designs]);
-  const [family, setFamily] = useState('');
+  const [request, setRequest] = useState('');
   const [type, setType] = useState('');
-  const [shown, setShown] = useState(FIRST);
+  const first = columns === 3 ? 9 : 12;
+  const [shown, setShown] = useState(first);
   const [filter, setFilter] = useState('');
 
-  const fam = families.find((f) => f.id === family) ?? null;
-  const base = type ? fam?.types.find((t) => t.slug === type)?.designs ?? [] : fam ? fam.designs : mixed;
+  const base = type ? shelf.popular.filter((d) => d.atlasType === type) : request ? shelf.of(request) : shelf.popular;
   const typed = filter.trim().length >= 2 ? searchBank(filter, base).designs : base;
-  const kinds = new Set(designs.map((d) => d.atlasType)).size;
+  const kinds = useMemo(() => families.map((f) => ({
+    label: f.label,
+    options: f.types.map((t) => ({ value: t.slug, label: t.label, count: t.designs.length })),
+  })), [families]);
 
   return (
     <section data-create-section="template-bank" data-testid="template-bank" aria-labelledby="template-bank-title" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-green-700 dark:text-green-300">The NowOpen library</p>
-          <h2 id="template-bank-title" className="mt-1 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Ready-made designs</h2>
-          <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
-            {designs.length} designs in {kinds} kinds, drawn by the NowOpen studio for demo brands and filed the way the Creative Atlas files creative work.
-            Open one in the Studio and put in your own words, prices and colours.
-          </p>
-        </div>
-        <label className="relative w-full sm:w-72">
-          <span className="sr-only">Search the ready-made designs</span>
-          <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="search"
-            value={filter}
-            onChange={(e) => { setFilter(e.target.value); setShown(FIRST); }}
-            placeholder="Search: menu, flyer, shop sign…"
-            className="h-11 w-full rounded-full border border-gray-300 bg-white pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-          />
-        </label>
-      </div>
+      <ShelfHeading
+        id="template-bank-title"
+        icon={<LayoutTemplate size={12} aria-hidden />}
+        eyebrow="Design templates"
+        title="Ready-made designs"
+        note={<>{designs.length.toLocaleString()} designs to open in the Studio and make your own.</>}
+      />
 
-      <div role="group" aria-label="Kinds of creative work" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-        {[{ id: '', label: 'Everything', count: designs.length }, ...families.map((f) => ({ id: f.id, label: f.label, count: f.designs.length }))].map((f) => {
-          const on = family === f.id;
-          return (
-            <button
-              key={f.id || 'all'}
-              type="button"
-              aria-pressed={on}
-              data-family={f.id}
-              onClick={() => { setFamily(f.id); setType(''); setShown(FIRST); }}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on
-                ? 'bg-gray-900 text-white shadow-sm dark:bg-white dark:text-gray-900'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'}`}
-            >
-              {f.label} <span className="ml-0.5 font-normal opacity-60">{f.count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {fam && fam.types.length > 1 && (
-        <Chips
-          label={`Kinds of ${fam.label.toLowerCase()} design`}
-          value={type}
-          onChange={(v) => { setType(v); setShown(FIRST); }}
-          options={[{ value: '', label: `All ${fam.label.toLowerCase()}`, count: fam.designs.length }, ...fam.types.map((t) => ({ value: t.slug, label: t.label, count: t.designs.length }))]}
-        />
-      )}
+      <ShelfControls
+        name="designs"
+        query={filter}
+        onQuery={(q) => { setFilter(q); setShown(first); }}
+        placeholder="Search: menu, flyer, shop sign…"
+        chips={shelf.categories}
+        chip={request}
+        onChip={(id) => { setRequest(id); setType(''); setShown(first); }}
+        total={designs.length}
+        kinds={kinds}
+        kind={type}
+        onKind={(v) => { setType(v); setRequest(v ? designRequestOf(v) : ''); setShown(first); }}
+      />
 
       {typed.length > 0 ? (
         <>
-          <Grid designs={typed.slice(0, shown)} />
-          {typed.length > shown && <MoreButton left={typed.length - shown} onClick={() => setShown((n) => n + MORE)} />}
+          <Grid designs={typed.slice(0, shown)} columns={columns} />
+          {typed.length > shown && <MoreButton left={typed.length - shown} step={first} onClick={() => setShown((n) => n + first)} />}
         </>
       ) : (
         <p className="rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
-          No ready-made design matches that here. Try another word, or look under Everything.
+          No ready-made design matches that here. Try another word, or Popular.
         </p>
       )}
 
-      <Link to="/media/atlas" className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-700 hover:underline dark:text-green-300">
-        How the Creative Atlas files creative work <ArrowRight size={14} aria-hidden="true" />
+      <Link to="/media/atlas" className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:underline dark:text-green-300">
+        How the Creative Atlas files creative work <ArrowRight size={13} aria-hidden="true" />
       </Link>
     </section>
   );
 }
+
 
 function Chips({ label, value, onChange, options }: {
   label: string;
@@ -232,15 +214,15 @@ function Chips({ label, value, onChange, options }: {
   );
 }
 
-function Grid({ designs }: { designs: readonly BankDesign[] }) {
+function Grid({ designs, columns = 6 }: { designs: readonly BankDesign[]; columns?: 3 | 6 }) {
   return (
-    <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+    <ul className={`mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${columns === 6 ? 'lg:grid-cols-4 xl:grid-cols-6' : ''}`}>
       {designs.map((d) => <li key={d.id} className="min-w-0"><BankCard design={d} /></li>)}
     </ul>
   );
 }
 
-function MoreButton({ left, onClick }: { left: number; onClick: () => void }) {
+function MoreButton({ left, onClick, step = MORE }: { left: number; onClick: () => void; step?: number }) {
   return (
     <div className="mt-4 flex justify-center">
       <button
@@ -248,7 +230,7 @@ function MoreButton({ left, onClick }: { left: number; onClick: () => void }) {
         onClick={onClick}
         className="min-h-[44px] rounded-full border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-800 hover:border-green-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
       >
-        Show {Math.min(left, MORE)} more <span className="font-normal opacity-60">of {left}</span>
+        Show {Math.min(left, step)} more <span className="font-normal opacity-60">of {left}</span>
       </button>
     </div>
   );

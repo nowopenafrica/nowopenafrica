@@ -22,6 +22,7 @@ import {
   type Clip, type Ease, type KeyframeProp, type MediaFit, type MotionSceneClip, type TextClip, type Track, type Transform, type VideoDocument,
 } from './videoDocument';
 import { clipTransitionLook, cssFilter, effectiveEffects, textAnimAt, type TransitionLook } from './videoEffects';
+import { drawMotionTemplate } from './motionTemplateClip';
 
 export type MediaSource = HTMLImageElement | HTMLVideoElement;
 
@@ -389,6 +390,14 @@ export function drawVideoFrame(ctx: CanvasRenderingContext2D, doc: VideoDocument
       ctx.restore();
       continue;
     }
+    if (clip.type === 'motion-template') {
+      ctx.globalAlpha = look.alpha;
+      ctx.translate(look.dx * W, look.dy * H);
+      drawMotionTemplate(ctx, W, H, clip, local, (id) => res.media(id));
+      if (look.overlay) { ctx.globalAlpha = look.overlay.alpha; ctx.fillStyle = look.overlay.color; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+      continue;
+    }
     if (clip.type !== 'media' && clip.type !== 'text') { ctx.restore(); continue; }
     const t = transformAt(clip, local);
     const box = { x: t.x * W + look.dx * W, y: t.y * H + look.dy * H, w: t.w * W, h: t.h * H };
@@ -450,4 +459,56 @@ export function audioGainAt(clip: { startMs: number; durationMs: number; volume:
   const left = clip.durationMs - local;
   if (clip.fadeOutMs > 0 && left < clip.fadeOutMs) g *= left / clip.fadeOutMs;
   return Math.max(0, g);
+}
+
+/**
+ * Click to select (Create 2.0, 2026-12-20): the clip under a point of the
+ * preview at `ms`, topmost first, the same way drawVideoFrame paints it.
+ *
+ * `nx`/`ny` are 0..1 across the frame. A media or text clip is hit inside
+ * its box, rotated and scaled exactly as drawn (transition look included);
+ * a motion scene or motion template fills the frame, so any point hits it.
+ * Clips on a locked track are skipped so a click falls through to what can
+ * be edited. Returns the clip and its track, or null for empty black.
+ */
+export function clipAtPoint(doc: VideoDocument, ms: number, nx: number, ny: number): { clip: Clip; track: Track } | null {
+  const W = doc.width;
+  const H = doc.height;
+  const px = nx * W;
+  const py = ny * H;
+  const tracks = visualTracks(doc);
+  for (let i = tracks.length - 1; i >= 0; i -= 1) {
+    const track = tracks[i];
+    if (track.locked) continue;
+    const clip = clipAt(track, ms);
+    if (!clip) continue;
+    const local = ms - clip.startMs;
+    if (clip.type === 'motion-scene' || clip.type === 'motion-template') return { clip, track };
+    if (clip.type !== 'media' && clip.type !== 'text') continue;
+    const look = clipTransitionLook(clip, local);
+    const t = transformAt(clip, local);
+    const box = { x: t.x * W + look.dx * W, y: t.y * H + look.dy * H, w: t.w * W, h: t.h * H };
+    const cx = box.x + box.w / 2;
+    const cy = box.y + box.h / 2;
+    /* Undo the drawn rotation and scale about the centre, then test the plain box. */
+    const rad = (-(t.rotation + look.rotation) * Math.PI) / 180;
+    const scale = look.scale || 1;
+    const dx = (px - cx) / scale;
+    const dy = (py - cy) / scale;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    if (Math.abs(lx) <= box.w / 2 && Math.abs(ly) <= box.h / 2) return { clip, track };
+  }
+  return null;
+}
+
+/** Where a clip sits at `ms`, 0..1 of the frame, for the selection outline over the preview. */
+export function clipOutlineAt(clip: Clip, ms: number): { x: number; y: number; w: number; h: number; rotation: number } | null {
+  if (ms < clip.startMs || ms >= clipEndMs(clip)) return null;
+  if (clip.type === 'motion-scene' || clip.type === 'motion-template') return { x: 0, y: 0, w: 1, h: 1, rotation: 0 };
+  if (clip.type !== 'media' && clip.type !== 'text') return null;
+  const local = ms - clip.startMs;
+  const look = clipTransitionLook(clip, local);
+  const t = transformAt(clip, local);
+  return { x: t.x + look.dx, y: t.y + look.dy, w: t.w, h: t.h, rotation: t.rotation + look.rotation };
 }

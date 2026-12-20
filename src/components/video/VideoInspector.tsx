@@ -4,12 +4,14 @@ import { FONT_CHOICES, weightsFor, resolveWeight } from '../../lib/studio/textSt
 import type { FontKey } from '../../lib/design/typefaces';
 import {
   MAX_SPEED, MIN_SPEED, speedOf, TEXT_ANIMS_IN, TEXT_ANIMS_LOOP, TEXT_ANIMS_OUT, TRANSITION_TYPES,
-  type AudioClip, type Clip, type ClipEffects, type MediaClip, type MediaFit, type MotionSceneClip, type TextAnimation, type TextClip,
+  type AudioClip, type Clip, type ClipEffects, type MediaClip, type MediaFit, type MotionSceneClip, type MotionTemplateClip, type TextAnimation, type TextClip,
   type TextClipStyle, type Transform, type Transition, type TransitionType, type VideoDocument,
 } from '../../lib/studio/videoDocument';
 import {
   FILTER_PRESETS, TEXT_IN_LABELS, TEXT_LOOP_LABELS, TEXT_OUT_LABELS, TRANSITION_LABELS,
 } from '../../lib/studio/videoEffects';
+import { motionKitNow } from '../../lib/studio/motionTemplateClip';
+import { assetLabel } from '../../lib/studio/videoAssets';
 
 /*
  * Properties of the selected clip, in tabs the way phone editors lay them
@@ -25,6 +27,8 @@ interface Props {
   onPatch: (patch: Record<string, unknown>) => void;
   onDuration: (ms: number) => void;
   onSpeed?: (speed: number) => void;
+  /** A template's length is one of its own lengths; the page shortens or lengthens the clip to match. */
+  onTemplateLength?: (seconds: number) => void;
 }
 
 const field = 'w-full rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 py-1 text-sm';
@@ -82,14 +86,16 @@ function Tabs({ tabs, on, setOn }: { tabs: Tab[]; on: string; setOn: (k: string)
   );
 }
 
-export default function VideoInspector({ doc, clip, locked, onPatch, onDuration, onSpeed }: Props) {
+export default function VideoInspector({ doc, clip, locked, onPatch, onDuration, onSpeed, onTemplateLength }: Props) {
   const tabs: Tab[] = clip.type === 'media'
     ? [{ key: 'basic', label: 'Basic' }, { key: 'speed', label: 'Speed' }, { key: 'effects', label: 'Effects' }, { key: 'transitions', label: 'Transitions' }]
     : clip.type === 'text'
       ? [{ key: 'text', label: 'Text' }, { key: 'style', label: 'Style' }, { key: 'animation', label: 'Animation' }, { key: 'transitions', label: 'Transitions' }]
       : clip.type === 'audio'
         ? [{ key: 'basic', label: 'Sound' }, { key: 'speed', label: 'Speed' }]
-        : [{ key: 'basic', label: 'Scene' }, { key: 'transitions', label: 'Transitions' }];
+        : clip.type === 'motion-template'
+          ? [{ key: 'basic', label: 'Template' }, { key: 'media', label: 'Photos & clips' }, { key: 'transitions', label: 'Transitions' }]
+          : [{ key: 'basic', label: 'Scene' }, { key: 'transitions', label: 'Transitions' }];
   const [tab, setTab] = useState(tabs[0].key);
   const on = tabs.some((t) => t.key === tab) ? tab : tabs[0].key;
 
@@ -105,6 +111,8 @@ export default function VideoInspector({ doc, clip, locked, onPatch, onDuration,
       {on === 'basic' && clip.type === 'media' && <MediaFields doc={doc} clip={clip} onPatch={onPatch} />}
       {on === 'basic' && clip.type === 'audio' && <AudioFields clip={clip} onPatch={onPatch} />}
       {on === 'basic' && clip.type === 'motion-scene' && <SceneFields clip={clip} onPatch={onPatch} />}
+      {on === 'basic' && clip.type === 'motion-template' && <TemplateFields clip={clip} onPatch={onPatch} onLength={onTemplateLength} />}
+      {on === 'media' && clip.type === 'motion-template' && <TemplateMedia doc={doc} clip={clip} onPatch={onPatch} />}
       {on === 'speed' && (clip.type === 'media' || clip.type === 'audio') && <SpeedFields clip={clip} onSpeed={onSpeed} />}
       {on === 'effects' && clip.type === 'media' && <EffectsFields clip={clip} onPatch={onPatch} />}
       {on === 'transitions' && <TransitionFields clip={clip} onPatch={onPatch} />}
@@ -269,6 +277,90 @@ function SceneFields({ clip, onPatch }: { clip: MotionSceneClip; onPatch: Props[
         <span className={label}>Sub-line</span>
         <input className={field} value={el.subline?.text ?? clip.scene.voiceover} onChange={(e) => set('subline', e.target.value)} />
       </label>
+    </div>
+  );
+}
+
+// ── motion templates ────────────────────────────────────────────────────────
+
+function TemplateFields({ clip, onPatch, onLength }: { clip: MotionTemplateClip; onPatch: Props['onPatch']; onLength?: (s: number) => void }) {
+  const kit = motionKitNow();
+  const tpl = kit?.templateById(clip.instance.templateId);
+  if (!kit || !tpl) return <p className="text-xs text-gray-500">Loading the template…</p>;
+  const summary = kit.describeTemplate(tpl);
+  const issues = kit.validateInstance(clip.instance);
+  const set = (key: string, value: string) => onPatch({ instance: { ...clip.instance, values: { ...clip.instance.values, [key]: value } } });
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">{tpl.name}: the template draws the whole frame. Change its words and colours here, and its photos and clips in the next tab.</p>
+      {summary.durations.length > 1 && (
+        <label className="block">
+          <span className={label}>Template length</span>
+          <select className={field} value={clip.instance.duration} onChange={(e) => onLength?.(Number(e.target.value))}>
+            {summary.durations.map((d) => <option key={d} value={d}>{d} seconds</option>)}
+          </select>
+        </label>
+      )}
+      {summary.fields.map((f) => {
+        const val = clip.instance.values[f.key] ?? '';
+        const warn = issues.find((x) => x.field === f.key);
+        return (
+          <label key={f.key} className="block">
+            <span className={label}>{f.label}</span>
+            {f.type === 'longtext' ? (
+              <textarea className={field} rows={3} value={val} onChange={(e) => set(f.key, e.target.value)} />
+            ) : f.type === 'select' ? (
+              <select className={field} value={val} onChange={(e) => set(f.key, e.target.value)}>
+                {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+            ) : f.type === 'color' ? (
+              <input type="color" className="h-8 w-full cursor-pointer rounded border border-gray-300 dark:border-gray-700" value={val || '#000000'} onChange={(e) => set(f.key, e.target.value)} />
+            ) : (
+              <input className={field} value={val} onChange={(e) => set(f.key, e.target.value)} />
+            )}
+            {f.help ? <span className="mt-0.5 block text-[11px] text-gray-500">{f.help}</span> : null}
+            {warn ? <span className="mt-0.5 block text-[11px] text-amber-700 dark:text-amber-400">{warn.message}</span> : null}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function TemplateMedia({ doc, clip, onPatch }: { doc: VideoDocument; clip: MotionTemplateClip; onPatch: Props['onPatch'] }) {
+  const kit = motionKitNow();
+  const tpl = kit?.templateById(clip.instance.templateId);
+  if (!kit || !tpl) return <p className="text-xs text-gray-500">Loading the template…</p>;
+  const slots = kit.describeTemplate(tpl).slots;
+  if (slots.length === 0) return <p className="text-xs text-gray-500">This template is animated only: it takes no photos or clips.</p>;
+  const assets = Object.entries(doc.assets).filter(([, a]) => !!a.path);
+  const setMedia = (slot: string, assetId: string) => onPatch({ instance: { ...clip.instance, media: { ...clip.instance.media, [slot]: assetId || null } } });
+  const setValue = (key: string, value: string) => onPatch({ instance: { ...clip.instance, values: { ...clip.instance.values, [key]: value } } });
+  const usesVideo = slots.some((s) => s.kind === 'video');
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">Add photos and clips with Add media; they then appear in these lists. Until a slot is filled the template shows its own placeholder.</p>
+      {slots.map((s) => {
+        const choices = assets.filter(([, a]) => a.kind === s.kind);
+        return (
+          <div key={s.key} className="space-y-1.5">
+            <label className="block">
+              <span className={label}>{s.label}</span>
+              <select className={field} value={clip.instance.media[s.key] ?? ''} onChange={(e) => setMedia(s.key, e.target.value)}>
+                <option value="">{choices.length ? 'None yet' : `No ${s.kind === 'video' ? 'clips' : 'photos'} in this project yet`}</option>
+                {choices.map(([id, a]) => <option key={id} value={id}>{assetLabel(a.kind, a.path ?? '')}</option>)}
+              </select>
+            </label>
+            {s.startKey && clip.instance.media[s.key] && (
+              <Num name="Start the clip at" suffix="s" value={Math.max(0, parseFloat(clip.instance.values[s.startKey] ?? '') || 0)} min={0} max={600} step={0.1}
+                onChange={(n) => setValue(s.startKey!, String(n))} />
+            )}
+          </div>
+        );
+      })}
+      {usesVideo && (
+        <Num name="Clip sound volume" value={clip.volume ?? 1} min={0} max={2} step={0.05} onChange={(volume) => onPatch({ volume })} />
+      )}
     </div>
   );
 }

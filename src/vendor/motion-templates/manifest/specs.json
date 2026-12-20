@@ -1,0 +1,385 @@
+[
+  {
+    "id": "ig-story",
+    "name": "Instagram Story",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25,
+      24
+    ],
+    "durationSec": [
+      5,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "safeZone": "Keep text and logos clear of the top ~250 px and bottom ~340 px.",
+    "notes": "Each story card plays up to the platform limit; longer pieces split into cards."
+  },
+  {
+    "id": "ig-reel",
+    "name": "Instagram Reel",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25,
+      24,
+      60
+    ],
+    "durationSec": [
+      5,
+      90
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "safeZone": "Keep clear of the top ~250 px, bottom ~420 px and right ~120 px (app controls).",
+    "notes": "Design sound-off first; most viewers start muted."
+  },
+  {
+    "id": "social-feed-4x5",
+    "name": "Social feed portrait",
+    "orientation": "portrait",
+    "aspect": "4:5",
+    "width": 1080,
+    "height": 1350,
+    "fps": [
+      30,
+      25,
+      24
+    ],
+    "durationSec": [
+      3,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Instagram and Facebook feed; most screen space in the feed."
+  },
+  {
+    "id": "social-feed-1x1",
+    "name": "Social feed square",
+    "orientation": "square",
+    "aspect": "1:1",
+    "width": 1080,
+    "height": 1080,
+    "fps": [
+      30,
+      25,
+      24
+    ],
+    "durationSec": [
+      3,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Works on every feed; LinkedIn, X, Facebook, Instagram."
+  },
+  {
+    "id": "social-story-9x16",
+    "name": "Vertical story (generic)",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25,
+      24
+    ],
+    "durationSec": [
+      5,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "safeZone": "Keep clear of the top and bottom ~15%.",
+    "notes": "Facebook Stories, LinkedIn vertical video and similar placements."
+  },
+  {
+    "id": "social-landscape-16x9",
+    "name": "Social landscape",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      30,
+      25,
+      24
+    ],
+    "durationSec": [
+      3,
+      120
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Feed video on X, LinkedIn and Facebook where vertical is not wanted."
+  },
+  {
+    "id": "tiktok-video",
+    "name": "TikTok video",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25,
+      24,
+      60
+    ],
+    "durationSec": [
+      5,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "safeZone": "Keep clear of the bottom ~420 px and right ~120 px.",
+    "notes": "Shorter cuts (9–21 s) usually perform best for ads."
+  },
+  {
+    "id": "yt-landscape",
+    "name": "YouTube video (HD)",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      30,
+      25,
+      24,
+      60
+    ],
+    "durationSec": [
+      3,
+      120
+    ],
+    "loop": "no",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Intros, outros and title cards. End screens need the last 5–20 s."
+  },
+  {
+    "id": "whatsapp-status",
+    "name": "WhatsApp Status",
+    "orientation": "vertical",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      30,
+      25
+    ],
+    "durationSec": [
+      3,
+      60
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "gif",
+      "native"
+    ],
+    "source": "platform_guideline",
+    "notes": "Keep files small for mobile data; confirm the current per-status length limit."
+  },
+  {
+    "id": "dooh-landscape",
+    "name": "Digital screen landscape",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      6,
+      15
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Starting point only. Resolution, slot length, loop rules and file limits come from the screen owner."
+  },
+  {
+    "id": "dooh-portrait",
+    "name": "Digital screen portrait",
+    "orientation": "portrait",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      6,
+      15
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Bus shelters, lamppost screens, mall totems. Confirm with the media owner."
+  },
+  {
+    "id": "menu-board",
+    "name": "Digital menu / retail screen",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      10,
+      60
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Often shown portrait; prices must stay legible for the whole loop."
+  },
+  {
+    "id": "info-screen",
+    "name": "Information / waiting-room screen",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      25,
+      30
+    ],
+    "durationSec": [
+      10,
+      60
+    ],
+    "loop": "required",
+    "audio": "not_allowed",
+    "formats": [
+      "mp4",
+      "png-seq",
+      "native"
+    ],
+    "source": "media_owner_defined",
+    "notes": "Readable from a distance and without sound."
+  },
+  {
+    "id": "stage-led-16x9",
+    "name": "Stage screen 16:9",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      25,
+      30,
+      50
+    ],
+    "durationSec": [
+      5,
+      600
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "mov",
+      "png-seq",
+      "native"
+    ],
+    "source": "typical_starting_point",
+    "notes": "Projector or LED with a standard input. Confirm with the AV supplier."
+  },
+  {
+    "id": "presentation-16x9",
+    "name": "Presentation 16:9",
+    "orientation": "landscape",
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+      30,
+      25
+    ],
+    "durationSec": [
+      3,
+      120
+    ],
+    "loop": "optional",
+    "audio": "optional",
+    "formats": [
+      "mp4",
+      "native"
+    ],
+    "source": "typical_starting_point",
+    "notes": "Openers and animated slides for decks, town halls and pitches."
+  }
+]

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Compass, DoorOpen, Sparkles, Star, Gem, Search, Loader2, Heart, Tag, X, BadgeCheck, ChevronDown } from 'lucide-react';
+import { Compass, DoorOpen, Sparkles, Star, Gem, Search, Loader2, Heart, Tag, X, BadgeCheck } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
 import { SERVER_ROW_CAP } from '../lib/fetchAllBusinesses';
 import { useAuth } from '../contexts/AuthContext';
 import { applySeo } from '../lib/seo';
+import { useGridColumns } from '../lib/gridColumns';
 import BusinessCard from '../components/discover/BusinessCard';
+import RailCarousel from '../components/discover/RailCarousel';
 import IndustryExamples from '../components/discover/IndustryExamples';
 import SearchSuggest from '../components/discover/SearchSuggest';
 import LocationAutocomplete from '../components/LocationAutocomplete';
@@ -34,10 +36,6 @@ import {
  * Every rail hides itself when empty. A column of headings above nothing is how
  * a young directory advertises how little it has.
  */
-/** How many cards a rail shows before "See more". */
-// Twelve divides into whole rows at every width of the grid below (2, 3, 4, 6),
-// so a rail never ends on a ragged half row; "See more" adds 24, same reason.
-const RAIL_PAGE = 12;
 
 interface Rail {
   key: string;
@@ -50,7 +48,7 @@ interface Rail {
    * Each rail used to slice to eight before storing, so the page could not say
    * how many more there were — and "New on NowOpen" quietly hid most of a
    * month's listings behind a heading that looked complete. Slicing happens at
-   * render time now, which is also what makes the count on the button honest.
+   * render time now (RailCarousel draws more as the row is scrolled).
    */
   items: DiscoverBusiness[];
 }
@@ -217,7 +215,7 @@ export default function Discover() {
    * and sending somebody to a filtered directory to see nine more shops
    * costs a page load and loses the reason they were looking.
    */
-  const [expanded, setExpanded] = useState<Record<string, number>>({});
+  const cols = useGridColumns();
 
   const rails = useMemo<Rail[]>(() => {
     const keptIds = kept.map((k) => k.business_id);
@@ -424,8 +422,6 @@ export default function Discover() {
         <div className="space-y-10">
           {rails.map((rail) => {
             const Icon = rail.icon;
-            const shown = expanded[rail.key] ?? RAIL_PAGE;
-            const remaining = rail.items.length - shown;
             return (
               <section key={rail.key}>
                 <div className="flex items-baseline justify-between gap-3 mb-3">
@@ -436,32 +432,15 @@ export default function Discover() {
                     <p className="text-xs text-gray-500 dark:text-gray-400">{rail.blurb}</p>
                   </div>
                 </div>
-                {/* The same rows as Create (CategoryBrowse) and the Promote
-                    browser: 2, 3, 4, then 6 across (founder, 2026-12-12). */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                  {rail.items.slice(0, shown).map((b) => (
-                    <BusinessCard key={`${rail.key}-${b.id}`} business={b} now={now} />
-                  ))}
-                </div>
-
-                {/* The count is on the button because a bare "See more" cannot
-                    say whether it is worth pressing — and after the last press
-                    the button leaves rather than sitting there doing nothing. */}
-                {remaining > 0 && (
-                  <div className="mt-3 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((prev) => ({
-                        ...prev,
-                        [rail.key]: shown + RAIL_PAGE * 2,
-                      }))}
-                      className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
-                    >
-                      See {Math.min(remaining, RAIL_PAGE * 2)} more
-                      <ChevronDown size={15} />
-                    </button>
-                  </div>
-                )}
+                {/* One row as wide as the home grid (2 up to 8 across), with
+                    arrows to keep scrolling right (founder, 2026-12-20). */}
+                <RailCarousel
+                  items={rail.items}
+                  cols={cols}
+                  label={rail.title}
+                  itemKey={(b) => `${rail.key}-${b.id}`}
+                  renderItem={(b) => <BusinessCard business={b} now={now} />}
+                />
               </section>
             );
           })}

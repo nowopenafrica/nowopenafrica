@@ -19,6 +19,9 @@ import TemplateCustomiser from './TemplateCustomiser';
 import CollectionStrip from './CollectionStrip';
 import CategoryBrowse from './CategoryBrowse';
 import TemplateBankSection, { type BankAsk } from './TemplateBankSection';
+import MotionTemplatesSection from './MotionTemplatesSection';
+import TemplateKindToggle, { type TemplateKind } from './TemplateKindToggle';
+import { BANK_DESIGNS } from '../../lib/create/templateBankData';
 import { shownBankTiles } from '../../lib/create/templateBankTiles';
 import { Gem } from 'lucide-react';
 import { PremiumContext, premiumPrice } from '../../lib/create/premiumLibrary';
@@ -137,6 +140,14 @@ function askText(need: NeedSlug, deliverable: string): string {
 
 export default function CreateMarketplace() {
   const [params, setParams] = useSearchParams();
+  /* Which template shelf shows: the address carries it (?templates=video). */
+  const [videoCount, setVideoCount] = useState(0);
+  const kind: TemplateKind = params.get('templates') === 'video' && videoCount > 0 ? 'video' : 'design';
+  const chooseKind = (k: TemplateKind) => setParams((prev) => {
+    const next = new URLSearchParams(prev);
+    if (k === 'video') next.set('templates', 'video'); else next.delete('templates');
+    return next;
+  }, { replace: true });
 
   /*
    * The same catalogue the gallery reads (code layouts plus published
@@ -176,6 +187,9 @@ export default function CreateMarketplace() {
    */
   const [ask, setAsk] = useState<BankAsk | null>(() => (initial.focus.need ? { text: askText(initial.focus.need, initial.focus.deliverable), n: 1, reveal: true } : null));
   const ask_ = (text: string, reveal = false) => setAsk((prev) => ({ text, n: (prev?.n ?? 0) + 1, reveal }));
+  /* A request is answered with designs: asking while on Video templates switches back. */
+  const asking = ask?.n ?? 0;
+  useEffect(() => { if (asking && params.get('templates') === 'video') chooseKind('design'); }, [asking]); // eslint-disable-line react-hooks/exhaustive-deps
   const asked = useRef(initial.focus.n);
 
   /*
@@ -340,10 +354,45 @@ export default function CreateMarketplace() {
       )}
 
       {/*
-        The ready-made designs (lib/create/templateBank.ts): the first answer
-        to any request, then the whole library by Creative Atlas family.
+        The answer to a request comes first and full width: what was asked
+        for is the point of the page.
       */}
-      <TemplateBankSection ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />
+      {ask && <TemplateBankSection part="results" ask={ask} onClear={() => { setAsk(null); if (focus.need) close(); }} />}
+
+      {/*
+        The two template shelves (founder, 12-20): designs on the left, videos
+        on the right, three across each, from a laptop up. On a phone there is
+        no room for two, so one switch picks the shelf; design is the default
+        and ?templates=video keeps the choice on refresh, Back and shared
+        links. A request always answers with designs, so asking switches back.
+        With no video template for this visitor the designs take the width.
+      */}
+      <section data-create-section="templates" aria-label="Templates" className="space-y-4">
+        <div className="flex justify-center sm:justify-start lg:hidden">
+          <TemplateKindToggle kind={kind} onChange={chooseKind} designs={BANK_DESIGNS.length} videos={videoCount} />
+        </div>
+        <div className={`grid gap-6 ${videoCount > 0 ? 'lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-gray-200 dark:lg:divide-gray-800' : ''}`}>
+          <div
+            data-template-shelf="design"
+            data-narrow-hidden={kind !== 'design' ? 'true' : undefined}
+            className={`${kind !== 'design' ? 'hidden lg:block' : ''} min-w-0 ${videoCount > 0 ? 'lg:pr-6' : ''}`}
+          >
+            <TemplateBankSection part="library" columns={videoCount > 0 ? 3 : 6} />
+          </div>
+          {/*
+            Video templates (lib/create/motionTemplates.ts): shown only once the
+            database has rows this visitor may read, so customers see published
+            templates and nothing else.
+          */}
+          <div
+            data-template-shelf="video"
+            data-narrow-hidden={kind !== 'video' ? 'true' : undefined}
+            className={`${kind !== 'video' ? 'hidden lg:block' : ''} min-w-0 ${videoCount > 0 ? 'lg:pl-6' : 'lg:hidden'}`}
+          >
+            <MotionTemplatesSection onCount={setVideoCount} columns={3} />
+          </div>
+        </div>
+      </section>
 
       {servicesLane && <ServicesLane onClose={() => setServicesLane(false)} />}
 
@@ -720,7 +769,7 @@ function ItemCard({ item, onConfigure }: { item: CatalogueItem; onConfigure: () 
 /*
  * The editors, by what they make. Designs are reached through the needs and
  * galleries above; this band is the way in for starting from a blank page —
- * and the only way in to Video Studio, which has no templates yet.
+ * and the way in to Video Studio for a video that starts from nothing.
  */
 const STUDIOS = [
   { to: '/media/studio', icon: PenTool, label: 'Design Editor', blurb: 'A blank page for flyers, posts, posters and print.', badge: null },

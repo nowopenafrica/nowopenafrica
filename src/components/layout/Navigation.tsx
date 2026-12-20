@@ -15,6 +15,9 @@ import { useAudience } from '../../hooks/useAudience';
 import { PRIMARY_NAV, NAV_ACCENT_CLASS, AFRICA_MENU, AFRICA_TONE_CLASS, menuFor, menuLabel, isNavItemActive } from '../../lib/navigation';
 import AudienceSwitch from './AudienceSwitch';
 
+/** Which guided-tour stop each primary link is (see lib/journeys/config TOUR). */
+const TOUR_TARGET: Record<string, string> = { '/discover': 'discover', '/media': 'create', '/adverts': 'promote' };
+
     export default function Navigation() {
       const [isOpen, setIsOpen] = useState(false);
       const [showAuthModal, setShowAuthModal] = useState(false);
@@ -78,6 +81,7 @@ import AudienceSwitch from './AudienceSwitch';
                         <Link
                           key={item.to}
                           to={item.to}
+                          data-tour={TOUR_TARGET[item.to]}
                           aria-current={active ? 'page' : undefined}
                           className={`whitespace-nowrap transition text-sm font-medium ${
                             active ? accent.active : accent.idle
@@ -194,6 +198,7 @@ import AudienceSwitch from './AudienceSwitch';
                       <>
                         <Link
                           to={isBusinessView ? '/dashboard' : '/profile'}
+                          data-tour="account"
                           className="flex items-center gap-2 whitespace-nowrap px-3 2xl:px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition text-sm font-medium"
                           aria-label={isBusinessView ? t('nav.dashboard') : 'My NowOpen'}
                           title={isBusinessView ? t('nav.dashboard') : 'My NowOpen'}
@@ -237,6 +242,7 @@ import AudienceSwitch from './AudienceSwitch';
                       </>
                     ) : (
                       <button
+                        data-tour="account"
                         onClick={() => setShowAuthModal(true)}
                         className="flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-black text-white hover:bg-gray-800 rounded-lg transition text-sm font-medium"
                       >
@@ -256,6 +262,7 @@ import AudienceSwitch from './AudienceSwitch';
                     <ThemeToggle />
                     <button
                       onClick={() => setIsOpen(!isOpen)}
+                      data-tour="menu"
                       /* 44x44 minimum. Measured at 35x35 on production — the
                          single most-tapped control on mobile, under both the
                          Apple and Android guideline and uncomfortable for a

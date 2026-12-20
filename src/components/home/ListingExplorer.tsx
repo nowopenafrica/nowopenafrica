@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { GRID_COLUMNS_CLASS } from '../../lib/gridColumns';
 import { showsVerifiedBadge } from '../../lib/trustClaims';
 import { Button, ButtonLink } from '../ui';
 import { Link, useNavigate } from 'react-router-dom';
@@ -212,7 +213,7 @@ export default function ListingExplorer({
    * breakpoints so its pages are whole rows. Other pages keep the larger card.
    */
   const gridClass = pageSize
-    ? 'grid gap-2 sm:gap-3 lg:gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8'
+    ? GRID_COLUMNS_CLASS
     : 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7';
 
   // One shape for all three, so filtering and sorting are written once instead

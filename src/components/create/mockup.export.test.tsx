@@ -43,7 +43,7 @@ describe('export separation', () => {
     const { container } = render(
       <MemoryRouter>
         <MockupView scene={SCENE} template={TPL} styleKey="signature" brand="#2563eb" />
-        <TemplateCustomiser template={TPL} initialStyle="signature" initialBrand="#2563eb" onClose={() => {}} />
+        <TemplateCustomiser template={TPL} initialStyle="signature" initialBrand="#2563eb" onClose={() => {}} premiumKey={null} />
       </MemoryRouter>,
     );
     const mockup = container.querySelector('[data-testid="mockup-view"]')!;

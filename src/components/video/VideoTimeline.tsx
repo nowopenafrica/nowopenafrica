@@ -3,6 +3,7 @@ import { Eye, EyeOff, Lock, Unlock, Volume2, VolumeX, Trash2 } from 'lucide-reac
 import { clipEndMs, formatTime, videoDurationMs, type Clip, type Track, type VideoDocument } from '../../lib/studio/videoDocument';
 import { moveClip, snapMs, snapPoints, trimClip } from '../../lib/studio/videoEdit';
 import { assetLabel } from '../../lib/studio/videoAssets';
+import { motionKitNow } from '../../lib/studio/motionTemplateClip';
 
 /*
  * The multi-track timeline. Dragging edits a DRAFT: every pointer move
@@ -45,6 +46,7 @@ function clipLabel(doc: VideoDocument, c: Clip): string {
   switch (c.type) {
     case 'text': return c.text.split('\n')[0] || 'Text';
     case 'motion-scene': return c.scene.elements?.title?.text ?? c.scene.text;
+    case 'motion-template': return `Template: ${motionKitNow()?.templateById(c.instance.templateId)?.name ?? c.instance.templateId}`;
     default: {
       const a = doc.assets[c.assetId];
       if (!a) return 'Missing media';

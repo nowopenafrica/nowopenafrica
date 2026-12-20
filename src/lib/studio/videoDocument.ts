@@ -278,14 +278,41 @@ export interface MotionSceneClip extends ClipBase {
   look: MotionLook;
 }
 
-export type Clip = MediaClip | TextClip | AudioClip | MotionSceneClip;
+/**
+ * A NowOpen motion template (src/vendor/motion-templates) placed as one clip.
+ * The template draws the whole frame from its own code; the clip stores only
+ * the kit's TemplateInstance. `instance.media` maps the template's slots to
+ * asset ids in `doc.assets`, never to URLs.
+ */
+export interface MotionTemplateInstance {
+  v: 1;
+  templateId: string;
+  size: 'vertical' | 'portrait' | 'square' | 'landscape';
+  /** Seconds; one of the template's lengths. The clip never plays past it. */
+  duration: number;
+  values: Record<string, string>;
+  media: Record<string, string | null>;
+}
+
+export interface MotionTemplateClip extends ClipBase {
+  type: 'motion-template';
+  instance: MotionTemplateInstance;
+  /** Template time where this clip begins, in ms: trims and splits move it, as `inMs` does for footage. */
+  inMs: number;
+  /** Volume of the clip sound the template plays (its `sound` field picks which clip). */
+  volume?: number;
+}
+
+export const MOTION_SHAPES: readonly MotionTemplateInstance['size'][] = ['vertical', 'portrait', 'square', 'landscape'];
+
+export type Clip = MediaClip | TextClip | AudioClip | MotionSceneClip | MotionTemplateClip;
 export type ClipType = Clip['type'];
 
 export type TrackKind = 'video' | 'overlay' | 'text' | 'audio';
 
 /** Which clip types each track accepts. One place, so the reader and the editor agree. */
 export const TRACK_ACCEPTS: Record<TrackKind, readonly ClipType[]> = {
-  video: ['media', 'motion-scene'],
+  video: ['media', 'motion-scene', 'motion-template'],
   overlay: ['media', 'text'],
   text: ['text'],
   audio: ['audio'],
@@ -371,7 +398,7 @@ const isInt = (v: unknown, min = 0): v is number => typeof v === 'number' && Num
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
-const CLIP_TYPES: readonly ClipType[] = ['media', 'text', 'audio', 'motion-scene'];
+const CLIP_TYPES: readonly ClipType[] = ['media', 'text', 'audio', 'motion-scene', 'motion-template'];
 const TRACK_KINDS = Object.keys(TRACK_ACCEPTS) as TrackKind[];
 const SCENE_ELEMENTS: readonly SceneTextElement[] = ['brand', 'title', 'subline', 'cta'];
 
@@ -428,6 +455,22 @@ function clipProblem(c: unknown, assets: Record<string, VideoAsset>): string | n
     }
     if (!isInt(c.sceneIndex) || !isInt(c.sceneCount, 1) || (c.sceneIndex as number) >= (c.sceneCount as number)) return 'has a scene position outside its storyboard';
     if (!isObj(c.look) || !Array.isArray(c.look.palette) || c.look.palette.length !== 3) return 'has no look';
+  }
+  if (c.type === 'motion-template') {
+    const i = c.instance;
+    if (!isObj(i) || i.v !== 1 || !isStr(i.templateId) || !i.templateId) return 'has no template';
+    if (!MOTION_SHAPES.includes(i.size as MotionTemplateInstance['size'])) return 'has a template size that does not exist';
+    if (!isNum(i.duration) || (i.duration as number) <= 0) return 'has a template without a length';
+    if (!isObj(i.values) || Object.values(i.values).some((v) => !isStr(v))) return 'has template words that are not text';
+    if (!isObj(i.media)) return 'has no template media list';
+    for (const v of Object.values(i.media)) {
+      if (v === null) continue;
+      if (!isStr(v) || !assets[v]) return 'points a template slot at an asset the document does not list';
+      if (assets[v].kind === 'audio') return 'puts a sound file in a picture slot';
+    }
+    if (!isInt(c.inMs)) return 'has a template offset that is not whole milliseconds';
+    if ((c.inMs as number) + (c.durationMs as number) > Math.round((i.duration as number) * 1000)) return 'runs past the end of its template';
+    if (c.volume !== undefined && (!isNum(c.volume) || (c.volume as number) < 0 || (c.volume as number) > 2)) return 'has a volume outside 0..2';
   }
   return null;
 }

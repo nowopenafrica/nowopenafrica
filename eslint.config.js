@@ -11,6 +11,9 @@ export default tseslint.config(
       // Deno edge functions run in a different runtime with their own types;
       // they aren't part of the browser bundle and shouldn't be linted here.
       'supabase/functions/**',
+      // The motion template kit is generated in another repo (see its
+      // VERSION.json) and must not be edited here: fixes go to the source.
+      'src/vendor/motion-templates/**',
       // Build/test tooling config files.
       '**/*.config.{js,ts}',
       // Standalone Node utility scripts (not part of the app bundle).

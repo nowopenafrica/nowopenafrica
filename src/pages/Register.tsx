@@ -16,7 +16,16 @@ export default function Register() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState<SignupRole>(DEFAULT_SIGNUP_ROLE);
+  // ?role=business or ?role=media_service from a guided journey preselects the
+  // account kind; anything else falls back to the default.
+  const [role, setRole] = useState<SignupRole>(() => {
+    try {
+      const r = new URLSearchParams(window.location.search).get('role');
+      return ACCOUNT_KINDS.some((k) => k.value === r) ? (r as SignupRole) : DEFAULT_SIGNUP_ROLE;
+    } catch {
+      return DEFAULT_SIGNUP_ROLE;
+    }
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -1,0 +1,9 @@
+# Background removal for the Design Studio (Create 2.0 stage 2).
+# Deploy:  npx wrangler@4 deploy          (from this folder, signed in to Cloudflare)
+# Secret:  npx wrangler@4 secret put SEGMENT_KEY   (same value as the Supabase
+#          secret BG_SEGMENT_KEY; the Supabase secret BG_SEGMENT_URL is this
+#          Worker's workers.dev address)
+name = "nowopen-bg-segment"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true

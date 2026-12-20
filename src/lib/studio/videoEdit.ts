@@ -47,7 +47,12 @@ function withTrack(doc: VideoDocument, index: number, track: Track): VideoDocume
  * and text. At 2x speed a clip uses its source twice as fast, so the same
  * source covers half the timeline.
  */
+/** Clips that read from a source at an offset: footage, sound and motion templates. */
+const hasOffset = (c: Clip): c is Extract<Clip, { inMs: number }> => c.type === 'media' || c.type === 'audio' || c.type === 'motion-template';
+
 function sourceRemaining(doc: VideoDocument, clip: Clip, inMs: number): number {
+  /* A template has a fixed length: it is never stretched past its end. */
+  if (clip.type === 'motion-template') return Math.max(0, Math.round(clip.instance.duration * 1000) - inMs);
   if (clip.type !== 'media' && clip.type !== 'audio') return Infinity;
   const asset = doc.assets[clip.assetId];
   if (!asset || asset.kind === 'image' || !asset.durationMs) return Infinity;
@@ -119,7 +124,7 @@ export function trimClip(doc: VideoDocument, clipId: string, edge: 'start' | 'en
   const { clip, track } = ref;
   const prevEnd = track.clips.filter((c) => c.id !== clipId && clipEndMs(c) <= clip.startMs).reduce((m, c) => Math.max(m, clipEndMs(c)), 0);
   const nextStart = track.clips.filter((c) => c.id !== clipId && c.startMs >= clipEndMs(clip)).reduce((m, c) => Math.min(m, c.startMs), Infinity);
-  const inMs = clip.type === 'media' || clip.type === 'audio' ? clip.inMs : 0;
+  const inMs = hasOffset(clip) ? clip.inMs : 0;
   const end = clipEndMs(clip);
   let next: Clip;
 
@@ -137,7 +142,7 @@ export function trimClip(doc: VideoDocument, clipId: string, edge: 'start' | 'en
     if (newStart === clip.startMs) return doc;
     const shift = newStart - clip.startMs;
     next = { ...clip, startMs: newStart, durationMs: end - newStart } as Clip;
-    if (next.type === 'media' || next.type === 'audio') next.inMs = Math.max(0, Math.round(inMs + shift * speed));
+    if (hasOffset(next)) next.inMs = Math.max(0, Math.round(inMs + shift * speed));
     if (next.keyframes) next.keyframes = shiftKeyframes(next.keyframes, -shift, next.durationMs);
   }
   if (next.keyframes) next.keyframes = next.keyframes.filter((k) => k.tMs <= next.durationMs);
@@ -160,7 +165,7 @@ export function splitClip(doc: VideoDocument, clipId: string, atMs: number, newI
   /* The cut is a hard cut on both sides: the exit belongs to the right half's end, the entrance to the left's start. */
   const left = { ...clip, durationMs: leftMs, transitionOut: undefined } as Clip;
   const right = { ...clip, id: newId, startMs: at, durationMs: rightMs, transitionIn: undefined } as Clip;
-  if (right.type === 'media' || right.type === 'audio') right.inMs = Math.round((clip as { inMs: number }).inMs + leftMs * speedOf(clip));
+  if (hasOffset(right)) right.inMs = Math.round((clip as { inMs: number }).inMs + leftMs * speedOf(clip));
   if (clip.keyframes) {
     left.keyframes = clip.keyframes.filter((k) => k.tMs <= leftMs);
     right.keyframes = shiftKeyframes(clip.keyframes, -leftMs, rightMs);

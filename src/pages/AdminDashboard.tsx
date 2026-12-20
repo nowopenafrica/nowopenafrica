@@ -9,6 +9,7 @@ import FeatureFlagPanel from '../components/admin/FeatureFlagPanel';
 import ServiceCatalogue from '../components/admin/ServiceCatalogue';
 import PageEditor from '../components/admin/PageEditor';
 import ActivationPanel from '../components/admin/ActivationPanel';
+import ExperiencePanel from '../components/admin/ExperiencePanel';
 import BusinessGrowthPanel from '../components/admin/growth/BusinessGrowthPanel';
 import ProfileRequests from '../components/admin/ProfileRequests';
 import ClaimsPanel from '../components/admin/ClaimsPanel';
@@ -1688,7 +1689,12 @@ export default function AdminDashboard() {
               {/* Audit log */}
               {activeTab === 'review-queue' && <ReviewQueue />}
               {activeTab === 'imports' && <ImportCenter />}
-              {activeTab === 'activation' && <ActivationPanel />}
+              {activeTab === 'activation' && (
+                <div className="space-y-10">
+                  <ActivationPanel />
+                  <ExperiencePanel />
+                </div>
+              )}
               {activeTab === 'profile-requests' && <ProfileRequests />}
               {activeTab === 'claims' && <ClaimsPanel />}
               {activeTab === 'updates' && <UpdatesModerationPanel />}

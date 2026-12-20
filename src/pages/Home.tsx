@@ -10,6 +10,7 @@ import HeroSlider from '../components/HeroSlider';
 import DiscoverySlides from '../components/home/DiscoverySlides';
 import { fetchHomepagePlaylist, type HomepageSlide } from '../lib/homepageEngine';
 import ListingExplorer from '../components/home/ListingExplorer';
+import { useGridColumns } from '../lib/gridColumns';
 import HeroSearch from '../components/home/HeroSearch';
 import SendYourBusiness from '../components/home/SendYourBusiness';
 import MakeAndPromote from '../components/home/MakeAndPromote';
@@ -20,6 +21,7 @@ import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listin
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
 import { NOWOPEN_VIDEO_TINT } from '../lib/brand';
+import WelcomeExperience from '../components/welcome/WelcomeExperience';
 
 /** 14841 -> "14,841". en-US grouping on purpose: the site copy is English. */
 const formatCount = (n: number) => n.toLocaleString('en-US');
@@ -30,18 +32,8 @@ const formatCount = (n: number) => n.toLocaleString('en-US');
  * one. The founder's call (2026-12-12): eight rows before "Show more".
  */
 const HOME_GRID_ROWS = 8;
-const gridColumns = (w: number) =>
-  (w >= 1800 ? 8 : w >= 1536 ? 7 : w >= 1280 ? 6 : w >= 1024 ? 5 : w >= 768 ? 4 : w >= 640 ? 3 : 2);
-
 function useGridPageSize(rows: number) {
-  const [size, setSize] = useState(() =>
-    (typeof window === 'undefined' ? 4 : gridColumns(window.innerWidth)) * rows);
-  useEffect(() => {
-    const onResize = () => setSize(gridColumns(window.innerWidth) * rows);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [rows]);
-  return size;
+  return useGridColumns() * rows;
 }
 
 function HomeContent() {
@@ -463,6 +455,10 @@ function HomeContent() {
           slider, and a search field that disappears mid-typing is worse than
           no search field. */}
       <HeroSearch onFilterChange={setHeroFilter} />
+
+      {/* First visit: what NowOpen is and the three things to do here.
+          Returning: one line to continue a chosen journey, or nothing. */}
+      <WelcomeExperience />
 
 
 
