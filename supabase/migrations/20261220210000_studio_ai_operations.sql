@@ -81,3 +81,7 @@ values (
   )
 )
 on conflict (slug) do nothing;
+
+-- Belt and braces: RLS has no write policy, and the roles cannot write either.
+-- Only the edge function (service role) records operations.
+revoke insert, update, delete, truncate on public.studio_ai_operations from anon, authenticated;
