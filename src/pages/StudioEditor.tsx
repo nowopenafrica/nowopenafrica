@@ -7,7 +7,7 @@ import {
   AlertTriangle, X, Images,
   Type, Square, FileUp,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical,
-  AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal,
+  AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, LayoutTemplate,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -31,6 +31,8 @@ import { applyPatch, type PatchOp } from '../lib/studio/designPatch';
 import PromptComposer from '../components/studio/PromptComposer';
 // Stock search is its own chunk: nothing loads until the rail button is pressed.
 const StockAssetBrowser = lazy(() => import('../components/studio/StockAssetBrowser'));
+/* The Create template library: its own chunk, loaded when the rail button is pressed. */
+const TemplateLibraryPanel = lazy(() => import('../components/templates/TemplateLibraryPanel'));
 import type { PromptVariant } from '../lib/studio/promptOps';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { isEnabled } from '../lib/featureFlags';
@@ -488,6 +490,7 @@ export default function StudioEditor() {
    */
   const [shapeMenu, setShapeMenu] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const addShape = (kind: ShapeKind) => {
     if (!page) return;
     const shape = newShape(kind, page, doc?.accent ?? '#4f46e5');
@@ -1425,6 +1428,16 @@ export default function StudioEditor() {
     return () => clearTimeout(timer);
   }, [autosave.save, doc]);
 
+  /*
+   * A template opens as a new project, in this tab. A full load (not a route
+   * change) so the editor starts clean; work not yet saved is asked about first.
+   */
+  const openElsewhere = (href: string) => {
+    if (['unsaved', 'error', 'conflict', 'saving'].includes(saveState)
+      && !window.confirm('This design has changes that are not saved yet. Leave it and open the template?')) return;
+    window.location.assign(href);
+  };
+
   /* Warn before losing work. Only when there is work to lose. */
   useEffect(() => {
     const atRisk: SaveState[] = ['unsaved', 'error', 'conflict'];
@@ -1593,9 +1606,25 @@ export default function StudioEditor() {
               </div>
             )}
           </div>
+          <div className="relative">
+            <RailButton onClick={() => { setStockOpen(false); setTemplatesOpen((v) => !v); }} icon={LayoutTemplate} label="Templates" />
+            {templatesOpen && (
+              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(680px,calc(100vh-160px))] lg:w-[360px]">
+                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+                  <TemplateLibraryPanel
+                    onClose={() => setTemplatesOpen(false)}
+                    designHint="Opens as a new design you can edit. This one stays as it is."
+                    videoHint="Opens in the Video Studio as a new video."
+                    onDesign={(d) => openElsewhere(`/media/studio?bank=${encodeURIComponent(d.id)}`)}
+                    onVideo={(t) => openElsewhere(`/media/video?template=${encodeURIComponent(t.id)}`)}
+                  />
+                </Suspense>
+              </div>
+            )}
+          </div>
           <RailButton onClick={() => chooseImage(null)} disabled={uploading} busy={uploading} icon={ImagePlus} label="Add picture" />
           <div className="relative">
-            <RailButton onClick={() => setStockOpen((v) => !v)} icon={Images} label="Stock assets (Freepik)" />
+            <RailButton onClick={() => { setTemplatesOpen(false); setStockOpen((v) => !v); }} icon={Images} label="Stock assets (Freepik)" />
             {stockOpen && (
               <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(640px,calc(100vh-160px))] lg:w-[340px]">
                 <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
