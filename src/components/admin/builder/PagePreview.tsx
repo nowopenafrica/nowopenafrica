@@ -34,9 +34,11 @@ export default function PagePreview({ business, page, items, pictures }: {
     },
   ];
   const gallery = [
-    ...page.gallery.map((g) => ({ id: g.id, url: g.image_url, caption: g.caption ?? '' })),
+    ...page.gallery.filter((g) => g.image_url).map((g) => ({ id: g.id, url: g.image_url ?? '', caption: g.caption ?? '' })),
     ...p.gallery.map((i) => ({ id: i.id, url: pic(i) ?? '', caption: str(i.value.caption) })),
   ];
+  // Instagram posts are shown on the page by Instagram itself, so there is no picture to preview.
+  const embeds = page.gallery.length - page.gallery.filter((g) => g.image_url).length;
   const contact = [['Phone', b.phone], ['WhatsApp', b.whatsapp], ['Email', b.email], ['Website', b.website], ['Address', b.address], ['Hours', b.opening_hours]]
     .filter(([, v]) => str(v).trim()) as [string, string][];
 
@@ -79,10 +81,11 @@ export default function PagePreview({ business, page, items, pictures }: {
             </ul>
           </div>
         ))}
-        {gallery.length > 0 && (
+        {(gallery.length > 0 || embeds > 0) && (
           <div>
             <h3 className="mb-3 font-bold text-gray-900 dark:text-white">Gallery</h3>
             <div className="grid grid-cols-3 gap-2">{gallery.map((g) => <SmartImg key={g.id} src={g.url} alt={g.caption} className="aspect-square w-full rounded object-cover" />)}</div>
+            {embeds > 0 && <p className="text-sm text-gray-600 dark:text-gray-300">{embeds} Instagram {embeds === 1 ? 'post' : 'posts'} on the live page, not shown here.</p>}
           </div>
         )}
         <BusinessStory business={b as unknown as React.ComponentProps<typeof BusinessStory>['business']} />

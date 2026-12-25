@@ -65,7 +65,7 @@ export interface BuilderItem {
 export interface PageContent {
   services: OfferRow[]; products: OfferRow[];
   projects: { id: string; title: string; summary: string | null; cover_url: string | null }[];
-  gallery: { id: string; image_url: string; caption: string | null }[];
+  gallery: { id: string; image_url: string | null; caption: string | null }[];
 }
 export interface OfferRow { id: string; name: string; description: string | null; price: string | null; image_url: string | null }
 export interface PageCounts { services: number; products: number; projects: number; gallery: number }

@@ -119,6 +119,35 @@ export function numbersInText(value: string, text: string): boolean {
   return nums(value).every((n) => have.includes(n) || (n.length >= 6 && joined.includes(n)));
 }
 
+/** valueCoverage, whichever way either side hyphenates ("5-in-1" is "5 in 1"). */
+function covers(value: string, text: string): number {
+  const open = (s: string) => s.replace(/[-\u2010-\u2015]/g, " ");
+  return Math.max(valueCoverage(value, text), valueCoverage(open(value), open(text)));
+}
+
+const BANK_WORDS = /\b(?:pay(?:ment|ments)?|acct|account|a\/c|bank|transfer|fcmb|gtb|gtbank|uba|zenith|access|fidelity|sterling|wema|stanbic|ecobank|polaris|keystone|union|opay|palmpay|kuda|moniepoint|providus|jaiz|momo)\b/i;
+const PHONE_LABEL = /(?:call|whats\s?app|tel|phone|mobile|contact|\u{1F4DE}|\u260E|\u{1F4F1})[^\d\n]{0,12}$/iu;
+
+/**
+ * The text without bank account numbers. A shop's caption may say "pay only
+ * to 5887..."; a directory must not, because a wrong or swapped number sends a
+ * customer's money to a stranger. Removed from the text itself, so no value
+ * and no sentence built from it can carry one.
+ */
+export function withoutBankNumbers(text: string): { text: string; found: boolean } {
+  const accounts = new Set<string>();
+  for (const m of text.matchAll(/(?<![\d+])\d(?:[ -]?\d){9,15}(?!\d)/g)) {
+    const d = digits(m[0]);
+    if (/^(?:0[789]\d{9}|234\d{10})$/.test(d)) continue; // a Nigerian phone number
+    const before = text.slice(Math.max(0, m.index - 60), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 60);
+    if (!PHONE_LABEL.test(before) && BANK_WORDS.test(`${before} ${after}`)) accounts.add(d);
+  }
+  let out = text;
+  for (const d of accounts) out = out.replace(new RegExp(`(?<!\\d)${[...d].join("[ -]?")}(?!\\d)`, "g"), "");
+  return { text: out, found: accounts.size > 0 };
+}
+
 function handleOf(value: string): string {
   const v = value.trim().replace(/[?#].*$/, "").replace(/\/+$/, "");
   const m = v.match(/(?:instagram|facebook|tiktok|youtube|linkedin|twitter|x)\.com\/(?:company\/|in\/|c\/)?@?([^/\s]+)/i);
@@ -173,7 +202,7 @@ export function groundFact(field: FactField, value: string, text: string): strin
     case "opening_hours":
       return /\d|24/.test(v) && numbersInText(v, text) ? v : null;
     default:
-      return numbersInText(v, text) && valueCoverage(v, text) >= 0.7 ? v : null;
+      return numbersInText(v, text) && covers(v, text) >= 0.7 ? v : null;
   }
 }
 
@@ -189,19 +218,24 @@ export interface GroundedReading extends Reading {
   dropped: string[];
 }
 
-export function groundReading(r: Reading, businessName: string): GroundedReading {
-  const dropped: string[] = [];
+export function groundReading(raw: Reading, businessName: string): GroundedReading {
+  const bank = withoutBankNumbers(raw.text);
+  const r = { ...raw, text: bank.text };
+  const dropped: string[] = bank.found ? ["a bank account number (never published)"] : [];
   const facts: Fact[] = [];
   for (const f of r.facts) {
+    // Only the kind of payment is useful here, never whose account it goes to.
+    if (f.field === "payment_methods" && /\d{4}|acc(?:oun)?t/i.test(f.value)) continue;
     const value = groundFact(f.field, f.value, r.text);
     if (value === null) { dropped.push(`${f.field}: ${f.value.slice(0, 60)}`); continue; }
-    facts.push({ field: f.field, value, quote: f.quote });
+    facts.push({ field: f.field, value, quote: numbersInText(f.quote, r.text) ? f.quote : "" });
   }
+  if (bank.found) facts.push({ field: "payment_methods", value: "Bank transfer", quote: "" });
   const offers = (list: Offer[]) => list.flatMap((o) => {
-    if (valueCoverage(o.name, r.text) < 0.7) { dropped.push(o.name); return []; }
+    if (covers(o.name, r.text) < 0.7) { dropped.push(o.name); return []; }
     const price = groundPrice(o.price, r.text);
     if (o.price && !price) dropped.push(`price for ${o.name}: ${o.price}`);
-    const description = o.description && numbersInText(o.description, r.text) && valueCoverage(o.description, r.text) >= 0.7
+    const description = o.description && numbersInText(o.description, r.text) && covers(o.description, r.text) >= 0.7
       ? o.description : "";
     return [{ name: o.name, description, price }];
   });
@@ -211,8 +245,8 @@ export function groundReading(r: Reading, businessName: string): GroundedReading
     facts,
     services: offers(r.services),
     products: offers(r.products),
-    projects: r.projects.filter((p) => valueCoverage(p.title, r.text) >= 0.7)
-      .map((p) => ({ title: p.title, summary: numbersInText(p.summary, r.text) && valueCoverage(p.summary, r.text) >= 0.7 ? p.summary : "" })),
+    projects: r.projects.filter((p) => covers(p.title, r.text) >= 0.7)
+      .map((p) => ({ title: p.title, summary: numbersInText(p.summary, r.text) && covers(p.summary, r.text) >= 0.7 ? p.summary : "" })),
     namesBusiness: words < 3 ? null
       : nameOnPage(businessName, r.text) || squash(r.text).includes(squash(businessName)),
     dropped,
@@ -316,7 +350,16 @@ function sameFact(field: string, a: unknown, b: unknown): boolean {
   return normalizeForMatch(String(a)) === normalizeForMatch(String(b));
 }
 
-const nameKey = (s: string) => contentWords(s).map((w) => w.replace(/s$/, "")).sort().join(" ") || normalizeForMatch(s);
+/** Same offer, however it is worded. Numbers and sizes count: a 45 cm box is not a 30 cm box. */
+const nameKey = (s: string) => {
+  const sizes = normalizeForMatch(s).match(/\d+|(?<![\p{L}'])(?:xs|s|m|l|x{1,4}l)(?![\p{L}'])/gu) ?? [];
+  const words = contentWords(s).filter((w) => !/\d/.test(w)).map((w) => w.replace(/s$/, ""));
+  return [...words, ...sizes].sort().join(" ") || normalizeForMatch(s);
+};
+
+/** The page already says this, and says more. Swapping it in would lose words. */
+const saidAlready = (value: string, current: unknown) =>
+  typeof current === "string" && value.length <= current.length && covers(value, current) >= 0.9 && numbersInText(value, current);
 
 export function sourceConfidence(kind: SourceKind, namesBusiness: boolean | null): number {
   if (kind === "note") return 90;
@@ -366,18 +409,21 @@ export function mergeReadings(sources: ReadSource[], existing: ExistingProfile):
       continue;
     }
 
-    const best = all[0];
+    const fresh = ["tagline", "description", "story", "mission", "vision", "service_area", "address"].includes(field)
+      ? all.filter((c) => !saidAlready(c.value, current)) : all;
+    if (!fresh.length) continue;
+    const best = fresh[0];
     if (!isEmpty(current) && sameFact(field, current, best.value)) continue;
-    const alternatives = all.slice(1)
+    const alternatives = fresh.slice(1)
       .filter((c, i, xs) => !sameFact(field, c.value, best.value) && xs.findIndex((x) => sameFact(field, x.value, c.value)) === i)
       .map((c) => ({ value: c.value, source_id: c.source.id }));
     items.push({
       kind: "field", field: isSocial ? `social_links.${field}` : field,
       value: { value: best.value }, origin: "found",
-      source_ids: [...new Set(all.filter((c) => sameFact(field, c.value, best.value)).map((c) => c.source.id))],
+      source_ids: [...new Set(fresh.filter((c) => sameFact(field, c.value, best.value)).map((c) => c.source.id))],
       evidence: best.quote, confidence: conf(best.source),
       needs_choice: alternatives.length > 0,
-      note: alternatives.length ? "Your materials disagree. Pick the right one." : "",
+      note: alternatives.length ? "Your materials give more than one. Pick the one to show." : "",
       alternatives,
     });
   }
@@ -528,6 +574,8 @@ export function unsupportedIn(sentence: string, materials: string): string[] {
   const m = ` ${normalizeForMatch(materials)} `;
   const out = CLAIM_WORDS.map(normalizeForMatch).filter((w) => s.includes(` ${w} `) && !m.includes(` ${w} `));
   if (!numbersInText(sentence, materials)) out.push("a number");
+  // Phone and account numbers belong in their own fields, not in prose that goes stale.
+  if (/\d(?:[ -]?\d){6,}/.test(sentence)) out.push("a long number");
   return out;
 }
 
@@ -614,6 +662,7 @@ Rules:
 - Copy prices with their currency. No price shown means "".
 - opening_hours looks like "Mon–Fri: 9AM–6PM · Sat: 10AM–4PM".
 - Social fields hold the handle or link as printed.
+- payment_methods names kinds only, such as cash, card or bank transfer. Never copy a bank account number or account name.
 - A service is something they do for a customer. A product is something they sell. List each once.${isImage ? `
 - role "logo" is a brand mark on its own. A designed graphic with an offer or contact details is "flyer", even if it contains a logo.
 - "portfolio" is finished work. "premises" is their shop, office or site. A phone screenshot of a page is "screenshot".
@@ -632,6 +681,7 @@ Rules:
 - Plain British English, third person, no hype, no emoji.
 - Never add a number, year, price, award, certificate, guarantee, client or comparison ("best", "leading", "trusted") that the facts do not state.
 - tagline: under 12 words. description: 2 to 3 sentences. about: 4 to 7 sentences.
+- about says what they sell or do, who it suits and what stands out in the range, naming real products. Do not repeat the phone, address, opening hours, payment details or social accounts anywhere: the page shows them separately.
 - why_us: up to 5 reasons a customer could check from the facts. faqs: up to 5 questions whose answers are in the facts. Give fewer rather than pad.
 - offers: one or two sentences for each name listed, using the exact name.`;
 }

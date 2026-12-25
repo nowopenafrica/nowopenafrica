@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyWritten, instagramText, withInstagramFacts, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
+  applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
   type ExistingProfile, type ImageRole, type ReadSource, type Reading,
 } from './businessBuilder';
 
@@ -192,5 +192,50 @@ describe('instagram', () => {
   });
   it('flags an account that does not name the business', () => {
     expect(read([], { ...p, username: 'zanzibar', name: 'Zanzibar Coffee', biography: 'Espresso bar in Lekki', media: [] }).namesBusiness).toBe(false);
+  });
+});
+
+// Each of these was a fault in the first real reading (a cake-tools shop, 2026-12-25).
+describe('first real reading', () => {
+  const POST = `Mama Put Kitchen supplies
+Grazing Box 45 × 31 × 8cm — ₦3,000
+Grazing Box 30 × 20 × 8cm — ₦2,200
+5 in 1 spatula set ₦3,500
+call/Whatsapp 08030001111 or 08070002222
+Pay only to
+5012345678 Fcmb mama put n more`;
+  const ground = (o: object) => groundReading({ ...parseReading(JSON.stringify({ facts: [], ...o }))!, text: POST }, 'Mama Put Kitchen');
+
+  it('never lets a bank account number through, and keeps the phones', () => {
+    const r = ground({ facts: [
+      { field: 'payment_methods', value: 'FCMB account 5012345678 (Mama Put N More)', quote: 'Pay only to 5012345678' },
+      { field: 'whatsapp', value: '08030001111', quote: 'call/Whatsapp 08030001111' },
+    ] });
+    expect(JSON.stringify(r)).not.toContain('5012345678');
+    expect(r.facts.map((f) => [f.field, f.value])).toEqual([['whatsapp', '08030001111'], ['payment_methods', 'Bank transfer']]);
+    expect(r.text).toContain('08070002222');
+  });
+  it('knows accounts from phones in other layouts', () => {
+    expect(withoutBankNumbers('GTBank 0123456789').text).not.toMatch(/\d/);
+    expect(withoutBankNumbers('Acct: 5012 345 678').text).not.toMatch(/\d/);
+    expect(withoutBankNumbers('Call 0241234567 to pay on delivery').found).toBe(false);
+    expect(withoutBankNumbers('Payment on delivery. +233 24 123 4567').found).toBe(false);
+    expect(withoutBankNumbers('Order no 5012345678').found).toBe(false);
+  });
+  it('keeps sizes apart and reads "5-in-1" as "5 in 1"', () => {
+    const r = ground({ products: [
+      { name: 'Grazing Box – 45×31×8 cm', price: '₦3,000' }, { name: 'Grazing Box – 30×20×8 cm', price: '₦2,200' }, { name: '5\u2011in\u20111 Spatula Set', price: '₦3,500' },
+    ] });
+    const items = mergeReadings([{ id: 's', kind: 'instagram', width: null, height: null, reading: r }], none).filter((i) => i.kind === 'product');
+    expect(items.map((i) => [i.value.price, i.needs_choice])).toEqual([['₦3,000', false], ['₦2,200', false], ['₦3,500', false]]);
+  });
+  it('does not offer a shorter line the page already contains', () => {
+    const r = groundReading({ ...parseReading(JSON.stringify({ facts: [{ field: 'description', value: 'Durable supplies', quote: '' }] }))!, text: 'Durable supplies' }, 'M');
+    const at = (description: string) => mergeReadings([{ id: 's', kind: 'instagram', width: null, height: null, reading: r }], { ...none, fields: { description } });
+    expect(at('Durable supplies for bakers across Lagos')).toEqual([]);
+    expect(at('Shop.')).toHaveLength(1);
+  });
+  it('drops written sentences that repeat a phone number', () => {
+    expect(cleanWritten('They sell cake tools. Call 08030001111 to order.', POST + ' cake tools sell').text).toBe('They sell cake tools.');
   });
 });
