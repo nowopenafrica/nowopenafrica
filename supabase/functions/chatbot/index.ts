@@ -181,6 +181,7 @@ async function searchMedia(query: string) {
   let q = supabase
     .from("media_services")
     .select("id, title, service_type, pricing, pricing_model, rating, review_count, status")
+    .eq("is_sample", false)
     .limit(5);
   if (term) q = q.or(`title.ilike.%${term}%,description.ilike.%${term}%,service_type.ilike.%${term}%`);
   const { data, error } = await q;
