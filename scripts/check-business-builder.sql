@@ -212,5 +212,94 @@ EXCEPTION WHEN insufficient_privilege THEN
     'offers are visible to visitors as unconfirmed and undo cleanly', 'a rejected item stays rejected', 'a chosen value credits its own material', 'one reader at a time', 'collections: one place each, published and undone together', 'a cut logo keeps the original and replaces only an earlier cut', 'Office text is accepted', 'a pending claim shuts every door']);
 END $check$;
 
+-- Stage 3: the queue.
+DO $queue$
+DECLARE
+  v_admin uuid; v_other uuid; v_a uuid; v_b uuid; v_c uuid; v_d uuid; v_r jsonb; v_t jsonb; v_s uuid; v_n int; v_batch uuid; v_next timestamptz := now() + interval '5 hours';
+BEGIN
+  SELECT id INTO v_admin FROM public.users WHERE role = 'admin' LIMIT 1;
+  SELECT id INTO v_other FROM public.users WHERE role NOT IN ('admin') LIMIT 1;
+  -- Only this check's own rows may be in play (rolled back with everything else).
+  UPDATE public.builder_sessions SET queue_state = NULL, queue_started_at = NULL;
+  INSERT INTO public.businesses (name, category, location, claim_status, website, social_links) VALUES
+    ('Zzqueue Check A', 'Restaurant', 'Lagos', 'unclaimed', 'zzqueue-a.example.com', '{"instagram":"https://www.instagram.com/Zzqueue.A/?hl=en"}') RETURNING id INTO v_a;
+  INSERT INTO public.businesses (name, category, location, claim_status, website) VALUES ('Zzqueue Check B', 'Restaurant', 'Lagos', 'unclaimed', 'https://www.facebook.com/zzqueueb') RETURNING id INTO v_b;
+  INSERT INTO public.businesses (name, category, location, claim_status, website) VALUES ('Zzqueue Check C', 'Restaurant', 'Lagos', 'claim_pending', 'https://c.example.com') RETURNING id INTO v_c;
+  INSERT INTO public.businesses (name, category, location, claim_status, website) VALUES ('Zzqueue Check D', 'Restaurant', 'Lagos', 'unclaimed', 'https://instagram.com/zzqueued') RETURNING id INTO v_d;
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  BEGIN PERFORM public.builder_queue_businesses(ARRAY[v_a], 'x'); RAISE EXCEPTION 'assert: non-admin queued'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_find('{}'); RAISE EXCEPTION 'assert: non-admin searched'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_overview(); RAISE EXCEPTION 'assert: non-admin overview'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF has_function_privilege('authenticated', 'public.builder_next_queued(integer)', 'EXECUTE') OR has_function_privilege('authenticated', 'public.tick_builder()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.builder_queue_result(uuid,text,text,timestamptz,boolean)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.builder_find(jsonb)', 'EXECUTE') OR has_table_privilege('anon', 'public.builder_batches', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.builder_batches', 'UPDATE') THEN RAISE EXCEPTION 'assert: queue grants too wide'; END IF;
+  INSERT INTO _ok (name) VALUES ('queue: admins only and the worker is private');
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  v_r := public.builder_find('{"search":"zzqueue check","links":"any"}');
+  IF (v_r ->> 'total')::int <> 2 THEN RAISE EXCEPTION 'assert: find any %', v_r; END IF;
+  IF (public.builder_find('{"search":"zzqueue check","links":"none"}') ->> 'total')::int <> 1 THEN RAISE EXCEPTION 'assert: find none'; END IF;
+  IF (public.builder_find('{"search":"zzqueue%check","links":"all"}') ->> 'total')::int <> 0 THEN RAISE EXCEPTION 'assert: wildcard not escaped'; END IF;
+  INSERT INTO _ok (name) VALUES ('search finds unclaimed listings by link');
+
+  v_r := public.builder_queue_businesses(ARRAY[v_a, v_b, v_c, v_d, v_a], 'Check batch');
+  v_batch := (v_r ->> 'batch')::uuid;
+  IF (v_r ->> 'queued')::int <> 2 OR (v_r ->> 'materials')::int <> 1 OR jsonb_array_length(v_r -> 'skipped') <> 1 THEN RAISE EXCEPTION 'assert: queue counts %', v_r; END IF;
+  SELECT count(*) INTO v_n FROM public.builder_sources x JOIN public.builder_sessions s ON s.id = x.session_id WHERE s.business_id = v_a
+    AND x.url IN ('https://zzqueue-a.example.com', 'https://www.instagram.com/zzqueue.a/');
+  IF v_n <> 2 THEN RAISE EXCEPTION 'assert: links not added (%)', v_n; END IF;
+  IF (public.builder_queue_businesses(ARRAY[v_a], 'again') ->> 'batch') IS NOT NULL THEN RAISE EXCEPTION 'assert: queued twice'; END IF;
+  IF (public.builder_find('{"search":"zzqueue check","links":"all"}') ->> 'total')::int <> 0 THEN RAISE EXCEPTION 'assert: still offered after queueing'; END IF;
+  INSERT INTO _ok (name) VALUES ('a batch takes each listing once with its own links and skips claims');
+
+  PERFORM public.builder_pause_batch(v_batch, true);
+  IF public.builder_next_queued(200) IS NOT NULL THEN RAISE EXCEPTION 'assert: paused batch ran'; END IF;
+  PERFORM public.builder_pause_batch(v_batch, false);
+  v_t := public.builder_next_queued(200);
+  IF (v_t ->> 'business_id')::uuid <> v_a THEN RAISE EXCEPTION 'assert: wrong first %', v_t; END IF;
+  IF public.builder_next_queued(200) IS NOT NULL THEN RAISE EXCEPTION 'assert: two readers'; END IF;
+  -- Out of allowance: everything waits, nothing is lost and no try is used.
+  v_s := (v_t ->> 'session_id')::uuid;
+  PERFORM public.builder_queue_result(v_s, 'queued', 'tomorrow', v_next, true);
+  UPDATE public.builder_sessions SET reading_until = NULL WHERE id = v_s;
+  IF public.builder_next_queued(200) IS NOT NULL THEN RAISE EXCEPTION 'assert: ran before its time'; END IF;
+  IF (SELECT queue_tries FROM public.builder_sessions WHERE id = v_s) <> 0 THEN RAISE EXCEPTION 'assert: waiting cost a try'; END IF;
+  INSERT INTO _ok (name) VALUES ('one at a time; pause and tomorrow both hold the queue');
+
+  -- Three crashes stop it; a claim landing meanwhile stops the other.
+  UPDATE public.builder_sessions SET queue_next_at = NULL, queue_tries = 3 WHERE id = v_s;
+  UPDATE public.builder_sessions SET queue_next_at = NULL WHERE business_id = v_d;
+  UPDATE public.businesses SET claim_status = 'claim_pending' WHERE id = v_d;
+  IF public.builder_next_queued(200) IS NOT NULL THEN RAISE EXCEPTION 'assert: ran a claimed or crashed one'; END IF;
+  IF (SELECT count(*) FROM public.builder_sessions WHERE batch_id = v_batch AND queue_state = 'failed' AND queue_note IS NOT NULL) <> 2 THEN RAISE EXCEPTION 'assert: not failed with reasons'; END IF;
+  INSERT INTO _ok (name) VALUES ('crashes and late claims stop with a reason');
+
+  PERFORM public.builder_queue_session(v_s);
+  v_t := public.builder_next_queued(200);
+  PERFORM public.builder_queue_result(v_s, 'done', NULL);
+  UPDATE public.builder_sessions SET reading_until = NULL WHERE id = v_s;
+  IF (SELECT queue_state FROM public.builder_sessions WHERE id = v_s) <> 'done' THEN RAISE EXCEPTION 'assert: not done'; END IF;
+  BEGIN PERFORM public.builder_queue_session((SELECT id FROM public.builder_sessions WHERE business_id = v_b)); RAISE EXCEPTION 'assert: queued with nothing to read';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  -- The day's limit counts starts, whatever became of them.
+  UPDATE public.builder_sessions SET queue_state = NULL WHERE id = v_s;
+  PERFORM public.builder_add_source((SELECT id FROM public.builder_sessions WHERE business_id = v_b), '{"kind":"note","label":"n","input_text":"Tagline: Good food"}');
+  PERFORM public.builder_queue_session((SELECT id FROM public.builder_sessions WHERE business_id = v_b));
+  INSERT INTO public.builder_sessions (business_id, queue_started_at) SELECT x.id, now() FROM (SELECT id FROM public.businesses
+    WHERE id NOT IN (SELECT business_id FROM public.builder_sessions) LIMIT public.builder_daily_limit()) x;
+  IF public.builder_next_queued(200) IS NOT NULL THEN RAISE EXCEPTION 'assert: over the daily limit'; END IF;
+  UPDATE public.builder_sessions SET queue_started_at = now() - interval '2 days' WHERE queue_started_at IS NOT NULL;
+  IF (public.builder_next_queued(200) ->> 'business_id')::uuid <> v_b THEN RAISE EXCEPTION 'assert: next day did not resume'; END IF;
+  INSERT INTO _ok (name) VALUES ('retry works and the daily limit holds');
+
+  v_r := public.builder_overview();
+  IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_r -> 'rows') x WHERE x ->> 'business_id' = v_b::text AND (x ->> 'sources')::int = 1 AND (x ->> 'reading')::boolean) THEN RAISE EXCEPTION 'assert: overview'; END IF;
+  IF (SELECT count(*) FROM public.businesses WHERE id IN (v_a, v_b, v_d) AND (tagline IS NOT NULL OR user_id IS NOT NULL)) <> 0 THEN RAISE EXCEPTION 'assert: queue touched a page'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'nowopen-builder-tick') OR (SELECT value FROM public.private_config WHERE key = 'builder_endpoint') NOT LIKE '%/ai-business-builder' THEN RAISE EXCEPTION 'assert: schedule or address missing'; END IF;
+  INSERT INTO _ok (name) VALUES ('overview is right and no page changed');
+END $queue$;
+
 SELECT string_agg(name, ', ' ORDER BY n) AS checks_passed FROM _ok;
 ROLLBACK;

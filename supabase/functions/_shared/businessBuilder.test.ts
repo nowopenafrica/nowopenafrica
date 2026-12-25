@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyGroups, groupable, nameAcrossFile, parseGroups, repeatedPictures, samePicture, applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
+  nextLagosDay, queueOutcome, applyGroups, groupable, nameAcrossFile, parseGroups, repeatedPictures, samePicture, applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
   type ExistingProfile, type ImageRole, type ReadSource, type Reading,
 } from './businessBuilder';
 
@@ -301,4 +301,24 @@ it('a page that does not repeat the business name is not about someone else', ()
   const row = (label: string, namesBusiness: boolean | null) => ({ kind: 'document', label, reading: { namesBusiness } });
   const got = nameAcrossFile([row('Profile.docx, part 1', true), row('Profile.docx, part 2', false), row('Other.docx', false)]);
   expect(got.map((r) => r.reading!.namesBusiness)).toEqual([true, null, false]);
+});
+
+describe('the queue', () => {
+  const now = new Date('2026-12-25T14:00:00Z');
+  const read = [{ status: 'read', error: null }];
+  it('carries on, waits or stops as the reader said', () => {
+    expect(queueOutcome('more: Still reading.', read, now)).toMatchObject({ state: 'queued', at: null, all: false });
+    expect(queueOutcome('busy: The AI is busy.', read, now)).toMatchObject({ state: 'queued', all: true, at: new Date('2026-12-25T14:10:00Z') });
+    expect(queueOutcome('daily: Used up.', read, now)).toMatchObject({ state: 'queued', all: true, at: new Date('2026-12-25T23:10:00Z') });
+    expect(queueOutcome('stopped: Something broke.', read, now)).toMatchObject({ state: 'failed', note: 'Something broke.' });
+  });
+  it('is done only when something was read, and says why when nothing was', () => {
+    expect(queueOutcome(null, [...read, { status: 'failed', error: 'x' }], now)).toMatchObject({ state: 'done', note: null });
+    expect(queueOutcome(null, [{ status: 'failed', error: 'The site asks automatic readers to stay away.' }], now)).toMatchObject({ state: 'failed', note: 'The site asks automatic readers to stay away.' });
+    expect(queueOutcome('note: Not written.', read, now).note).toMatch(/not written/);
+  });
+  it('a new day starts at midnight in Lagos, not in London', () => {
+    expect(nextLagosDay(new Date('2026-12-25T23:30:00Z')).toISOString()).toBe('2026-12-26T23:10:00.000Z');
+    expect(nextLagosDay(new Date('2026-12-31T12:00:00Z')).toISOString()).toBe('2026-12-31T23:10:00.000Z');
+  });
 });

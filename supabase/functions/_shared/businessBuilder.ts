@@ -876,3 +876,26 @@ export function applyWritten(w: Written, items: DraftItem[], sourceIds: string[]
   if (w.faqs.length) out.push(field("faqs", w.faqs));
   return out;
 }
+
+/* ── The queue ───────────────────────────────────────────────────────────── */
+
+export interface QueueOutcome { state: "queued" | "done" | "failed"; note: string | null; at: Date | null; all: boolean }
+
+/** Ten past midnight in Lagos (UTC+1 all year), when the AI allowance starts again. */
+export const nextLagosDay = (now: Date): Date =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + (now.getUTCHours() >= 23 ? 1 : 0), 23, 10));
+
+/** What a queued business does next, from the reader's "<code>: <words>" message. */
+export function queueOutcome(message: string | null, sources: { status: string; error: string | null }[], now: Date): QueueOutcome {
+  const code = message?.match(/^(\w+): /)?.[1];
+  const words = message?.replace(/^\w+: /, "") ?? null;
+  const wait = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
+  if (code === "more") return { state: "queued", note: null, at: null, all: false };
+  if (code === "busy") return { state: "queued", note: "The AI is busy. Trying again in a few minutes.", at: wait(10), all: true };
+  if (code === "daily") return { state: "queued", note: "Today's AI allowance is used up. It carries on tomorrow.", at: nextLagosDay(now), all: true };
+  if (code === "stopped") return { state: "failed", note: words, at: null, all: false };
+  if (!sources.some((s) => s.status === "read")) {
+    return { state: "failed", note: sources.find((s) => s.error)?.error ?? "Nothing in its materials could be read.", at: null, all: false };
+  }
+  return { state: "done", note: code === "note" ? "Read, but the missing text was not written. Open it to try again." : null, at: null, all: false };
+}

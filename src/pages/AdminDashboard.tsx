@@ -868,7 +868,18 @@ export default function AdminDashboard() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* First and in colour: it was only an unlabelled icon at the end
+                of a listing row, and the founder could not find it. */}
+            {role === 'admin' && (
+              <Link
+                to="/admin/builder"
+                className="inline-flex items-center gap-2 px-4 min-h-[44px] bg-green-700 text-white rounded-lg hover:bg-green-800 transition text-sm font-bold"
+              >
+                <Sparkles size={14} />
+                AI Business Builder
+              </Link>
+            )}
             {/*
               * THE WAY IN TO BUSINESS INTELLIGENCE.
               *
@@ -1541,9 +1552,9 @@ export default function AdminDashboard() {
                                       to={`/admin/builder/${b.id}`}
                                       title="AI Complete Business Profile"
                                       aria-label={`AI Complete Business Profile for ${b.name}`}
-                                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded transition"
+                                      className="inline-flex items-center justify-center gap-1 px-2 text-xs font-semibold h-[44px] text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded transition"
                                     >
-                                      <Sparkles size={16} />
+                                      <Sparkles size={16} /> Build
                                     </Link>
                                   )}
                                   </>

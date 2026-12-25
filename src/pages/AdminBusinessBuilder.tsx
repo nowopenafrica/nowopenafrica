@@ -180,7 +180,7 @@ export default function AdminBusinessBuilder() {
       <header className="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
           <div className="mr-auto min-w-0">
-            <Link to="/admin" className="inline-flex min-h-[32px] items-center gap-1 text-sm text-gray-600 hover:underline dark:text-gray-300"><ArrowLeft size={14} /> Admin</Link>
+            <Link to="/admin/builder?show=progress" className="inline-flex min-h-[32px] items-center gap-1 text-sm text-gray-600 hover:underline dark:text-gray-300"><ArrowLeft size={14} /> AI Business Builder</Link>
             <h1 className="truncate font-coolvetica text-2xl text-gray-900 dark:text-white">{String(business.name)}</h1>
           </div>
           <p className="text-sm text-gray-700 dark:text-gray-300">

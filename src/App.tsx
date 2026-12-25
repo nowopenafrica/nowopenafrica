@@ -51,6 +51,7 @@ const CreativeAtlas = lazyRoute(() => import('./pages/CreativeAtlas'));
 const AdminAtlas = lazyRoute(() => import('./pages/AdminAtlas'));
 const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteIntegrations'));
 const AdminIntelligentImporter = lazyRoute(() => import('./pages/AdminIntelligentImporter'));
+const AdminBuilderHome = lazyRoute(() => import('./pages/AdminBuilderHome'));
 const AdminBusinessBuilder = lazyRoute(() => import('./pages/AdminBusinessBuilder'));
 const AdminHomepage = lazyRoute(() => import('./pages/AdminHomepage'));
 const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
@@ -394,6 +395,11 @@ function App() {
               } />
               {/* AI Business Builder: admins only (builder_* tables are is_admin()
                   under RLS; the page changes only through builder_approve()). */}
+              <Route path="/admin/builder" element={
+                <AdminRoute adminOnly>
+                  <AdminBuilderHome />
+                </AdminRoute>
+              } />
               <Route path="/admin/builder/:businessId" element={
                 <AdminRoute adminOnly>
                   <AdminBusinessBuilder />
