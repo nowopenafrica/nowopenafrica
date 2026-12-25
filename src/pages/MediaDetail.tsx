@@ -53,7 +53,17 @@ export default function MediaDetail() {
   const isSample = id ? isSampleId(id) : false;
 
   useEffect(() => {
-    if (!service) return undefined;
+    if (!service) {
+      // Gone, not unreachable: ask search engines to drop the URL. A failed
+      // read must never do this, or an outage would delist real services.
+      if (loading || loadFailed) return undefined;
+      return applySeo({
+        title: 'Service not found | NowOpen Africa',
+        description: 'This creative service is not listed on NowOpen Africa.',
+        path: window.location.pathname,
+        robots: 'noindex, nofollow',
+      });
+    }
     if (isSample) {
       return applySeo({
         title: 'Creative Services in Africa — NowOpen Africa',
@@ -80,7 +90,7 @@ export default function MediaDetail() {
         provider: { '@type': 'Organization', name: 'NowOpen Africa' },
       },
     });
-  }, [service, isSample]);
+  }, [service, isSample, loading, loadFailed]);
 
   const fetchService = useCallback(async () => {
     try {
@@ -90,6 +100,8 @@ export default function MediaDetail() {
           .from('media_services')
           .select('*')
           .eq('id', id)
+          // Seeded sample studios are invented: they have no public page.
+          .eq('is_sample', false)
           .maybeSingle();
 
         if (supabaseError) {
@@ -184,6 +196,7 @@ export default function MediaDetail() {
       .from('media_services')
       .select('*')
       .eq('service_type', service.service_type)
+      .eq('is_sample', false)
       .neq('id', service.id)
       .limit(4)
       .then(({ data }) => setSimilar(data || []));

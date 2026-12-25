@@ -19,6 +19,8 @@ import IndustryExamples from '../components/discover/LazyIndustryExamples';
 import { loadHeroSettings, heroBackground, DEFAULT_HERO, type HeroSettings } from '../lib/heroSettings';
 import { isListedPlacement, UNLISTED_LIFECYCLES_IN } from '../lib/promote/listing';
 import { photoFirst } from '../lib/promote/photoFirst';
+import type { BankDesign } from '../lib/create/templateBank';
+import { drawShowcase } from '../lib/create/showcase';
 import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/client';
 import { isClaimed } from '../lib/discover';
 import { NOWOPEN_VIDEO_TINT } from '../lib/brand';
@@ -53,6 +55,19 @@ function HomeContent() {
   const [listingsLoaded, setListingsLoaded] = useState(false);
   const [mediaServices, setMediaServices] = useState<MediaService[]>([]);
   /*
+   * Real Create designs for the Create Designs tab. The catalogue is a lazy
+   * chunk that MakeAndPromote below loads anyway, so this adds no download.
+   * Eight full rows at the widest grid is 64 cards.
+   */
+  const [designs, setDesigns] = useState<BankDesign[]>([]);
+  useEffect(() => {
+    let alive = true;
+    import('../lib/create/templateBankData')
+      .then((m) => { if (alive) setDesigns(drawShowcase(m.BANK_DESIGNS, 64)); })
+      .catch(() => { /* the tab stays away; the Create section below still links out */ });
+    return () => { alive = false; };
+  }, []);
+  /*
    * Which of the three reads failed. Not a single boolean: the reads are
    * independent, and claiming all three are unreachable because one is would
    * be its own inaccuracy.
@@ -82,7 +97,7 @@ function HomeContent() {
       const [b, a, m] = await Promise.all([
         q('businesses'),
         q('advertisements').not('lifecycle', 'in', UNLISTED_LIFECYCLES_IN),
-        q('media_services'),
+        q('media_services').eq('is_sample', false),
       ]);
       if (!alive) return;
       setCounts({ businesses: b.count ?? null, adverts: a.count ?? null, media: m.count ?? null });
@@ -210,11 +225,20 @@ function HomeContent() {
        * down is not in the 30 rows fetched, so there is nothing to reorder.
        * They are asked for explicitly.
        */
-      const [advertRes, businessRes, claimedRes, withImageRes, mediaRes] = await Promise.all([
+      const [advertRes, advertPhotoRes, businessRes, claimedRes, withImageRes, mediaRes] = await Promise.all([
         // Filtered in the query so the 30 are 30 public placements, and again
         // below on the rows (isListedPlacement) as the rule every page uses.
         supabase.from('advertisements').select('*').not('lifecycle', 'in', UNLISTED_LIFECYCLES_IN)
           .order('created_at', { ascending: false }).limit(30),
+        /*
+         * Placements that HAVE a photo, asked for specifically, for the same
+         * reason as the business images below. MEASURED 2026-12-25: none of
+         * the newest 30 placements had one while 59 further down did, so
+         * photoFirst had nothing to put first and every card was the same.
+         */
+        supabase.from('advertisements').select('*').not('lifecycle', 'in', UNLISTED_LIFECYCLES_IN)
+          .not('image_url', 'is', null)
+          .order('created_at', { ascending: false }).limit(64),
         /*
          * Both business queries filter visibility explicitly.
          *
@@ -256,7 +280,8 @@ function HomeContent() {
           // 60, not 30: eight full rows at the widest grid is 64 cards, and
           // the merged list was ~60, so the last row came up short.
           .limit(60),
-        supabase.from('media_services').select('*').order('created_at', { ascending: false }).limit(30),
+        // Seeded sample studios are flagged, not deleted; every public read leaves them out.
+        supabase.from('media_services').select('*').eq('is_sample', false).order('created_at', { ascending: false }).limit(30),
       ]);
 
       setLoadFailed({
@@ -265,8 +290,11 @@ function HomeContent() {
         media: !!mediaRes.error,
       });
 
-      const listedAdverts = photoFirst(((advertRes.data ?? []) as Advertisement[]).filter(isListedPlacement));
-      setAdverts(advertRes.data && advertRes.data.length > 0 ? listedAdverts : generateAdverts(30));
+      // A failed photo read is not an outage: the newest placements still show.
+      const allAdverts = [...(advertPhotoRes.data ?? []), ...(advertRes.data ?? [])] as Advertisement[];
+      const uniqueAdverts = [...new Map(allAdverts.map((a) => [String(a.id), a])).values()];
+      const listedAdverts = photoFirst(uniqueAdverts.filter(isListedPlacement));
+      setAdverts(allAdverts.length > 0 ? listedAdverts : generateAdverts(30));
 
       /*
        * Claimed first, then the newest, with duplicates removed — a claimed
@@ -481,6 +509,7 @@ function HomeContent() {
         businesses={businesses}
         adverts={adverts}
         mediaServices={mediaServices}
+        designs={designs}
         loadFailed={loadFailed}
         loading={!listingsLoaded}
         onRetry={() => setReloadNonce((n) => n + 1)}

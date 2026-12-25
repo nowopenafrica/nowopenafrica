@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Eye, FileText, Megaphone } from 'lucide-react';
 
+import { drawShowcase } from '../../lib/create/showcase';
 import { bankPreview, type BankDesign } from '../../lib/create/templateBank';
 import { Editable } from '../editor/PageContent';
 
@@ -30,34 +31,8 @@ import { Editable } from '../editor/PageContent';
  * individual placements stays in lib/promote/trust.ts.
  */
 
-/*
- * A fresh six on every visit, drawn from the whole library (founder's call,
- * 2026-12-12) so the panel shows the range rather than the same menu forever.
- *
- * The draw is limited to boards the wall can show well: square to portrait
- * (1:1 up to 9:16), so no leaderboards, skyscrapers or three-slide carousels
- * squeezed into a column. Motion graphics are left out: some still carry
- * editable text from hidden animation frames (see the Template Bank notes),
- * and their first frame is not what the board looks like.
- */
+/** Drawn by lib/create/showcase: a fresh six on every visit. */
 const SHOWCASE_COUNT = 6;
-
-function showcaseable(d: BankDesign): boolean {
-  if (d.batch.startsWith('06')) return false;
-  const ratio = d.height / d.width;
-  return ratio >= 1 && ratio <= 16 / 9;
-}
-
-function drawShowcase(all: readonly BankDesign[], n = SHOWCASE_COUNT): BankDesign[] {
-  const pool = all.filter(showcaseable);
-  // Partial Fisher-Yates: the first n slots end up a uniform random sample.
-  const out = [...pool];
-  for (let i = 0; i < Math.min(n, out.length); i++) {
-    const j = i + Math.floor(Math.random() * (out.length - i));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out.slice(0, n);
-}
 
 /** Placeholder heights while the catalogue chunk loads, so the wall does not jump. */
 const SKELETON_HEIGHTS = ['h-56', 'h-40', 'h-64', 'h-44', 'h-52', 'h-36'];
@@ -78,7 +53,7 @@ export default function MakeAndPromote() {
       .then((m) => {
         if (!alive) return;
         setDesignCount(m.BANK_DESIGNS.length);
-        setShowcase(drawShowcase(m.BANK_DESIGNS));
+        setShowcase(drawShowcase(m.BANK_DESIGNS, SHOWCASE_COUNT));
       })
       .catch(() => { /* the copy reads fine without the number */ });
     return () => { alive = false; };
