@@ -75,4 +75,13 @@ describe('AdminBusinessBuilder', () => {
     await userEvent.click(within(await screen.findByRole('article', { name: 'Tagline' })).getByRole('button', { name: /Approve/ }));
     expect(await screen.findByText(/changed on the page after the draft/)).toBeInTheDocument();
   });
+
+  it('counts synced Instagram posts instead of drawing empty picture boxes', async () => {
+    const d = data([]);
+    d.page.gallery = [{ id: 'g1', image_url: 'https://www.instagram.com/reel/abc/', caption: null }, { id: 'g2', image_url: 'https://x.supabase.co/a.webp', caption: 'Shop' }];
+    lib.loadBuilder.mockResolvedValue(d);
+    open();
+    expect(await screen.findByText(/1 Instagram post on the live page/)).toBeInTheDocument();
+    expect(screen.getByAltText('Shop')).toBeInTheDocument();
+  });
 });

@@ -33,12 +33,13 @@ export default function PagePreview({ business, page, items, pictures }: {
       ],
     },
   ];
+  // A synced Instagram post is stored as its link, not as a picture.
+  const pictureRows = page.gallery.filter((g) => !/^https?:\/\/(www\.)?instagram\.com\//i.test(g.image_url));
   const gallery = [
-    ...page.gallery.filter((g) => g.image_url).map((g) => ({ id: g.id, url: g.image_url ?? '', caption: g.caption ?? '' })),
+    ...pictureRows.map((g) => ({ id: g.id, url: g.image_url, caption: g.caption ?? '' })),
     ...p.gallery.map((i) => ({ id: i.id, url: pic(i) ?? '', caption: str(i.value.caption) })),
   ];
-  // Instagram posts are shown on the page by Instagram itself, so there is no picture to preview.
-  const embeds = page.gallery.length - page.gallery.filter((g) => g.image_url).length;
+  const embeds = page.gallery.length - pictureRows.length;
   const contact = [['Phone', b.phone], ['WhatsApp', b.whatsapp], ['Email', b.email], ['Website', b.website], ['Address', b.address], ['Hours', b.opening_hours]]
     .filter(([, v]) => str(v).trim()) as [string, string][];
 
