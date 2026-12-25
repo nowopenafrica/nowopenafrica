@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Star, DollarSign, Users, MapPin, BadgeCheck } from 'lucide-react';
+import { Star, DollarSign, Users, MapPin, BadgeCheck, Megaphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCurrency } from '../contexts/CurrencyContext';
 import BusinessStatusBadge from './BusinessStatusBadge';
 import { legacyStatusToLive } from '../lib/businessStatus';
 import SmartImg from './SmartImg';
+import FullPhoto from './FullPhoto';
+import StockPhotoCaption from './StockPhotoCaption';
 
 interface Card {
   id: string;
@@ -22,7 +24,7 @@ interface Card {
   website?: string;
   reach?: number;
   verified?: boolean;
-  type?: 'advert' | 'business' | 'media';
+  type?: 'advert' | 'business' | 'design' | 'media';
 }
 
 interface InfiniteSliderProps {
@@ -144,8 +146,19 @@ export function InfiniteSlider({ cards, onCardClick, linkBase, layout = 'marquee
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="h-24 overflow-hidden">
-        {card.image_url ? (
+      {/* A placement photo and a Create design are the thing itself, so they
+          are shown whole; the same choice the Promote page makes. */}
+      <div className={`relative overflow-hidden ${card.type === 'design' ? 'aspect-[4/5]' : card.type === 'advert' ? 'aspect-[4/3]' : 'h-24'}`}>
+        {card.image_url && (card.type === 'advert' || card.type === 'design') ? (
+          <>
+            <FullPhoto src={card.image_url} alt={card.title} className="h-full w-full" />
+            {card.type === 'advert' && <StockPhotoCaption url={card.image_url} />}
+          </>
+        ) : card.type === 'advert' ? (
+          <div className="grid h-full w-full place-items-center bg-gray-100 text-gray-300 dark:bg-gray-900 dark:text-gray-600">
+            <Megaphone size={28} aria-hidden />
+          </div>
+        ) : card.image_url ? (
           <SmartImg
             src={card.image_url}
             alt={card.title}

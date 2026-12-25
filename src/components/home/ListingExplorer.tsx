@@ -11,6 +11,8 @@ import type { DiscoverBusiness } from '../../lib/discover';
 import type { Advertisement, Business, MediaService } from '../../types';
 import { track } from '../../lib/telemetry';
 import { byDivision, priceLabel } from '../../lib/create/catalogue';
+import { bankPreview, type BankDesign } from '../../lib/create/templateBank';
+import { designCategory } from '../../lib/create/showcase';
 /*
  * Deferred: this section pulled categoryFeatures.ts (39.8 kB, every category's
  * live modules) into the entry bundle, for content that sits below the
@@ -35,12 +37,13 @@ import LoadFailure from '../LoadFailure';
 // make browsing feel heavier than it is. Enter still goes to the full search,
 // for anyone who wants the whole index rather than what is on screen.
 
-type ListingType = 'businesses' | 'adverts' | 'media';
+type ListingType = 'businesses' | 'adverts' | 'designs' | 'media';
 type SortKey = 'recommended' | 'newest' | 'rating';
 
 const TYPES: { key: ListingType; label: string; viewAll: string }[] = [
   { key: 'businesses', label: 'Businesses', viewAll: '/businesses' },
   { key: 'adverts', label: 'Ad Placements', viewAll: '/adverts' },
+  { key: 'designs', label: 'Create Designs', viewAll: '/media' },
   { key: 'media', label: 'Creative Services', viewAll: '/media/services' },
 ];
 
@@ -58,6 +61,10 @@ const EMPTY_HELP: Record<ListingType, { help: string; cta: string; to: string; s
   adverts: {
     help: 'Placements across outdoor, transit, digital and broadcast are on the Promote page.',
     cta: 'See placements', to: '/adverts', second: 'List your placement',
+  },
+  designs: {
+    help: 'Every ready-made design is in NowOpen Create.',
+    cta: 'Open NowOpen Create', to: '/media', second: 'Add your business',
   },
   media: {
     help: 'You can still make what you need — NowOpen Create has design, video, brand and print, with prices.',
@@ -91,7 +98,7 @@ interface Row {
   hasImage?: boolean;
   reach?: number;
   created_at?: string;
-  type: 'business' | 'advert' | 'media';
+  type: 'business' | 'advert' | 'design' | 'media';
   /**
    * The untouched business row, kept alongside the flattened card fields.
    *
@@ -106,14 +113,15 @@ interface Row {
 
 const FALLBACK_IMG = {
   business: 'https://images.pexels.com/photos/196644/pexels-photo-196644.jpeg?auto=compress&cs=tinysrgb&w=400',
-  advert: 'https://images.pexels.com/photos/257904/pexels-photo-257904.jpeg?auto=compress&cs=tinysrgb&w=400',
-  media: 'https://images.pexels.com/photos/3182765/pexels-photo-3182765.jpeg?auto=compress&cs=tinysrgb&w=400',
 };
+
+const NO_DESIGNS: readonly BankDesign[] = [];
 
 export default function ListingExplorer({
   businesses,
   adverts,
   mediaServices,
+  designs = NO_DESIGNS,
   loadFailed,
   onRetry,
   loading = false,
@@ -127,6 +135,8 @@ export default function ListingExplorer({
   businesses: Business[];
   adverts: Advertisement[];
   mediaServices: MediaService[];
+  /** Create's own ready-made designs. The tab appears once there are some. */
+  designs?: readonly BankDesign[];
   /*
    * Which reads failed, per tab. Without this the component cannot tell an
    * empty table from an unreachable one, and it says "No X listed yet — the
@@ -134,7 +144,7 @@ export default function ListingExplorer({
    * platform; making it when the network dropped is how a visitor concludes
    * NowOpen is dead rather than that their signal went.
    */
-  loadFailed?: Record<ListingType, boolean>;
+  loadFailed?: Partial<Record<ListingType, boolean>>;
   onRetry?: () => void;
   /*
    * True until the first read has answered. Without it the grid could not tell
@@ -194,15 +204,18 @@ export default function ListingExplorer({
    * read failed (then the tab carries the retry). The Ad Placements tab sat
    * empty on the homepage while Promote rebuilds from real owners: a door to
    * an empty room on the busiest page. Promote has its own section below.
-   * While loading, every tab stays so the row does not jump.
+   * While loading, the tabs known to fill stay so the row does not jump.
+   * Creative Services waits for its rows: no real provider is listed yet, and
+   * a tab that shows and then vanishes is worse than one that arrives.
    */
   const typeCounts: Record<ListingType, number> = {
     businesses: businesses.length,
     adverts: adverts.length,
+    designs: designs.length,
     media: mediaServices.length,
   };
   const shownTypes = TYPES.filter(t =>
-    t.key === 'businesses' || loading || typeCounts[t.key] > 0 || Boolean(loadFailed?.[t.key]));
+    t.key === 'businesses' || (loading && t.key === 'adverts') || typeCounts[t.key] > 0 || Boolean(loadFailed?.[t.key]));
 
   const [limit, setLimit] = useState(pageSize ?? Infinity);
 
@@ -224,13 +237,25 @@ export default function ListingExplorer({
         id: a.id,
         title: a.title,
         description: a.description ?? '',
-        image_url: a.image_url || FALLBACK_IMG.advert,
+        // No photo means no photo: a stock picture here claimed to be the site.
+        image_url: a.image_url || '',
         category: a.type || a.category,
-        status: a.status as Row['status'],
+        // No status: the badge is a shop's opening hours, and a board has none.
         price: a.pricing ?? a.price_per_day,
         location: a.location,
         created_at: (a as { created_at?: string }).created_at,
         type: 'advert' as const,
+      }));
+    }
+    if (type === 'designs') {
+      return designs.map(d => ({
+        id: d.id,
+        href: `/media/studio?bank=${d.id}`,
+        title: d.name,
+        description: 'Shown with a demo brand. Open it and make it yours.',
+        image_url: bankPreview(d.id),
+        category: designCategory(d),
+        type: 'design' as const,
       }));
     }
     if (type === 'media') {
@@ -238,9 +263,10 @@ export default function ListingExplorer({
         id: m.id,
         title: m.title,
         description: m.description ?? '',
-        image_url: m.image_url || FALLBACK_IMG.media,
+        image_url: m.image_url || '',
         category: m.service_type,
-        rating: m.rating,
+        // A star is a claim about customers, so it needs one.
+        rating: (m.review_count ?? 0) > 0 ? m.rating : undefined,
         price: m.pricing,
         reach: m.reach,
         created_at: (m as { created_at?: string }).created_at,
@@ -265,7 +291,7 @@ export default function ListingExplorer({
       type: 'business' as const,
       source: b as unknown as DiscoverBusiness,
     }));
-  }, [type, businesses, adverts, mediaServices]);
+  }, [type, businesses, adverts, mediaServices, designs]);
 
   /**
    * The random wash the homepage leads with.
@@ -328,7 +354,8 @@ export default function ListingExplorer({
     let out = sort === 'recommended' && type === 'businesses' ? shuffledRows : rows;
 
     if (category !== 'all') out = out.filter(r => (r.category || '') === category);
-    if (loc) out = out.filter(r => (r.location || '').toLowerCase().includes(loc));
+    // A design is not in a place, so the hero's city box does not empty this tab.
+    if (loc && type !== 'designs') out = out.filter(r => (r.location || '').toLowerCase().includes(loc));
     if (q) {
       out = out.filter(r =>
         r.title.toLowerCase().includes(q)
