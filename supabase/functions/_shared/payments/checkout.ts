@@ -123,7 +123,7 @@ async function priceItem(db: SupabaseClient, anon: SupabaseClient, req: Checkout
     };
   }
   if (kind === "service_booking") {
-    const { data, error } = await db.from("media_services").select("id, title, pricing, pricing_model").eq("id", req.itemId ?? "").maybeSingle();
+    const { data, error } = await db.from("media_services").select("id, title, pricing, pricing_model").eq("id", req.itemId ?? "").eq("is_sample", false).maybeSingle();
     if (error || !data) throw new CheckoutError(404, "That service is not available.");
     const priced = priceService(data);
     if (!priced) throw new CheckoutError(400, "That service is priced on request.");

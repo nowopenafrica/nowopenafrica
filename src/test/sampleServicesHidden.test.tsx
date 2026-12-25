@@ -48,6 +48,24 @@ describe('sample creative services', () => {
   });
 });
 
+describe('readers that bypass the page', () => {
+  /* The chatbot and checkout may read with the service role, which skips row
+     security, so each has to filter for itself. */
+  it.each([
+    ['chatbot', 'supabase/functions/chatbot/index.ts'],
+    ['checkout', 'supabase/functions/_shared/payments/checkout.ts'],
+  ])('%s leaves samples out in every read', (_name, file) => {
+    const reads = readFileSync(file, 'utf8').split(/from\("media_services"\)/).slice(1);
+    expect(reads.length).toBeGreaterThan(0);
+    for (const r of reads) expect(r.slice(0, 220)).toContain('.eq("is_sample", false)');
+  });
+
+  it('the table itself hides samples from the public', () => {
+    const sql = readFileSync('supabase/migrations/20261225234500_hide_sample_media_services.sql', 'utf8');
+    expect(sql).toMatch(/alter policy "Public can view media services" on public\.media_services\s+using \(is_sample = false\)/);
+  });
+});
+
 describe('the sitemap', () => {
   const realFetch = globalThis.fetch;
   afterEach(() => { globalThis.fetch = realFetch; });
