@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, ExternalLink, Loader2, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, Crop, ExternalLink, Images, Loader2, Lock, Sparkles } from 'lucide-react';
 
+import { picturesOf } from '../../supabase/functions/_shared/businessBuilder';
 import { applySeo } from '../lib/seo';
 import { ui } from '../components/promote/admin/PlacementDraftForm';
 import ItemCard, { type ItemActions } from '../components/admin/builder/ItemCard';
+import CollectionPictures from '../components/admin/builder/CollectionPictures';
+import LogoMaker from '../components/admin/builder/LogoMaker';
 import MaterialsPanel from '../components/admin/builder/MaterialsPanel';
 import PagePreview from '../components/admin/builder/PagePreview';
 import { publishItem, signedPictures, unpublishItem } from '../lib/builderMaterials';
 import {
-  builderScores, canBulkApprove, FIELD_LABEL, loadBuilder, openBuilder, readingPhase, rejectItem, rewriteField, SECTIONS, sectionOf,
+  builderScores, canBulkApprove, collectionChoices, FIELD_LABEL, loadBuilder, makeCollection, openBuilder, readingPhase, rejectItem, rewriteField, SECTIONS, sectionOf,
   sectionState, startReading, updateItem, WRITTEN_FIELDS, type BuilderData, type BuilderItem, type SectionId, type SectionState,
 } from '../lib/businessBuilder';
 
@@ -43,6 +46,8 @@ export default function AdminBusinessBuilder() {
   const [message, setMessage] = useState<string | null>(null);
   const [section, setSection] = useState<SectionId>('identity');
   const [busy, setBusy] = useState<string | null>(null);
+  const [logoFrom, setLogoFrom] = useState<string | null | undefined>(undefined); // undefined = closed
+  const [collecting, setCollecting] = useState(false);
   const autoRuns = useRef(0);
   const pictureKey = useRef('');
 
@@ -147,6 +152,9 @@ export default function AdminBusinessBuilder() {
   // Never offer to write over words found in the materials.
   const writable = sectionInfo.fields.filter((f) => WRITTEN_FIELDS.includes(f) && !items.some((i) => i.field === f && (i.status === 'approved' || (i.origin === 'found' && i.status === 'pending'))));
   const locked = reading || !!busy;
+  const free = section === 'portfolio' ? collectionChoices(data.sources, items) : [];
+  const hasPicture = data.sources.some((s) => s.kind === 'image' || s.kind === 'pdf_page');
+  const logoApproved = items.some((i) => i.kind === 'logo' && i.status === 'approved');
 
   const approveAll = async () => {
     const problems: string[] = [];
@@ -215,11 +223,27 @@ export default function AdminBusinessBuilder() {
                   <Sparkles size={15} /> {items.some((i) => i.field === f) ? 'Rewrite' : 'Write'} {FIELD_LABEL[f].toLowerCase()}
                 </button>
               ))}
+              {section === 'brand' && hasPicture && !logoApproved && (
+                <button className={`${ui.btn} min-h-[44px]`} disabled={locked} onClick={() => setLogoFrom(null)}><Crop size={15} /> Cut a logo from a picture</button>
+              )}
+              {section === 'portfolio' && free.length > 1 && !collecting && (
+                <button className={`${ui.btn} min-h-[44px]`} disabled={locked} onClick={() => setCollecting(true)}><Images size={15} /> New collection</button>
+              )}
               {bulk.length > 1 && (
                 <button className={`${ui.btn} min-h-[44px]`} disabled={locked} onClick={() => void approveAll()}><Check size={15} /> {busy ?? `Approve the ${bulk.length} found`}</button>
               )}
             </div>
-            {shown.map((i) => <ItemCard key={i.id} item={i} sources={data.sources} pictures={pictures} current={currentOf(i)} actions={actions} disabled={locked} />)}
+            {section === 'portfolio' && collecting && (
+              <div className={ui.card}>
+                <CollectionPictures name="" choices={free} pictures={pictures} chosen={[]} disabled={locked} onCancel={() => setCollecting(false)}
+                  onSave={(ids, title) => { setCollecting(false); void act(async () => { await makeCollection(sessionId, title, ids); }); }} />
+              </div>
+            )}
+            {shown.map((i) => (
+              <ItemCard key={i.id} item={i} sources={data.sources} pictures={pictures} current={currentOf(i)} actions={actions} disabled={locked}
+                choices={i.kind === 'project' ? collectionChoices(data.sources, items, picturesOf(i.value)) : undefined}
+                onMakeLogo={() => { const id = String(i.value.image_source ?? ''); setLogoFrom(data.sources.find((s) => s.id === id)?.derived_from ?? id); }} />
+            ))}
             {!shown.length && (
               <p className={`${ui.card} text-sm text-gray-700 dark:text-gray-300`}>
                 {data.session.drafted_at ? 'Nothing in the materials for this section.' : 'Add materials, then press Read materials. What we find for this section appears here.'}
@@ -230,7 +254,7 @@ export default function AdminBusinessBuilder() {
         </div>
 
         <aside className="min-w-0 space-y-5">
-          <MaterialsPanel session={data.session} sources={data.sources} pictures={pictures} reading={reading} onChanged={reload} />
+          <MaterialsPanel session={data.session} sources={data.sources} items={items} pictures={pictures} reading={reading} onChanged={reload} />
           {scores.ifApproved.missing.length > 0 && (
             <section className={ui.card} aria-label="Still missing">
               <h2 className="font-coolvetica text-lg text-gray-900 dark:text-white">Still missing</h2>
@@ -242,6 +266,7 @@ export default function AdminBusinessBuilder() {
           )}
         </aside>
       </div>
+      {logoFrom !== undefined && <LogoMaker sources={data.sources} pictures={pictures} startWith={logoFrom} onClose={() => setLogoFrom(undefined)} onSaved={reload} />}
     </main>
   );
 }

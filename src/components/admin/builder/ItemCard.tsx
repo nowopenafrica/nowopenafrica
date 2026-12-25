@@ -3,6 +3,8 @@ import { Check, Loader2, Pencil, Undo2, X } from 'lucide-react';
 
 import SmartImg from '../../SmartImg';
 import { Pill, ui } from '../../promote/admin/PlacementDraftForm';
+import CollectionPictures from './CollectionPictures';
+import { picturesOf } from '../../../../supabase/functions/_shared/businessBuilder';
 import { faqList } from '../../../lib/businessProfile';
 import {
   chooseValue, FIELD_LABEL, KIND_LABEL, LIST_FIELDS, moveValue, type BuilderItem, type BuilderSource, type ItemKind,
@@ -73,7 +75,7 @@ function Editor({ item, onSave, onCancel }: { item: BuilderItem; onSave: (v: Rec
   );
 }
 
-export default function ItemCard({ item, sources, pictures, current, actions, disabled }: {
+export default function ItemCard({ item, sources, pictures, current, actions, disabled, choices, onMakeLogo }: {
   item: BuilderItem;
   sources: BuilderSource[];
   pictures: Record<string, string>;
@@ -81,11 +83,16 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
   current: unknown;
   actions: ItemActions;
   disabled: boolean;
+  /** Pictures a portfolio entry may show. */
+  choices?: BuilderSource[];
+  onMakeLogo?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const label = item.kind === 'field' ? FIELD_LABEL[item.field ?? ''] ?? item.field : KIND_LABEL[item.kind];
   const pic = item.value.image_source as string | null | undefined;
+  const shown = item.kind === 'project' ? picturesOf(item.value) : [];
   const from = sources.filter((s) => item.source_ids.includes(s.id));
   const name = text(item.value.name ?? item.value.title);
   const isPicture = ['logo', 'cover', 'gallery'].includes(item.kind);
@@ -121,6 +128,16 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
             </div>
           </div>
         )}
+        {picking ? (
+          <div className="mt-3">
+            <CollectionPictures choices={choices ?? []} pictures={pictures} chosen={shown} disabled={off} onCancel={() => setPicking(false)}
+              onSave={([cover, ...images]) => { setPicking(false); void run(() => actions.update(item, { ...item.value, image_source: cover, images })); }} />
+          </div>
+        ) : shown.length > 1 && (
+          <ul aria-label="Pictures in this collection" className="mt-3 flex flex-wrap gap-2">
+            {shown.slice(1).map((id) => <li key={id}><SmartImg src={pictures[id]} alt={sources.find((s) => s.id === id)?.reading?.image?.subject ?? ''} className="h-16 w-16 rounded object-cover" /></li>)}
+          </ul>
+        )}
       </div>
 
       {item.status === 'pending' && hasCurrent && (
@@ -151,7 +168,7 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
         </div>
       )}
 
-      {!editing && (
+      {!editing && !picking && (
         <footer className="mt-4 flex flex-wrap items-center gap-2">
           {item.status === 'pending' && (
             <>
@@ -159,6 +176,8 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Approve
               </button>
               <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => setEditing(true)}><Pencil size={15} /> Edit</button>
+              {item.kind === 'project' && !!choices?.length && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => setPicking(true)}>{shown.length ? 'Change pictures' : 'Add pictures'}</button>}
+              {item.kind === 'logo' && onMakeLogo && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={onMakeLogo}>Crop or remove background</button>}
               <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => void run(() => actions.reject(item, true))}><X size={16} /> Reject</button>
               {pic && (
                 <label className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300">Use picture as

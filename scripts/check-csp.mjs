@@ -58,6 +58,7 @@ const NAVIGATION_ONLY = new Set([
   'https://github.com', 'https://behance.net', // Forms Hub placeholder examples — never fetched
   'https://nowopenafrica.com', 'https://www.nowopen.africa',
   'http://www.w3.org', // SVG xmlns attribute
+  'http://schemas.openxmlformats.org', // Office XML namespace, a name that is never fetched
   'http://localhost',  // dev-only reference
 ]);
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import SmartImg from '../../SmartImg';
 import BusinessStory from '../../business/BusinessStory';
 import { Pill } from '../../promote/admin/PlacementDraftForm';
+import { picturesOf } from '../../../../supabase/functions/_shared/businessBuilder';
 import { projectPage, type BuilderItem, type OfferRow, type PageContent } from '../../../lib/businessBuilder';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -28,8 +29,8 @@ export default function PagePreview({ business, page, items, pictures }: {
     {
       title: 'Portfolio',
       list: [
-        ...page.projects.map((x) => ({ id: x.id, name: x.title, description: x.summary, price: null, image_url: x.cover_url, isNew: false })),
-        ...p.projects.map((i) => ({ id: i.id, name: str(i.value.title), description: str(i.value.summary), price: null, image_url: pic(i) ?? null, isNew: true })),
+        ...page.projects.map((x) => ({ id: x.id, name: x.title, description: x.summary, price: null, image_url: x.cover_url, isNew: false, count: 1 + (x.images?.length ?? 0) })),
+        ...p.projects.map((i) => ({ id: i.id, name: str(i.value.title), description: str(i.value.summary), price: null, image_url: pic(i) ?? null, isNew: true, count: picturesOf(i.value).length })),
       ],
     },
   ];
@@ -75,6 +76,7 @@ export default function PagePreview({ business, page, items, pictures }: {
                   <div className="min-w-0 text-sm text-gray-800 dark:text-gray-200">
                     <p className="font-semibold">{o.name} {o.isNew && <Pill tone="gray">Not live</Pill>}</p>
                     {o.price && <p>{o.price}</p>}
+                    {'count' in o && Number(o.count) > 1 && <p>{Number(o.count)} pictures</p>}
                     {o.description && <p className="text-gray-600 dark:text-gray-300">{o.description}</p>}
                   </div>
                 </li>

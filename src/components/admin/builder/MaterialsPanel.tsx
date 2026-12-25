@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { FileText, Globe, Instagram, Loader2, RotateCcw, StickyNote, Trash2, Upload } from 'lucide-react';
+import { FileSpreadsheet, FileText, Globe, Instagram, Loader2, RotateCcw, StickyNote, Trash2, Upload } from 'lucide-react';
 
 import SmartImg from '../../SmartImg';
 import { Pill, ui } from '../../promote/admin/PlacementDraftForm';
 import { addFile, addLink, addNote, removeSource } from '../../../lib/builderMaterials';
-import { retrySource, setSupplied, type BuilderSession, type BuilderSource } from '../../../lib/businessBuilder';
+import { nameAcrossFile } from '../../../../supabase/functions/_shared/businessBuilder';
+import { keepPicture, repeatsOf, retrySource, setSupplied, type BuilderItem, type BuilderSession, type BuilderSource } from '../../../lib/businessBuilder';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const STATUS = {
@@ -12,9 +13,10 @@ const STATUS = {
 } as const;
 
 /** Everything the draft is made from: add, see what happened to it, remove. */
-export default function MaterialsPanel({ session, sources, pictures, reading, onChanged }: {
+export default function MaterialsPanel({ session, sources, items, pictures, reading, onChanged }: {
   session: BuilderSession;
   sources: BuilderSource[];
+  items: BuilderItem[];
   pictures: Record<string, string>;
   reading: boolean;
   onChanged: () => Promise<void>;
@@ -25,6 +27,8 @@ export default function MaterialsPanel({ session, sources, pictures, reading, on
   const [busy, setBusy] = useState<string | null>(null);
   const [messages, setMessages] = useState<string[]>([]);
   const [over, setOver] = useState(false);
+
+  const repeats = repeatsOf(sources, items);
 
   const run = async (label: string, work: () => Promise<string[]>) => {
     setBusy(label);
@@ -58,13 +62,13 @@ export default function MaterialsPanel({ session, sources, pictures, reading, on
         className={`mt-3 rounded-lg border border-dashed p-3 text-center ${over ? 'border-green-700 bg-green-50 dark:bg-green-900/20' : 'border-gray-300 dark:border-gray-600'}`}
       >
         <input
-          ref={input} type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Choose files"
+          ref={input} type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,.docx,.xlsx,.pptx,.csv" aria-label="Choose files"
           onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; if (l.length) void files(l); }}
         />
         <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy} onClick={() => input.current?.click()}>
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {busy ?? 'Add pictures or PDFs'}
+          {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {busy ?? 'Add files'}
         </button>
-        <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">Flyers, photos, logo, price lists. Up to 25 MB each.</p>
+        <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">Pictures, PDF, Word, Excel, PowerPoint or CSV. Up to 25 MB each. Hidden sheets and columns are never read.</p>
       </div>
 
       <form className="mt-3 flex gap-2" onSubmit={(e) => {
@@ -89,8 +93,9 @@ export default function MaterialsPanel({ session, sources, pictures, reading, on
       )}
 
       <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
-        {sources.map((s) => {
-          const Icon = s.kind === 'website' ? Globe : s.kind === 'instagram' ? Instagram : s.kind === 'note' ? StickyNote : FileText;
+        {nameAcrossFile(sources).map((s) => {
+          const twin = repeats.get(s.id);
+          const Icon = s.kind === 'website' ? Globe : s.kind === 'instagram' ? Instagram : s.kind === 'note' ? StickyNote : /\.(xlsx|csv)/i.test(s.label) ? FileSpreadsheet : FileText;
           return (
             <li key={s.id} id={`source-${s.id}`} className="flex gap-3 py-3">
               {pictures[s.id]
@@ -102,6 +107,11 @@ export default function MaterialsPanel({ session, sources, pictures, reading, on
                   <Pill tone={STATUS[s.status].tone}>{STATUS[s.status].words}</Pill>
                   {s.reading?.namesBusiness === false && <Pill tone="amber">Does not name this business</Pill>}
                 </div>
+                {twin && <p className="mt-1 text-xs text-gray-700 dark:text-gray-300">Same picture as {sources.find((x) => x.id === twin)?.label ?? 'another'}, so only one is used.</p>}
+                {(twin || s.keep_both) && (
+                  <button className="min-h-[44px] text-xs font-semibold text-gray-800 underline disabled:opacity-40 dark:text-gray-200" disabled={!!busy || reading}
+                    onClick={() => void run('Saving…', async () => { await keepPicture(s.id, !!twin); return ['Press Refresh draft to update the page.']; })}>{twin ? 'Use both' : 'Use only one copy'}</button>
+                )}
                 {s.error && <p className="mt-1 text-xs text-red-700 dark:text-red-300">{s.error}</p>}
                 {!!s.reading?.dropped.length && (
                   <details className="mt-1 text-xs text-gray-600 dark:text-gray-300">

@@ -10,7 +10,7 @@ GRANT ALL ON _ok TO authenticated, anon; GRANT ALL ON SEQUENCE _ok_n_seq TO auth
 DO $check$
 DECLARE
   v_admin uuid; v_other uuid; v_biz uuid; v_s uuid; v_img uuid; v_note uuid; v_i uuid; v_r jsonb; v_n int; v_row public.businesses;
-  v_url text;
+  v_url text; v_p uuid[]; v_c uuid; v_paths text[]; v_dir text;
 BEGIN
   SELECT id INTO v_admin FROM public.users WHERE role = 'admin' LIMIT 1;
   SELECT id INTO v_other FROM public.users WHERE role NOT IN ('admin') LIMIT 1;
@@ -45,7 +45,8 @@ BEGIN
   RESET ROLE;
   IF v_n <> 0 THEN RAISE EXCEPTION 'assert: drafts visible to a non-admin'; END IF;
   IF has_table_privilege('anon', 'public.builder_items', 'SELECT') OR has_table_privilege('authenticated', 'public.builder_items', 'UPDATE')
-     OR has_function_privilege('anon', 'public.builder_approve(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.builder_approve(uuid,text,jsonb)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.builder_use_logo(uuid,jsonb)', 'EXECUTE') OR has_function_privilege('authenticated', 'public.builder_sync_pictures(uuid,uuid[],uuid[])', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.builder_write(uuid,jsonb)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.builder_save_draft(uuid,jsonb,boolean)', 'EXECUTE') THEN RAISE EXCEPTION 'assert: grants too wide'; END IF;
   INSERT INTO _ok (name) VALUES ('drafts and internals are private');
@@ -156,6 +157,48 @@ BEGIN
   IF NOT public.builder_claim_reading(v_s) OR public.builder_claim_reading(v_s) THEN RAISE EXCEPTION 'assert: reading lease'; END IF;
   INSERT INTO _ok (name) VALUES ('one reader at a time');
 
+  -- 9b. Collections: each picture in one place, all published together, undone together.
+  v_dir := 'https://wvayqqfqqocwjripugnb.supabase.co/storage/v1/object/public/business-images/builder/' || v_biz || '/';
+  FOR v_n IN 1..4 LOOP
+    v_p[v_n] := public.builder_add_source(v_s, jsonb_build_object('kind','image','label','cake'||v_n,'storage_path',v_s||'/c'||v_n,'read_path',v_s||'/c'||v_n||'.jpg','sha256','c'||v_n,'thumb',repeat('0a',768)));
+  END LOOP;
+  PERFORM public.builder_save_draft(v_s, (SELECT jsonb_agg(jsonb_build_object('item_key','gallery:'||x,'kind','gallery','value',jsonb_build_object('caption','cake','image_source',x),'origin','found','source_ids',jsonb_build_array(x))) FROM unnest(v_p) x), false);
+  v_c := public.builder_make_collection(v_s, 'Wedding cakes', v_p[1:3]);
+  IF (SELECT count(*) FROM public.builder_items WHERE session_id = v_s AND kind = 'gallery' AND (value ->> 'image_source')::uuid = ANY (v_p)) <> 1 THEN RAISE EXCEPTION 'assert: collected pictures still in the gallery'; END IF;
+  BEGIN PERFORM public.builder_make_collection(v_s, 'Again', v_p[1:2]); RAISE EXCEPTION 'assert: picture in two collections';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_update_item(v_c, jsonb_build_object('title','Wedding cakes','summary','','image_source',v_p[4],'images',jsonb_build_array(v_p[1])));
+  IF (SELECT count(*) FROM public.builder_items WHERE session_id = v_s AND kind = 'gallery' AND (value ->> 'image_source')::uuid = ANY (v_p[2:3])) <> 2
+     OR EXISTS (SELECT 1 FROM public.builder_items WHERE session_id = v_s AND kind = 'gallery' AND value ->> 'image_source' = v_p[4]::text) THEN RAISE EXCEPTION 'assert: pictures did not move'; END IF;
+  BEGIN PERFORM public.builder_approve(v_c, v_url); RAISE EXCEPTION 'assert: half a collection published';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  BEGIN PERFORM public.builder_approve(v_c, v_url, '["https://evil.example/x.webp"]'); RAISE EXCEPTION 'assert: foreign picture in a collection';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_approve(v_c, v_url, jsonb_build_array(v_dir || 'two.webp'));
+  IF (SELECT images -> 0 ->> 'url' FROM public.business_projects WHERE business_id = v_biz) IS DISTINCT FROM v_dir || 'two.webp' THEN RAISE EXCEPTION 'assert: collection pictures'; END IF;
+  BEGIN PERFORM public.builder_remove_source(v_p[1]); RAISE EXCEPTION 'assert: removed a published picture';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_undo(v_c);
+  IF EXISTS (SELECT 1 FROM public.business_projects WHERE business_id = v_biz) THEN RAISE EXCEPTION 'assert: collection left behind'; END IF;
+  PERFORM public.builder_remove_source(v_p[4]);
+  IF (SELECT value ->> 'image_source' FROM public.builder_items WHERE id = v_c) IS DISTINCT FROM v_p[1]::text THEN RAISE EXCEPTION 'assert: collection lost with its cover'; END IF;
+
+  -- 9c. A logo cut from a picture: a new material, the original kept, an earlier cut replaced.
+  PERFORM public.builder_use_logo(v_p[2], jsonb_build_object('storage_path',v_s||'/l1.png','read_path',v_s||'/l1.jpg','sha256','l1','width',400,'height',200));
+  v_paths := public.builder_use_logo(v_p[2], jsonb_build_object('storage_path',v_s||'/l2.png','read_path',v_s||'/l2.jpg','sha256','l2','width',400,'height',200));
+  IF v_paths IS DISTINCT FROM ARRAY[v_s||'/l1.png', v_s||'/l1.jpg'] OR (SELECT count(*) FROM public.builder_sources WHERE derived_from = v_p[2]) <> 1
+     OR (SELECT count(*) FROM public.builder_items WHERE session_id = v_s AND kind = 'logo') <> 1 THEN RAISE EXCEPTION 'assert: logo cut % ', v_paths; END IF;
+  SELECT id INTO v_c FROM public.builder_items WHERE session_id = v_s AND kind = 'logo';
+  PERFORM public.builder_approve(v_c, v_url);
+  BEGIN PERFORM public.builder_use_logo(v_p[2], jsonb_build_object('storage_path',v_s||'/l3.png','read_path',v_s||'/l3.jpg','sha256','l3')); RAISE EXCEPTION 'assert: approved logo replaced';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_undo(v_c);
+
+  -- 9d. Office text is a material; an empty one is not.
+  IF public.builder_add_source(v_s, '{"kind":"document","label":"Prices.xlsx","input_text":"Cake | N5,000"}') IS NULL THEN RAISE EXCEPTION 'assert: document refused'; END IF;
+  BEGIN PERFORM public.builder_add_source(v_s, '{"kind":"document","label":"Empty.docx","input_text":" "}'); RAISE EXCEPTION 'assert: empty document';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+
   -- 10. Claim pending or claimed: every door shuts.
   UPDATE public.businesses SET claim_status = 'claim_pending' WHERE id = v_biz;
   PERFORM public.builder_reject(v_i, false);
@@ -166,7 +209,7 @@ EXCEPTION WHEN insufficient_privilege THEN
   INSERT INTO _ok (name) SELECT unnest(ARRAY['a non-admin is refused', 'materials: one session and no duplicates or foreign paths',
     'drafts and internals are private', 'a draft cannot carry a field outside the list', 'every field type publishes; listing stays unclaimed',
     'undo restores the page exactly', 'later edits by a person are never overwritten silently', 'pictures need a choice and the right folder',
-    'offers are visible to visitors as unconfirmed and undo cleanly', 'a rejected item stays rejected', 'a chosen value credits its own material', 'one reader at a time', 'a pending claim shuts every door']);
+    'offers are visible to visitors as unconfirmed and undo cleanly', 'a rejected item stays rejected', 'a chosen value credits its own material', 'one reader at a time', 'collections: one place each, published and undone together', 'a cut logo keeps the original and replaces only an earlier cut', 'Office text is accepted', 'a pending claim shuts every door']);
 END $check$;
 
 SELECT string_agg(name, ', ' ORDER BY n) AS checks_passed FROM _ok;

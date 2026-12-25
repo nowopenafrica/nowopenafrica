@@ -25,7 +25,7 @@ const IMAGE_ROLES: readonly ImageRole[] = [
   "logo", "flyer", "product", "service", "portfolio", "premises", "team", "certificate", "screenshot", "other",
 ];
 
-export type SourceKind = "image" | "pdf_page" | "website" | "instagram" | "note";
+export type SourceKind = "image" | "pdf_page" | "website" | "instagram" | "note" | "document";
 
 /** Fields a material may state as a fact. */
 export const FACT_FIELDS = [
@@ -314,6 +314,63 @@ export interface ReadSource {
   width: number | null;
   height: number | null;
   reading: GroundedReading;
+  /** 16x16 RGB as hex, made when the picture was added. */
+  thumb?: string | null;
+  keep_both?: boolean;
+}
+
+/* ── The same picture twice ──────────────────────────────────────────────── */
+
+export interface Print { id: string; thumb?: string | null; keep_both?: boolean; width: number | null; height: number | null; text?: string }
+
+const bytesOf = (hex: string) => (hex.match(/../g) ?? []).map((x) => parseInt(x, 16));
+
+/**
+ * The same photograph at another size or quality. Deliberately strict: two
+ * flyers from one template, or one product in two colours, are different
+ * pictures. A flyer that differs only in its price looks identical at this
+ * size, so the numbers read from each must agree too.
+ */
+export function samePicture(a: Print, b: Print): boolean {
+  if (!a.thumb || !b.thumb || a.thumb.length !== b.thumb.length) return false;
+  const shape = (p: Print) => (p.width && p.height ? p.width / p.height : 0);
+  if (!shape(a) || !shape(b) || Math.abs(shape(a) / shape(b) - 1) > 0.03) return false;
+  const x = bytesOf(a.thumb), y = bytesOf(b.thumb);
+  let sum = 0, most = 0;
+  for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); sum += d; if (d > most) most = d; }
+  if (sum / x.length > 4 || most > 26) return false;
+  const nums = (t?: string) => [...new Set((t ?? "").match(/\d+/g) ?? [])].sort().join();
+  return !a.text || !b.text || nums(a.text) === nums(b.text);
+}
+
+/** Repeat id to the id of the copy that is used: one already placed, else the largest. */
+export function repeatedPictures(list: Print[], taken: ReadonlySet<string> = new Set()): Map<string, string> {
+  const area = (p: Print) => (p.width ?? 0) * (p.height ?? 0);
+  const kept: Print[] = [];
+  const out = new Map<string, string>();
+  for (const p of [...list].sort((a, b) => Number(taken.has(b.id)) - Number(taken.has(a.id)) || area(b) - area(a))) {
+    const twin = p.keep_both || taken.has(p.id) ? undefined : kept.find((k) => samePicture(k, p));
+    if (twin) out.set(p.id, twin.id); else kept.push(p);
+  }
+  return out;
+}
+
+/** Every picture an item shows, cover first. */
+export const picturesOf = (value: Record<string, unknown>): string[] =>
+  [...new Set([value.image_source, ...(Array.isArray(value.images) ? value.images : [])].filter((x): x is string => typeof x === "string"))];
+
+/** "Prices.xlsx, part 2" and "Profile.pdf, page 3" are pieces of one file. */
+export const fileOf = (label: string) => label.replace(/, (?:page|part|picture) \d+$/, "");
+
+/**
+ * Page 2 of a company profile rarely repeats the name on page 1. If any piece
+ * of a file names the business, the silent pieces are not about someone else.
+ */
+export function nameAcrossFile<T extends { kind: string; label: string; reading: { namesBusiness: boolean | null } | null }>(rows: T[]): T[] {
+  const split = (r: T) => r.kind === "document" || r.kind === "pdf_page";
+  const named = new Set(rows.filter((r) => split(r) && r.reading?.namesBusiness).map((r) => fileOf(r.label)));
+  return rows.map((r) => split(r) && r.reading?.namesBusiness === false && named.has(fileOf(r.label))
+    ? { ...r, reading: { ...r.reading, namesBusiness: null } } : r);
 }
 
 export type ItemKind = "field" | "service" | "product" | "project" | "gallery" | "logo" | "cover";
@@ -375,7 +432,10 @@ export function sourceConfidence(kind: SourceKind, namesBusiness: boolean | null
 /** Below this the admin picks what an image is. */
 export const ROLE_FLOOR = 0.7;
 
-export function mergeReadings(sources: ReadSource[], existing: ExistingProfile): DraftItem[] {
+/** What the admin has already settled: item keys, and pictures that have a place. */
+export interface Decided { keys: ReadonlySet<string>; pictures: ReadonlySet<string> }
+
+export function mergeReadings(sources: ReadSource[], existing: ExistingProfile, decided: Decided = { keys: new Set(), pictures: new Set() }): DraftItem[] {
   const items: DraftItem[] = [];
   const conf = (s: ReadSource) => sourceConfidence(s.kind, s.reading.namesBusiness);
 
@@ -477,7 +537,9 @@ export function mergeReadings(sources: ReadSource[], existing: ExistingProfile):
   }
 
   // 3. Images: each picture goes to exactly one place.
-  const pictures = sources.filter((s) => s.kind === "image" && s.reading.image);
+  const shots = sources.filter((s) => s.kind === "image" && s.reading.image);
+  const repeats = repeatedPictures(shots.map((s) => ({ ...s, text: s.reading.text })), decided.pictures);
+  const pictures = shots.filter((s) => !repeats.has(s.id) && !decided.pictures.has(s.id));
   const used = new Set<string>();
   const sure = (s: ReadSource) => s.reading.image!.confidence >= ROLE_FLOOR;
   const imageItem = (kind: ItemKind, s: ReadSource, extra: Partial<DraftItem> = {}): DraftItem => ({
@@ -507,7 +569,7 @@ export function mergeReadings(sources: ReadSource[], existing: ExistingProfile):
   const covers = pictures
     .filter((s) => sure(s) && COVER_RANK[s.reading.image!.role] && (s.width ?? 0) >= 1000 && (s.width ?? 0) >= 1.3 * (s.height ?? Infinity))
     .sort((a, b) => COVER_RANK[b.reading.image!.role]! - COVER_RANK[a.reading.image!.role]! || (b.width ?? 0) - (a.width ?? 0));
-  if (covers.length) {
+  if (covers.length && !decided.keys.has("cover")) {
     used.add(covers[0].id);
     items.push(imageItem("cover", covers[0], {
       alternatives: covers.slice(1).map((s) => ({ value: s.id, source_id: s.id })),
@@ -552,6 +614,67 @@ export function mergeReadings(sources: ReadSource[], existing: ExistingProfile):
 
   items.push(...services.values(), ...products.values(), ...projects.values());
   return items;
+}
+
+/* ── Portfolio collections ───────────────────────────────────────────────── */
+
+export interface GroupPicture { id: string; subject: string }
+
+/** Undecided portfolio photographs that stand alone. */
+export function groupable(items: DraftItem[], sources: ReadSource[]): GroupPicture[] {
+  const role = new Map(sources.map((s) => [s.id, s.reading.image]));
+  return items.flatMap((i) => {
+    const id = i.value.image_source;
+    const img = typeof id === "string" ? role.get(id) : null;
+    const alone = i.kind === "gallery" || (i.kind === "project" && i.origin === "written");
+    return alone && !i.needs_choice && img?.role === "portfolio" && img.subject ? [{ id: String(id), subject: img.subject }] : [];
+  });
+}
+
+export function buildGroupPrompt(): string {
+  return `You sort a business's portfolio photographs into collections.
+${DATA_RULE}
+
+Answer with ONE JSON object and nothing else:
+{"collections": [{"title": "Wedding cakes", "pictures": [1, 4]}]}
+
+Rules:
+- Group only pictures that clearly show the same kind of work. Leave out any that do not fit.
+- At least 2 pictures in a collection. A picture goes in one collection only.
+- title: 1 to 4 plain words that describe every picture in it, using words from their descriptions. No names, places, years or praise.
+- If nothing belongs together, answer {"collections": []}.`;
+}
+export const buildGroupMessage = (pics: GroupPicture[]) => pics.map((p, i) => `${i + 1}. ${p.subject}`).join("\n");
+
+/** Only real pictures, each once, under a title their own descriptions support. */
+export function parseGroups(raw: string, pics: GroupPicture[]): { title: string; ids: string[] }[] {
+  const used = new Set<number>();
+  return arr(parseJsonObject(raw)?.collections).flatMap((g) => {
+    const title = str(g.title, 60);
+    const nums = (Array.isArray(g.pictures) ? g.pictures : []).map(Number)
+      .filter((n, i, xs) => Number.isInteger(n) && n >= 1 && n <= pics.length && xs.indexOf(n) === i && !used.has(n));
+    const words = nums.map((n) => pics[n - 1].subject).join(" ");
+    if (nums.length < 2 || title.length < 3 || covers(title, words) < 0.5 || unsupportedIn(title, words).length) return [];
+    nums.forEach((n) => used.add(n));
+    return [{ title: title[0].toUpperCase() + title.slice(1), ids: nums.map((n) => pics[n - 1].id) }];
+  });
+}
+
+export function applyGroups(groups: { title: string; ids: string[] }[], items: DraftItem[], sources: ReadSource[]): DraftItem[] {
+  let out = items;
+  const area = (id: string) => { const s = sources.find((x) => x.id === id); return (s?.width ?? 0) * (s?.height ?? 0); };
+  for (const g of groups) {
+    const inside = (i: DraftItem) => (i.kind === "gallery" || (i.kind === "project" && i.origin === "written")) && g.ids.includes(String(i.value.image_source));
+    const rest = out.filter((i) => !inside(i));
+    if (rest.some((i) => i.kind === "project" && nameKey(String(i.value.title)) === nameKey(g.title))) continue;
+    const [cover, ...images] = [...g.ids].sort((a, b) => area(b) - area(a));
+    out = [...rest, {
+      kind: "project", field: null, value: { title: g.title, summary: "", image_source: cover, images }, origin: "written",
+      source_ids: [cover, ...images], evidence: "", confidence: 0, needs_choice: false,
+      note: "Grouped and named by AI. Check the pictures belong together.", alternatives: [],
+    }];
+  }
+  return out;
 }
 
 /** One draft item per key, so re-reading never duplicates what the admin already decided. */

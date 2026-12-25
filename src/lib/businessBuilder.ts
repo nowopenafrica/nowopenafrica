@@ -9,9 +9,10 @@
 
 import { supabase } from './supabase';
 import { profileCompleteness, type Completeness } from './businessProfile';
+import { picturesOf, repeatedPictures } from '../../supabase/functions/_shared/businessBuilder';
 
 export type ItemKind = 'field' | 'service' | 'product' | 'project' | 'gallery' | 'logo' | 'cover';
-export type SourceKind = 'image' | 'pdf_page' | 'website' | 'instagram' | 'note';
+export type SourceKind = 'image' | 'pdf_page' | 'website' | 'instagram' | 'note' | 'document';
 
 export interface BuilderSession {
   id: string;
@@ -24,12 +25,19 @@ export interface BuilderSession {
 
 export interface BuilderSource {
   id: string;
+  session_id: string;
   kind: SourceKind;
   label: string;
   storage_path: string | null;
   read_path: string | null;
   url: string | null;
   input_text: string | null;
+  width: number | null;
+  height: number | null;
+  thumb: string | null;
+  keep_both: boolean;
+  /** Set on a logo cut from another material. */
+  derived_from: string | null;
   status: 'waiting' | 'read' | 'failed';
   error: string | null;
   model: string | null;
@@ -64,7 +72,7 @@ export interface BuilderItem {
 /** What is on the page today, for the preview. */
 export interface PageContent {
   services: OfferRow[]; products: OfferRow[];
-  projects: { id: string; title: string; summary: string | null; cover_url: string | null }[];
+  projects: { id: string; title: string; summary: string | null; cover_url: string | null; images?: unknown[] | null }[];
   gallery: { id: string; image_url: string; caption: string | null }[];
 }
 export interface OfferRow { id: string; name: string; description: string | null; price: string | null; image_url: string | null }
@@ -186,6 +194,21 @@ export function chooseValue(i: Pick<BuilderItem, 'kind' | 'value'>, alt: unknown
   return { ...i.value, image_source: alt };
 }
 
+const placedPictures = (items: BuilderItem[]) =>
+  new Set(items.filter((i) => i.status === 'approved' || (i.edited && i.status === 'pending')).flatMap((i) => picturesOf(i.value)));
+
+/** Pictures that repeat another one, and which copy is used. The reader applies the same rule. */
+export const repeatsOf = (sources: BuilderSource[], items: BuilderItem[]) => repeatedPictures(
+  sources.filter((s) => s.kind === 'image' && !s.derived_from).map((s) => ({ ...s, text: s.reading?.text })), placedPictures(items));
+
+/** Pictures a collection may use: its own, and any not already chosen for something else. */
+export function collectionChoices(sources: BuilderSource[], items: BuilderItem[], own: string[] = []): BuilderSource[] {
+  const repeats = repeatsOf(sources, items);
+  const busy = new Set(items.filter((i) => i.status === 'approved' || (i.status === 'pending' && !(i.kind === 'gallery'
+    || (i.kind === 'project' && i.origin === 'written' && !i.typed && picturesOf(i.value).length === 1)))).flatMap((i) => picturesOf(i.value)));
+  return sources.filter((s) => s.kind === 'image' && !s.derived_from && s.status === 'read' && s.reading?.image?.role !== 'logo' && (own.includes(s.id) || (!busy.has(s.id) && !repeats.has(s.id))));
+}
+
 /** Safe to approve together: read from the materials, nothing to choose, no AI wording. */
 export const canBulkApprove = (i: BuilderItem) =>
   i.status === 'pending' && i.origin === 'found' && !i.typed && !i.needs_choice && !i.value.description_written;
@@ -249,7 +272,7 @@ export async function loadBuilder(businessId: string, sessionId: string): Promis
     supabase.from('builder_sources').select('*').eq('session_id', sessionId).order('created_at'),
     supabase.from('builder_items').select('*').eq('session_id', sessionId).order('created_at').order('id'),
     rows('business_services', 'id, name, description, price, image_url'), rows('business_products', 'id, name, description, price, image_url'),
-    rows('business_projects', 'id, title, summary, cover_url'), rows('business_gallery', 'id, image_url, caption'),
+    rows('business_projects', 'id, title, summary, cover_url, images'), rows('business_gallery', 'id, image_url, caption'),
   ]);
   const page = { services: ok(sv), products: ok(pr), projects: ok(pj), gallery: ok(ga) } as unknown as PageContent;
   return {
@@ -287,7 +310,12 @@ export const addSource = async (p_session: string, p: Record<string, unknown>) =
   await call('builder_add_source', { p_session, p }) as string | null;
 
 export type Decision = { ok: true } | { ok: false; reason: string; current?: unknown };
-export const approveItem = async (p_item: string, p_image_url: string | null) =>
-  await call('builder_approve', { p_item, p_image_url }) as Decision;
+export const approveItem = async (p_item: string, p_image_url: string | null, p_images: string[] = []) =>
+  await call('builder_approve', { p_item, p_image_url, ...(p_images.length ? { p_images } : {}) }) as Decision;
+export const keepPicture = (p_source: string, p_keep: boolean) => call('builder_keep_picture', { p_source, p_keep });
+export const makeCollection = (p_session: string, p_title: string, p_pictures: string[]) =>
+  call('builder_make_collection', { p_session, p_title, p_pictures });
+/** Returns the files of an earlier cut that this one replaced. */
+export const saveLogoRow = async (p_from: string, p: Record<string, unknown>) => await call('builder_use_logo', { p_from, p }) as string[];
 export const undoItem = async (p_item: string) => await call('builder_undo', { p_item }) as Decision;
 export const removeSourceRow = async (p_source: string) => await call('builder_remove_source', { p_source }) as string[];

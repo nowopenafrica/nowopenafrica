@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 vi.mock('../lib/supabase', () => ({ supabase: {} }));
 const lib = vi.hoisted(() => ({
-  openBuilder: vi.fn(), loadBuilder: vi.fn(), startReading: vi.fn(), updateItem: vi.fn(), rejectItem: vi.fn(), rewriteField: vi.fn(),
+  openBuilder: vi.fn(), loadBuilder: vi.fn(), startReading: vi.fn(), makeCollection: vi.fn(), keepPicture: vi.fn(), updateItem: vi.fn(), rejectItem: vi.fn(), rewriteField: vi.fn(),
 }));
 const media = vi.hoisted(() => ({
   publishItem: vi.fn(), unpublishItem: vi.fn(), signedPictures: vi.fn(async () => ({})), addFile: vi.fn(), addLink: vi.fn(), addNote: vi.fn(), removeSource: vi.fn(),
@@ -23,7 +23,7 @@ const item = (p: Partial<BuilderItem>): BuilderItem => ({
 const data = (items: BuilderItem[]): BuilderData => ({
   business: { id: 'b1', name: 'Mama Put', tagline: 'Old line' },
   session: { id: 'se', business_id: 'b1', supplied_by_business: false, message: null, reading_until: null, drafted_at: '2026-12-25' },
-  sources: [{ id: 's1', kind: 'image', label: 'flyer.jpg', storage_path: 'a', read_path: 'b', url: null, input_text: null, status: 'read', error: null, model: null, reading: null }],
+  sources: [{ id: 's1', session_id: 'se', width: null, height: null, thumb: null, keep_both: false, derived_from: null, kind: 'image', label: 'flyer.jpg', storage_path: 'a', read_path: 'b', url: null, input_text: null, status: 'read', error: null, model: null, reading: null }],
   items, counts: { services: 0, products: 0, projects: 0, gallery: 0 }, page: { services: [], products: [], projects: [], gallery: [] },
 });
 const open = () => render(
@@ -83,5 +83,32 @@ describe('AdminBusinessBuilder', () => {
     open();
     expect(await screen.findByText(/1 Instagram post on the live page/)).toBeInTheDocument();
     expect(screen.getByAltText('Shop')).toBeInTheDocument();
+  });
+
+  const photo = (id: string, extra: object = {}) => ({
+    ...data([]).sources[0], id, label: `${id}.jpg`, width: 1200, height: 800,
+    reading: { text: '', image: { role: 'portfolio', subject: `cake ${id}`, confidence: 1 }, namesBusiness: null, dropped: [] }, ...extra,
+  });
+
+  it('makes a collection from chosen pictures, cover first, and needs a name', async () => {
+    lib.loadBuilder.mockResolvedValue({ ...data([]), sources: [photo('a'), photo('b'), photo('c')] });
+    open();
+    await userEvent.click(await screen.findByRole('button', { name: /Portfolio/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New collection/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'cake b' }));
+    await userEvent.click(screen.getByRole('button', { name: 'cake a' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('Collection name'), 'Wedding cakes');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(lib.makeCollection).toHaveBeenCalledWith('se', 'Wedding cakes', ['b', 'a']);
+  });
+
+  it('says when a picture repeats another, and lets the admin keep both', async () => {
+    const thumb = '0a'.repeat(768);
+    lib.loadBuilder.mockResolvedValue({ ...data([]), sources: [photo('big', { thumb, width: 2400, height: 1600 }), photo('small', { thumb })] });
+    open();
+    expect(await screen.findByText(/Same picture as big.jpg/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Use both' }));
+    expect(lib.keepPicture).toHaveBeenCalledWith('small', true);
   });
 });

@@ -19,6 +19,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Applied in this order; --dry-run runs them all inside the rolled-back transaction.
 const MIGRATIONS = [
   'supabase/migrations/20261225173500_ai_business_builder.sql',
+  'supabase/migrations/20261225210000_ai_business_builder_stage2.sql',
 ];
 const CHECKS = 'scripts/check-business-builder.sql';
 const dry = process.argv.includes('--dry-run');

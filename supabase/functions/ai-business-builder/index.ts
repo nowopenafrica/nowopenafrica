@@ -31,7 +31,7 @@ import { PATIENT_RETRY } from "../_shared/llm.ts";
 import { runTask, type TaskOutcome } from "../_shared/nowopenAi.ts";
 import { isDailyCapRefusal } from "../_shared/aiGateway.ts";
 import {
-  applyWritten, instagramText, withInstagramFacts, buildReadPrompt, buildWriteMessage, buildWritePrompt, fieldsToWrite, groundReading, itemKey,
+  applyGroups, applyWritten, buildGroupMessage, buildGroupPrompt, groupable, instagramText, nameAcrossFile, parseGroups, picturesOf, withInstagramFacts, buildReadPrompt, buildWriteMessage, buildWritePrompt, fieldsToWrite, groundReading, itemKey,
   materialsText, mergeReadings, parseReading, parseWritten, TASK_READ_IMAGE, TASK_READ_TEXT, TASK_WRITE, WRITTEN_FIELDS,
   type DraftItem, type ExistingProfile, type InstagramFacts, type ReadSource, type SourceKind, type WriteRequest, type WrittenField,
 } from "../_shared/businessBuilder.ts";
@@ -76,7 +76,7 @@ function must<T extends { error: { message: string } | null }>(r: T, what: strin
 
 interface SourceRow {
   id: string; kind: SourceKind; label: string; read_path: string | null; url: string | null; input_text: string | null;
-  width: number | null; height: number | null; status: string; attempts: number; reading: ReadSource["reading"] | null;
+  width: number | null; height: number | null; thumb: string | null; keep_both: boolean; status: string; attempts: number; reading: ReadSource["reading"] | null;
 }
 
 /** Waiting would help (rate limit), waiting until tomorrow would, or neither. */
@@ -187,8 +187,21 @@ async function loadExisting(businessId: string) {
 const sourceRows = async (sessionId: string) =>
   (must(await db.from("builder_sources").select("*").eq("session_id", sessionId).order("created_at"), "materials").data ?? []) as SourceRow[];
 
-const readSources = (rows: SourceRow[]): ReadSource[] => rows.filter((r) => r.status === "read" && r.reading)
-  .map((r) => ({ id: r.id, kind: r.kind, width: r.width, height: r.height, reading: r.reading! }));
+const readSources = (rows: SourceRow[]): ReadSource[] => nameAcrossFile(rows.filter((r) => r.status === "read" && r.reading))
+  .map((r) => ({ id: r.id, kind: r.kind, width: r.width, height: r.height, thumb: r.thumb, keep_both: r.keep_both, reading: r.reading! }));
+
+/** Put portfolio photos of the same kind of work together. A miss leaves them as they were. */
+async function group(items: DraftItem[], sources: ReadSource[], userId: string, sessionId: string): Promise<DraftItem[]> {
+  const pics = groupable(items, sources);
+  if (pics.length < 3) return items;
+  try {
+    const out = await runTask(TASK_WRITE, buildGroupPrompt(), [{ role: "user", content: buildGroupMessage(pics) }], { userId, ref: sessionId, retry: PATIENT_RETRY });
+    return out.ok ? applyGroups(parseGroups(out.text, pics), items, sources) : items;
+  } catch (e) {
+    console.error("group:", (e as Error).message);
+    return items;
+  }
+}
 
 async function write(existing: ExistingProfile, sources: ReadSource[], items: DraftItem[], want: WrittenField[], userId: string, sessionId: string, describeOffers = true) {
   const offers = !describeOffers ? [] : items
@@ -215,12 +228,14 @@ const save = async (sessionId: string, items: DraftItem[], replace: boolean) =>
 async function draft(sessionId: string, businessId: string, userId: string): Promise<string | null> {
   const [existing, rows, decided] = await Promise.all([
     loadExisting(businessId), sourceRows(sessionId),
-    db.from("builder_items").select("item_key").eq("session_id", sessionId).or("status.neq.pending,edited.eq.true"),
+    db.from("builder_items").select("item_key, value, status").eq("session_id", sessionId).or("status.neq.pending,edited.eq.true"),
   ]);
   must(decided, "decisions");
   const sources = readSources(rows);
   const keys = new Set((decided.data ?? []).map((d) => String(d.item_key)));
-  const items = mergeReadings(sources, existing).filter((i) => !keys.has(itemKey(i)));
+  const placed = new Set((decided.data ?? []).filter((d) => d.status !== "rejected").flatMap((d) => picturesOf(d.value as Record<string, unknown>)));
+  const items = await group(
+    mergeReadings(sources, existing, { keys, pictures: placed }).filter((i) => !keys.has(itemKey(i))), sources, userId, sessionId);
   // The facts are saved before any writing, so a busy writer cannot lose them.
   let w = null;
   let message: string | null = null;

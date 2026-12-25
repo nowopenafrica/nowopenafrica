@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
+  applyGroups, groupable, nameAcrossFile, parseGroups, repeatedPictures, samePicture, applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
   type ExistingProfile, type ImageRole, type ReadSource, type Reading,
 } from './businessBuilder';
 
@@ -247,4 +247,58 @@ Pay only to
       { businessName: 'M', category: '', location: '', materials: POST, want: [], offers: ['Grazing Box'] });
     expect(w?.offers['Grazing Box']).toBe('For grazing platters.');
   });
+});
+
+describe('the same picture twice', () => {
+  const hex = (f: (i: number) => number) => Array.from({ length: 768 }, (_, i) => f(i).toString(16).padStart(2, '0')).join('');
+  const A = hex((i) => (i * 7) % 200);
+  const p = (id: string, thumb: string, width = 1000, height = 500, more = {}) => ({ id, thumb, width, height, ...more });
+  it('knows a smaller, recompressed copy, and keeps the larger', () => {
+    const copy = hex((i) => ((i * 7) % 200) + (i % 3));
+    expect([...repeatedPictures([p('small', copy, 500, 250), p('big', A)])]).toEqual([['small', 'big']]);
+    // Unless the smaller one is already on the page.
+    expect([...repeatedPictures([p('small', copy, 500, 250), p('big', A)], new Set(['small']))]).toEqual([['big', 'small']]);
+  });
+  it('does not merge another colour, another shape, or a flyer with another price', () => {
+    expect(samePicture(p('a', A), p('b', hex((i) => (i % 3 === 0 ? 220 : (i * 7) % 200))))).toBe(false);
+    expect(samePicture(p('a', A), p('b', A, 500, 500))).toBe(false);
+    expect(samePicture(p('a', A, 1000, 500, { text: 'Cake N5,000' }), p('b', A, 1000, 500, { text: 'Cake N6,000' }))).toBe(false);
+    expect(samePicture(p('a', A), { ...p('b', A), thumb: null })).toBe(false);
+  });
+  it('uses one copy on the page, still reads both, and respects "use both"', () => {
+    const one = photo('portfolio', 'gold cake', 0.9, { thumb: A, width: 900, height: 900 });
+    const two = photo('portfolio', 'white cake', 0.9, { thumb: A, width: 500, height: 500 });
+    expect(mergeReadings([one, two], none)).toHaveLength(1);
+    expect(mergeReadings([one, { ...two, keep_both: true }], none)).toHaveLength(2);
+  });
+  it('never offers a picture that already has a place', () => {
+    const one = photo('portfolio', 'gold cake', 0.9, { width: 900, height: 900 });
+    expect(mergeReadings([one], none, { keys: new Set(), pictures: new Set([one.id]) })).toEqual([]);
+  });
+});
+
+describe('collections', () => {
+  const pics = ['white wedding cake', 'gold wedding cake', 'office signboard'].map((subject, i) => ({ id: `p${i}`, subject }));
+  it('accepts only real pictures, each once, under a title they support', () => {
+    const raw = JSON.stringify({ collections: [
+      { title: 'wedding cakes', pictures: [1, 2, 9] }, { title: 'Signs', pictures: [3, 1] }, { title: 'Best cakes', pictures: [2, 3] },
+    ] });
+    expect(parseGroups(raw, pics)).toEqual([{ title: 'Wedding cakes', ids: ['p0', 'p1'] }]);
+    expect(parseGroups('{"collections":[{"title":"Award-winning cakes","pictures":[1,2]}]}', pics)).toEqual([]);
+    expect(parseGroups('sorry', pics)).toEqual([]);
+  });
+  it('replaces the single photos with one entry, largest as cover, marked as AI', () => {
+    const s = [photo('portfolio', 'white wedding cake', 0.9, { width: 800, height: 800 }), photo('portfolio', 'gold wedding cake', 0.9, { width: 900, height: 900 }), photo('premises', 'shop front', 0.9, { width: 600, height: 900 })];
+    const items = mergeReadings(s, none);
+    expect(groupable(items, s)).toHaveLength(2);
+    const out = applyGroups([{ title: 'Wedding cakes', ids: [s[0].id, s[1].id] }], items, s);
+    expect(out.map((i) => i.kind).sort()).toEqual(['gallery', 'project']);
+    expect(out.find((i) => i.kind === 'project')).toMatchObject({ origin: 'written', value: { image_source: s[1].id, images: [s[0].id] } });
+  });
+});
+
+it('a page that does not repeat the business name is not about someone else', () => {
+  const row = (label: string, namesBusiness: boolean | null) => ({ kind: 'document', label, reading: { namesBusiness } });
+  const got = nameAcrossFile([row('Profile.docx, part 1', true), row('Profile.docx, part 2', false), row('Other.docx', false)]);
+  expect(got.map((r) => r.reading!.namesBusiness)).toEqual([true, null, false]);
 });
