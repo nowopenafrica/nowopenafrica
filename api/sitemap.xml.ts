@@ -225,7 +225,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       'advertisements?select=id,user_id,owner_id,lifecycle,updated_at,created_at&order=created_at.desc,id.asc',
     ),
     rest<{ id: string; updated_at?: string; created_at?: string }>(
-      'media_services?select=id,updated_at,created_at&order=created_at.desc,id.asc',
+      'media_services?select=id,updated_at,created_at&is_sample=eq.false&order=created_at.desc,id.asc',
     ),
     /*
      * Project stories. `slug` is the shareable form; rows that predate slugs
