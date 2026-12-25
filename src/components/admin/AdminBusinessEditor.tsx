@@ -186,6 +186,16 @@ export default function AdminBusinessEditor({ businessId, creating, role, onClos
       subtitle={verdict.reason}
       href={business.username ? `/${business.username}` : `/businesses/${business.id}`}
     >
+      {role === 'admin' && (
+        <Link
+          to={`/admin/builder/${business.id}`}
+          className="mb-4 flex min-h-[44px] items-center gap-2 rounded-xl border border-green-700/30 bg-green-50 px-4 py-2 text-sm font-semibold text-green-900 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-200"
+        >
+          <Sparkles size={16} className="shrink-0" /> AI Complete Business Profile
+          <span className="hidden font-normal sm:inline">Add flyers, photos, PDFs or a website and review a drafted page</span>
+        </Link>
+      )}
+
       <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700 mb-4" role="tablist">
         {TABS.map((t) => (
           <button

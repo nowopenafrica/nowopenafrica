@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applyWritten, instagramText, withInstagramFacts, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
+  type ExistingProfile, type ImageRole, type ReadSource, type Reading,
+} from './businessBuilder';
+
+const reading = (p: Partial<Reading> = {}): Reading =>
+  ({ text: '', image: null, facts: [], services: [], products: [], projects: [], ...p });
+const none: ExistingProfile = { fields: {}, services: [], products: [], projects: [] };
+let n = 0;
+const src = (r: Partial<Reading>, p: Partial<ReadSource> = {}): ReadSource => ({
+  id: `s${++n}`, kind: 'image', width: 1600, height: 900, reading: groundReading(reading(r), 'Mama Put Kitchen'), ...p,
+});
+const photo = (role: ImageRole, subject: string, confidence = 0.9, p: Partial<ReadSource> = {}) =>
+  src({ image: { role, subject, confidence } }, p);
+
+const FLYER = `MAMA PUT KITCHEN
+Jollof Rice ₦2,500
+Event Catering
+Call 0803 123 4567 · @mamaputkitchen
+12 Allen Avenue, Ikeja. Est. 2014. Open Mon-Sat 9AM - 8PM`;
+
+describe('parseReading', () => {
+  it('reads JSON wrapped in thinking and code fences', () => {
+    const r = parseReading('<think>{maybe}</think>```json\n{"text":"Hi","facts":[{"field":"phone","value":"1"},{"field":"password","value":"x"}]}\n```');
+    expect(r?.text).toBe('Hi');
+    expect(r?.facts.map((f) => f.field)).toEqual(['phone']);
+  });
+  it('returns null for prose, truncated JSON and unrelated JSON', () => {
+    expect(parseReading('I cannot read this.')).toBeNull();
+    expect(parseReading('{"text":"Mama Put')).toBeNull();
+    expect(parseReading('{"answer":1}')).toBeNull();
+  });
+});
+
+describe('groundFact', () => {
+  it('keeps what the flyer prints', () => {
+    expect(groundFact('phone', '+234 803 123 4567', FLYER)).toBe('+234 803 123 4567');
+    expect(groundFact('instagram', '@mamaputkitchen', FLYER)).toBe('https://instagram.com/mamaputkitchen');
+    expect(groundFact('founded_year', '2014', FLYER)).toBe('2014');
+    expect(groundFact('address', '12 Allen Avenue, Ikeja', FLYER)).toBe('12 Allen Avenue, Ikeja');
+    expect(groundFact('opening_hours', 'Mon–Sat: 9AM–8PM', FLYER)).toBe('Mon–Sat: 9AM–8PM');
+  });
+  it('drops what the model made up', () => {
+    expect(groundFact('phone', '0809 999 9999', FLYER)).toBeNull();
+    expect(groundFact('email', 'info@mamaput.com', FLYER)).toBeNull();
+    expect(groundFact('website', 'mamaput.com', FLYER)).toBeNull();
+    expect(groundFact('founded_year', '2010', FLYER)).toBeNull();
+    expect(groundFact('opening_hours', 'Mon–Sat: 7AM–8PM', FLYER)).toBeNull();
+    expect(groundFact('facebook', 'Mama Put Kitchen', FLYER)).toBeNull();
+  });
+  it('does not make one phone number out of two', () => {
+    expect(groundFact('phone', '4567080212', 'Call 0803 123 4567, 0802 111 2222')).toBeNull();
+  });
+});
+
+describe('numbersInText', () => {
+  it('ignores separators and kobo, not amounts', () => {
+    expect(numbersInText('₦2500', 'only ₦2,500.00')).toBe(true);
+    expect(numbersInText('₦500', 'only ₦2,500')).toBe(false);
+  });
+});
+
+describe('groundReading', () => {
+  it('drops an invented price but keeps the product', () => {
+    const g = groundReading(reading({ text: FLYER, products: [{ name: 'Jollof Rice', description: '', price: '₦3,000' }] }), 'Mama Put Kitchen');
+    expect(g.products).toEqual([{ name: 'Jollof Rice', description: '', price: '' }]);
+    expect(g.dropped).toContain('price for Jollof Rice: ₦3,000');
+  });
+  it('notices a flyer for a different business, and does not judge a wordless photo', () => {
+    expect(groundReading(reading({ text: FLYER }), 'Mama Put Kitchen').namesBusiness).toBe(true);
+    expect(groundReading(reading({ text: FLYER }), 'Zanzibar Coffee').namesBusiness).toBe(false);
+    expect(groundReading(reading(), 'Zanzibar Coffee').namesBusiness).toBeNull();
+  });
+});
+
+describe('mergeReadings', () => {
+  it('makes one service from two flyers and keeps both sources', () => {
+    const svc = (name: string) => ({ text: FLYER, services: [{ name, description: '', price: '' }] });
+    const a = src(svc('Event Catering')); const b = src(svc('event catering'));
+    const items = mergeReadings([a, b], none).filter((i) => i.kind === 'service');
+    expect(items).toHaveLength(1);
+    expect(items[0].source_ids).toEqual([a.id, b.id]);
+  });
+  it('skips what the page already has, and offers disagreement as a choice', () => {
+    const a = src({ text: FLYER, facts: [{ field: 'phone', value: '0803 123 4567', quote: '' }] });
+    expect(mergeReadings([a], { ...none, fields: { phone: '+2348031234567' } })).toEqual([]);
+    const b = src({ text: 'Mama Put Kitchen 0802 111 2222', facts: [{ field: 'phone', value: '0802 111 2222', quote: '' }] });
+    const [phone] = mergeReadings([a, b], none);
+    expect(phone.needs_choice).toBe(true);
+    expect(phone.alternatives).toEqual([{ value: '0802 111 2222', source_id: b.id }]);
+  });
+  it('trusts a flyer that names someone else less', () => {
+    const other = src({ text: 'Zanzibar Coffee 0802 111 2222', facts: [{ field: 'phone', value: '0802 111 2222', quote: '' }] });
+    expect(mergeReadings([other], none)[0].confidence).toBe(35);
+  });
+  it('never uses a flyer as cover or logo', () => {
+    expect(mergeReadings([photo('flyer', 'promo')], none)).toEqual([]);
+  });
+  it('places each picture once: cover, product, and unsure ones for the admin', () => {
+    const shop = photo('premises', 'shop front');
+    const rice = photo('product', 'jollof rice plate');
+    const blur = photo('product', 'something', 0.4);
+    const f = src({ text: FLYER, products: [{ name: 'Jollof Rice', description: '', price: '₦2,500' }] });
+    const items = mergeReadings([shop, rice, blur, f], none);
+    expect(items.find((i) => i.kind === 'cover')?.value.image_source).toBe(shop.id);
+    expect(items.find((i) => i.kind === 'product')?.value.image_source).toBe(rice.id);
+    expect(items.find((i) => i.kind === 'gallery')).toMatchObject({ needs_choice: true, value: { image_source: blur.id } });
+    expect(items).toHaveLength(3);
+  });
+  it('asks which logo when there are two', () => {
+    const a = photo('logo', 'logo', 0.95); const b = photo('logo', 'old logo', 0.8);
+    const [logo] = mergeReadings([b, a], none);
+    expect(logo).toMatchObject({ kind: 'logo', needs_choice: true, value: { image_source: a.id } });
+  });
+});
+
+describe('written copy', () => {
+  it('removes sentences with claims or numbers the materials lack', () => {
+    const c = cleanWritten('They cook jollof rice in Ikeja. They are the best caterers in Lagos. They have served 500 events.', FLYER);
+    expect(c).toEqual({ text: 'They cook jollof rice in Ikeja.', removed: 2 });
+  });
+  it('keeps a claim the business makes itself', () => {
+    expect(cleanWritten('A certified caterer.', 'We are certified').removed).toBe(0);
+  });
+  it('drops a question that makes the claim itself', () => {
+    const w = parseWritten('{"faqs":[{"q":"Do you offer free delivery?","a":"Yes, they do."},{"q":"Where are they in Ikeja?","a":"12 Allen Avenue."}]}',
+      { businessName: 'M', category: '', location: '', materials: FLYER, want: ['faqs'], offers: [] });
+    expect(w?.faqs).toEqual([{ q: 'Where are they in Ikeja?', a: '12 Allen Avenue.' }]);
+  });
+  it('returns only what was asked for', () => {
+    const w = parseWritten('{"tagline":"Jollof in Ikeja","about":"Hello there.","offers":[{"name":"event catering","description":"Catering for events."},{"name":"Fishing","description":"x"}]}',
+      { businessName: 'M', category: '', location: '', materials: FLYER, want: ['tagline'], offers: ['Event Catering'] });
+    expect(w).toMatchObject({ tagline: 'Jollof in Ikeja', about: '', offers: { 'Event Catering': 'Catering for events.' } });
+  });
+});
+
+describe('drafting', () => {
+  it('writes only what is thin, not found and not already decided', () => {
+    const want = fieldsToWrite({ tagline: '', description: 'A stub.', about: 'x'.repeat(200), why_us: [], faqs: [] },
+      [{ kind: 'field', field: 'tagline' }], new Set(['field:faqs']));
+    expect(want).toEqual(['description', 'why_us']);
+  });
+  it('keeps another business out of the writer\'s facts', () => {
+    const other = src({ text: 'Zanzibar Coffee serves espresso' });
+    expect(materialsText([src({ text: FLYER }), other], [], none)).not.toContain('espresso');
+  });
+  it('marks a written description on a found service', () => {
+    const items = mergeReadings([src({ text: FLYER, services: [{ name: 'Event Catering', description: '', price: '' }] })], none);
+    const out = applyWritten({ tagline: 'T', description: '', about: '', why_us: [], faqs: [], offers: { 'Event Catering': 'Food for events.' }, removed: 0 }, items, ['s']);
+    expect(out[0]).toMatchObject({ origin: 'found', value: { description: 'Food for events.', description_written: true } });
+    expect(out[1]).toMatchObject({ field: 'tagline', origin: 'written' });
+    expect(out.map(itemKey)).toEqual([expect.stringMatching(/^service:/), 'field:tagline']);
+  });
+});
+
+describe('instagram', () => {
+  const now = Date.parse('2026-12-25');
+  const p = {
+    username: 'mamaput_ikeja', name: 'Mama Put Kitchen', biography: 'Nigerian food in Ikeja. Call 0803 111 2222', website: 'https://mamaput.example/menu?x=1',
+    media: [
+      { caption: 'Jollof rice now N2,500', timestamp: '2026-11-02T10:00:00+0000' },
+      { caption: 'Jollof rice N900', timestamp: '2023-01-02T10:00:00+0000' },
+    ],
+  };
+  const read = (facts: { field: string; value: string; quote: string }[], who = p, products: { name: string; description: string; price: string }[] = []) => {
+    const r = parseReading(JSON.stringify({ facts, products }))!;
+    r.text = instagramText(who, now);
+    return groundReading(withInstagramFacts(r, who), 'Mama Put Kitchen');
+  };
+  it('leaves out old captions and post dates, which could pass as facts', () => {
+    const t = instagramText(p, now);
+    expect(t).toContain('2,500');
+    expect(t).not.toMatch(/N900|2026|2023/);
+  });
+  it('takes the handle and website from Meta, not from the model', () => {
+    const r = read([{ field: 'website', value: 'https://wrong.example', quote: '' }, { field: 'instagram', value: 'someoneelse', quote: '' }]);
+    expect(r.facts.map((f) => [f.field, f.value])).toEqual([
+      ['instagram', 'https://instagram.com/mamaput_ikeja'], ['website', 'https://mamaput.example/menu'],
+    ]);
+    expect(r.namesBusiness).toBe(true);
+  });
+  it('drops a phone and a price the account never posted', () => {
+    const r = read([{ field: 'phone', value: '0803 111 2222', quote: '' }, { field: 'whatsapp', value: '0809 999 9999', quote: '' }], p,
+      [{ name: 'Jollof rice', description: '', price: 'N900' }]);
+    expect(r.facts.map((f) => f.field)).toEqual(['phone', 'instagram', 'website']);
+    expect(r.products[0].price).toBe('');
+  });
+  it('reads a WhatsApp link as a number, and a link-list page as no website', () => {
+    expect(read([], { ...p, website: 'https://wa.me/2348031112222' }).facts).toContainEqual({ field: 'whatsapp', value: '+2348031112222', quote: 'https://wa.me/2348031112222' });
+    expect(read([], { ...p, website: 'https://linktr.ee/mamaput' }).facts.map((f) => f.field)).toEqual(['instagram']);
+  });
+  it('flags an account that does not name the business', () => {
+    expect(read([], { ...p, username: 'zanzibar', name: 'Zanzibar Coffee', biography: 'Espresso bar in Lekki', media: [] }).namesBusiness).toBe(false);
+  });
+});

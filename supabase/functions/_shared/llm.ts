@@ -166,6 +166,54 @@ export interface ToolDef {
 export interface AgentTurn {
   role: "user" | "assistant";
   content: string;
+  /**
+   * Pictures the model should look at, sent before the text. Only models
+   * `canSeeImages` vouches for are tried; the rest are skipped rather than
+   * asked to describe a picture they never received.
+   */
+  images?: TurnImage[];
+}
+
+export interface TurnImage {
+  mime: "image/jpeg" | "image/png" | "image/webp";
+  /** Raw base64, no data: prefix. */
+  base64: string;
+}
+
+/**
+ * Can this model read a picture? An allow-list: an unknown model is assumed
+ * blind, because a text-only model handed a picture may answer anyway and
+ * invent what it shows. Groq's vision page listed qwen/qwen3.8-27b on
+ * 2026-12-25; the gpt-oss models are text only.
+ */
+export function canSeeImages(provider: ProviderName, model: string): boolean {
+  if (provider === "anthropic") return model.startsWith("claude-");
+  if (provider === "groq") return model === "qwen/qwen3.8-27b";
+  return false;
+}
+
+/** A turn in the OpenAI-compatible shape. */
+function openAiTurn(t: AgentTurn): { role: string; content: unknown } {
+  if (!t.images?.length) return { role: t.role, content: t.content };
+  return {
+    role: t.role,
+    content: [
+      ...t.images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.mime};base64,${i.base64}` } })),
+      { type: "text", text: t.content },
+    ],
+  };
+}
+
+/** A turn in Anthropic's shape. */
+function anthropicTurn(t: AgentTurn): { role: string; content: unknown } {
+  if (!t.images?.length) return { role: t.role, content: t.content };
+  return {
+    role: t.role,
+    content: [
+      ...t.images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.mime, data: i.base64 } })),
+      { type: "text", text: t.content },
+    ],
+  };
 }
 
 /**
@@ -337,7 +385,7 @@ async function runOpenAICompatible(
   const key = Deno.env.get(keyNameFor(cfg.name)) || "";
   const url = OPENAI_BASE[cfg.name];
 
-  const messages: any[] = [{ role: "system", content: system }, ...turns];
+  const messages: any[] = [{ role: "system", content: system }, ...turns.map(openAiTurn)];
   const toolSpec = tools.map((t) => ({
     type: "function",
     function: { name: t.name, description: t.description, parameters: t.parameters },
@@ -456,7 +504,7 @@ async function runAnthropic(
   // No temperature/top_p is ever sent: Claude 5 models reject them.
   const ceiling = thinking ? Math.max(maxTokens, THINKING_MIN_TOKENS) : maxTokens;
   const serverFallback = supportsServerFallback(cfg.model);
-  const messages: any[] = [...turns];
+  const messages: any[] = turns.map(anthropicTurn);
   const toolSpec = tools.map((t) => ({
     name: t.name,
     description: t.description,
@@ -670,6 +718,10 @@ export async function runAgent(
   if (!opts.providers && opts.model?.startsWith("opencode/")) {
     const zen = providers.find((p) => p.name === "zen");
     if (zen) providers = [{ ...zen, model: opts.model }];
+  }
+
+  if (turns.some((t) => t.images?.length)) {
+    providers = providers.filter((p) => canSeeImages(p.name, p.model));
   }
 
   const attempts: Attempt[] = [];

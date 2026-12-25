@@ -1528,6 +1528,7 @@ export default function AdminDashboard() {
                                   user_id: (b as any).user_id,
                                 });
                                 return verdict.allowed ? (
+                                  <>
                                   <button
                                     onClick={() => setEditBizId(b.id)}
                                     title="Edit this listing"
@@ -1535,6 +1536,17 @@ export default function AdminDashboard() {
                                   >
                                     <Pencil size={16} />
                                   </button>
+                                  {role === 'admin' && (
+                                    <Link
+                                      to={`/admin/builder/${b.id}`}
+                                      title="AI Complete Business Profile"
+                                      aria-label={`AI Complete Business Profile for ${b.name}`}
+                                      className="inline-flex items-center justify-center w-[44px] h-[44px] text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded transition"
+                                    >
+                                      <Sparkles size={16} />
+                                    </Link>
+                                  )}
+                                  </>
                                 ) : (
                                   <span
                                     title={verdict.reason}

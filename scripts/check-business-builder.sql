@@ -1,0 +1,173 @@
+-- Behaviour checks for the AI Business Builder. One transaction, always rolled
+-- back. Run through scripts/check-business-builder.mjs.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- (--dry-run inserts the migration body here)
+
+CREATE TEMP TABLE _ok (n serial, name text) ON COMMIT DROP;
+GRANT ALL ON _ok TO authenticated, anon; GRANT ALL ON SEQUENCE _ok_n_seq TO authenticated, anon;
+
+DO $check$
+DECLARE
+  v_admin uuid; v_other uuid; v_biz uuid; v_s uuid; v_img uuid; v_note uuid; v_i uuid; v_r jsonb; v_n int; v_row public.businesses;
+  v_url text;
+BEGIN
+  SELECT id INTO v_admin FROM public.users WHERE role = 'admin' LIMIT 1;
+  SELECT id INTO v_other FROM public.users WHERE role NOT IN ('admin') LIMIT 1;
+  INSERT INTO public.businesses (name, category, location, claim_status, tagline, social_links)
+  VALUES ('Builder Check Kitchen', 'Restaurant', 'Lagos, Nigeria', 'unclaimed', NULL, '{"facebook":"https://facebook.com/keepme"}')
+  RETURNING id INTO v_biz;
+  v_url := 'https://wvayqqfqqocwjripugnb.supabase.co/storage/v1/object/public/business-images/builder/' || v_biz || '/a.webp';
+
+  -- 1. Not an admin: refused, and sees nothing.
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  BEGIN PERFORM public.builder_open(v_biz); RAISE EXCEPTION 'assert: non-admin opened a session';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  INSERT INTO _ok (name) VALUES ('a non-admin is refused');
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  v_s := public.builder_open(v_biz);
+  IF public.builder_open(v_biz) <> v_s THEN RAISE EXCEPTION 'assert: second session'; END IF;
+  v_img := public.builder_add_source(v_s, jsonb_build_object('kind','image','label','front.jpg','storage_path',v_s||'/a','read_path',v_s||'/a.jpg','sha256','x1','width',1600,'height',900));
+  IF public.builder_add_source(v_s, jsonb_build_object('kind','image','label','again.jpg','read_path',v_s||'/b.jpg','sha256','x1')) IS NOT NULL THEN RAISE EXCEPTION 'assert: duplicate file accepted'; END IF;
+  BEGIN PERFORM public.builder_add_source(v_s, '{"kind":"image","label":"x","read_path":"other/x.jpg"}'); RAISE EXCEPTION 'assert: foreign path accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  IF public.builder_add_source(v_s, '{"kind":"instagram","label":"@mamaput","url":"https://www.instagram.com/mamaput/"}') IS NULL THEN RAISE EXCEPTION 'assert: instagram refused'; END IF;
+  BEGIN PERFORM public.builder_add_source(v_s, '{"kind":"instagram","label":"x","url":"https://evil.example/mamaput/"}'); RAISE EXCEPTION 'assert: foreign instagram link accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  v_note := public.builder_add_source(v_s, '{"kind":"note","label":"Note","input_text":"Tagline: Food like home"}');
+  INSERT INTO _ok (name) VALUES ('materials: one session per business, duplicates and foreign paths refused');
+
+  -- 2. Drafts are private.
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  SELECT count(*) INTO v_n FROM public.builder_sources;
+  RESET ROLE;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'assert: drafts visible to a non-admin'; END IF;
+  IF has_table_privilege('anon', 'public.builder_items', 'SELECT') OR has_table_privilege('authenticated', 'public.builder_items', 'UPDATE')
+     OR has_function_privilege('anon', 'public.builder_approve(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.builder_write(uuid,jsonb)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.builder_save_draft(uuid,jsonb,boolean)', 'EXECUTE') THEN RAISE EXCEPTION 'assert: grants too wide'; END IF;
+  INSERT INTO _ok (name) VALUES ('drafts and internals are private');
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+
+  -- 3. Draft save drops fields outside the list.
+  v_n := public.builder_save_draft(v_s, jsonb_build_array(
+    jsonb_build_object('item_key','field:tagline','kind','field','field','tagline','value',jsonb_build_object('value','Food like home'),'origin','found','source_ids',jsonb_build_array(v_note),'confidence',90),
+    jsonb_build_object('item_key','field:verified','kind','field','field','verified','value','{"value":"true"}'::jsonb,'origin','found'),
+    jsonb_build_object('item_key','field:founded_year','kind','field','field','founded_year','value','{"value":"2014"}'::jsonb,'origin','found'),
+    jsonb_build_object('item_key','field:opening_hours','kind','field','field','opening_hours','value','{"value":"Mon–Sat: 9AM–8PM"}'::jsonb,'origin','found'),
+    jsonb_build_object('item_key','field:why_us','kind','field','field','why_us','value','{"value":["Cooked daily","In Ikeja","Caters events"]}'::jsonb,'origin','written'),
+    jsonb_build_object('item_key','field:social_links.instagram','kind','field','field','social_links.instagram','value','{"value":"https://instagram.com/x"}'::jsonb,'origin','found'),
+    jsonb_build_object('item_key','service:catering','kind','service','value','{"name":"Event Catering","description":"","price":"","image_source":null}'::jsonb,'origin','found'),
+    jsonb_build_object('item_key','product:jollof','kind','product','value',jsonb_build_object('name','Jollof Rice','description','','price','₦2,500','image_source',v_img),'origin','found'),
+    jsonb_build_object('item_key','project:wedding','kind','project','value','{"title":"Wedding","summary":"","image_source":null}'::jsonb,'origin','written'),
+    jsonb_build_object('item_key','cover','kind','cover','value',jsonb_build_object('caption','front','image_source',v_img),'origin','found','needs_choice',true)
+  ), true);
+  IF v_n <> 9 THEN RAISE EXCEPTION 'assert: saved % items', v_n; END IF;
+  INSERT INTO _ok (name) VALUES ('a draft cannot carry a field outside the list');
+
+  -- 4. Fields of each type publish and undo exactly.
+  FOR v_i IN SELECT id FROM public.builder_items WHERE session_id = v_s AND kind = 'field' LOOP
+    v_r := public.builder_approve(v_i);
+    IF NOT (v_r ->> 'ok')::boolean THEN RAISE EXCEPTION 'assert: approve %', v_r; END IF;
+  END LOOP;
+  SELECT * INTO v_row FROM public.businesses WHERE id = v_biz;
+  IF v_row.tagline <> 'Food like home' OR v_row.founded_year <> 2014 OR v_row.opening_hours <> 'Mon–Sat: 9AM–8PM'
+     OR jsonb_array_length(v_row.why_us) <> 3 OR v_row.social_links ->> 'instagram' IS NULL OR v_row.social_links ->> 'facebook' <> 'https://facebook.com/keepme'
+     OR v_row.is_24_hours OR v_row.claim_status <> 'unclaimed' OR v_row.user_id IS NOT NULL OR v_row.verified THEN RAISE EXCEPTION 'assert: fields %', to_jsonb(v_row); END IF;
+  INSERT INTO _ok (name) VALUES ('text, year, hours, list and social fields publish; listing stays unclaimed');
+  FOR v_i IN SELECT id FROM public.builder_items WHERE session_id = v_s AND kind = 'field' LOOP
+    v_r := public.builder_undo(v_i);
+    IF NOT (v_r ->> 'ok')::boolean THEN RAISE EXCEPTION 'assert: undo %', v_r; END IF;
+  END LOOP;
+  SELECT * INTO v_row FROM public.businesses WHERE id = v_biz;
+  IF v_row.tagline IS NOT NULL OR v_row.founded_year IS NOT NULL OR v_row.opening_hours IS NOT NULL OR v_row.why_us <> '[]'::jsonb
+     OR v_row.social_links <> '{"facebook":"https://facebook.com/keepme"}'::jsonb OR v_row.availability_mode <> 'default_24_7' THEN RAISE EXCEPTION 'assert: undo left %', to_jsonb(v_row); END IF;
+  INSERT INTO _ok (name) VALUES ('undo restores the page exactly');
+
+  -- 5. The page moved since the draft: refused once, then goes through.
+  UPDATE public.businesses SET tagline = 'Edited by a person' WHERE id = v_biz;
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_s AND field = 'tagline';
+  v_r := public.builder_approve(v_i);
+  IF v_r ->> 'reason' IS DISTINCT FROM 'changed' OR v_r ->> 'current' <> 'Edited by a person' THEN RAISE EXCEPTION 'assert: stale %', v_r; END IF;
+  v_r := public.builder_approve(v_i);
+  IF NOT (v_r ->> 'ok')::boolean THEN RAISE EXCEPTION 'assert: second approve'; END IF;
+  UPDATE public.businesses SET tagline = 'Edited again' WHERE id = v_biz;
+  IF public.builder_undo(v_i) ->> 'reason' IS DISTINCT FROM 'changed' THEN RAISE EXCEPTION 'assert: undo overwrote a later edit'; END IF;
+  INSERT INTO _ok (name) VALUES ('later edits by a person are never overwritten silently');
+
+  -- 6. Pictures: choice first, right folder only.
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_s AND kind = 'cover';
+  BEGIN PERFORM public.builder_approve(v_i, v_url); RAISE EXCEPTION 'assert: unsure picture published';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_update_item(v_i, (SELECT value FROM public.builder_items WHERE id = v_i));
+  BEGIN PERFORM public.builder_approve(v_i, 'https://evil.example/a.webp'); RAISE EXCEPTION 'assert: foreign picture published';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_approve(v_i, v_url);
+  SELECT * INTO v_row FROM public.businesses WHERE id = v_biz;
+  IF v_row.image_url <> v_url OR v_row.image_source::text <> 'unknown' THEN RAISE EXCEPTION 'assert: cover % %', v_row.image_url, v_row.image_source; END IF;
+  PERFORM public.builder_undo(v_i);
+  PERFORM public.builder_set_supplied(v_s, true);
+  PERFORM public.builder_approve(v_i, v_url);
+  IF (SELECT image_source::text FROM public.businesses WHERE id = v_biz) <> 'business' THEN RAISE EXCEPTION 'assert: supplied flag ignored'; END IF;
+  PERFORM public.builder_undo(v_i);
+  PERFORM public.builder_update_item(v_i, jsonb_build_object('caption','front','image_source',v_img), 'logo');
+  IF NOT EXISTS (SELECT 1 FROM public.builder_items WHERE id = v_i AND kind = 'logo' AND item_key = 'logo') THEN RAISE EXCEPTION 'assert: picture not moved'; END IF;
+  INSERT INTO _ok (name) VALUES ('pictures: choice, folder, provenance and moving between places');
+
+  -- 7. Offers are published as unconfirmed, once, and undo removes them.
+  FOR v_i IN SELECT id FROM public.builder_items WHERE session_id = v_s AND kind IN ('service','product','project') LOOP
+    PERFORM public.builder_approve(v_i, v_url);
+  END LOOP;
+  IF (SELECT content_status::text || requires_confirmation || published FROM public.business_services WHERE business_id = v_biz) <> 'source_derivedtruetrue' THEN RAISE EXCEPTION 'assert: service status'; END IF;
+  IF (SELECT price || (image_url = v_url) FROM public.business_products WHERE business_id = v_biz) <> '₦2,500true' THEN RAISE EXCEPTION 'assert: product'; END IF;
+  IF (SELECT count(*) FROM public.business_projects WHERE business_id = v_biz AND published) <> 1 THEN RAISE EXCEPTION 'assert: project'; END IF;
+  -- Approved must mean visible: the public policies hide some provenance values.
+  PERFORM set_config('request.jwt.claims', '{"role":"anon"}', true);
+  SET LOCAL ROLE anon;
+  SELECT (SELECT count(*) FROM public.business_services WHERE business_id = v_biz) + (SELECT count(*) FROM public.business_products WHERE business_id = v_biz)
+       + (SELECT count(*) FROM public.business_projects WHERE business_id = v_biz) INTO v_n;
+  RESET ROLE;
+  IF v_n <> 3 THEN RAISE EXCEPTION 'assert: a visitor sees % of 3 approved offers', v_n; END IF;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  FOR v_i IN SELECT id FROM public.builder_items WHERE session_id = v_s AND kind IN ('service','product','project') LOOP PERFORM public.builder_undo(v_i); END LOOP;
+  IF EXISTS (SELECT 1 FROM public.business_services WHERE business_id = v_biz) OR EXISTS (SELECT 1 FROM public.business_projects WHERE business_id = v_biz) THEN RAISE EXCEPTION 'assert: undo left offers'; END IF;
+  INSERT INTO _ok (name) VALUES ('services, products and projects publish as unconfirmed and undo cleanly');
+
+  -- 8. Re-reading keeps the admin's decisions.
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_s AND item_key = 'service:catering';
+  PERFORM public.builder_reject(v_i);
+  PERFORM public.builder_save_draft(v_s, '[{"item_key":"service:catering","kind":"service","value":{"name":"Event Catering"},"origin":"found"}]', true);
+  IF (SELECT status FROM public.builder_items WHERE id = v_i) IS DISTINCT FROM 'rejected' THEN RAISE EXCEPTION 'assert: rejected item came back'; END IF;
+  INSERT INTO _ok (name) VALUES ('a rejected item stays rejected after re-reading');
+
+  -- 8b. Choosing the other value credits the material it came from; typing one is marked as typed.
+  PERFORM public.builder_save_draft(v_s, jsonb_build_array(jsonb_build_object('item_key','field:phone','kind','field','field','phone','value','{"value":"1"}'::jsonb,
+    'origin','found','source_ids',jsonb_build_array(v_note),'evidence','Call 1','needs_choice',true,'alternatives',jsonb_build_array(jsonb_build_object('value','2','source_id',v_img)))), false);
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_s AND field = 'phone';
+  PERFORM public.builder_update_item(v_i, '{"value":"2"}');
+  IF NOT EXISTS (SELECT 1 FROM public.builder_items WHERE id = v_i AND source_ids = ARRAY[v_img] AND evidence = '' AND NOT typed AND NOT needs_choice) THEN RAISE EXCEPTION 'assert: wrong material credited'; END IF;
+  PERFORM public.builder_update_item(v_i, '{"value":"3"}');
+  IF NOT (SELECT typed FROM public.builder_items WHERE id = v_i) THEN RAISE EXCEPTION 'assert: typed value passed off as found'; END IF;
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_s AND item_key = 'service:catering';
+
+  -- 9. One reader at a time.
+  IF NOT public.builder_claim_reading(v_s) OR public.builder_claim_reading(v_s) THEN RAISE EXCEPTION 'assert: reading lease'; END IF;
+  INSERT INTO _ok (name) VALUES ('one reader at a time');
+
+  -- 10. Claim pending or claimed: every door shuts.
+  UPDATE public.businesses SET claim_status = 'claim_pending' WHERE id = v_biz;
+  PERFORM public.builder_reject(v_i, false);
+  RAISE EXCEPTION 'assert: edited under a pending claim';
+EXCEPTION WHEN insufficient_privilege THEN
+  IF SQLERRM NOT LIKE 'This listing is claimed%' THEN RAISE; END IF;
+  -- The block above rolled back to its start; record what it proved.
+  INSERT INTO _ok (name) SELECT unnest(ARRAY['a non-admin is refused', 'materials: one session and no duplicates or foreign paths',
+    'drafts and internals are private', 'a draft cannot carry a field outside the list', 'every field type publishes; listing stays unclaimed',
+    'undo restores the page exactly', 'later edits by a person are never overwritten silently', 'pictures need a choice and the right folder',
+    'offers are visible to visitors as unconfirmed and undo cleanly', 'a rejected item stays rejected', 'a chosen value credits its own material', 'one reader at a time', 'a pending claim shuts every door']);
+END $check$;
+
+SELECT string_agg(name, ', ' ORDER BY n) AS checks_passed FROM _ok;
+ROLLBACK;

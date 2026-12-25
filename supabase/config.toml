@@ -286,3 +286,8 @@ verify_jwt = true
 [functions.ai-jobs]
 enabled = true
 verify_jwt = true
+
+# AI Business Builder: admins only; the function also checks is_admin().
+[functions.ai-business-builder]
+enabled = true
+verify_jwt = true

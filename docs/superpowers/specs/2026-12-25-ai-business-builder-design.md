@@ -13,7 +13,8 @@
 ## Behaviour
 - Entry: "AI Complete Business Profile" in the admin editor and a button on each unclaimed row. Route `/admin/builder/:businessId`, admins only.
 - Materials: images, PDFs (first 10 pages), website links, notes. Read together; each keeps its own provenance.
-- Social platforms are refused by name; the admin is told to upload screenshots.
+- Instagram profile links (founder request, 2026-12-25) are read through Meta's official business lookup: name, bio, bio link and captions from the last 12 months. Business and creator accounts only. No pictures: Meta does not permit reuse. The handle and link come from Meta exactly; everything else must appear in the account's own words. Items are credited to the account and wait for approval.
+- Other social platforms are refused by name; the admin is told to upload screenshots.
 - Layout: sections left, page editor/preview centre, sources and recommendations right.
 - Items are "Found in your materials" (with source and quote) or "Written by AI".
 - Images are sorted into logo, cover, product, service, portfolio, gallery. Unsure = the admin chooses.

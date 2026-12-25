@@ -1,0 +1,133 @@
+import { useRef, useState } from 'react';
+import { FileText, Globe, Instagram, Loader2, RotateCcw, StickyNote, Trash2, Upload } from 'lucide-react';
+
+import SmartImg from '../../SmartImg';
+import { Pill, ui } from '../../promote/admin/PlacementDraftForm';
+import { addFile, addLink, addNote, removeSource } from '../../../lib/builderMaterials';
+import { retrySource, setSupplied, type BuilderSession, type BuilderSource } from '../../../lib/businessBuilder';
+
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const STATUS = {
+  waiting: { tone: 'gray', words: 'Not read yet' }, read: { tone: 'green', words: 'Read' }, failed: { tone: 'red', words: 'Not read' },
+} as const;
+
+/** Everything the draft is made from: add, see what happened to it, remove. */
+export default function MaterialsPanel({ session, sources, pictures, reading, onChanged }: {
+  session: BuilderSession;
+  sources: BuilderSource[];
+  pictures: Record<string, string>;
+  reading: boolean;
+  onChanged: () => Promise<void>;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [messages, setMessages] = useState<string[]>([]);
+  const [over, setOver] = useState(false);
+
+  const run = async (label: string, work: () => Promise<string[]>) => {
+    setBusy(label);
+    let said: string[];
+    try { said = await work(); } catch (e) { said = [errText(e)]; }
+    setMessages(said);
+    await onChanged();
+    setBusy(null);
+  };
+
+  const files = (list: File[]) => run('Uploading…', async () => {
+    const said: string[] = [];
+    for (const [n, f] of list.entries()) {
+      setBusy(`Uploading ${n + 1} of ${list.length}…`);
+      try {
+        const r = await addFile(session.id, f);
+        if (r.note) said.push(r.note);
+        if (!r.added && r.duplicates) said.push(`${f.name} is already here.`);
+      } catch (e) { said.push(errText(e)); }
+    }
+    return said;
+  });
+
+  return (
+    <section className={ui.card} aria-label="Materials">
+      <h2 className="font-coolvetica text-lg text-gray-900 dark:text-white">Materials</h2>
+      <div
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void files([...e.dataTransfer.files]); }}
+        className={`mt-3 rounded-lg border border-dashed p-3 text-center ${over ? 'border-green-700 bg-green-50 dark:bg-green-900/20' : 'border-gray-300 dark:border-gray-600'}`}
+      >
+        <input
+          ref={input} type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Choose files"
+          onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; if (l.length) void files(l); }}
+        />
+        <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy} onClick={() => input.current?.click()}>
+          {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {busy ?? 'Add pictures or PDFs'}
+        </button>
+        <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">Flyers, photos, logo, price lists. Up to 25 MB each.</p>
+      </div>
+
+      <form className="mt-3 flex gap-2" onSubmit={(e) => {
+        e.preventDefault();
+        if (link.trim()) void run('Adding…', async () => { const added = await addLink(session.id, link); setLink(''); return added ? [] : ['That link is already here.']; });
+      }}>
+        <input className={`${ui.field} min-h-[44px]`} aria-label="Website or Instagram link" placeholder="Website or Instagram link" value={link} onChange={(e) => setLink(e.target.value)} />
+        <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy || !link.trim()}>Add</button>
+      </form>
+      <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">Instagram works for business and creator accounts. For Facebook and TikTok, upload screenshots.</p>
+
+      <form className="mt-3 space-y-2" onSubmit={(e) => {
+        e.preventDefault();
+        if (note.trim()) void run('Adding…', async () => { const added = await addNote(session.id, note); setNote(''); return added ? [] : ['That note is already here.']; });
+      }}>
+        <textarea className={ui.field} rows={3} aria-label="Notes" placeholder="Notes, a WhatsApp message, anything you know" value={note} maxLength={20000} onChange={(e) => setNote(e.target.value)} />
+        <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy || !note.trim()}>Add note</button>
+      </form>
+
+      {messages.length > 0 && (
+        <ul role="status" className="mt-3 space-y-1 text-sm text-amber-800 dark:text-amber-300">{messages.map((m, i) => <li key={i}>{m}</li>)}</ul>
+      )}
+
+      <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
+        {sources.map((s) => {
+          const Icon = s.kind === 'website' ? Globe : s.kind === 'instagram' ? Instagram : s.kind === 'note' ? StickyNote : FileText;
+          return (
+            <li key={s.id} id={`source-${s.id}`} className="flex gap-3 py-3">
+              {pictures[s.id]
+                ? <SmartImg src={pictures[s.id]} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
+                : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-gray-100 text-gray-500 dark:bg-gray-800"><Icon size={18} /></span>}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-gray-900 dark:text-white" title={s.label}>{s.label}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <Pill tone={STATUS[s.status].tone}>{STATUS[s.status].words}</Pill>
+                  {s.reading?.namesBusiness === false && <Pill tone="amber">Does not name this business</Pill>}
+                </div>
+                {s.error && <p className="mt-1 text-xs text-red-700 dark:text-red-300">{s.error}</p>}
+                {!!s.reading?.dropped.length && (
+                  <details className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                    <summary className="cursor-pointer py-1">{s.reading.dropped.length} left out, not in the material</summary>
+                    <ul className="list-disc pl-4">{s.reading.dropped.map((d, i) => <li key={i}>{d}</li>)}</ul>
+                  </details>
+                )}
+              </div>
+              <div className="flex shrink-0">
+                {s.status === 'failed' && (
+                  <button aria-label={`Try ${s.label} again`} title="Try again" disabled={!!busy || reading} className="flex h-[44px] w-[44px] items-center justify-center text-gray-500 hover:text-gray-900 disabled:opacity-40 dark:hover:text-white"
+                    onClick={() => void run('Working…', async () => { await retrySource(s.id); return []; })}><RotateCcw size={16} /></button>
+                )}
+                <button aria-label={`Remove ${s.label}`} title="Remove" disabled={!!busy || reading} className="flex h-[44px] w-[44px] items-center justify-center text-gray-500 hover:text-red-700 disabled:opacity-40"
+                  onClick={() => void run('Removing…', async () => { await removeSource(s.id); return []; })}><Trash2 size={16} /></button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-gray-800 dark:text-gray-200">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-green-700" checked={session.supplied_by_business} disabled={!!busy}
+          onChange={(e) => { const v = e.target.checked; void run('Saving…', async () => { await setSupplied(session.id, v); return []; }); }} />
+        <span>The business gave us these pictures. Leave this off if you found them yourself.</span>
+      </label>
+    </section>
+  );
+}

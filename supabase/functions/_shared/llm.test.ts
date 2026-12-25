@@ -348,3 +348,37 @@ describe('runAgent', () => {
     expect(String(bodies[0].messages[0].content)).toBe('sys');
   });
 });
+
+describe('pictures', () => {
+  const PIC = [{ role: 'user' as const, content: 'Read this', images: [{ mime: 'image/jpeg' as const, base64: 'QUJD' }] }];
+
+  it('skips models that cannot see, and sends the picture to the one that can', async () => {
+    env = { GROQ_API_KEY: 'g' };
+    const { bodies } = stubFetch([{ choices: [{ message: { content: '{}' } }] }]);
+    const out = await runAgent('sys', PIC, [], undefined, { providers: [
+      { name: 'groq', model: 'openai/gpt-oss-120b', label: '' },
+      { name: 'groq', model: 'qwen/qwen3.8-27b', label: '' },
+    ] });
+    expect(out).toMatchObject({ ok: true, model: 'qwen/qwen3.8-27b' });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0].messages[1].content).toEqual([
+      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,QUJD' } },
+      { type: 'text', text: 'Read this' },
+    ]);
+  });
+
+  it('uses the Anthropic picture shape', async () => {
+    env = { ANTHROPIC_API_KEY: 'a' };
+    const { bodies } = stubFetch([{ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn' }]);
+    await runAgent('sys', PIC, [], undefined, { providers: [{ name: 'anthropic', model: 'claude-haiku-5-5', label: '' }] });
+    expect(bodies[0].messages[0].content[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } });
+  });
+
+  it('answers no_provider rather than letting a blind model guess', async () => {
+    env = { GROQ_API_KEY: 'g' };
+    const { fn } = stubFetch([]);
+    const out = await runAgent('sys', PIC, [], undefined, { providers: [{ name: 'groq', model: 'openai/gpt-oss-20b', label: '' }] });
+    expect(out).toMatchObject({ ok: false, reason: 'no_provider' });
+    expect(fn).not.toHaveBeenCalled();
+  });
+});
