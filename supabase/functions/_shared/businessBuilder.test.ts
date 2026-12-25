@@ -238,4 +238,13 @@ Pay only to
   it('drops written sentences that repeat a phone number', () => {
     expect(cleanWritten('They sell cake tools. Call 08030001111 to order.', POST + ' cake tools sell').text).toBe('They sell cake tools.');
   });
+  it('splits two numbers given as one', () => {
+    const r = ground({ facts: [{ field: 'whatsapp', value: '08030001111, 08070002222', quote: '' }] });
+    expect(r.facts.filter((f) => f.field === 'whatsapp').map((f) => f.value)).toEqual(['08030001111', '08070002222']);
+  });
+  it('keeps prices out of written descriptions', () => {
+    const w = parseWritten(JSON.stringify({ offers: [{ name: 'Grazing Box', description: 'A box priced at ₦3,000. For grazing platters.' }] }),
+      { businessName: 'M', category: '', location: '', materials: POST, want: [], offers: ['Grazing Box'] });
+    expect(w?.offers['Grazing Box']).toBe('For grazing platters.');
+  });
 });

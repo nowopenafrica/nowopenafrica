@@ -223,7 +223,11 @@ export function groundReading(raw: Reading, businessName: string): GroundedReadi
   const r = { ...raw, text: bank.text };
   const dropped: string[] = bank.found ? ["a bank account number (never published)"] : [];
   const facts: Fact[] = [];
-  for (const f of r.facts) {
+  // "0802..., 0807..." is two numbers. Kept whole it is neither, and both are lost.
+  const single = r.facts.flatMap((f) => f.field === "phone" || f.field === "whatsapp"
+    ? f.value.split(/\s*(?:[,;/|&\n]|\bor\b|\band\b)\s*/i).filter((v) => digits(v).length >= 7).map((value) => ({ ...f, value }))
+    : [f]);
+  for (const f of single) {
     // Only the kind of payment is useful here, never whose account it goes to.
     if (f.field === "payment_methods" && /\d{4}|acc(?:oun)?t/i.test(f.value)) continue;
     const value = groundFact(f.field, f.value, r.text);
@@ -620,7 +624,9 @@ export function parseWritten(raw: string, req: WriteRequest): Written | null {
   const offers: Record<string, string> = {};
   for (const x of arr(o.offers)) {
     const name = wanted.get(nameKey(str(x.name, 120)));
-    const d = name ? clean(x.description, 400) : "";
+    // The price sits beside the description; inside it, it goes stale.
+    const plain = str(x.description, 400).split(/(?<=[.!?])\s+/).filter((s) => !/(?:₦|\bNGN\b|\bprice[ds]?\b|\bcosts?\b|\bcosting\b)/i.test(s)).join(" ");
+    const d = name ? clean(plain, 400) : "";
     if (name && d) offers[name] = d;
   }
   const why = want("why_us") && Array.isArray(o.why_us) ? o.why_us.map((w) => clean(w, 160)).filter((w) => w.length >= 8).slice(0, 5) : [];
@@ -683,7 +689,7 @@ Rules:
 - tagline: under 12 words. description: 2 to 3 sentences. about: 4 to 7 sentences.
 - about says what they sell or do, who it suits and what stands out in the range, naming real products. Do not repeat the phone, address, opening hours, payment details or social accounts anywhere: the page shows them separately.
 - why_us: up to 5 reasons a customer could check from the facts. faqs: up to 5 questions whose answers are in the facts. Give fewer rather than pad.
-- offers: one or two sentences for each name listed, using the exact name.`;
+- offers: one short sentence for each name listed, using the exact name, on what the facts say it is for. Never state a price, material, finish, quality or use the facts do not give. If the facts say nothing beyond the name, leave that offer out.`;
 }
 
 export function buildWriteMessage(r: WriteRequest): string {
