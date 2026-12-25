@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useId, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import { SERVER_ROW_CAP } from '../../lib/fetchAllBusinesses';
 import { useAuth } from '../../contexts/AuthContext';
 import { Business } from '../../types';
-import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users, Ticket, Megaphone, MoreHorizontal, Wallet } from 'lucide-react';
+import { Edit2, Trash2, LayoutGrid, Radio, ShieldCheck, Users, Ticket, Megaphone, MoreHorizontal, Sparkles, Wallet } from 'lucide-react';
 import TrustBadge from '../TrustBadge';
 import ConfirmDialog from '../ConfirmDialog';
 import { roleLabel } from '../../data/roles';
@@ -321,6 +322,9 @@ export default function BusinessList({ onEdit, onManageContent, onGoLive, onMana
                   >
                     <Edit2 size={14} aria-hidden="true" /> Edit
                   </button>
+                  <Link to={`/dashboard/assistant/${business.id}`} aria-label={`AI assistant for ${business.name}`} className={ACTION_BTN}>
+                    <Sparkles size={14} aria-hidden="true" /> AI assistant
+                  </Link>
                   {onManageContent && (
                     <button
                       type="button"

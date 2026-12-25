@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./supabase', () => ({ supabase: {} }));
-import { builderScores, instagramHandle, projectPage, readingPhase, sectionState, type BuilderItem, type BuilderSession } from './businessBuilder';
+import { builderScores, instagramHandle, nextSteps, projectPage, readingPhase, sectionState, type BuilderItem, type BuilderSession } from './businessBuilder';
 
 const item = (p: Partial<BuilderItem>): BuilderItem => ({
   id: 'i', kind: 'field', field: 'tagline', value: { value: 'x' }, origin: 'found', source_ids: [], evidence: '', confidence: 75,
@@ -39,8 +39,24 @@ describe('sectionState', () => {
   });
 });
 
+describe('nextSteps', () => {
+  const now = Date.parse('2026-12-25T12:00:00Z');
+  const page = (created_at: string) => ({ services: [{ id: 's', name: 'x', description: null, price: null, image_url: null, created_at }], products: [], projects: [], gallery: [] });
+  const gap = (key: string, weight: number) => ({ key, weight, label: key, hint: 'h', done: false });
+  it('puts the gap that costs most first, and sends what the assistant cannot do to the page editor', () => {
+    const s = nextSteps(biz, [gap('founded', 1), gap('logo', 3), gap('team', 2)], page('2026-12-01T00:00:00Z'), now);
+    expect(s.map((x) => [x.key, x.section])).toEqual([['logo', 'brand'], ['team', null], ['founded', 'about']]);
+  });
+  it('mentions old hours only when a date is on record, and a page gone quiet', () => {
+    const old = { opening_hours: 'Mon: 9AM-5PM', hours_last_verified: '2026-03-01T00:00:00Z' };
+    expect(nextSteps(old, [], page('2026-06-10T00:00:00Z'), now).map((x) => x.key)).toEqual(['old_hours', 'stale']);
+    expect(nextSteps(old, [], page('2026-06-10T00:00:00Z'), now)[1].hint).toContain('June 2026');
+    expect(nextSteps({ opening_hours: 'Mon: 9AM-5PM' }, [], { services: [], products: [], projects: [], gallery: [] }, now)).toEqual([]);
+  });
+});
+
 describe('readingPhase', () => {
-  const s = (p: Partial<BuilderSession>) => ({ id: 's', business_id: 'b', supplied_by_business: false, message: null, reading_until: null, drafted_at: null, ...p });
+  const s = (p: Partial<BuilderSession>) => ({ id: 's', business_id: 'b', owner_id: null, supplied_by_business: false, message: null, reading_until: null, drafted_at: null, ...p });
   it('knows when to carry on, wait, or stop', () => {
     const later = new Date(Date.now() + 60_000).toISOString(); const past = new Date(Date.now() - 1000).toISOString();
     expect(readingPhase(s({ reading_until: later })).phase).toBe('reading');

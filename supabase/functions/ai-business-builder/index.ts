@@ -1,12 +1,15 @@
 /**
- * ai-business-builder: reads the materials an admin added for one unclaimed
- * listing and turns them into a private draft (builder_items).
+ * ai-business-builder: reads the materials added for one listing, by an admin
+ * (unclaimed) or by its owner, and turns them into a private draft
+ * (builder_items).
  *
  * WHAT IT MAY WRITE: builder_sources, builder_items, and the session's own
  * status. It never touches a business. An item reaches a page only through
- * builder_approve(), which an admin calls.
+ * builder_approve(), which a person calls.
  *
- * Admin JWT (is_admin), except "work": pg_cron's tick_builder() sends that with
+ * The caller's own sign-in, checked by builder_may_read(): an admin for an
+ * unclaimed listing, the owner for their own. An owner also has a daily share
+ * (builder_spend). Except "work": pg_cron's tick_builder() sends that with
  * x-automation-key, and it reads the next business in the queue. Fails closed.
  *
  * Reading takes about a minute a picture on the
@@ -36,7 +39,7 @@ import { runTask, type TaskOutcome } from "../_shared/nowopenAi.ts";
 import { isDailyCapRefusal } from "../_shared/aiGateway.ts";
 import {
   applyGroups, applyWritten, buildGroupMessage, buildGroupPrompt, groupable, instagramText, nameAcrossFile, parseGroups, picturesOf, queueOutcome, withInstagramFacts, buildReadPrompt, buildWriteMessage, buildWritePrompt, fieldsToWrite, groundReading, itemKey,
-  materialsText, mergeReadings, parseReading, parseWritten, TASK_READ_IMAGE, TASK_READ_TEXT, TASK_WRITE, WRITTEN_FIELDS,
+  forOwner, materialsText, mergeReadings, parseReading, parseWritten, TASK_READ_IMAGE, TASK_READ_TEXT, TASK_WRITE, WRITTEN_FIELDS,
   type DraftItem, type ExistingProfile, type InstagramFacts, type ReadSource, type SourceKind, type WriteRequest, type WrittenField,
 } from "../_shared/businessBuilder.ts";
 
@@ -63,13 +66,14 @@ const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") 
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-async function adminId(req: Request): Promise<string | null> {
+/** The signed-in caller, if this workspace is theirs to use. */
+async function callerFor(req: Request, sessionId: string): Promise<string | null> {
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) return null;
   const c = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data: u, error } = await c.auth.getUser();
   if (error || !u.user) return null;
-  const { data, error: e } = await c.rpc("is_admin");
+  const { data, error: e } = await c.rpc("builder_may_read", { p_session: sessionId });
   return !e && data === true ? u.user.id : null;
 }
 
@@ -92,6 +96,22 @@ function pauseFor(out: TaskOutcome): void {
   if (isDailyCapRefusal(out)) throw new Pause("daily: Today's AI reading allowance is used up. Press Read materials again tomorrow; nothing is lost.");
   if (out.reason === "rate_limited") throw new Pause("busy: The AI is busy. Trying again shortly.");
   if (out.reason === "no_provider") throw new Pause("stopped: No AI model that can do this is switched on. Check the builder tasks in the AI Command Centre.");
+}
+
+/** One AI call, counted against an owner's daily share. Handed back if the AI gave no answer. */
+async function ask(sessionId: string, kind: "read" | "write", ...args: Parameters<typeof runTask>): Promise<TaskOutcome> {
+  const { data: allowed } = must(await db.rpc("builder_spend", { p_session: sessionId, p_kind: kind }), "the daily share");
+  if (!allowed) {
+    throw new Pause(kind === "read"
+      ? "daily: You have used today's 20 readings. Press Read materials again tomorrow; nothing is lost."
+      : "daily: You have used today's 10 writings. Try again tomorrow, or write it yourself.");
+  }
+  const out = await runTask(...args);
+  if (!out.ok) {
+    const { error } = await db.rpc("builder_spend", { p_session: sessionId, p_kind: kind, p_back: true });
+    if (error) console.error("handing back:", error.message);
+  }
+  return out;
 }
 
 /* ── One website page ────────────────────────────────────────────────────── */
@@ -140,7 +160,7 @@ async function readInstagram(url: string): Promise<InstagramFacts> {
 
 /* ── One material ────────────────────────────────────────────────────────── */
 
-async function readSource(s: SourceRow, businessName: string, userId: string) {
+async function readSource(s: SourceRow, businessName: string, userId: string, sessionId: string) {
   const opts = { userId, ref: s.id, retry: PATIENT_RETRY };
   let out: TaskOutcome;
   let known: string | null = null;
@@ -150,12 +170,12 @@ async function readSource(s: SourceRow, businessName: string, userId: string) {
     const file = await db.storage.from("builder-materials").download(s.read_path);
     if (file.error || !file.data) throw new Error("The uploaded file could not be opened. Remove it and upload it again.");
     const base64 = encodeBase64(new Uint8Array(await file.data.arrayBuffer()));
-    out = await runTask(TASK_READ_IMAGE, buildReadPrompt(businessName, true),
+    out = await ask(sessionId, "read", TASK_READ_IMAGE, buildReadPrompt(businessName, true),
       [{ role: "user", content: "Read this material.", images: [{ mime: "image/jpeg", base64 }] }], opts);
   } else {
     if (s.kind === "instagram") account = await readInstagram(s.url ?? "");
     known = (account ? instagramText(account) : s.kind === "website" ? await readPage(s.url ?? "") : s.input_text ?? "").slice(0, MODEL_TEXT_CHARS);
-    out = await runTask(TASK_READ_TEXT, buildReadPrompt(businessName, false),
+    out = await ask(sessionId, "read", TASK_READ_TEXT, buildReadPrompt(businessName, false),
       [{ role: "user", content: `<material>\n${known}\n</material>` }], opts);
   }
   pauseFor(out);
@@ -200,7 +220,7 @@ async function group(items: DraftItem[], sources: ReadSource[], userId: string, 
   const pics = groupable(items, sources);
   if (pics.length < 3) return items;
   try {
-    const out = await runTask(TASK_WRITE, buildGroupPrompt(), [{ role: "user", content: buildGroupMessage(pics) }], { userId, ref: sessionId, retry: PATIENT_RETRY });
+    const out = await ask(sessionId, "write", TASK_WRITE, buildGroupPrompt(), [{ role: "user", content: buildGroupMessage(pics) }], { userId, ref: sessionId, retry: PATIENT_RETRY });
     return out.ok ? applyGroups(parseGroups(out.text, pics), items, sources) : items;
   } catch (e) {
     console.error("group:", (e as Error).message);
@@ -208,16 +228,16 @@ async function group(items: DraftItem[], sources: ReadSource[], userId: string, 
   }
 }
 
-async function write(existing: ExistingProfile, sources: ReadSource[], items: DraftItem[], want: WrittenField[], userId: string, sessionId: string, describeOffers = true) {
+async function write(existing: ExistingProfile, sources: ReadSource[], items: DraftItem[], want: WrittenField[], userId: string, sessionId: string, owned: boolean, describeOffers = true) {
   const offers = !describeOffers ? [] : items
     .filter((i) => (i.kind === "service" || i.kind === "product") && !i.value.description).map((i) => String(i.value.name)).slice(0, 15);
-  const materials = materialsText(sources, items, existing);
+  const materials = materialsText(sources, items, existing, owned);
   if ((!want.length && !offers.length) || materials.trim().length < 20) return null;
   const f = existing.fields;
   const req: WriteRequest = {
     businessName: String(f.name ?? ""), category: String(f.category ?? ""), location: String(f.location ?? ""), materials, want, offers,
   };
-  const out = await runTask(TASK_WRITE, buildWritePrompt(), [{ role: "user", content: buildWriteMessage(req) }],
+  const out = await ask(sessionId, "write", TASK_WRITE, buildWritePrompt(), [{ role: "user", content: buildWriteMessage(req) }],
     { userId, ref: sessionId, retry: PATIENT_RETRY });
   pauseFor(out);
   const w = out.ok ? parseWritten(out.text, req) : null;
@@ -231,7 +251,7 @@ const save = async (sessionId: string, items: DraftItem[], replace: boolean) =>
   }), "saving the draft");
 
 /** `patient`: a queued business waits for the writer; an open workspace takes what there is. */
-async function draft(sessionId: string, businessId: string, userId: string, patient: boolean): Promise<string | null> {
+async function draft(sessionId: string, businessId: string, userId: string, patient: boolean, owned: boolean): Promise<string | null> {
   const [existing, rows, decided] = await Promise.all([
     loadExisting(businessId), sourceRows(sessionId),
     db.from("builder_items").select("item_key, value, status").eq("session_id", sessionId).or("status.neq.pending,edited.eq.true"),
@@ -246,7 +266,7 @@ async function draft(sessionId: string, businessId: string, userId: string, pati
   let w = null;
   let message: string | null = null;
   try {
-    w = await write(existing, sources, items, fieldsToWrite(existing.fields, items, keys), userId, sessionId);
+    w = await write(existing, sources, items, fieldsToWrite(existing.fields, items, keys), userId, sessionId, owned);
   } catch (e) {
     if (patient && e instanceof Pause) {
       await save(sessionId, items, true);
@@ -259,14 +279,14 @@ async function draft(sessionId: string, businessId: string, userId: string, pati
   return message;
 }
 
-async function work(sessionId: string, businessId: string, name: string, userId: string, queued = false): Promise<void> {
+async function work(sessionId: string, businessId: string, name: string, userId: string, queued = false, owned = false): Promise<void> {
   const started = Date.now();
   let message: string | null = null;
   try {
     for (const s of (await sourceRows(sessionId)).filter((r) => r.status === "waiting")) {
       if (Date.now() - started > TIME_BUDGET_MS) { message = "more: Still reading."; return; }
       try {
-        const r = await readSource(s, name, userId);
+        const r = await readSource(s, name, userId, sessionId);
         must(await db.from("builder_sources").update({
           status: "read", reading: r.reading, model: r.model, error: null, attempts: s.attempts + 1, read_at: new Date().toISOString(),
         }).eq("id", s.id), "saving a reading");
@@ -278,12 +298,13 @@ async function work(sessionId: string, businessId: string, name: string, userId:
       }
     }
     if (Date.now() - started > TIME_BUDGET_MS) { message = "more: Almost done."; return; }
-    message = await draft(sessionId, businessId, userId, queued);
+    message = await draft(sessionId, businessId, userId, queued, owned);
   } catch (e) {
     message = e instanceof Pause ? e.message : "stopped: Something went wrong while reading. Press Read materials to try again.";
     if (!(e instanceof Pause)) console.error("ai-business-builder:", e);
   } finally {
     if (queued) await report(sessionId, message);
+    if (owned && message) message = forOwner(message);
     const { error } = await db.from("builder_sessions").update({ reading_until: null, message }).eq("id", sessionId);
     if (error) console.error("release:", error.message);
   }
@@ -317,20 +338,17 @@ Deno.serve(async (req) => {
     return json({ ok: true, started: true });
   }
 
-  const userId = await adminId(req);
-  if (!userId) return json({ ok: false, error: "Admins only." }, 403);
-
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   const sessionId = String(body.session_id ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return json({ ok: false, error: "session_id is required" }, 400);
+  const userId = await callerFor(req, sessionId);
+  if (!userId) return json({ ok: false, error: "This workspace is not yours to use, or the listing has a claim waiting." }, 403);
   const { data: s, error } = await db.from("builder_sessions")
-    .select("id, business_id, businesses(name, user_id, claim_status)").eq("id", sessionId).maybeSingle();
+    .select("id, business_id, owner_id, businesses(name)").eq("id", sessionId).maybeSingle();
   if (error) return json({ ok: false, error: error.message }, 500);
-  const biz = s?.businesses as unknown as { name: string; user_id: string | null; claim_status: string | null } | null;
+  const biz = s?.businesses as unknown as { name: string } | null;
   if (!s || !biz) return json({ ok: false, error: "That workspace no longer exists." }, 404);
-  if (biz.user_id || biz.claim_status === "claimed" || biz.claim_status === "claim_pending") {
-    return json({ ok: false, error: "This listing is claimed or has a claim waiting." }, 409);
-  }
+  const owned = !!s.owner_id;
 
   const { data: got, error: le } = await db.rpc("builder_claim_reading", { p_session: sessionId, p_seconds: LEASE_SECONDS });
   if (le) return json({ ok: false, error: le.message }, 500);
@@ -344,20 +362,20 @@ Deno.serve(async (req) => {
       const sources = readSources(rows);
       // Facts only: `items` here feeds the writer, and is not saved again.
       const facts = mergeReadings(sources, { fields: {}, services: [], products: [], projects: [] }).filter((i) => i.field !== field);
-      const w = await write(existing, sources, facts, [field], userId, sessionId, false);
+      const w = await write(existing, sources, facts, [field], userId, sessionId, owned, false);
       const item = w ? applyWritten(w, [], sources.map((x) => x.id)).find((i) => i.field === field) : null;
-      if (!item) return json({ ok: false, error: "There is not enough in the materials to write this honestly. Add more, or write it yourself." });
+      if (!item) return json({ ok: false, error: `There is not enough ${owned ? "on your page or in your materials" : "in the materials"} to write this honestly. Add more, or write it yourself.` });
       must(await db.from("builder_items").delete().eq("session_id", sessionId).eq("item_key", itemKey(item)).neq("status", "approved"), "replacing the text");
       await save(sessionId, [item], false);
       return json({ ok: true });
     } catch (e) {
-      const m = (e as Error).message;
+      const m = owned ? forOwner((e as Error).message) : (e as Error).message;
       return json({ ok: false, error: e instanceof Pause ? m.replace(/^\w+: /, "") : m });
     } finally {
       await db.from("builder_sessions").update({ reading_until: null }).eq("id", sessionId);
     }
   }
 
-  await background(work(sessionId, s.business_id, biz.name, userId));
+  await background(work(sessionId, s.business_id, biz.name, userId, false, owned));
   return json({ ok: true, started: true });
 });

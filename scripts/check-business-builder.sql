@@ -301,5 +301,123 @@ BEGIN
   INSERT INTO _ok (name) VALUES ('overview is right and no page changed');
 END $queue$;
 
+-- Stage 4: the owner's assistant.
+DO $owner$
+DECLARE
+  v_admin uuid; v_owner uuid; v_new uuid; v_biz uuid; v_two uuid; v_as uuid; v_an uuid; v_os uuid; v_s2 uuid; v_note uuid; v_i uuid; v_r jsonb; v_n int; v_m int; v_row public.businesses; v_f text[];
+  c_admin text; c_owner text; c_new text;
+BEGIN
+  SELECT id INTO v_admin FROM public.users WHERE role = 'admin' LIMIT 1;
+  SELECT u.id INTO v_owner FROM public.users u JOIN auth.users a ON a.id = u.id WHERE u.role NOT IN ('admin') ORDER BY u.id LIMIT 1;
+  SELECT u.id INTO v_new FROM public.users u JOIN auth.users a ON a.id = u.id WHERE u.role NOT IN ('admin') ORDER BY u.id OFFSET 1 LIMIT 1;
+  c_admin := json_build_object('sub', v_admin, 'role', 'authenticated'); c_owner := json_build_object('sub', v_owner, 'role', 'authenticated'); c_new := json_build_object('sub', v_new, 'role', 'authenticated');
+  INSERT INTO public.businesses (name, category, location, claim_status) VALUES ('Zzowner Check', 'Restaurant', 'Lagos', 'unclaimed') RETURNING id INTO v_biz;
+
+  -- An admin prepares it, then it is claimed.
+  PERFORM set_config('request.jwt.claims', c_admin, true);
+  v_as := public.builder_open(v_biz);
+  v_an := public.builder_add_source(v_as, '{"kind":"note","label":"Private","input_text":"An admin wrote this"}');
+  PERFORM public.builder_save_draft(v_as, '[{"item_key":"field:story","kind":"field","field":"story","value":{"value":"Admin draft"},"origin":"found"}]', true);
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_as;
+  IF NOT public.builder_may_read(v_as) THEN RAISE EXCEPTION 'assert: admin reader refused'; END IF;
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  UPDATE public.businesses SET user_id = v_owner, claim_status = 'claimed' WHERE id = v_biz;
+
+  PERFORM set_config('request.jwt.claims', c_owner, true);
+  v_os := public.builder_open(v_biz);
+  IF v_os = v_as OR public.builder_open(v_biz) <> v_os THEN RAISE EXCEPTION 'assert: owner session'; END IF;
+  v_note := public.builder_add_source(v_os, '{"kind":"note","label":"Note","input_text":"Tagline: Food like home"}');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*), count(*) FILTER (WHERE id = v_note) INTO v_n, v_m FROM public.builder_sources;
+  IF v_n <> 1 OR v_m <> 1 OR EXISTS (SELECT 1 FROM public.builder_items) OR (SELECT count(*) FROM public.builder_sessions) <> 1 THEN RAISE EXCEPTION 'assert: owner sees % sources', v_n; END IF;
+  RESET ROLE;
+  IF public.builder_may_read(v_as) OR NOT public.builder_may_read(v_os) OR public.builder_may_read(gen_random_uuid()) THEN RAISE EXCEPTION 'assert: may_read'; END IF;
+  BEGIN PERFORM public.builder_remove_source(v_an); RAISE EXCEPTION 'assert: owner removed an admin material'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_approve(v_i); RAISE EXCEPTION 'assert: owner approved an admin draft'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_start_over(v_as); RAISE EXCEPTION 'assert: owner cleared an admin draft'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  INSERT INTO _ok (name) VALUES ('an owner gets a private workspace and never sees or changes the admin draft');
+
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', c_admin, true);
+  SELECT count(*) INTO v_n FROM public.builder_sources WHERE session_id = v_os;
+  SELECT count(*) INTO v_m FROM storage.objects WHERE bucket_id = 'builder-materials' AND name LIKE v_os || '/%';
+  RESET ROLE;
+  IF v_n + v_m <> 0 OR public.builder_may_read(v_os) THEN RAISE EXCEPTION 'assert: admin sees an owner workspace'; END IF;
+  IF EXISTS (SELECT 1 FROM jsonb_array_elements(public.builder_overview() -> 'rows') x WHERE x ->> 'session_id' = v_os::text) THEN RAISE EXCEPTION 'assert: owner workspace in the admin list'; END IF;
+  BEGIN PERFORM public.builder_open(v_biz); RAISE EXCEPTION 'assert: admin opened a claimed listing'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_remove_source(v_note); RAISE EXCEPTION 'assert: admin changed an owner workspace'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  PERFORM set_config('request.jwt.claims', c_owner, true);
+  BEGIN PERFORM public.builder_find('{}'); RAISE EXCEPTION 'assert: owner used the bulk search'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.builder_queue_session(v_os); RAISE EXCEPTION 'assert: owner joined a batch'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM set_config('request.jwt.claims', c_new, true);
+  BEGIN PERFORM public.builder_open(v_biz); RAISE EXCEPTION 'assert: a stranger opened it'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  INSERT INTO _ok (name) VALUES ('admins and strangers are kept out of an owner workspace and bulk stays admin-only');
+
+  -- Files, under the real storage rules.
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', c_owner, true);
+  INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('builder-materials', v_os || '/a.jpg', v_owner);
+  BEGIN INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('builder-materials', v_as || '/a.jpg', v_owner); RAISE EXCEPTION 'assert: file put in an admin folder'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  PERFORM set_config('request.jwt.claims', c_new, true);
+  SELECT count(*) INTO v_n FROM storage.objects WHERE bucket_id = 'builder-materials';
+  RESET ROLE;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'assert: a stranger sees files'; END IF;
+  INSERT INTO _ok (name) VALUES ('files follow the workspace');
+
+  -- Approval confirms.
+  PERFORM set_config('request.jwt.claims', c_owner, true);
+  PERFORM public.builder_save_draft(v_os, '[{"item_key":"field:tagline","kind":"field","field":"tagline","value":{"value":"Food like home"},"origin":"found"},
+    {"item_key":"field:opening_hours","kind":"field","field":"opening_hours","value":{"value":"Mon-Sat: 9AM-8PM"},"origin":"found"},
+    {"item_key":"field:social_links.instagram","kind":"field","field":"social_links.instagram","value":{"value":"https://www.instagram.com/zzowner/"},"origin":"found"},
+    {"item_key":"service:x","kind":"service","value":{"name":"Event Catering","price":"5000"},"origin":"found"},{"item_key":"product:x","kind":"product","value":{"name":"Jollof"},"origin":"found"}]', true);
+  FOR v_i IN SELECT id FROM public.builder_items WHERE session_id = v_os LOOP
+    IF NOT (public.builder_approve(v_i) ->> 'ok')::boolean THEN RAISE EXCEPTION 'assert: owner approve'; END IF;
+  END LOOP;
+  SELECT * INTO v_row FROM public.businesses WHERE id = v_biz;
+  IF v_row.tagline <> 'Food like home' OR v_row.opening_hours IS NULL OR v_row.hours_source <> 'owner' OR v_row.user_id <> v_owner OR v_row.claim_status <> 'claimed' OR v_row.verified THEN RAISE EXCEPTION 'assert: owner fields %', to_jsonb(v_row); END IF;
+  IF (SELECT count(*) FROM public.business_services WHERE business_id = v_biz AND content_status = 'owner_confirmed' AND NOT requires_confirmation AND published)
+   + (SELECT count(*) FROM public.business_products WHERE business_id = v_biz AND content_status = 'owner_confirmed' AND NOT requires_confirmation AND published) <> 2 THEN RAISE EXCEPTION 'assert: not owner-confirmed'; END IF;
+  SELECT id INTO v_i FROM public.builder_items WHERE session_id = v_os AND field = 'tagline';
+  v_r := public.builder_undo(v_i);
+  IF NOT (v_r ->> 'ok')::boolean OR (SELECT tagline FROM public.businesses WHERE id = v_biz) IS NOT NULL THEN RAISE EXCEPTION 'assert: owner undo'; END IF;
+  INSERT INTO _ok (name) VALUES ('an owner approval publishes as owner-confirmed and undoes');
+
+  -- Starting over leaves the page alone.
+  v_f := public.builder_start_over(v_os);
+  IF EXISTS (SELECT 1 FROM public.builder_items WHERE session_id = v_os) OR EXISTS (SELECT 1 FROM public.builder_sources WHERE session_id = v_os)
+     OR (SELECT opening_hours FROM public.businesses WHERE id = v_biz) IS NULL OR NOT EXISTS (SELECT 1 FROM public.business_services WHERE business_id = v_biz)
+     OR NOT EXISTS (SELECT 1 FROM public.builder_items WHERE session_id = v_as) THEN RAISE EXCEPTION 'assert: start over'; END IF;
+  INSERT INTO _ok (name) VALUES ('starting a new update clears the draft and keeps the page');
+
+  -- The daily share, across two businesses.
+  INSERT INTO public.businesses (name, category, location, claim_status, user_id) VALUES ('Zzowner Two', 'Restaurant', 'Lagos', 'claimed', v_owner) RETURNING id INTO v_two;
+  v_s2 := public.builder_open(v_two);
+  UPDATE public.builder_sessions SET usage_day = NULL, usage_reads = 0, usage_writes = 0 WHERE owner_id = v_owner;
+  FOR v_n IN 1..20 LOOP IF NOT public.builder_spend(CASE WHEN v_n % 2 = 0 THEN v_os ELSE v_s2 END, 'read') THEN RAISE EXCEPTION 'assert: reading % refused', v_n; END IF; END LOOP;
+  IF public.builder_spend(v_os, 'read') OR public.builder_spend(v_s2, 'read') OR NOT public.builder_spend(v_os, 'write') OR NOT public.builder_spend(v_as, 'read') OR public.builder_spend(gen_random_uuid(), 'read') THEN RAISE EXCEPTION 'assert: daily share'; END IF;
+  PERFORM public.builder_spend(v_os, 'read', true);
+  IF NOT public.builder_spend(v_os, 'read') OR public.builder_spend(v_os, 'read') THEN RAISE EXCEPTION 'assert: one handed back'; END IF;
+  UPDATE public.builder_sessions SET usage_day = usage_day - 1 WHERE owner_id = v_owner;
+  IF NOT public.builder_spend(v_os, 'read') THEN RAISE EXCEPTION 'assert: new day refused'; END IF;
+  IF (SELECT usage_reads FROM public.builder_sessions WHERE id = v_os) <> 1 THEN RAISE EXCEPTION 'assert: new day'; END IF;
+  IF has_function_privilege('authenticated', 'public.builder_spend(uuid,text,boolean)', 'EXECUTE') OR has_function_privilege('anon', 'public.builder_may_read(uuid)', 'EXECUTE') OR has_function_privilege('anon', 'public.builder_start_over(uuid)', 'EXECUTE') THEN RAISE EXCEPTION 'assert: stage 4 grants'; END IF;
+  INSERT INTO _ok (name) VALUES ('the daily share covers all of an owner''s businesses and resets');
+
+  -- A new owner starts clean; deleting the listing still works for an admin.
+  PERFORM public.builder_add_source(v_os, '{"kind":"note","label":"Mine","input_text":"First owner"}');
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  UPDATE public.businesses SET user_id = v_new WHERE id = v_biz;
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', c_owner, true);
+  SELECT count(*) INTO v_n FROM public.builder_sources WHERE session_id = v_os;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', c_new, true);
+  IF v_n <> 0 OR public.builder_open(v_biz) IN (v_os, v_as) THEN RAISE EXCEPTION 'assert: workspace passed on'; END IF;
+  PERFORM set_config('request.jwt.claims', c_admin, true);
+  DELETE FROM public.businesses WHERE id = v_biz;
+  IF EXISTS (SELECT 1 FROM public.builder_sessions WHERE business_id = v_biz) THEN RAISE EXCEPTION 'assert: cascade'; END IF;
+  INSERT INTO _ok (name) VALUES ('a new owner starts clean and a listing can still be deleted');
+END $owner$;
+
 SELECT string_agg(name, ', ' ORDER BY n) AS checks_passed FROM _ok;
 ROLLBACK;

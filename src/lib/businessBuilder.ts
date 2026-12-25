@@ -1,7 +1,8 @@
 /**
- * Data layer for /admin/builder/:businessId (the AI Business Builder).
+ * Data layer for the AI Business Builder: /admin/builder/:businessId and the
+ * owner's /dashboard/assistant/:businessId.
  *
- * The admin reads builder_* directly (admin-only RLS) and changes them only
+ * builder_* is read directly (RLS: each side sees its own) and changed only
  * through builder_* database functions. Nothing here writes to a business:
  * builder_approve() is the one door onto the live page.
  * Design: docs/superpowers/specs/2026-12-25-ai-business-builder-design.md
@@ -17,6 +18,8 @@ export type SourceKind = 'image' | 'pdf_page' | 'website' | 'instagram' | 'note'
 export interface BuilderSession {
   id: string;
   business_id: string;
+  /** Whose workspace: null is NowOpen's, for an unclaimed listing. */
+  owner_id: string | null;
   supplied_by_business: boolean;
   message: string | null;
   reading_until: string | null;
@@ -63,7 +66,7 @@ export interface BuilderItem {
   alternatives: { value: unknown; source_id: string }[];
   status: 'pending' | 'approved' | 'rejected';
   edited: boolean;
-  /** The words are an admin's own. */
+  /** The words are a person's own. */
   typed: boolean;
   base: unknown;
   applied: Record<string, unknown> | null;
@@ -72,10 +75,10 @@ export interface BuilderItem {
 /** What is on the page today, for the preview. */
 export interface PageContent {
   services: OfferRow[]; products: OfferRow[];
-  projects: { id: string; title: string; summary: string | null; cover_url: string | null; images?: unknown[] | null }[];
-  gallery: { id: string; image_url: string; caption: string | null }[];
+  projects: { id: string; title: string; summary: string | null; cover_url: string | null; images?: unknown[] | null; created_at?: string }[];
+  gallery: { id: string; image_url: string; caption: string | null; created_at?: string }[];
 }
-export interface OfferRow { id: string; name: string; description: string | null; price: string | null; image_url: string | null }
+export interface OfferRow { id: string; name: string; description: string | null; price: string | null; image_url: string | null; created_at?: string }
 export interface PageCounts { services: number; products: number; projects: number; gallery: number }
 
 /* ── Sections ───────────────────────────────────────────────────────────── */
@@ -177,6 +180,34 @@ export function builderScores(business: Record<string, unknown>, counts: PageCou
   };
 }
 
+export interface NextStep { key: string; title: string; hint: string; /** Null = the assistant cannot do this one; the page editor can. */ section: SectionId | null }
+
+const STEP_SECTION: Record<string, SectionId> = {
+  logo: 'brand', cover: 'brand', tagline: 'identity', about: 'about', story: 'about', mission: 'about', vision: 'about', values: 'about', why_us: 'about', faqs: 'about', founded: 'about',
+  hours: 'contact', phone: 'contact', payments: 'contact', catalogue: 'services', gallery: 'gallery',
+};
+const STALE_DAYS = 90;
+const HOURS_DAYS = 180;
+const hasHours = (b: Record<string, unknown>) => !!(b.opening_hours || b.hours);
+
+/** What an owner should do next: the gaps that cost most, then what has gone quiet. */
+export function nextSteps(business: Record<string, unknown>, missing: Completeness['missing'], page: PageContent, now = Date.now()): NextStep[] {
+  const steps: NextStep[] = [...missing].sort((a, b) => b.weight - a.weight).slice(0, 5)
+    .map((f) => ({ key: f.key, title: f.label, hint: f.hint, section: STEP_SECTION[f.key] ?? null }));
+  // Only when a date is on record: "we do not know" is not a reason to nag.
+  const checked = Date.parse(String(business.hours_last_verified ?? ''));
+  if (hasHours(business) && now - checked > HOURS_DAYS * 86_400_000) {
+    steps.push({ key: 'old_hours', title: 'Check your opening hours', hint: 'They were last confirmed over six months ago. Edit them if they have changed.', section: null });
+  }
+  const dates = [...page.services, ...page.products, ...page.projects, ...page.gallery].map((r) => Date.parse(r.created_at ?? '')).filter(Number.isFinite);
+  const newest = Math.max(...dates);
+  if (dates.length && now - newest > STALE_DAYS * 86_400_000) {
+    const since = new Date(newest).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    steps.push({ key: 'stale', title: 'Something new', hint: `Nothing has been added since ${since}. Add recent work or photos.`, section: 'gallery' });
+  }
+  return steps;
+}
+
 /** The same picture or offer, put somewhere else on the page. */
 export function moveValue(i: Pick<BuilderItem, 'value'>, to: ItemKind): Record<string, unknown> {
   const v = i.value;
@@ -271,8 +302,8 @@ export async function loadBuilder(businessId: string, sessionId: string): Promis
     supabase.from('builder_sessions').select('*').eq('id', sessionId).single(),
     supabase.from('builder_sources').select('*').eq('session_id', sessionId).order('created_at'),
     supabase.from('builder_items').select('*').eq('session_id', sessionId).order('created_at').order('id'),
-    rows('business_services', 'id, name, description, price, image_url'), rows('business_products', 'id, name, description, price, image_url'),
-    rows('business_projects', 'id, title, summary, cover_url, images'), rows('business_gallery', 'id, image_url, caption'),
+    rows('business_services', 'id, name, description, price, image_url, created_at'), rows('business_products', 'id, name, description, price, image_url, created_at'),
+    rows('business_projects', 'id, title, summary, cover_url, images, created_at'), rows('business_gallery', 'id, image_url, caption, created_at'),
   ]);
   const page = { services: ok(sv), products: ok(pr), projects: ok(pj), gallery: ok(ga) } as unknown as PageContent;
   return {
@@ -319,3 +350,5 @@ export const makeCollection = (p_session: string, p_title: string, p_pictures: s
 export const saveLogoRow = async (p_from: string, p: Record<string, unknown>) => await call('builder_use_logo', { p_from, p }) as string[];
 export const undoItem = async (p_item: string) => await call('builder_undo', { p_item }) as Decision;
 export const removeSourceRow = async (p_source: string) => await call('builder_remove_source', { p_source }) as string[];
+/** Clears the draft and its materials, never the page. Returns the files to delete. */
+export const startOverRow = async (p_session: string) => await call('builder_start_over', { p_session }) as string[];

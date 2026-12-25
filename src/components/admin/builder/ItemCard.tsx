@@ -75,7 +75,7 @@ function Editor({ item, onSave, onCancel }: { item: BuilderItem; onSave: (v: Rec
   );
 }
 
-export default function ItemCard({ item, sources, pictures, current, actions, disabled, choices, onMakeLogo }: {
+export default function ItemCard({ item, sources, pictures, current, actions, disabled, choices, onMakeLogo, owner }: {
   item: BuilderItem;
   sources: BuilderSource[];
   pictures: Record<string, string>;
@@ -86,6 +86,7 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
   /** Pictures a portfolio entry may show. */
   choices?: BuilderSource[];
   onMakeLogo?: () => void;
+  owner?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -104,7 +105,7 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
     <article aria-label={`${label}${name ? `: ${name}` : ''}`} className={`${ui.card} ${item.status === 'rejected' ? 'opacity-70' : ''}`}>
       <header className="flex flex-wrap items-center gap-2">
         <h3 className="mr-auto text-sm font-bold text-gray-900 dark:text-white">{label}</h3>
-        {item.typed ? <Pill tone="gray">Edited by an admin</Pill>
+        {item.typed ? <Pill tone="gray">{owner ? 'Edited by you' : 'Edited by an admin'}</Pill>
           : item.origin === 'found' ? <Pill tone="blue">Found in your materials</Pill> : <Pill tone="amber">Written by AI</Pill>}
         {!!item.value.description_written && <Pill tone="amber">Description written by AI</Pill>}
         {item.status === 'approved' && <Pill tone="green">On the page</Pill>}

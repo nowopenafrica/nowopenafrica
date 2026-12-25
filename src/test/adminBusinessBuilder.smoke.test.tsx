@@ -22,7 +22,7 @@ const item = (p: Partial<BuilderItem>): BuilderItem => ({
 });
 const data = (items: BuilderItem[]): BuilderData => ({
   business: { id: 'b1', name: 'Mama Put', tagline: 'Old line' },
-  session: { id: 'se', business_id: 'b1', supplied_by_business: false, message: null, reading_until: null, drafted_at: '2026-12-25' },
+  session: { id: 'se', business_id: 'b1', owner_id: null, supplied_by_business: false, message: null, reading_until: null, drafted_at: '2026-12-25' },
   sources: [{ id: 's1', session_id: 'se', width: null, height: null, thumb: null, keep_both: false, derived_from: null, kind: 'image', label: 'flyer.jpg', storage_path: 'a', read_path: 'b', url: null, input_text: null, status: 'read', error: null, model: null, reading: null }],
   items, counts: { services: 0, products: 0, projects: 0, gallery: 0 }, page: { services: [], products: [], projects: [], gallery: [] },
 });

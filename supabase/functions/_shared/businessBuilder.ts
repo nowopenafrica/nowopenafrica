@@ -846,9 +846,23 @@ export function fieldsToWrite(existing: Record<string, unknown>, items: Pick<Dra
   });
 }
 
-/** Everything the writer may draw on, as plain lines. A material about someone else is left out. */
-export function materialsText(sources: ReadSource[], items: DraftItem[], existing: ExistingProfile): string {
+/** The page's own words, for an owner improving them. An unclaimed page's words are nobody's confirmation, so they are never used there. */
+export function pageText(fields: Record<string, unknown>): string {
   const lines: string[] = [];
+  for (const f of ["tagline", "description", "about", "story", "mission", "vision", "core_values", "why_us", "faqs", "service_area", "founded_year"]) {
+    const v = fields[f];
+    if (isEmpty(v)) continue;
+    const said = Array.isArray(v)
+      ? v.map((x) => (x && typeof x === "object" ? Object.values(x as object).filter((y) => typeof y === "string").join(" ") : String(x))).join("; ")
+      : String(v);
+    if (said.trim()) lines.push(`${f} (on the page now): ${said.trim()}`);
+  }
+  return lines.join("\n").slice(0, 4000);
+}
+
+/** Everything the writer may draw on, as plain lines. A material about someone else is left out. */
+export function materialsText(sources: ReadSource[], items: DraftItem[], existing: ExistingProfile, ownWords = false): string {
+  const lines: string[] = ownWords ? [pageText(existing.fields)].filter(Boolean) : [];
   for (const i of items) {
     if (i.kind === "field") lines.push(`${i.field}: ${Array.isArray(i.value.value) ? i.value.value.join(", ") : i.value.value}`);
     else if (i.kind === "service" || i.kind === "product") lines.push(`${i.kind}: ${[i.value.name, i.value.description, i.value.price].filter(Boolean).join(" - ")}`);
@@ -863,7 +877,7 @@ export function materialsText(sources: ReadSource[], items: DraftItem[], existin
 export function applyWritten(w: Written, items: DraftItem[], sourceIds: string[]): DraftItem[] {
   const field = (f: WrittenField, value: unknown): DraftItem => ({
     kind: "field", field: f, value: { value }, origin: "written", source_ids: sourceIds, evidence: "",
-    confidence: 0, needs_choice: false, note: "Written by AI from your materials. Read it before approving.", alternatives: [],
+    confidence: 0, needs_choice: false, note: "Written by AI. Read it before approving.", alternatives: [],
   });
   const out = items.map((i) => {
     const d = (i.kind === "service" || i.kind === "product") && !i.value.description ? w.offers[String(i.value.name)] : "";
@@ -876,6 +890,10 @@ export function applyWritten(w: Written, items: DraftItem[], sourceIds: string[]
   if (w.faqs.length) out.push(field("faqs", w.faqs));
   return out;
 }
+
+/** A session message in words an owner can act on: they cannot reach the admin's AI settings. */
+export const forOwner = (message: string): string =>
+  message.startsWith("stopped: No AI model") ? "stopped: The assistant is not available right now. Nothing is lost. Try again later." : message;
 
 /* ── The queue ───────────────────────────────────────────────────────────── */
 

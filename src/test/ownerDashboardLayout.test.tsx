@@ -55,11 +55,12 @@ describe('My Businesses actions (10.10)', () => {
 
   it('labels the three everyday jobs and keeps the rest in More', async () => {
     const h = handlers();
-    render(<BusinessList {...h} />);
+    render(<BusinessList {...h} />, { wrapper: MemoryRouter });
     const edit = await screen.findByRole('button', { name: 'Edit Mama Put Kitchen' });
     expect(edit).toHaveTextContent('Edit');
     expect(screen.getByRole('button', { name: 'Manage content for Mama Put Kitchen' })).toHaveTextContent('Content');
     expect(screen.getByRole('button', { name: 'Post an update for Mama Put Kitchen' })).toHaveTextContent('Post update');
+    expect(screen.getByRole('link', { name: 'AI assistant for Mama Put Kitchen' })).toHaveAttribute('href', expect.stringMatching(/^\/dashboard\/assistant\/.+/));
     // Deletion is not a top-level button any more.
     expect(screen.queryByRole('button', { name: /Request deletion/ })).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
@@ -67,7 +68,7 @@ describe('My Businesses actions (10.10)', () => {
 
   it('opens More with deletion last, behind a divider, and runs the chosen action', async () => {
     const h = handlers();
-    render(<BusinessList {...h} />);
+    render(<BusinessList {...h} />, { wrapper: MemoryRouter });
     const more = await screen.findByRole('button', { name: 'More actions for Mama Put Kitchen' });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(more);
@@ -86,7 +87,7 @@ describe('My Businesses actions (10.10)', () => {
   });
 
   it('closes on Escape and returns focus to More', async () => {
-    render(<BusinessList {...handlers()} />);
+    render(<BusinessList {...handlers()} />, { wrapper: MemoryRouter });
     const more = await screen.findByRole('button', { name: 'More actions for Mama Put Kitchen' });
     await userEvent.click(more);
     expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -96,7 +97,7 @@ describe('My Businesses actions (10.10)', () => {
   });
 
   it('asks for confirmation before filing a deletion request', async () => {
-    render(<BusinessList {...handlers()} />);
+    render(<BusinessList {...handlers()} />, { wrapper: MemoryRouter });
     await userEvent.click(await screen.findByRole('button', { name: 'More actions for Mama Put Kitchen' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Request deletion of Mama Put Kitchen' }));
     expect(screen.getByText(/this sends a request, it doesn't delete immediately/)).toBeInTheDocument();

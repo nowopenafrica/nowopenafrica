@@ -1,4 +1,5 @@
-import { Check, ArrowRight, Gauge } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, ArrowRight, Gauge, Sparkles } from 'lucide-react';
 
 import { useProfileCompleteness } from '../../hooks/useProfileCompleteness';
 import type { Business } from '../../types';
@@ -79,6 +80,9 @@ export default function ProfileCompleteness({ business, onEdit }: { business: Bu
           {result.missing.length - result.next.length} more after these.
         </p>
       )}
+      <Link to={`/dashboard/assistant/${business.id}`} className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-800 transition hover:bg-gray-50 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700">
+        <Sparkles size={15} aria-hidden="true" /> {done ? 'Refresh it with the AI assistant' : 'Fill these in with the AI assistant'}
+      </Link>
     </div>
   );
 }

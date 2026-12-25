@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  nextLagosDay, queueOutcome, applyGroups, groupable, nameAcrossFile, parseGroups, repeatedPictures, samePicture, applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
+  forOwner, pageText, nextLagosDay, queueOutcome, applyGroups, groupable, nameAcrossFile, parseGroups, repeatedPictures, samePicture, applyWritten, instagramText, withInstagramFacts, withoutBankNumbers, cleanWritten, fieldsToWrite, groundFact, itemKey, groundReading, materialsText, mergeReadings, numbersInText, parseReading, parseWritten,
   type ExistingProfile, type ImageRole, type ReadSource, type Reading,
 } from './businessBuilder';
 
@@ -151,6 +151,24 @@ describe('drafting', () => {
     expect(out[0]).toMatchObject({ origin: 'found', value: { description: 'Food for events.', description_written: true } });
     expect(out[1]).toMatchObject({ field: 'tagline', origin: 'written' });
     expect(out.map(itemKey)).toEqual([expect.stringMatching(/^service:/), 'field:tagline']);
+  });
+});
+
+describe('an owner improving their own page', () => {
+  const existing = { fields: { name: 'M', about: 'We cook 40 plates a day in Ikeja.', faqs: [{ q: 'Do you deliver?', a: 'Yes, in Lagos.' }], phone: '08030000000', tagline: '' }, services: [], products: [], projects: [] };
+  it('gives the writer the words on the page, but not contact details', () => {
+    const t = materialsText([], [], existing, true);
+    expect(t).toContain('about (on the page now): We cook 40 plates a day in Ikeja.');
+    expect(t).toContain('Do you deliver? Yes, in Lagos.');
+    expect(t).not.toContain('0803');
+    expect(pageText({})).toBe('');
+  });
+  it('never uses an unclaimed page as proof of itself', () => {
+    expect(materialsText([], [], existing)).toBe('');
+  });
+  it('does not send an owner to an admin screen', () => {
+    expect(forOwner('stopped: No AI model that can do this is switched on. Check the builder tasks in the AI Command Centre.')).not.toMatch(/Command Centre/);
+    expect(forOwner('busy: The AI is busy.')).toBe('busy: The AI is busy.');
   });
 });
 

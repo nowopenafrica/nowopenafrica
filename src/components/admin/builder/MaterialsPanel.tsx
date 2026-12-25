@@ -13,13 +13,14 @@ const STATUS = {
 } as const;
 
 /** Everything the draft is made from: add, see what happened to it, remove. */
-export default function MaterialsPanel({ session, sources, items, pictures, reading, onChanged }: {
+export default function MaterialsPanel({ session, sources, items, pictures, reading, onChanged, owner }: {
   session: BuilderSession;
   sources: BuilderSource[];
   items: BuilderItem[];
   pictures: Record<string, string>;
   reading: boolean;
   onChanged: () => Promise<void>;
+  owner?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [link, setLink] = useState('');
@@ -84,7 +85,7 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
         e.preventDefault();
         if (note.trim()) void run('Adding…', async () => { const added = await addNote(session.id, note); setNote(''); return added ? [] : ['That note is already here.']; });
       }}>
-        <textarea className={ui.field} rows={3} aria-label="Notes" placeholder="Notes, a WhatsApp message, anything you know" value={note} maxLength={20000} onChange={(e) => setNote(e.target.value)} />
+        <textarea className={ui.field} rows={3} aria-label="Notes" placeholder={owner ? 'Type it yourself: prices, opening hours, what is new' : 'Notes, a WhatsApp message, anything you know'} value={note} maxLength={20000} onChange={(e) => setNote(e.target.value)} />
         <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy || !note.trim()}>Add note</button>
       </form>
 
@@ -133,11 +134,11 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
         })}
       </ul>
 
-      <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-gray-800 dark:text-gray-200">
+      {!owner && <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-gray-800 dark:text-gray-200">
         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-green-700" checked={session.supplied_by_business} disabled={!!busy}
           onChange={(e) => { const v = e.target.checked; void run('Saving…', async () => { await setSupplied(session.id, v); return []; }); }} />
         <span>The business gave us these pictures. Leave this off if you found them yourself.</span>
-      </label>
+      </label>}
     </section>
   );
 }

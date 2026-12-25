@@ -53,6 +53,7 @@ const AdminPromoteIntegrations = lazyRoute(() => import('./pages/AdminPromoteInt
 const AdminIntelligentImporter = lazyRoute(() => import('./pages/AdminIntelligentImporter'));
 const AdminBuilderHome = lazyRoute(() => import('./pages/AdminBuilderHome'));
 const AdminBusinessBuilder = lazyRoute(() => import('./pages/AdminBusinessBuilder'));
+const BusinessAssistant = lazyRoute(() => import('./pages/BusinessAssistant'));
 const AdminHomepage = lazyRoute(() => import('./pages/AdminHomepage'));
 const PromoteQuotes = lazyRoute(() => import('./pages/PromoteQuotes'));
 const MediaDetail = lazyRoute(() => import('./pages/MediaDetail'));
@@ -340,6 +341,12 @@ function App() {
               <Route path="/dashboard" element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              } />
+              {/* The owner's AI assistant. builder_guard() lets in the owner only. */}
+              <Route path="/dashboard/assistant/:businessId" element={
+                <ProtectedRoute>
+                  <BusinessAssistant />
                 </ProtectedRoute>
               } />
               {/* Route-level gate: requires a signed-in admin (or the dev-only

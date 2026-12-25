@@ -12,7 +12,7 @@ import { supabase } from './supabase';
 import { compressImage } from './imageCompression';
 import { picturesOf } from '../../supabase/functions/_shared/businessBuilder';
 import { cutBackground, findBackground, logoWarnings, visibleBox, type Pixels, type Rect } from './logoCut';
-import { addSource, approveItem, instagramHandle, removeSourceRow, saveLogoRow, undoItem, type BuilderItem, type BuilderSource, type Decision } from './businessBuilder';
+import { addSource, approveItem, instagramHandle, removeSourceRow, saveLogoRow, startOverRow, undoItem, type BuilderItem, type BuilderSource, type Decision } from './businessBuilder';
 
 const BUCKET = 'builder-materials';
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -134,7 +134,7 @@ async function addOffice(sessionId: string, file: File): Promise<AddResult> {
   return out;
 }
 
-/** Add one file. Throws with a sentence the admin can act on. */
+/** Add one file. Throws with a sentence a person can act on. */
 export async function addFile(sessionId: string, file: File): Promise<AddResult> {
   if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name} is over 25 MB.`);
   if (isOffice(file.name)) return addOffice(sessionId, file);
@@ -186,6 +186,11 @@ export const addNote = async (sessionId: string, text: string) =>
 
 export async function removeSource(id: string): Promise<void> {
   await drop(await removeSourceRow(id));
+}
+
+/** A clean start for an owner's next update. What is on the page stays. */
+export async function startOver(sessionId: string): Promise<void> {
+  await drop(await startOverRow(sessionId));
 }
 
 /** Short-lived links to the private pictures, keyed by source id. */
