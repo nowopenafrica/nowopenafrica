@@ -30,7 +30,8 @@ The engine stays: a `DesignDocument` in `design_projects`, drawn by one componen
 
 Browser, signed out: typing, groups, masks, icons, drawing, SVG import, assistant, versions, two pages, recovery after a refresh, PNG / JPG / WebP / PDF / see-through PNG at 2x / SVG, desktop, tablet, phone. 800 objects on a page: 0.1 to 0.2 s for a change.
 Automated: `src/test/designStudioSave.smoke.test.tsx` runs the whole page against a stand-in database (save, reopen, edit one member of a group, save again).
-Not tested: a real signed-in save, upload and background removal; Safari; Firefox; a real phone.
+Browser, signed in, against the real database: save, autosave, reopen, photo upload, background removal (a free one), restore the original, replace a photo with its mask and filter kept, align, even gaps, copy a design, delete the copy. PNG and PDF of the reopened design match the page.
+Not tested: Safari; Firefox; a real phone; a paid background removal; PDF import in this preview (the linked `node_modules` stops the dev server giving the worker's address; the production build does give it).
 
 ## Not built
 
