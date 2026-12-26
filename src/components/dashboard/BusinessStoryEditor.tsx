@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { X, Plus, Trash2, Loader2, Save, Sparkles } from 'lucide-react';
 
 import { supabase } from '../../lib/supabase';
+import { functionErrorMessage } from '../../lib/functionError';
 import {
   stringList, faqList, teamList, credentialList, profileCompleteness,
   type Faq, type TeamMember, type Credential,
@@ -246,7 +247,7 @@ export default function BusinessStoryEditor({ business, onClose, onSaved }: Prop
       setDrafted(true);
       toast.success('Draft ready — read it through, change anything, then save');
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Could not draft that just now.';
+      const msg = await functionErrorMessage(e, 'Could not draft that just now.');
       toast.error(/not switched on/i.test(msg) ? 'Profile writing is not available on this deployment.' : msg);
     } finally {
       setDrafting(false);

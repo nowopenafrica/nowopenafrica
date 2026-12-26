@@ -17,9 +17,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     // Observed, not altered: a 402 or repeated gateway failure switches the
     // site into limited mode (serviceStatus.ts).
     fetch: observingFetch(),
-    headers: {
-      'x-application-name': 'advertising-platform',
-    },
+    // No headers of our own: the browser blocks a call to any edge function
+    // whose CORS list does not name them (src/test/siteClientHeaders.test.ts).
   },
   db: {
     schema: 'public',
