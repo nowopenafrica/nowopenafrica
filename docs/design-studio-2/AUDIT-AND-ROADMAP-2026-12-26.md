@@ -1,6 +1,6 @@
 # Design Studio 2.0: audit, what changed, what is left (2026-12-26)
 
-Branch `design-studio-2`, cut from `817b7a4`. Not deployed. No migration, no server change, no new dependency.
+Branch `design-studio-2`, cut from `817b7a4`, merged with `d78898c` and LIVE at `99bc01e` (index-fUZlJXbm) on 2026-12-26. No migration, no server change, no new dependency.
 
 ## Kept, and why
 
