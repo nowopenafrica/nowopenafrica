@@ -9,7 +9,7 @@ import { buildQuickEdit, QUICK_PURPOSES, QUICK_STYLES, shareTime, type QuickAnsw
 import { TITLE_PRESETS, titleClips } from './videoTitles';
 import { findClip } from './videoEdit';
 import { placeClips } from './videoArrange';
-import { addLocalFile, keepVersion, listVersions, localPathsIn, markUploaded, recoveryUseful, withUploads } from './videoLocalStore';
+import { addLocalFile, keepVersion, listVersions, localPathsIn, markUploaded, recoveryPlan, withUploads } from './videoLocalStore';
 
 const T = { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 };
 const clip = (id: string, startMs: number, durationMs: number, over: Partial<MediaClip> = {}): MediaClip => ({ id, type: 'media', assetId: 'v', startMs, durationMs, inMs: 0, transform: T, volume: 1, ...over });
@@ -173,6 +173,9 @@ describe('titles and local files', () => {
   });
   it('does not offer edits made on an older save', () => {
     const d = base(); const r = { id: 'p', doc: { ...d, title: 'new' }, at: 1, base: 3 };
-    expect([recoveryUseful(r, 3, d), recoveryUseful(r, 4, d), recoveryUseful({ ...r, doc: d }, 3, d)]).toEqual([true, false, false]);
+    /* The database hands objects back with their keys in another order. */
+    const stored = Object.fromEntries(Object.entries(d).reverse()) as unknown as typeof d;
+    expect([recoveryPlan(r, 3, d), recoveryPlan(r, 4, d), recoveryPlan({ ...r, doc: d }, 3, stored), recoveryPlan({ ...r, doc: d }, 4, stored), recoveryPlan(undefined, 3, d)])
+      .toEqual(['offer', 'keep', 'none', 'none', 'none']);
   });
 });

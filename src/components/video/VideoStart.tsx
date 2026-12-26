@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Copy, LayoutTemplate, Loader2, Ruler, Trash2, Wand2 } from 'lucide-react';
@@ -173,28 +173,33 @@ export default function VideoStart({ onBlank, onMotion, preselect, onQuick, onRe
 interface Row { id: string; title: string; updated_at: string }
 
 /** The signed-in person's saved videos: open, copy, delete, and bring back a deleted one. */
-function YourVideos() {
+export function YourVideos() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  /* Each answer remembers which list it is, so one list's rows never sit under the other's buttons. */
+  const [got, setGot] = useState<{ deleted: boolean; rows: Row[]; failed: boolean } | null>(null);
   const [deleted, setDeleted] = useState(false);
+  const [asked, ask] = useReducer((n: number) => n + 1, 0);
   const [busy, setBusy] = useState<string | null>(null);
   const uid = user?.id;
-  const load = useCallback(async () => {
-    if (!uid) { setRows(null); return; }
+  useEffect(() => {
+    if (!uid) return;
+    let gone = false;
     const q = supabase.from('design_projects').select('id, title, updated_at').eq('user_id', uid).eq('kind', 'video').order('updated_at', { ascending: false }).limit(30);
-    const { data, error } = await (deleted ? q.not('archived_at', 'is', null) : q.is('archived_at', null));
-    setFailed(!!error);
-    setRows((data ?? []) as Row[]);
-  }, [uid, deleted]);
-  useEffect(() => { void load(); }, [load]);
+    void (deleted ? q.not('archived_at', 'is', null) : q.is('archived_at', null)).then(({ data, error }) => {
+      if (!gone) setGot({ deleted, rows: (data ?? []) as Row[], failed: !!error });
+    });
+    return () => { gone = true; };
+  }, [uid, deleted, asked]);
   if (!uid) return null;
+  const shown = got?.deleted === deleted ? got : null;
+  const rows = shown?.rows;
+  const failed = !!shown?.failed;
   const run = async (id: string, job: () => PromiseLike<{ error: { message: string } | null }>, done: string) => {
     setBusy(id);
     const { error } = await job();
     setBusy(null);
-    if (error) toast.error(`That did not work: ${error.message}`); else { toast.success(done); await load(); }
+    if (error) toast.error(`That did not work: ${error.message}`); else { toast.success(done); ask(); }
   };
   const copy = (r: Row) => run(r.id, async () => {
     const { data, error } = await supabase.from('design_projects').select('document').eq('id', r.id).single();
@@ -205,7 +210,7 @@ function YourVideos() {
   return (
     <section aria-labelledby="your-videos">
       <div className="mb-2 flex items-center justify-between"><h2 id="your-videos" className="text-sm font-semibold">{deleted ? 'Deleted videos' : 'Your videos'}</h2><button type="button" className="text-xs underline" onClick={() => setDeleted(!deleted)}>{deleted ? 'Back to your videos' : 'Deleted videos'}</button></div>
-      {failed && <p className="text-sm text-red-700 dark:text-red-400">Your videos could not be loaded. <button type="button" className="underline" onClick={() => void load()}>Try again</button></p>}
+      {failed && <p className="text-sm text-red-700 dark:text-red-400">Your videos could not be loaded. <button type="button" className="underline" onClick={ask}>Try again</button></p>}
       {!failed && rows && !rows.length && <p className="text-sm text-gray-500">{deleted ? 'Nothing deleted.' : 'None saved yet.'}</p>}
       {!!rows?.length && (
         <ul className="divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white dark:divide-gray-800 dark:border-gray-700 dark:bg-gray-900">

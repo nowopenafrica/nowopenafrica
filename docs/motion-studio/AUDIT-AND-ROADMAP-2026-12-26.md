@@ -69,11 +69,26 @@ The brief's 30-second advert: three clips, two product pictures, background vide
 | 20 moves of one slider | 1 undo step (was about 19) |
 | 416 clips, 4 minutes | Slider change 32 ms median, 41 ms worst (development build) |
 
+### Checked signed in, 26 December
+
+| Check | Result |
+|---|---|
+| First save of the advert with 7 files (21 MB) | 24 s; stored project identical to the one on screen |
+| Autosave after an edit | About 2.4 s |
+| Reopen from the list | Every layer present |
+| The 8 videos already in the account | All read with no change to their content |
+| Pexels clip | Added, copied to the account, saved |
+| 14 MB video, page refreshed during its upload | Offered back, then uploaded in full |
+| Export after reopening, 480x854 | 30.07 s, picture and sound |
+| Same video open in two windows | The second save is refused, nothing overwritten |
+| Copy, delete, restore | Work |
+
+Two faults found and fixed: after a clash between two windows the losing window's edits were dropped on reload (now kept in Version history, and the person is told); switching between Your videos and Deleted videos briefly showed one list's rows under the other's buttons.
+
 ### Not checked
 
-- Saving to an account, uploads, the saved videos list and conflict handling: they need a signed-in person.
 - Any real phone, Safari or Firefox. Phone and tablet sizes were checked in a desktop browser.
-- Footage over 10 MB, and adding a Pexels clip (searching works; adding needs sign-in).
+- Footage over 14 MB.
 
 ## 4. Next
 

@@ -118,14 +118,21 @@ export const writeRecovery = (projectId: string | null, doc: VideoDocument, base
 export const readRecovery = (projectId: string | null) => getRow<Recovery>('recovery', recoveryKey(projectId)).catch(() => undefined);
 export const clearRecovery = (projectId: string | null) => dropRow('recovery', recoveryKey(projectId)).catch(() => undefined);
 
+/** The database returns an object's keys in its own order, so they are sorted before comparing. */
+const plain = (v: unknown) => JSON.stringify(v, (_, x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+
+/** What the version holding edits that clashed with a newer save is called. */
+export const CLASHED = 'Your changes, not saved to your account';
+
 /**
- * Should these unsaved edits be offered? Not when the project was since saved
- * somewhere else: putting them back would undo that newer work.
+ * What to do with unsaved edits found on this device. They are offered back
+ * when they follow the saved copy. When the project was since saved somewhere
+ * else, putting them back would undo that newer work, so they are kept as a
+ * version for the person to choose.
  */
-export function recoveryUseful(r: Recovery | undefined, savedVersion: number, saved: VideoDocument | null): r is Recovery {
-  if (!r) return false;
-  if (saved && r.base !== savedVersion) return false;
-  return JSON.stringify(r.doc) !== JSON.stringify(saved);
+export function recoveryPlan(r: Recovery | undefined, savedVersion: number, saved: VideoDocument): 'offer' | 'keep' | 'none' {
+  if (!r || plain(r.doc) === plain(saved)) return 'none';
+  return r.base === savedVersion ? 'offer' : 'keep';
 }
 
 // ── versions ────────────────────────────────────────────────────────────────

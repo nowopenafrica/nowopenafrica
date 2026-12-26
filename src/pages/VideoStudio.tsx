@@ -27,7 +27,7 @@ import { assetLabel, checkMediaFile, mediaPath, probeMedia, type MediaFacts } fr
 import { importFromLink, planLink, probeLink, probeMediaUrl, storageBaseUrl, type ReelFile } from '../lib/studio/videoSources';
 import {
   addLocalFile, adoptVersions, clearRecovery, isLocalPath, keepVersion, loadLocalFiles, localBlob, localPathsIn, localUrl, markUploaded, pruneLocalFiles, readRecovery,
-  recoveryUseful, uploadedPath, withUploads, writeRecovery, type Recovery, type SavedVersion,
+  CLASHED, recoveryPlan, uploadedPath, withUploads, writeRecovery, type Recovery, type SavedVersion,
 } from '../lib/studio/videoLocalStore';
 import { MediaPool } from '../lib/studio/videoMediaPool';
 import { Playhead } from '../lib/studio/videoPlayhead';
@@ -237,7 +237,14 @@ export default function VideoStudio() {
       setSaveState('saved');
       setLoading(false);
       const r = await readRecovery(id);
-      if (!cancelled && recoveryUseful(r, versionRef.current, read.doc)) setRecovery(r);
+      if (cancelled || !r) return;
+      const plan = recoveryPlan(r, versionRef.current, read.doc);
+      if (plan === 'offer') setRecovery(r);
+      if (plan === 'keep') {
+        await keepVersion(id, r.doc, CLASHED);
+        await clearRecovery(id);
+        toast('This video was saved somewhere else after your last changes here. Your changes are in Version history.', { duration: 9000 });
+      }
     })();
     return () => { cancelled = true; };
   }, [id, navigate, show, playhead]);
@@ -309,7 +316,8 @@ export default function VideoStudio() {
     if (error) { setSaveState('error'); toast.error(`Could not save: ${error.message}`); return false; }
     if (data === null) {
       setSaveState('conflict');
-      toast.error('This video was saved somewhere else since you opened it. Reload to get the newer version.');
+      void keepVersion(pid, withUploads(d), CLASHED);
+      toast.error('This video was saved somewhere else since you opened it. Reload to get the newer version. Your changes are kept in Version history.', { duration: 9000 });
       return false;
     }
     versionRef.current = data as number;
@@ -339,7 +347,7 @@ export default function VideoStudio() {
   /* The device copy: a closed tab or a flat battery costs under a second of work, signed in or not. */
   const keepCopy = useCallback(() => { const d = docRef.current; if (d) void writeRecovery(projectIdRef.current, withUploads(d), versionRef.current); }, []);
   useEffect(() => {
-    if (!doc || (saveState !== 'unsaved' && saveState !== 'error')) return;
+    if (!doc || (saveState !== 'unsaved' && saveState !== 'error' && saveState !== 'conflict')) return;
     const t = window.setTimeout(() => {
       keepCopy();
       if (Date.now() - keptAt.current > AUTO_VERSION_MS) { keptAt.current = Date.now(); void keepVersion(projectIdRef.current, withUploads(doc), 'While you worked'); }
