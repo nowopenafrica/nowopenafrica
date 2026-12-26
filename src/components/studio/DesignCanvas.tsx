@@ -67,6 +67,8 @@ interface Props {
   /** Called BEFORE the first change of a gesture, so undo returns to what preceded it. */
   onGestureStart: () => void;
   onCommit: () => void;
+  /** The gesture turned out to be something else, such as a pinch: put back what it changed. */
+  onGestureCancel: () => void;
   accent: string;
   tool?: CanvasTool;
   ink?: { colour: string; width: number };
@@ -95,9 +97,17 @@ interface Props {
 
 const SVG_TYPE = 'image/svg+xml';
 
+/** Screen pixels a finger needs to take hold of something, and the size of one handle's target. */
+const FINGER = 44;
+const GRIP = 36;
+/** Two taps this close in time and place are a double tap. */
+const TAP_MS = 400;
+const TAP_PX = 28;
+const underFinger = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
 interface Point { nx: number; ny: number }
 type Drag = { from: Point; page: DesignPage; moved: boolean } & (
-  | { kind: 'move' }
+  | { kind: 'move'; beside?: boolean }
   | { kind: 'resize'; handle: Handle }
   | { kind: 'rotate' }
   | { kind: 'crop'; id: string }
@@ -108,7 +118,7 @@ type Drag = { from: Point; page: DesignPage; moved: boolean } & (
 
 export default function DesignCanvas(props: Props) {
   const {
-    page, selectedIds, scope, onSelect, onChange, onGestureStart, onCommit, accent, tool = 'select', ink, onDrawn,
+    page, selectedIds, scope, onSelect, onChange, onGestureStart, onCommit, onGestureCancel, accent, tool = 'select', ink, onDrawn,
     editingId, onEdit, croppingId, onCrop, onTyped, onMenu, snap, grid, margins, lockRatio, onDropItem, onDropFiles,
   } = props;
   const surface = useRef<HTMLDivElement | null>(null);
@@ -118,6 +128,10 @@ export default function DesignCanvas(props: Props) {
   const [gaps, setGaps] = useState<Gap[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const before = useRef<{ ids: string[]; scope: string | null }>({ ids: [], scope: null });
+  /* A ref as well as state: on a slow phone the next finger can arrive before the last move has been drawn. */
+  const moved = useRef(false);
+  const tap = useRef({ at: 0, x: 0, y: 0, opened: 0 });
 
   const aspect = pageAspect(page);
   const shown = useMemo(() => inherited(page), [page]);
@@ -139,11 +153,37 @@ export default function DesignCanvas(props: Props) {
 
   const begin = (e: React.PointerEvent, d: Drag) => {
     if (desk.current) capture(desk.current, e.pointerId, true);
+    moved.current = false;
     setDrag(d);
   };
   const pick = (id: string, at: string | null) => expandSelection(page, [id], at);
   /** Clicking outside an opened group closes it. */
   const scopeFor = (id: string) => (scope && ancestorsOf(page, id).some((g) => g.id === scope) ? scope : null);
+
+  /** Drop the gesture as if it had never begun. */
+  const abandon = () => {
+    if (drag && moved.current && drag.kind !== 'marquee' && drag.kind !== 'draw') onGestureCancel();
+    setDrag(null); setGuides([]); setGaps([]); setNote(null);
+  };
+  /* A second finger means a pinch, whatever the first one landed on. Caught on the way down so a handle cannot take it. */
+  const onFinger = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    if (e.isPrimary) { before.current = { ids: selectedIds, scope }; return; }
+    e.stopPropagation();
+    tap.current.at = 0;
+    if (!drag) return;
+    abandon();
+    onSelect(before.current.ids, before.current.scope);
+  };
+  /** Whether a finger is on, or just beside, the selection when that is too small to hit. */
+  const nearSelection = (p: Point) => {
+    const box = selected.length > 1 ? outerBounds(page, selectedIds) : single;
+    const { pageW, pageH } = size();
+    if (!box || !free.length || (box.w * pageW >= FINGER && box.h * pageH >= FINGER)) return false;
+    const turn = selected.length > 1 ? 0 : single?.rotation ?? 0;
+    const d = rotateAround((p.nx - box.x - box.w / 2) * pageW, (p.ny - box.y - box.h / 2) * pageH, 0, 0, -turn);
+    return Math.abs(d.x) <= Math.max(FINGER, box.w * pageW) / 2 && Math.abs(d.y) <= Math.max(FINGER, box.h * pageH) / 2;
+  };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -157,6 +197,9 @@ export default function DesignCanvas(props: Props) {
     if (croppingId) {
       if (hit?.id === croppingId) { e.preventDefault(); begin(e, { ...from, kind: 'crop', id: croppingId }); return; }
       onCrop(null);
+    }
+    if (e.pointerType === 'touch' && !(hit && selectedIds.includes(hit.id)) && nearSelection(p)) {
+      e.preventDefault(); begin(e, { ...from, kind: 'move', beside: true }); return;
     }
     if (!hit) {
       /* A finger on empty space scrolls; a mouse draws a selection box. */
@@ -179,6 +222,11 @@ export default function DesignCanvas(props: Props) {
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
+    /* Browsers that also report a finger's double tap as a double click must not open things twice. */
+    if (Date.now() - tap.current.opened < 700) return;
+    openAt(e);
+  };
+  const openAt = (e: { clientX: number; clientY: number }) => {
     const p = pointAt(e.clientX, e.clientY);
     const hit = p && tool === 'select' ? hitTest(page, p.nx, p.ny) : null;
     if (!hit) return;
@@ -203,11 +251,11 @@ export default function DesignCanvas(props: Props) {
     let dy = p.ny - drag.from.ny;
     const { pageW, pageH } = size();
     /* A click with a slightly unsteady hand is a click, not a move. */
-    if (!drag.moved && Math.hypot(dx * pageW, dy * pageH) < 3) return;
+    if (!moved.current && Math.hypot(dx * pageW, dy * pageH) < (e.pointerType === 'touch' ? 6 : 3)) return;
 
-    if (drag.kind === 'marquee') { setDrag({ ...drag, to: p, moved: true }); return; }
-    if (drag.kind === 'draw') { setDrag({ ...drag, moved: true, points: [...drag.points, [p.nx, p.ny]] }); return; }
-    if (!drag.moved) { onGestureStart(); setDrag({ ...drag, moved: true }); setHover(null); }
+    if (drag.kind === 'marquee') { moved.current = true; setDrag({ ...drag, to: p, moved: true }); return; }
+    if (drag.kind === 'draw') { moved.current = true; setDrag({ ...drag, moved: true, points: [...drag.points, [p.nx, p.ny]] }); return; }
+    if (!moved.current) { moved.current = true; onGestureStart(); setDrag({ ...drag, moved: true }); setHover(null); }
 
     const start = drag.page;
     if (drag.kind === 'guide') {
@@ -321,18 +369,36 @@ export default function DesignCanvas(props: Props) {
       onSelect([...new Set([...drag.keep, ...expandSelection(page, inside.map((o) => o.id), scope)])], scope);
     } else if (drag.kind === 'draw') {
       if (drag.moved && drag.points.length > 2) onDrawn?.(drag.points, tool);
-    } else if (drag.kind === 'guide' && drag.moved) {
+    } else if (drag.kind === 'guide' && moved.current) {
       /* Dragged off the page: gone. */
       const list = (page.guides?.[drag.axis] ?? []).filter((g) => g > -0.01 && g < 1.01);
       onChange({ ...page, guides: { x: page.guides?.x ?? [], y: page.guides?.y ?? [], [drag.axis]: list } });
       onCommit();
-    } else if (drag.moved) {
+    } else if (moved.current) {
       if (drag.kind === 'resize' && single?.type === 'text') onTyped?.();
       onCommit();
-    } else if (drag.kind === 'move' && selectedIds.length > 1) {
-      /* A plain click on one of several chosen things picks just that one. */
+    } else if (drag.kind === 'move') {
+      const last = tap.current;
+      const now = Date.now();
+      if (e.pointerType === 'touch') {
+        if (now - last.at < TAP_MS && Math.hypot(e.clientX - last.x, e.clientY - last.y) < TAP_PX) {
+          tap.current = { ...last, at: 0, opened: now };
+          /* What the first tap touched: the second is often a little off. */
+          openAt({ clientX: last.x, clientY: last.y });
+          return;
+        }
+        tap.current = { at: now, x: e.clientX, y: e.clientY, opened: 0 };
+      }
+      /* A plain click on one of several chosen things, or a tap beside a small one, picks what is really there. */
+      if (selectedIds.length > 1 || drag.beside) {
+        const hit = hitTest(page, drag.from.nx, drag.from.ny);
+        if (hit) onSelect(pick(hit.id, scopeFor(hit.id)), scopeFor(hit.id));
+        else if (drag.beside) onSelect([], null);
+      }
+    } else if (e.pointerType === 'touch' && (drag.kind === 'resize' || drag.kind === 'rotate')) {
+      /* A handle can lie over a neighbour: a tap that pulled nothing was meant for what is under it. */
       const hit = hitTest(page, drag.from.nx, drag.from.ny);
-      if (hit) onSelect(pick(hit.id, scopeFor(hit.id)), scopeFor(hit.id));
+      if (hit && !selectedIds.includes(hit.id)) onSelect(pick(hit.id, scopeFor(hit.id)), scopeFor(hit.id));
     }
   };
 
@@ -381,13 +447,17 @@ export default function DesignCanvas(props: Props) {
   const scoped = scope ? shown.objects.find((o) => o.id === scope) : null;
   const frame = bounds ? { ...bounds, rotation: 0 } : single;
   const busy = drag && drag.moved && drag.kind !== 'marquee';
+  const coarse = underFinger();
+  /* Under a finger the handles of a small thing stand off it, so there is always room between them to drag it. */
+  const standOff = (axis: 'w' | 'h') => (coarse ? `max(0px, (${FINGER + GRIP}px - 100cq${axis}) / 2)` : '0px');
+  const rotateAbove = coarse && !!frame && !frame.rotation && frame.y + frame.h > 0.85;
 
   return (
     <div
       ref={desk}
       className={`grid min-h-full min-w-full select-none place-items-center p-5 sm:p-12 ${tool === 'select' ? '' : 'cursor-crosshair'} ${tool === 'select' && !selectedIds.length ? '' : 'touch-none'}`}
       style={{ width: 'max-content' }}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
+      onPointerDownCapture={onFinger} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={abandon}
       onPointerLeave={() => setHover(null)} onDoubleClick={onDoubleClick}
       onContextMenu={(e) => {
         if (!onMenu) return;
@@ -471,7 +541,7 @@ export default function DesignCanvas(props: Props) {
 
           {bounds && selected.map((o) => <div key={o.id} aria-hidden className="absolute border border-green-400/60" style={place(o)} />)}
           {frame && !editing && (
-            <div className="absolute" style={place(frame)}>
+            <div className="absolute" style={{ ...place(frame), containerType: 'size' }}>
               <div aria-hidden className={`absolute inset-0 border-2 ${croppingId ? 'border-amber-400' : locked ? 'border-dashed border-gray-400' : 'border-green-500'}`} />
               {free.length > 0 && !croppingId && tool === 'select' && HANDLES.map((h) => {
                 const pos = handleCorner(h);
@@ -482,7 +552,7 @@ export default function DesignCanvas(props: Props) {
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); const p = pointAt(e.clientX, e.clientY); if (p) begin(e, { kind: 'resize', handle: h, from: p, page, moved: false }); }}
                     /* A comfortable target round a small mark; bigger again under a finger. */
                     className="pointer-events-auto absolute grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9"
-                    style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%`, cursor: turned(h, frame.rotation) }}
+                    style={{ left: `calc(${pos.x * 100}% + ${pos.x * 2 - 1} * ${standOff('w')})`, top: `calc(${pos.y * 100}% + ${pos.y * 2 - 1} * ${standOff('h')})`, cursor: turned(h, frame.rotation) }}
                   >
                     <span className={`block border border-green-600 bg-white shadow ${side ? (h === 'n' || h === 's' ? 'h-1.5 w-4 rounded-full' : 'h-4 w-1.5 rounded-full') : 'h-2.5 w-2.5 rounded-sm'}`} />
                   </button>
@@ -492,8 +562,9 @@ export default function DesignCanvas(props: Props) {
                 <button
                   type="button" tabIndex={-1} aria-label="Rotate" title="Drag to rotate. Hold Shift for any angle."
                   onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); const p = pointAt(e.clientX, e.clientY); if (p) begin(e, { kind: 'rotate', from: p, page, moved: false }); }}
-                  className="pointer-events-auto absolute -bottom-9 left-1/2 grid h-6 w-6 -translate-x-1/2 cursor-grab place-items-center rounded-full border border-green-600 bg-white text-[13px] leading-none text-green-700 shadow"
-                >↻</button>
+                  className={`pointer-events-auto absolute left-1/2 grid -translate-x-1/2 cursor-grab place-items-center ${coarse ? 'h-9 w-9' : 'h-6 w-6'}`}
+                  style={{ [rotateAbove ? 'bottom' : 'top']: coarse ? `calc(100% + ${GRIP / 2}px + ${standOff('h')})` : 'calc(100% + 12px)' }}
+                ><span className="grid h-6 w-6 place-items-center rounded-full border border-green-600 bg-white text-[13px] leading-none text-green-700 shadow">↻</span></button>
               )}
             </div>
           )}

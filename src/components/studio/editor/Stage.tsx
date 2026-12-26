@@ -72,8 +72,10 @@ export default function Stage({ page, zoom, onZoom, rulers, onGuide, onScale, ch
     const spread = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const start = (e: TouchEvent) => { if (e.touches.length === 2) pinch = { d: spread(e.touches), s: scaleRef.current }; };
     const move = (e: TouchEvent) => {
-      if (!pinch || e.touches.length !== 2) return;
+      if (e.touches.length !== 2) { pinch = null; return; }
       e.preventDefault();
+      /* The second finger may have landed on something that went away as it did, and so never said it started. */
+      if (!pinch) { pinch = { d: spread(e.touches), s: scaleRef.current }; return; }
       zoomAt((pinch.s * spread(e.touches)) / pinch.d, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
     };
     const end = () => { pinch = null; };

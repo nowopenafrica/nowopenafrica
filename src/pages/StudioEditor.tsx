@@ -453,7 +453,18 @@ export default function StudioEditor() {
     if (d) remember(record(history.current, d));
     lastEdit.current = { el: null, at: 0 };
   }, [remember]);
-  const beginGesture = snapshot;
+  const mark = useRef<{ doc: DesignDocument; history: Steps<DesignDocument> } | null>(null);
+  const beginGesture = useCallback(() => {
+    if (docRef.current) mark.current = { doc: docRef.current, history: history.current };
+    snapshot();
+  }, [snapshot]);
+  /** The drag was really a pinch or a scroll: as if it never happened, undo and redo included. */
+  const cancelGesture = useCallback(() => {
+    if (!mark.current) return;
+    setDoc(mark.current.doc);
+    remember(mark.current.history);
+    mark.current = null;
+  }, [remember, setDoc]);
 
   const undo = useCallback(() => {
     const d = docRef.current;
@@ -1762,7 +1773,7 @@ export default function StudioEditor() {
           <Stage page={page} zoom={zoom} onZoom={setZoom} rulers={prefs.rulers && !phone && !focus} onScale={setScale}
             onGuide={(axis, at) => mutate((p) => ({ ...p, guides: { x: p.guides?.x ?? [], y: p.guides?.y ?? [], [axis]: [...(p.guides?.[axis] ?? []), at] } }))}>
             <DesignCanvas
-              page={page} selectedIds={selectedIds} scope={scope} onSelect={select} onChange={setPage} onGestureStart={beginGesture} onCommit={commit} accent={accent}
+              page={page} selectedIds={selectedIds} scope={scope} onSelect={select} onChange={setPage} onGestureStart={beginGesture} onCommit={commit} onGestureCancel={cancelGesture} accent={accent}
               tool={tool} ink={ink} onDrawn={onDrawn} editingId={editingId} onEdit={setEditing} croppingId={croppingId} onCrop={setCropping} onTyped={() => { typed.current = true; }}
               onMenu={(at) => setMenu(at)} snap={prefs.snap} grid={prefs.grid} margins={prefs.margins} lockRatio={prefs.lockRatio}
               onDropItem={onDropItem} onDropFiles={onDropFiles}
@@ -1781,10 +1792,14 @@ export default function StudioEditor() {
               <button type="button" className={solid} onClick={() => setPrefs({ tipsSeen: true })}>Got it</button>
             </div>
           )}
-          {phone && selectedIds.length > 0 && !sheet && !editingId && (
+          {/* Always here on a phone: a bar that came and went moved the page between the two taps of a double tap. */}
+          {phone && !sheet && !focus && (
             <div className="flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-t border-white/10 bg-[#16181d] px-2 text-xs [scrollbar-width:none]" role="toolbar" aria-label="Selected">
+              {editingId ? <span className="px-1 text-gray-400">Tap outside the words when you are done</span>
+                : !selectedIds.length ? <span className="px-1 text-gray-400">Tap something to change it. Double-tap words to type.</span> : <>
               <button type="button" className={`${solid} shrink-0`} onClick={() => setSheet('edit')}>Edit</button>
               {(['duplicate', 'delete', 'forward', 'backward', 'group', 'ungroup', 'enterGroup', 'toggleLock'] as const).filter((k) => !commands[k].disabled).map((k) => <button key={k} type="button" className={`${chip(false)} min-h-9 shrink-0 whitespace-nowrap`} onClick={commands[k].run}>{commands[k].label}</button>)}
+              </>}
             </div>
           )}
           {!focus && !sheet && (
