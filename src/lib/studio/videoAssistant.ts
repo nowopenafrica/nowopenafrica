@@ -133,7 +133,7 @@ function understand(raw: string, doc: VideoDocument, ctx: AssistantContext): Ass
 
   // words
   if (has(/caption|subtitle/) && has(/add|make|create|generate|write/)) {
-    if (!words) return 'I can time captions from words you give me: write: add captions "your script here". To use a subtitle file, open Captions on the left.';
+    if (!words) return 'To caption what is said in the video, open Captions on the left and press Make captions from speech. To use your own words, write: add captions "your script here".';
     const total = videoDurationMs(doc);
     if (!total) return 'Add a clip first, so the captions have something to sit on.';
     return [{ label: 'Add timed captions from your words', run: (d) => placeClips(d, captionClips(timeScript(words, 0, videoDurationMs(d)), 'pop', d), { kind: 'caption', trackName: 'Captions' }) }];
