@@ -27,8 +27,14 @@
 import type { DirectorScene, SceneTextElement } from '../creativeDirector';
 import type { MotionStyle } from '../motionGraphics';
 import type { MotionTreatment } from '../renderVideo';
+import type { IconElement } from './icons';
 
-export const VIDEO_SCHEMA_VERSION = 1;
+/**
+ * 2 (2026-12-26) added shapes, adjustment layers, masks, blends, built-in
+ * sounds and more. A project that uses none of it is still written as 1
+ * (see stampSchema), so it keeps opening in an older build.
+ */
+export const VIDEO_SCHEMA_VERSION = 2;
 
 export const VIDEO_FPS = [24, 25, 30, 60] as const;
 export type VideoFps = (typeof VIDEO_FPS)[number];
@@ -102,6 +108,10 @@ export interface VideoAsset {
   durationMs?: number;
   width?: number;
   height?: number;
+  /** A sound NowOpen makes in code (lib/studio/soundLibrary.ts), e.g. "sfx:whoosh-soft". Nothing is stored. */
+  builtin?: string;
+  /** The file's own name, so the media list reads like the person's folder. */
+  name?: string;
   /** Low-resolution copy used for editing playback, when one was made. */
   proxyPath?: string;
 }
@@ -113,15 +123,30 @@ export interface Transform {
   opacity: number;
 }
 
-export type KeyframeProp = 'x' | 'y' | 'w' | 'h' | 'rotation' | 'opacity';
-export type Ease = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut';
+export const TRANSFORM_PROPS = ['x', 'y', 'w', 'h', 'rotation', 'opacity'] as const;
+export type TransformProp = (typeof TRANSFORM_PROPS)[number];
+/** Effect sliders that can be animated, stored as `fx.<name>`. */
+export const FX_PROPS = [
+  'brightness', 'contrast', 'saturation', 'hue', 'blur', 'vignette', 'temperature', 'tint', 'highlights', 'shadows',
+  'sharpen', 'glow', 'rgbSplit', 'glitch', 'pixelate', 'lens', 'leak',
+] as const;
+export type FxProp = (typeof FX_PROPS)[number];
+export const MASK_PROPS = ['x', 'y', 'w', 'h', 'rotation', 'feather'] as const;
+export type MaskProp = (typeof MASK_PROPS)[number];
+/** `color` holds 0xRRGGBB and is mixed channel by channel. */
+export type KeyframeProp = TransformProp | 'volume' | 'color' | `fx.${FxProp}` | `mask.${MaskProp}`;
+export const EASES = ['linear', 'easeIn', 'easeOut', 'easeInOut', 'backOut', 'bounceOut', 'hold', 'bezier'] as const;
+export type Ease = (typeof EASES)[number];
 
 export interface Keyframe {
   prop: KeyframeProp;
   /** Relative to the clip's own start. */
   tMs: number;
   value: number;
+  /** How the value travels INTO this keyframe from the one before it. */
   ease: Ease;
+  /** Control points for `bezier`, as in CSS cubic-bezier(). */
+  bezier?: [number, number, number, number];
 }
 
 /**
@@ -132,9 +157,19 @@ export interface Keyframe {
 export const TRANSITION_TYPES = [
   'cut', 'fade', 'slide', 'slide-left', 'slide-up', 'slide-down', 'zoom-in', 'zoom-out', 'spin',
   'wipe-left', 'wipe-right', 'wipe-up', 'wipe-down', 'circle', 'blur', 'dip-black', 'dip-white', 'flash',
+  'dissolve', 'push-left', 'push-up', 'whip', 'zoom-through', 'glitch', 'light-leak', 'distort',
 ] as const;
 export type TransitionType = (typeof TRANSITION_TYPES)[number];
-export interface Transition { type: TransitionType; ms: number }
+export interface Transition {
+  type: TransitionType;
+  ms: number;
+  /**
+   * On an entrance: keep the previous clip on this track (when it ends exactly
+   * where this one starts) playing underneath until the transition is done.
+   * This is what makes a dissolve a dissolve and not a fade from black.
+   */
+  over?: boolean;
+}
 
 /** Colour and look adjustments, CapCut's "Adjust" and "Filters". Neutral values change nothing. */
 export interface ClipEffects {
@@ -156,7 +191,60 @@ export interface ClipEffects {
   vignette?: number;
   /** 0..1: film grain. */
   grain?: number;
+  /* The ones below run in the pixel shader (videoGpu.ts). -100..100: */
+  temperature?: number;
+  tint?: number;
+  highlights?: number;
+  shadows?: number;
+  /** 0..1 */
+  sharpen?: number;
+  glow?: number;
+  /** Colour fringes (chromatic aberration). */
+  rgbSplit?: number;
+  glitch?: number;
+  pixelate?: number;
+  /** -1 pinch .. 1 bulge. */
+  lens?: number;
+  /** A warm light leak drifting across, 0..1. */
+  leak?: number;
+  /** Green screen. */
+  chroma?: { color: string; tolerance: number; softness: number };
+  /** Switched off without losing the settings. */
+  off?: boolean;
 }
+
+export const BLEND_MODES = [
+  'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light',
+  'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity',
+] as const;
+export type BlendMode = (typeof BLEND_MODES)[number];
+
+export const MASK_KINDS = ['rect', 'ellipse', 'triangle', 'diamond', 'hexagon', 'star', 'heart', 'free', 'text', 'image'] as const;
+export type MaskKind = (typeof MASK_KINDS)[number];
+
+/** What part of a clip shows. Never changes the media; positions are 0..1 of the clip's own box. */
+export interface ClipMask {
+  kind: MaskKind;
+  x: number; y: number; w: number; h: number;
+  /** Degrees. */
+  rotation: number;
+  /** Soft edge, as a fraction of the box's shorter side. */
+  feather: number;
+  invert?: boolean;
+  /** Rounded corners for `rect`, 0..0.5. */
+  radius?: number;
+  /** `free`: drawn outline, 0..1 of the mask box. */
+  points?: [number, number][];
+  /** `text`: the picture shows inside these words. */
+  text?: string;
+  font?: string;
+  weight?: number;
+  /** `image`: a picture in the project; its transparency (or brightness, when it has none) is the mask. */
+  assetId?: string;
+}
+
+/** Three-band equaliser, in decibels. */
+export interface AudioEq { low: number; mid: number; high: number }
 
 interface ClipBase {
   id: string;
@@ -165,6 +253,12 @@ interface ClipBase {
   transitionIn?: Transition;
   transitionOut?: Transition;
   keyframes?: Keyframe[];
+  blend?: BlendMode;
+  mask?: ClipMask;
+  /** Clips sharing a group move, copy and delete together. */
+  groupId?: string;
+  /** The person's own name for this layer. */
+  name?: string;
 }
 
 /**
@@ -188,6 +282,15 @@ export interface MediaClip extends ClipBase {
   flipX?: boolean;
   flipY?: boolean;
   effects?: ClipEffects;
+  /** Cut off each side, as fractions of the source picture. */
+  crop?: { l: number; t: number; r: number; b: number };
+  /** Hold the frame at `inMs` for the whole clip. */
+  freeze?: boolean;
+  /** Play backwards: starts at the end of its stretch of source. */
+  reverse?: boolean;
+  fadeInMs?: number;
+  fadeOutMs?: number;
+  eq?: AudioEq;
 }
 
 export interface TextClipStyle {
@@ -208,6 +311,12 @@ export interface TextClipStyle {
   shadow?: { color: string; x: number; y: number; blur: number };
   /** A box behind the words: padding as a fraction of the type size, opacity 0..1. */
   background?: { color: string; opacity: number; padding: number; radius: number };
+  /** Second colour: the words run from `color` to this one. Angle in degrees. */
+  gradient?: { to: string; angle: number };
+  /** Bend the line: -1 (smile) .. 1 (arch). First line only. */
+  curve?: number;
+  /** Colour of the word being said, for captions. */
+  highlight?: string;
 }
 
 export const TEXT_ANIMS_IN = ['none', 'fade', 'typewriter', 'pop', 'rise', 'drop', 'slide-left', 'slide-right', 'zoom', 'blur-in', 'letters-fade', 'letters-rise', 'bounce', 'wave', 'flip'] as const;
@@ -229,6 +338,8 @@ export interface TextClip extends ClipBase {
   transform: Transform;
   style: TextClipStyle;
   animation?: TextAnimation;
+  /** When each word is said, relative to the clip. Without it words share the time by length. */
+  words?: { text: string; startMs: number; endMs: number }[];
 }
 
 export interface AudioClip extends ClipBase {
@@ -239,6 +350,33 @@ export interface AudioClip extends ClipBase {
   fadeInMs: number;
   fadeOutMs: number;
   speed?: number;
+  eq?: AudioEq;
+}
+
+export const SHAPE_KINDS = ['rect', 'ellipse', 'triangle', 'diamond', 'hexagon', 'star', 'heart', 'arrow', 'line', 'burst', 'speech', 'ring', 'icon'] as const;
+export type VideoShapeKind = (typeof SHAPE_KINDS)[number];
+
+/** A drawn graphic: a shape, or an icon that carries its own vector elements. */
+export interface ShapeClip extends ClipBase {
+  type: 'shape';
+  shape: VideoShapeKind;
+  transform: Transform;
+  fill: string;
+  gradient?: { to: string; angle: number };
+  /** Outline: width as a fraction of the frame width. */
+  stroke?: { color: string; width: number };
+  /** Rounded corners for `rect`, 0..0.5. */
+  radius?: number;
+  shadow?: { color: string; blur: number; y: number };
+  icon?: IconElement[];
+}
+
+/** Effects for everything beneath it, while it lasts. */
+export interface AdjustmentClip extends ClipBase {
+  type: 'adjustment';
+  effects: ClipEffects;
+  /** 0..1 of the effect. */
+  amount: number;
 }
 
 export const MIN_SPEED = 0.25;
@@ -305,17 +443,22 @@ export interface MotionTemplateClip extends ClipBase {
 
 export const MOTION_SHAPES: readonly MotionTemplateInstance['size'][] = ['vertical', 'portrait', 'square', 'landscape'];
 
-export type Clip = MediaClip | TextClip | AudioClip | MotionSceneClip | MotionTemplateClip;
+export type Clip = MediaClip | TextClip | AudioClip | MotionSceneClip | MotionTemplateClip | ShapeClip | AdjustmentClip;
 export type ClipType = Clip['type'];
 
-export type TrackKind = 'video' | 'overlay' | 'text' | 'audio';
+export type TrackKind = 'video' | 'overlay' | 'text' | 'audio' | 'graphic' | 'caption' | 'effect';
+/** What an audio track holds: ducking listens for `voice`. */
+export type AudioRole = 'music' | 'voice' | 'sfx';
 
 /** Which clip types each track accepts. One place, so the reader and the editor agree. */
 export const TRACK_ACCEPTS: Record<TrackKind, readonly ClipType[]> = {
   video: ['media', 'motion-scene', 'motion-template'],
-  overlay: ['media', 'text'],
+  overlay: ['media', 'text', 'shape'],
   text: ['text'],
   audio: ['audio'],
+  graphic: ['shape', 'media'],
+  caption: ['text'],
+  effect: ['adjustment'],
 };
 
 export interface Track {
@@ -325,6 +468,15 @@ export interface Track {
   muted: boolean;
   locked: boolean;
   hidden: boolean;
+  /** Only tracks with solo on are heard, when any has it. */
+  solo?: boolean;
+  /** Track level, 0..2. */
+  volume?: number;
+  role?: AudioRole;
+  /** 0..1: how far this track drops while a voice track is speaking. */
+  duck?: number;
+  /** Lane height in px. */
+  height?: number;
   clips: Clip[];
 }
 
@@ -353,7 +505,7 @@ export function blankTrack(kind: TrackKind, name: string, id = videoId('t')): Tr
 
 export function blankVideoDocument(width = 1080, height = 1920, fps: VideoFps = 30, title = 'Untitled video'): VideoDocument {
   return {
-    schemaVersion: VIDEO_SCHEMA_VERSION,
+    schemaVersion: 1,
     title,
     width,
     height,
@@ -398,7 +550,7 @@ const isInt = (v: unknown, min = 0): v is number => typeof v === 'number' && Num
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
-const CLIP_TYPES: readonly ClipType[] = ['media', 'text', 'audio', 'motion-scene', 'motion-template'];
+const CLIP_TYPES: readonly ClipType[] = ['media', 'text', 'audio', 'motion-scene', 'motion-template', 'shape', 'adjustment'];
 const TRACK_KINDS = Object.keys(TRACK_ACCEPTS) as TrackKind[];
 const SCENE_ELEMENTS: readonly SceneTextElement[] = ['brand', 'title', 'subline', 'cta'];
 
@@ -436,7 +588,19 @@ function clipProblem(c: unknown, assets: Record<string, VideoAsset>): string | n
     if (c.type === 'audio' && asset.kind !== 'audio') return 'is an audio clip on a non-audio asset';
     if (c.type === 'media' && asset.kind === 'audio') return 'is a picture clip on an audio asset';
   }
-  if (c.type === 'media' || c.type === 'text') {
+  if (c.mask !== undefined) {
+    const m = c.mask;
+    if (!isObj(m) || !MASK_KINDS.includes(m.kind as MaskKind) || !MASK_PROPS.every((k) => isNum(m[k]))) return 'has a damaged mask';
+    if (m.kind === 'image' && (!isStr(m.assetId) || assets[m.assetId]?.kind !== 'image')) return 'is masked by a picture the document does not list';
+    if (m.points !== undefined && (!Array.isArray(m.points) || m.points.some((pt) => !Array.isArray(pt) || !isNum(pt[0]) || !isNum(pt[1])))) return 'has a damaged mask outline';
+  }
+  if (c.blend !== undefined && !(BLEND_MODES as readonly string[]).includes(c.blend as string)) return 'has an unknown blend mode';
+  if (c.type === 'shape') {
+    if (!SHAPE_KINDS.includes(c.shape as VideoShapeKind)) return 'has an unknown shape';
+    if (!isStr(c.fill)) return 'has no fill colour';
+  }
+  if (c.type === 'adjustment' && (!isObj(c.effects) || !isNum(c.amount))) return 'has no effects';
+  if (c.type === 'media' || c.type === 'text' || c.type === 'shape') {
     const p = transformProblem(c.transform);
     if (p) return p;
   }
@@ -511,7 +675,9 @@ export function readVideoDocument(raw: unknown): Read {
     if (hasPath && /^(https?:|data:|blob:)/i.test(a.path as string)) return { ok: false, reason: `Asset ${id} is a URL; projects store storage paths only.` };
     const linkProblem = a.link === undefined ? null : assetLinkProblem(a.link);
     if (linkProblem) return { ok: false, reason: `Asset ${id} ${linkProblem}.` };
-    if (!hasPath && a.link === undefined) return { ok: false, reason: `Asset ${id} has no file and no link.` };
+    const hasBuiltin = isStr(a.builtin) && /^(sfx|music):[a-z0-9-]{1,40}$/.test(a.builtin);
+    if (a.builtin !== undefined && !hasBuiltin) return { ok: false, reason: `Asset ${id} names a sound that is not in the library.` };
+    if (!hasPath && a.link === undefined && !hasBuiltin) return { ok: false, reason: `Asset ${id} has no file and no link.` };
   }
 
   const clipIds = new Set<string>();
@@ -539,4 +705,45 @@ export function readVideoDocument(raw: unknown): Read {
   const doc = raw as unknown as VideoDocument;
   if (videoDurationMs(doc) > MAX_DURATION_MS) return { ok: false, reason: 'This video is longer than Video Studio supports.' };
   return { ok: true, doc: { ...doc, title: isStr(raw.title) && raw.title.trim() ? raw.title : 'Untitled video' } };
+}
+
+// ── schema version ─────────────────────────────────────────────────────────
+
+const V1_TRACKS: readonly TrackKind[] = ['video', 'overlay', 'text', 'audio'];
+const V1_CLIPS: readonly ClipType[] = ['media', 'text', 'audio', 'motion-scene', 'motion-template'];
+const V1_TRANSITIONS = new Set<string>(TRANSITION_TYPES.slice(0, TRANSITION_TYPES.indexOf('dissolve')));
+const V1_FX = new Set(['preset', 'brightness', 'contrast', 'saturation', 'hue', 'grayscale', 'sepia', 'invert', 'blur', 'vignette', 'grain']);
+const V1_EASES = new Set<string>(['linear', 'easeIn', 'easeOut', 'easeInOut']);
+const V2_CLIP_FIELDS = ['blend', 'mask', 'crop', 'freeze', 'reverse', 'eq', 'words', 'fadeInMs', 'fadeOutMs'] as const;
+
+/** The oldest schema that draws and plays this document exactly as it is. */
+export function requiredSchema(doc: VideoDocument): number {
+  if (Object.values(doc.assets).some((a) => a.builtin)) return 2;
+  for (const t of doc.tracks) {
+    if (!V1_TRACKS.includes(t.kind) || t.solo || t.duck || (t.volume ?? 1) !== 1) return 2;
+    for (const c of t.clips) {
+      if (!V1_CLIPS.includes(c.type)) return 2;
+      const any = c as unknown as Record<string, unknown>;
+      if (V2_CLIP_FIELDS.some((k) => any[k] !== undefined && !(c.type === 'audio' && (k === 'fadeInMs' || k === 'fadeOutMs')))) return 2;
+      for (const tr of [c.transitionIn, c.transitionOut]) if (tr && (tr.over || !V1_TRANSITIONS.has(tr.type))) return 2;
+      if (c.keyframes?.some((k) => !(TRANSFORM_PROPS as readonly string[]).includes(k.prop) || !V1_EASES.has(k.ease))) return 2;
+      if (c.type === 'media' && c.effects && Object.keys(c.effects).some((k) => !V1_FX.has(k))) return 2;
+      if (c.type === 'text' && (c.style.gradient || c.style.curve || c.style.highlight)) return 2;
+    }
+  }
+  return 1;
+}
+
+/** The document as it should be stored: labelled with the oldest schema that can hold it. */
+export function stampSchema(doc: VideoDocument): VideoDocument {
+  const v = requiredSchema(doc);
+  return doc.schemaVersion === v ? doc : { ...doc, schemaVersion: v };
+}
+
+/** mm:ss:ff, the timecode editors read. */
+export function formatTimecode(ms: number, fps: number): string {
+  const frames = Math.max(0, Math.round((ms * fps) / 1000));
+  const s = Math.floor(frames / fps);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 60))}:${p(s % 60)}:${p(frames % fps)}`;
 }

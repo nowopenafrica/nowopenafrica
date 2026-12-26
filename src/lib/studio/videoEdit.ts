@@ -14,6 +14,7 @@ import {
   clipEndMs, MAX_DURATION_MS, MAX_SPEED, MIN_CLIP_MS, MIN_SPEED, speedOf, TRACK_ACCEPTS, videoId,
   type Clip, type Keyframe, type Track, type TrackKind, type VideoDocument,
 } from './videoDocument';
+import { valueAt } from './videoCompositor';
 
 export interface ClipRef { trackIndex: number; clipIndex: number; track: Track; clip: Clip }
 
@@ -56,6 +57,7 @@ function sourceRemaining(doc: VideoDocument, clip: Clip, inMs: number): number {
   if (clip.type !== 'media' && clip.type !== 'audio') return Infinity;
   const asset = doc.assets[clip.assetId];
   if (!asset || asset.kind === 'image' || !asset.durationMs) return Infinity;
+  if (clip.type === 'media' && clip.freeze) return Infinity;
   return Math.max(0, Math.floor((asset.durationMs - inMs) / speedOf(clip)));
 }
 
@@ -129,28 +131,54 @@ export function trimClip(doc: VideoDocument, clipId: string, edge: 'start' | 'en
   let next: Clip;
 
   const finiteSource = sourceRemaining(doc, clip, inMs) !== Infinity;
+  /* Backwards footage: the left edge is the END of its stretch of source, the right edge the beginning. */
+  const back = clip.type === 'media' && !!clip.reverse && finiteSource;
+  const frozen = clip.type === 'media' && !!clip.freeze;
   if (edge === 'end') {
-    const max = Math.min(nextStart, clip.startMs + sourceRemaining(doc, clip, inMs));
+    const room = back ? clip.durationMs + Math.floor(inMs / speedOf(clip)) : sourceRemaining(doc, clip, inMs);
+    const max = Math.min(nextStart, clip.startMs + room);
     const newEnd = Math.min(max, Math.max(clip.startMs + MIN_CLIP_MS, whole(toMs)));
     if (newEnd === end) return doc;
     next = { ...clip, durationMs: newEnd - clip.startMs };
+    if (back && next.type === 'media') next.inMs = Math.max(0, Math.round(inMs + (end - newEnd) * speedOf(clip)));
   } else {
     /* Pulling the start earlier needs source before inMs; stills and text have no limit. */
     const speed = speedOf(clip);
-    const earliest = Math.max(prevEnd, finiteSource ? clip.startMs - Math.floor(inMs / speed) : 0);
+    const earliest = Math.max(prevEnd, back ? end - sourceRemaining(doc, clip, inMs) : finiteSource ? clip.startMs - Math.floor(inMs / speed) : 0);
     const newStart = Math.max(earliest, Math.min(end - MIN_CLIP_MS, whole(toMs)));
     if (newStart === clip.startMs) return doc;
     const shift = newStart - clip.startMs;
     next = { ...clip, startMs: newStart, durationMs: end - newStart } as Clip;
-    if (hasOffset(next)) next.inMs = Math.max(0, Math.round(inMs + shift * speed));
-    if (next.keyframes) next.keyframes = shiftKeyframes(next.keyframes, -shift, next.durationMs);
+    if (hasOffset(next) && !back && !frozen) next.inMs = Math.max(0, Math.round(inMs + shift * speed));
+    if (next.keyframes) next.keyframes = shift > 0 ? windowKeyframes(clip, shift, clip.durationMs) : shiftKeyframes(next.keyframes, -shift, next.durationMs);
+    if (next.type === 'text' && next.words) next.words = next.words.map((w) => ({ ...w, startMs: w.startMs - shift, endMs: w.endMs - shift })).filter((w) => w.endMs > 0);
   }
-  if (next.keyframes) next.keyframes = next.keyframes.filter((k) => k.tMs <= next.durationMs);
+  if (next.keyframes && edge === 'end') next.keyframes = next.durationMs < clip.durationMs ? windowKeyframes(clip, 0, next.durationMs) : next.keyframes;
   return withTrack(doc, ref.trackIndex, { ...track, clips: track.clips.map((c) => (c.id === clipId ? next : c)) });
 }
 
 function shiftKeyframes(kfs: Keyframe[], by: number, durationMs: number): Keyframe[] {
   return kfs.map((k) => ({ ...k, tMs: k.tMs + by })).filter((k) => k.tMs >= 0 && k.tMs <= durationMs);
+}
+
+/**
+ * The keyframes of one stretch of a clip, with the value AT each cut kept.
+ * Dropping what lies outside would stop a movement dead at a split: half of a
+ * slide from 0 to 1 has to end at one half, not at 0.
+ */
+export function windowKeyframes(clip: Clip, fromMs: number, toMs: number): Keyframe[] | undefined {
+  if (!clip.keyframes?.length) return undefined;
+  const out: Keyframe[] = [];
+  for (const prop of new Set(clip.keyframes.map((k) => k.prop))) {
+    const own = clip.keyframes.filter((k) => k.prop === prop).sort((a, b) => a.tMs - b.tMs);
+    const inside = own.filter((k) => k.tMs >= fromMs && k.tMs <= toMs);
+    const after = own.find((k) => k.tMs > toMs);
+    const before = own.some((k) => k.tMs < fromMs);
+    if ((before || inside.length === 0) && !inside.some((k) => k.tMs === fromMs)) out.push({ prop, tMs: 0, value: valueAt(clip, prop, 0, fromMs), ease: 'linear' });
+    for (const k of inside) out.push({ ...k, tMs: k.tMs - fromMs });
+    if (after && (before || inside.length > 0) && !inside.some((k) => k.tMs === toMs)) out.push({ ...after, tMs: toMs - fromMs, value: valueAt(clip, prop, 0, toMs) });
+  }
+  return out;
 }
 
 /** Cut a clip in two at a timeline moment. Refused unless both halves meet MIN_CLIP_MS. */
@@ -165,12 +193,23 @@ export function splitClip(doc: VideoDocument, clipId: string, atMs: number, newI
   /* The cut is a hard cut on both sides: the exit belongs to the right half's end, the entrance to the left's start. */
   const left = { ...clip, durationMs: leftMs, transitionOut: undefined } as Clip;
   const right = { ...clip, id: newId, startMs: at, durationMs: rightMs, transitionIn: undefined } as Clip;
-  if (hasOffset(right)) right.inMs = Math.round((clip as { inMs: number }).inMs + leftMs * speedOf(clip));
+  if (clip.type === 'media' && clip.reverse && left.type === 'media') left.inMs = Math.round(clip.inMs + rightMs * speedOf(clip));
+  else if (hasOffset(right) && !(clip.type === 'media' && clip.freeze)) right.inMs = Math.round((clip as { inMs: number }).inMs + leftMs * speedOf(clip));
+  if (clip.type === 'text' && clip.words?.length && left.type === 'text' && right.type === 'text') {
+    /* A caption splits between words: each half says its own. */
+    const l = clip.words.filter((w) => w.startMs < leftMs);
+    const rw = clip.words.filter((w) => w.startMs >= leftMs);
+    if (l.length && rw.length) {
+      left.words = l; left.text = l.map((w) => w.text).join(' ');
+      right.words = rw.map((w) => ({ ...w, startMs: w.startMs - leftMs, endMs: w.endMs - leftMs })); right.text = rw.map((w) => w.text).join(' ');
+    }
+  }
   if (clip.keyframes) {
-    left.keyframes = clip.keyframes.filter((k) => k.tMs <= leftMs);
-    right.keyframes = shiftKeyframes(clip.keyframes, -leftMs, rightMs);
+    left.keyframes = windowKeyframes(clip, 0, leftMs);
+    right.keyframes = windowKeyframes(clip, leftMs, clip.durationMs);
   }
   if (left.type === 'audio' && right.type === 'audio') { left.fadeOutMs = 0; right.fadeInMs = 0; }
+  if (left.type === 'media' && right.type === 'media') { delete left.fadeOutMs; delete right.fadeInMs; }
   const clips = ref.track.clips.filter((c) => c.id !== clipId).concat(left, right);
   return withTrack(doc, ref.trackIndex, { ...ref.track, clips });
 }
@@ -229,7 +268,7 @@ export function setClipSpeed(doc: VideoDocument, clipId: string, speed: number):
 
 // ── tracks ──────────────────────────────────────────────────────────────────
 
-const TRACK_NAMES: Record<TrackKind, string> = { video: 'Video', overlay: 'Overlay', text: 'Text', audio: 'Audio' };
+const TRACK_NAMES: Record<TrackKind, string> = { video: 'Video', overlay: 'Overlay', text: 'Text', audio: 'Audio', graphic: 'Graphics', caption: 'Captions', effect: 'Effects' };
 
 export function addTrack(doc: VideoDocument, kind: TrackKind, id: string = videoId('t')): VideoDocument {
   const n = doc.tracks.filter((t) => t.kind === kind).length + 1;

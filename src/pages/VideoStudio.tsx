@@ -2,8 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  ArrowLeft, Copy, Download, Film, LayoutTemplate, Loader2, Music, Pause, Play, Plus, Redo2, Ruler, Save, Scissors,
-  SkipBack, Trash2, Type, Undo2, ZoomIn, ZoomOut,
+  ArrowLeft, Bot, Captions, Copy, Download, Film, FolderOpen, Group, Hexagon, History as HistoryIcon, Image as ImageIcon, Layers, LayoutTemplate, Loader2, Magnet, Move,
+  Music, Palette, PanelRight, Plus, Redo2, Save, Scissors, Search, Smile, Snowflake, Sparkles, Store, Trash2, Type, Undo2, Ungroup, Volume2, Wand2, X, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
@@ -15,63 +15,96 @@ import { decideOpen } from '../lib/studio/projectKind';
 import { autosaveDecision, AUTOSAVE_DELAY_MS, SAVE_LABEL, type SaveState } from '../lib/studio/autosave';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, canUndo, canRedo, type History } from '../lib/studio/history';
 import {
-  blankVideoDocument, checkFrameSize, clipAt, formatTime, MAX_PIXELS_PER_SIDE, MIN_PIXELS_PER_SIDE, readVideoDocument, videoDurationMs, videoId,
-  type AudioClip, type Clip, type MediaClip, type MotionTemplateClip, type MotionTemplateInstance, type TextClip, type TrackKind, type VideoDocument,
+  blankVideoDocument, clipAt, clipEndMs, formatTime, isEmbedAsset, readVideoDocument, stampSchema, TRACK_ACCEPTS, videoDurationMs, videoId,
+  type AudioClip, type AssetKind, type Clip, type MediaClip, type MotionTemplateClip, type MotionTemplateInstance, type TrackKind, type TransitionType, type VideoAsset, type VideoDocument, type VideoShapeKind,
 } from '../lib/studio/videoDocument';
+import { addTrack, findClip, isFree, splitClip, updateClip } from '../lib/studio/videoEdit';
 import {
-  addTrack, deleteClip, duplicateClip, findClip, firstTrackFor, insertClip, removeTrack,
-  setClipDuration, setClipSpeed, setTrackFlag, splitClip, updateClip,
-} from '../lib/studio/videoEdit';
-import { audioGainAt, clipAtPoint, clipOutlineAt, drawVideoFrame, sourceSecondsAt, type MediaSource } from '../lib/studio/videoCompositor';
+  deleteMany, duplicateMany, freezeAt, groupClips, insertClipAt, joinClips, overwriteClip, pasteClips, pickClips, placeClips, reframe, ungroupClips,
+} from '../lib/studio/videoArrange';
+import { drawVideoFrame } from '../lib/studio/videoCompositor';
 import { assetLabel, checkMediaFile, mediaPath, probeMedia, type MediaFacts } from '../lib/studio/videoAssets';
 import { importFromLink, planLink, probeLink, probeMediaUrl, storageBaseUrl, type ReelFile } from '../lib/studio/videoSources';
-import { isEmbedAsset, speedOf, type AssetKind, type VideoAsset } from '../lib/studio/videoDocument';
+import {
+  addLocalFile, adoptVersions, clearRecovery, isLocalPath, keepVersion, loadLocalFiles, localBlob, localPathsIn, localUrl, markUploaded, pruneLocalFiles, readRecovery,
+  recoveryUseful, uploadedPath, withUploads, writeRecovery, type Recovery, type SavedVersion,
+} from '../lib/studio/videoLocalStore';
+import { MediaPool } from '../lib/studio/videoMediaPool';
+import { Playhead } from '../lib/studio/videoPlayhead';
+import { soundById, soundUrl } from '../lib/studio/soundLibrary';
+import { addSound, type AssistantContext } from '../lib/studio/videoAssistant';
+import { decodeMono, detectScenes, findSilences } from '../lib/studio/videoAnalysis';
+import { assetBytes } from '../lib/studio/videoThumbs';
+import { applyMotion, MOTION_PRESETS, type MotionDirection } from '../lib/studio/videoKeyframes';
+import { FILTER_PRESETS, TRANSITION_LABELS } from '../lib/studio/videoEffects';
+import { SHAPE_LABELS } from '../lib/studio/videoShapes';
+import { BACKGROUNDS, boxOf, TITLE_PRESETS, textStyle, titleClips } from '../lib/studio/videoTitles';
+import { SOUNDS } from '../lib/studio/soundLibrary';
+import type { QuickMedia } from '../lib/studio/videoQuickEdit';
+import type { RemixBrand } from '../lib/create/brandRemix';
+import { bankPreview, type BankDesign } from '../lib/create/templateBank';
+import { sizeNearest, type ShownMotionTemplate } from '../lib/create/motionTemplates';
+import { fromMotionProject } from '../lib/studio/fromMotionProject';
+import { clearTemplateStart, docUsesTemplates, documentFromTemplate, ensureMotionKit, motionKitNow, readTemplateStart } from '../lib/studio/motionTemplateClip';
 import AddMediaPanel from '../components/video/AddMediaPanel';
-import EmbedLayer from '../components/video/EmbedLayer';
 import ExportDialog from '../components/video/ExportDialog';
+import PreviewStage, { type StageMode } from '../components/video/PreviewStage';
+import QuickEditDialog from '../components/video/QuickEditDialog';
+import VersionsDialog from '../components/video/VersionsDialog';
+import VideoInspector from '../components/video/VideoInspector';
+import VideoStart, { FORMATS } from '../components/video/VideoStart';
+import VideoTimeline, { assetName } from '../components/video/VideoTimeline';
+import {
+  AssistantPanel, AudioPanel, BrandPanel, CaptionsPanel, EFFECT_LAYERS, EffectsPanel, ElementsPanel, MediaPanel, MotionPanel, StockPanel, TextPanel, TransitionsPanel, type EditorApi,
+} from '../components/video/ToolPanels';
+import { chip, field, iconBtn, solid, type DragItem } from '../components/video/studioUi';
+import { usePrefs, useScreen } from '../components/video/workspacePrefs';
+import CreditBalanceChip from '../components/credits/CreditBalanceChip';
 
 /** A platform video's length is not known without its API; start at 15 s and let the person trim. */
 const EMBED_DEFAULT_MS = 15_000;
+/** Edits to one setting closer together than this are one undo step. */
+const SAME_EDIT_MS = 700;
+const AUTO_VERSION_MS = 5 * 60_000;
 /* The camera is large and most edits never open it. */
 const OpenReelCapture = lazy(() => import('../components/dashboard/OpenReelCapture'));
 /* The Create template library: its own chunk, loaded when Templates is pressed. */
 const TemplateLibraryPanel = lazy(() => import('../components/templates/TemplateLibraryPanel'));
-import { bankPreview, type BankDesign } from '../lib/create/templateBank';
-import { sizeNearest, type ShownMotionTemplate } from '../lib/create/motionTemplates';
-import { fromMotionProject } from '../lib/studio/fromMotionProject';
-import {
-  clearTemplateStart, docUsesTemplates, documentFromTemplate, ensureMotionKit, motionKitNow, readTemplateStart,
-  templateSlotTimes, templateSoundAsset,
-} from '../lib/studio/motionTemplateClip';
-import { resolveWeight } from '../lib/studio/textStyle';
-import { loadMotionProjects, type MotionProject } from '../lib/motionProject';
-import VideoTimeline from '../components/video/VideoTimeline';
-import VideoInspector from '../components/video/VideoInspector';
 
 /*
- * Video Studio — Phase C of docs/superpowers/specs/2026-11-18-create-multi-studio-architecture.md.
+ * Video Studio: a full-screen timeline editor over a VideoDocument stored in
+ * design_projects (kind = 'video'). Quick Edit, the hand editor and the
+ * assistant all change the same document through `mutate`.
  *
- * A real timeline editor over a VideoDocument stored in design_projects
- * (kind = 'video'). The design editor's hard-won rules are reused, not
- * re-derived: version-checked saves, autosave only after a first save, a
- * conflict that stops autosave for good, and the address following the first
- * save so a reload reopens the project.
+ * The design editor's rules are kept: version-checked saves, autosave only
+ * after a first save, a conflict that stops autosave for good, and the address
+ * following the first save so a reload reopens the project.
  *
- * NOT here yet, and the UI does not pretend otherwise: video file export
- * (Phase D), proxies for large footage, captions, keyframe editing UI.
+ * What is not here, and is not pretended: see docs/motion-studio.
  */
 
-const FORMATS: { key: string; label: string; w: number; h: number }[] = [
-  { key: '9x16', label: 'Vertical 9:16 — Reels, TikTok, Shorts', w: 1080, h: 1920 },
-  { key: '1x1', label: 'Square 1:1', w: 1080, h: 1080 },
-  { key: '4x5', label: 'Portrait 4:5', w: 1080, h: 1350 },
-  { key: '16x9', label: 'Landscape 16:9 — YouTube, screens', w: 1920, h: 1080 },
-];
-
 const publicUrl = (path: string) => supabase.storage.from(STUDIO_BUCKET).getPublicUrl(path).data.publicUrl;
+/** A file's address: from this device while it is held here, else from storage. */
+const urlFor = (path: string) => (isLocalPath(path) ? localUrl(path) ?? '' : publicUrl(path));
+const resolveAsset = (a: VideoAsset) => {
+  if (a.builtin) { const url = soundUrl(a.builtin); return url ? { url, cors: false } : null; }
+  const stored = a.proxyPath ?? a.path;
+  if (stored) { const url = urlFor(stored); return url ? { url, cors: !isLocalPath(stored) } : null; }
+  /* A file still playing from someone else's link: most sites send no CORS headers, and asking would stop it playing at all. */
+  return a.link?.url && !a.link.platform ? { url: a.link.url, cors: false } : null;
+};
 
-const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+const typingIn = (t: EventTarget | null) => t instanceof HTMLElement
+  && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t instanceof HTMLInputElement && !['range', 'checkbox', 'radio', 'button', 'color'].includes(t.type)));
+
+type Tool = { key: string; label: string; icon: typeof Film };
+const TOOLS: Tool[] = [
+  { key: 'media', label: 'Media', icon: FolderOpen }, { key: 'search', label: 'Search', icon: Search }, { key: 'templates', label: 'Templates', icon: LayoutTemplate }, { key: 'stock', label: 'Stock', icon: Film },
+  { key: 'text', label: 'Text', icon: Type }, { key: 'captions', label: 'Captions', icon: Captions }, { key: 'music', label: 'Music', icon: Music }, { key: 'sfx', label: 'Sounds', icon: Volume2 },
+  { key: 'transitions', label: 'Transitions', icon: Layers }, { key: 'motion', label: 'Motion', icon: Move }, { key: 'filters', label: 'Filters', icon: Palette }, { key: 'effects', label: 'Effects', icon: Sparkles },
+  { key: 'shapes', label: 'Shapes', icon: Hexagon }, { key: 'icons', label: 'Icons', icon: Smile }, { key: 'stickers', label: 'Stickers', icon: Wand2 }, { key: 'backgrounds', label: 'Backdrops', icon: ImageIcon },
+  { key: 'brand', label: 'Brand', icon: Store }, { key: 'assistant', label: 'Assistant', icon: Bot },
+];
 
 export default function VideoStudio() {
   const { id } = useParams();
@@ -82,29 +115,39 @@ export default function VideoStudio() {
   const [doc, setDocState] = useState<VideoDocument | null>(null);
   const [history, setHistory] = useState<History<VideoDocument>>(emptyHistory());
   const [projectId, setProjectId] = useState<string | null>(null);
-  const [version, setVersion] = useState(1);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [playheadMs, setPlayheadMs] = useState(0);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
-  const [pps, setPps] = useState(60);
-  const [uploading, setUploading] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [uploads, setUploads] = useState(0);
+  const [overlay, setOverlay] = useState<null | 'templates' | 'export' | 'versions' | 'quick' | 'record'>(null);
+  const [mode, setMode] = useState<StageMode>('layer');
+  const [brand, setBrand] = useState<RemixBrand | null>(null);
+  const [motion, setMotion] = useState<{ ms: number; direction: MotionDirection; intensity: number }>({ ms: 700, direction: 'left', intensity: 1 });
+  const [recovery, setRecovery] = useState<Recovery | null>(null);
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [sheet, setSheet] = useState<null | 'tool' | 'inspector'>(null);
+  const [prefs, setPrefs] = usePrefs();
+  const screen = useScreen();
 
   const docRef = useRef<VideoDocument | null>(null);
   docRef.current = doc;
-  const playheadRef = useRef(0);
-  playheadRef.current = playheadMs;
   const projectIdRef = useRef<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const media = useRef(new Map<string, HTMLImageElement | HTMLVideoElement | HTMLAudioElement>());
+  const versionRef = useRef(1);
+  const userRef = useRef(user);
+  userRef.current = user;
+  const [playhead] = useState(() => new Playhead());
+  const wake = useRef<() => void>(() => undefined);
+  const [pool] = useState(() => new MediaPool(resolveAsset, () => wake.current()));
+  const lastEdit = useRef<{ key: string; at: number } | null>(null);
+  const clipboard = useRef<{ clip: Clip; trackId: string }[]>([]);
+  const keptAt = useRef(Date.now());
+  const toldLocal = useRef(false);
 
-  useEffect(() => { applySeo({ title: 'Video Studio — NowOpen Create', description: 'Edit videos on a real timeline.' }); }, []);
+  useEffect(() => { applySeo({ title: 'Video Studio — NowOpen Create', description: 'Edit videos on a real timeline.' }); void pruneLocalFiles(); }, []);
+  useEffect(() => () => pool.dispose(), [pool]);
   useEffect(() => {
     const up = () => setOnline(true);
     const down = () => setOnline(false);
@@ -113,24 +156,68 @@ export default function VideoStudio() {
     return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
   }, []);
 
-  /** Every edit that should be undoable goes through here. Identity means "nothing changed". */
-  const mutate = useCallback((next: VideoDocument) => {
+  const say = useCallback((text: string) => { toast(text, { icon: 'ℹ️' }); }, []);
+  const show = useCallback((d: VideoDocument) => { docRef.current = d; setDocState(d); }, []);
+  const unsaved = useCallback(() => setSaveState((s) => (s === 'conflict' ? s : 'unsaved')), []);
+
+  /**
+   * Every edit that should be undoable goes through here. The same document
+   * back means "nothing changed". Edits with the same key in quick succession
+   * (one slider being dragged, one word being typed) make one undo step.
+   */
+  const mutate = useCallback((next: VideoDocument, key?: string) => {
     const cur = docRef.current;
     if (!cur || next === cur) return;
-    setHistory((h) => record(h, cur));
-    setDocState(next);
-    setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-  }, []);
+    const now = performance.now();
+    const same = !!key && lastEdit.current?.key === key && now - lastEdit.current.at < SAME_EDIT_MS;
+    lastEdit.current = key ? { key, at: now } : null;
+    if (!same) setHistory((h) => record(h, cur));
+    show(next);
+    unsaved();
+  }, [show, unsaved]);
+
+  const commit = useCallback((base: VideoDocument) => {
+    if (!docRef.current || docRef.current === base) return;
+    lastEdit.current = null;
+    setHistory((h) => record(h, base));
+    unsaved();
+  }, [unsaved]);
+
+  const travel = useCallback((step: typeof undoStep<VideoDocument>) => {
+    const d = docRef.current;
+    const r = d && step(history, d);
+    if (!r) return;
+    lastEdit.current = null;
+    setHistory(r.history);
+    show(r.present);
+    setSelected((s) => s.filter((x) => findClip(r.present, x)));
+    unsaved();
+  }, [history, show, unsaved]);
+  const undo = useCallback(() => travel(undoStep), [travel]);
+  const redo = useCallback(() => travel(redoStep), [travel]);
+
+  /** Begin a project that is not in the database yet. An earlier unsaved one is set aside, not lost. */
+  const begin = useCallback(async (d: VideoDocument) => {
+    const old = await readRecovery(null);
+    if (old && old.doc.tracks.some((t) => t.clips.length)) await writeRecovery('previous', old.doc, old.base);
+    await clearRecovery(null);
+    show(d);
+    setHistory(emptyHistory());
+    setSelected([]);
+    playhead.set(0);
+    unsaved();
+  }, [show, unsaved, playhead]);
 
   // ── loading ────────────────────────────────────────────────────────────
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       if (id && id === projectIdRef.current && docRef.current) { setLoading(false); return; }
       setLoading(true);
       setProblem(null);
-      if (!id) { setDocState(null); setLoading(false); return; }
+      setRecovery(null);
+      if (!id) { projectIdRef.current = null; setProjectId(null); setDocState(null); setLoading(false); return; }
       const { data, error } = await supabase.from('design_projects').select('id, kind, document, version, title').eq('id', id).maybeSingle();
       if (cancelled) return;
       if (error) { setProblem(`Could not open that project: ${error.message}`); setLoading(false); return; }
@@ -141,41 +228,83 @@ export default function VideoStudio() {
       const read = readVideoDocument((data as { document: unknown }).document);
       if (!read.ok) { setProblem(read.reason); setLoading(false); return; }
       projectIdRef.current = id;
+      versionRef.current = (data as { version: number }).version;
       setProjectId(id);
-      setVersion((data as { version: number }).version);
-      setDocState(read.doc);
+      show(read.doc);
       setHistory(emptyHistory());
+      setSelected([]);
+      playhead.set(0);
       setSaveState('saved');
       setLoading(false);
+      const r = await readRecovery(id);
+      if (!cancelled && recoveryUseful(r, versionRef.current, read.doc)) setRecovery(r);
     })();
     return () => { cancelled = true; };
-  }, [id, navigate]);
+  }, [id, navigate, show, playhead]);
+
+  // ── files ──────────────────────────────────────────────────────────────
+
+  const sending = useRef(new Map<string, Promise<boolean>>());
+  /** Copy one held file to the person's storage. Asking twice waits for the same upload. */
+  const upload = useCallback((path: string): Promise<boolean> => {
+    if (uploadedPath(path)) return Promise.resolve(true);
+    const had = sending.current.get(path);
+    if (had) return had;
+    const uid = userRef.current?.id;
+    const blob = localBlob(path);
+    if (!uid || !blob) return Promise.resolve(false);
+    const job = (async () => {
+      setUploads((n) => n + 1);
+      try {
+        const to = mediaPath(uid, path.split('.').pop() || 'bin');
+        const { error } = await supabase.storage.from(STUDIO_BUCKET).upload(to, blob, { cacheControl: '3600', upsert: false, contentType: blob.type });
+        if (error) { toast.error(`A file could not be uploaded: ${error.message}`); return false; }
+        await markUploaded(path, to);
+        return true;
+      } catch { toast.error('A file could not be uploaded. Check your connection, then press Save.'); return false; } finally { setUploads((n) => n - 1); sending.current.delete(path); }
+    })();
+    sending.current.set(path, job);
+    return job;
+  }, []);
+
+  /** The document as it is stored: every file in storage, the lowest schema that can hold it. */
+  const forSaving = useCallback(async (d: VideoDocument): Promise<VideoDocument | null> => {
+    const ok = await Promise.all([...new Set(localPathsIn(d))].map(upload));
+    return ok.every(Boolean) ? stampSchema(withUploads(d)) : null;
+  }, [upload]);
 
   // ── saving ─────────────────────────────────────────────────────────────
 
-  const insertProject = useCallback(async (d: VideoDocument): Promise<string | null> => {
-    if (!user) { toast.error('Sign in to save this video to your account.'); return null; }
-    setSaveState('saving');
-    const { data, error } = await supabase.from('design_projects')
-      .insert({ user_id: user.id, kind: 'video', title: d.title, document: d, source_template_key: null })
-      .select('id, version').single();
-    if (error || !data) { setSaveState('error'); toast.error(`Could not save: ${error?.message ?? 'unknown error'}`); return null; }
-    const newId = (data as { id: string }).id;
-    projectIdRef.current = newId;
-    setProjectId(newId);
-    setVersion((data as { version: number }).version);
-    setSaveState('saved');
-    navigate(`/media/video/${newId}`, { replace: true });
-    return newId;
-  }, [user, navigate]);
+  const settled = useCallback((d: VideoDocument, pid: string) => {
+    /* Edits made while the write was in flight are still unsaved. */
+    const same = docRef.current === d;
+    setSaveState(same ? 'saved' : 'unsaved');
+    if (same) void clearRecovery(pid);
+  }, []);
 
-  const save = useCallback(async (): Promise<boolean> => {
-    const d = docRef.current;
-    if (!d) return false;
-    if (!projectIdRef.current) return (await insertProject(d)) !== null;
+  const saveNow = useCallback(async (d: VideoDocument): Promise<boolean> => {
+    if (!userRef.current) { toast.error('Sign in to save this video to your account. Until then it is kept on this device.'); return false; }
     setSaveState('saving');
+    const ready = await forSaving(d);
+    if (!ready) { setSaveState('error'); toast.error('Not saved: a file in this video is still not uploaded.'); return false; }
+    if (!projectIdRef.current) {
+      const { data, error } = await supabase.from('design_projects')
+        .insert({ user_id: userRef.current.id, kind: 'video', title: d.title, document: ready, source_template_key: null })
+        .select('id, version').single();
+      if (error || !data) { setSaveState('error'); toast.error(`Could not save: ${error?.message ?? 'unknown error'}`); return false; }
+      const newId = (data as { id: string }).id;
+      projectIdRef.current = newId;
+      versionRef.current = (data as { version: number }).version;
+      setProjectId(newId);
+      await adoptVersions(newId);
+      await clearRecovery(null);
+      settled(d, newId);
+      navigate(`/media/video/${newId}`, { replace: true });
+      return true;
+    }
+    const pid = projectIdRef.current;
     const { data, error } = await supabase.rpc('save_design_project', {
-      p_id: projectIdRef.current, p_document: d, p_expected_version: version, p_title: d.title, p_thumbnail_path: null,
+      p_id: pid, p_document: ready, p_expected_version: versionRef.current, p_title: d.title, p_thumbnail_path: null,
     });
     if (error) { setSaveState('error'); toast.error(`Could not save: ${error.message}`); return false; }
     if (data === null) {
@@ -183,20 +312,65 @@ export default function VideoStudio() {
       toast.error('This video was saved somewhere else since you opened it. Reload to get the newer version.');
       return false;
     }
-    setVersion(data as number);
-    /* Edits made while the write was in flight are still unsaved. */
-    setSaveState(docRef.current === d ? 'saved' : 'unsaved');
+    versionRef.current = data as number;
+    settled(d, pid);
     return true;
-  }, [insertProject, version]);
+  }, [forSaving, navigate, settled]);
 
-  const saveRef = useRef(save);
-  saveRef.current = save;
+  /* One write at a time: two with the same expected version would conflict with each other. */
+  const inFlight = useRef<Promise<boolean> | null>(null);
+  const save = useCallback((byHand = false): Promise<boolean> => {
+    const d = docRef.current;
+    if (!d) return Promise.resolve(false);
+    if (inFlight.current) return inFlight.current;
+    if (byHand) { keptAt.current = Date.now(); void keepVersion(projectIdRef.current, withUploads(d), 'Saved'); }
+    const job = saveNow(d).finally(() => { inFlight.current = null; });
+    inFlight.current = job;
+    return job;
+  }, [saveNow]);
+
   const autosave = autosaveDecision({ signedIn: !!user, projectId, state: saveState, online });
   useEffect(() => {
     if (!autosave.save) return;
-    const t = window.setTimeout(() => { void saveRef.current(); }, AUTOSAVE_DELAY_MS);
+    const t = window.setTimeout(() => { void save(); }, AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [autosave.save, doc]);
+  }, [autosave.save, doc, save]);
+
+  /* The device copy: a closed tab or a flat battery costs under a second of work, signed in or not. */
+  const keepCopy = useCallback(() => { const d = docRef.current; if (d) void writeRecovery(projectIdRef.current, withUploads(d), versionRef.current); }, []);
+  useEffect(() => {
+    if (!doc || (saveState !== 'unsaved' && saveState !== 'error')) return;
+    const t = window.setTimeout(() => {
+      keepCopy();
+      if (Date.now() - keptAt.current > AUTO_VERSION_MS) { keptAt.current = Date.now(); void keepVersion(projectIdRef.current, withUploads(doc), 'While you worked'); }
+    }, 600);
+    window.addEventListener('pagehide', keepCopy);
+    return () => { window.clearTimeout(t); window.removeEventListener('pagehide', keepCopy); };
+  }, [doc, saveState, keepCopy]);
+
+  /** Bring files back, then the document that needs them. */
+  const bringBack = useCallback(async (d: VideoDocument): Promise<VideoDocument> => {
+    const gone = await loadLocalFiles(d);
+    if (gone.length) toast.error(`${gone.length} file${gone.length === 1 ? ' is' : 's are'} no longer on this device. Swap ${gone.length === 1 ? 'it' : 'them'} in the inspector.`);
+    return withUploads(d);
+  }, []);
+  const resume = async (r: Recovery) => {
+    const read = readVideoDocument(r.doc);
+    if (!read.ok) { toast.error(read.reason); return; }
+    const d = await bringBack(read.doc);
+    if (r.id === 'previous') await clearRecovery('previous');
+    show(d);
+    setHistory(emptyHistory());
+    unsaved();
+  };
+  const restoreVersion = async (v: SavedVersion) => {
+    const read = readVideoDocument(v.doc);
+    if (!read.ok) { toast.error(read.reason); return; }
+    if (docRef.current) await keepVersion(projectIdRef.current, withUploads(docRef.current), 'Before going back');
+    mutate(await bringBack(read.doc));
+    setOverlay(null);
+    say('That version is back. Undo returns to where you were.');
+  };
 
   // ── motion templates ───────────────────────────────────────────────────
 
@@ -204,7 +378,7 @@ export default function VideoStudio() {
   const [, setKitTick] = useState(0);
   useEffect(() => {
     if (!doc || motionKitNow() || !docUsesTemplates(doc)) return;
-    void ensureMotionKit(doc).then(() => setKitTick((n) => n + 1)).catch(() => toast.error('The template could not load. Check your connection and reload.'));
+    void ensureMotionKit(doc).then(() => { setKitTick((n) => n + 1); wake.current(); }).catch(() => toast.error('The template could not load. Check your connection and reload.'));
   }, [doc]);
 
   /* /media/video?template=<id> (from the Create page): a new project holding that template. */
@@ -215,828 +389,671 @@ export default function VideoStudio() {
     let live = true;
     void ensureMotionKit().then(async (k) => {
       if (!live || !k) return;
-      const sizeParam = params.get('size');
       const start = readTemplateStart(templateParam)
-        ?? { templateId: templateParam, size: (sizeParam ?? undefined) as MotionTemplateInstance['size'] | undefined };
+        ?? { templateId: templateParam, size: (params.get('size') ?? undefined) as MotionTemplateInstance['size'] | undefined };
       const d = documentFromTemplate(k, start);
       if (!d) { setTemplateProblem('That template does not exist. Pick another on the Create page.'); return; }
       clearTemplateStart();
-      setDocState(d);
-      setHistory(emptyHistory());
-      if (user) await insertProject(d);
-      else setSaveState('unsaved');
+      await begin(d);
+      if (userRef.current) await save();
     }).catch(() => { if (live) setTemplateProblem('The template could not load. Check your connection and try again.'); });
     return () => { live = false; };
-  }, [templateParam, params, user, insertProject]);
+  }, [templateParam, params, begin, save]);
 
-  // ── media elements ─────────────────────────────────────────────────────
+  // ── playback ───────────────────────────────────────────────────────────
 
-  useEffect(() => {
-    if (!doc) return;
-    const map = media.current;
-    for (const [assetId, a] of Object.entries(doc.assets)) {
-      /* Platform videos play in their own player (EmbedLayer), never as an element here. */
-      if (isEmbedAsset(a)) continue;
-      const stored = a.proxyPath ?? a.path;
-      const url = stored ? publicUrl(stored) : a.link?.url;
-      if (!url) continue;
-      const had = map.get(assetId);
-      /* A linked file that has since been copied into storage switches to the copy. */
-      if (had && had.dataset.src === url) continue;
-      if (had && !(had instanceof HTMLImageElement)) { had.pause(); had.removeAttribute('src'); had.load(); }
-      /*
-       * Storage files are read with CORS so the canvas stays exportable. A
-       * file still playing from someone else's link is not: most sites send
-       * no CORS headers, and asking would stop it playing at all.
-       */
-      const cors = !!stored;
-      if (a.kind === 'image') {
-        const img = new Image();
-        if (cors) img.crossOrigin = 'anonymous';
-        img.dataset.src = url;
-        img.src = url;
-        map.set(assetId, img);
-      } else {
-        const el = document.createElement(a.kind === 'video' ? 'video' : 'audio');
-        if (cors) el.crossOrigin = 'anonymous';
-        el.preload = 'auto';
-        (el as HTMLVideoElement).playsInline = true;
-        el.dataset.src = url;
-        el.src = url;
-        map.set(assetId, el);
-      }
-    }
-  }, [doc]);
+  const play = useCallback((on: boolean) => {
+    const d = docRef.current;
+    if (on) {
+      if (!d || !videoDurationMs(d)) return;
+      pool.unlock();
+      if (playhead.ms >= videoDurationMs(d) - 1) playhead.set(0);
+    } else pool.pause();
+    setPlaying(on);
+  }, [pool, playhead]);
+  const seek = useCallback((ms: number) => { if (playing) play(false); playhead.set(ms); }, [play, playing, playhead]);
+  const wasHidden = useCallback(() => { if (document.hidden) play(false); }, [play]);
+  useEffect(() => { document.addEventListener('visibilitychange', wasHidden); return () => document.removeEventListener('visibilitychange', wasHidden); }, [wasHidden]);
 
-  useEffect(() => () => {
-    for (const el of media.current.values()) if (!(el instanceof HTMLImageElement)) { el.pause(); el.removeAttribute('src'); el.load(); }
+  const snapshot = useCallback(async (): Promise<HTMLImageElement | null> => {
+    const d = docRef.current;
+    if (!d || !videoDurationMs(d)) return null;
+    const c = document.createElement('canvas');
+    const k = 320 / Math.max(d.width, d.height);
+    c.width = Math.round(d.width * k);
+    c.height = Math.round(d.height * k);
+    drawVideoFrame(c.getContext('2d')!, { ...d, width: c.width, height: c.height }, Math.min(playhead.ms, videoDurationMs(d) - 1), { media: pool.media });
+    try {
+      const img = new Image();
+      img.src = c.toDataURL('image/jpeg', 0.8);
+      await img.decode();
+      return img;
+    } catch { return null; /* a clip still playing from another site's link: its pixels may not be read */ }
+  }, [playhead, pool]);
+
+  // ── adding things ──────────────────────────────────────────────────────
+
+  const putClips = useCallback((base: VideoDocument, clips: Clip[], opts?: Parameters<typeof placeClips>[2]) => {
+    const next = placeClips(base, clips, opts);
+    mutate(next);
+    setSelected(clips.map((c) => c.id));
+  }, [mutate]);
+
+  const clipFor = useCallback((d: VideoDocument, assetId: string, startMs: number, layer: boolean): Clip => {
+    const a = d.assets[assetId];
+    const known = a.durationMs && a.durationMs >= 100 ? a.durationMs : a.link?.platform ? EMBED_DEFAULT_MS : 5000;
+    if (a.kind === 'audio') return { id: videoId('c'), type: 'audio', assetId, startMs, durationMs: Math.round(known), inMs: 0, volume: 1, fadeInMs: 0, fadeOutMs: 0 } satisfies AudioClip;
+    const w = 0.5;
+    const h = a.width && a.height ? Math.min(0.8, (w * d.width * a.height) / a.width / d.height) : 0.3;
+    return {
+      id: videoId('c'), type: 'media', assetId, startMs, durationMs: a.kind === 'image' ? 3000 : Math.round(known), inMs: 0, volume: 1,
+      transform: layer ? { x: 0.5 - w / 2, y: 0.5 - h / 2, w, h, rotation: 0, opacity: 1 } : { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 }, ...(layer ? { fit: 'contain' as const } : {}),
+    } satisfies MediaClip;
   }, []);
 
-  /** Keep every <video>/<audio> at the right place for timeline time `ms`. */
-  const syncMedia = useCallback((d: VideoDocument, ms: number, isPlaying: boolean) => {
-    const active = new Set<HTMLMediaElement>();
-    for (const t of d.tracks) {
-      const c = clipAt(t, ms);
-      if (c?.type === 'motion-template') {
-        /* Footage in a template's slots: seeked where the template wants it; only the slot its sound field names is heard. */
-        const sound = templateSoundAsset(d, c);
-        const lengthOf = (assetId: string) => { const v = media.current.get(assetId); return v instanceof HTMLVideoElement && Number.isFinite(v.duration) ? v.duration : undefined; };
-        for (const st of templateSlotTimes(d, c, ms - c.startMs, lengthOf)) {
-          const el = media.current.get(st.assetId);
-          if (!(el instanceof HTMLVideoElement)) continue;
-          active.add(el);
-          if (el.playbackRate !== 1) el.playbackRate = 1;
-          el.volume = Math.min(1, Math.max(0, c.volume ?? 1));
-          el.muted = t.muted || t.hidden || st.assetId !== sound || st.seconds === null;
-          const want = st.seconds ?? st.holdAt;
-          const run = isPlaying && st.seconds !== null;
-          if (Math.abs(el.currentTime - want) > (run ? 0.3 : 0.04)) {
-            try { el.currentTime = want; } catch { /* not seekable yet */ }
-          }
-          if (run && el.paused) void el.play().catch(() => { /* autoplay refused until a gesture */ });
-          if (!run && !el.paused) el.pause();
-        }
-        continue;
-      }
-      if (!c || (c.type !== 'media' && c.type !== 'audio')) continue;
-      const el = media.current.get(c.assetId);
-      if (!el || el instanceof HTMLImageElement) continue;
-      active.add(el);
-      const want = sourceSecondsAt(c, ms);
-      const rate = speedOf(c);
-      if (el.playbackRate !== rate) el.playbackRate = rate;
-      if (c.type === 'audio') el.volume = Math.min(1, audioGainAt(c, ms));
-      else el.volume = Math.min(1, Math.max(0, (c as MediaClip).volume ?? 1));
-      el.muted = t.muted || (t.kind !== 'audio' && t.hidden);
-      if (Math.abs(el.currentTime - want) > (isPlaying ? 0.25 : 0.04)) {
-        try { el.currentTime = want; } catch { /* not seekable yet */ }
-      }
-      if (isPlaying && el.paused) void el.play().catch(() => { /* autoplay refused until a gesture */ });
-      if (!isPlaying && !el.paused) el.pause();
-    }
-    for (const el of media.current.values()) {
-      if (el instanceof HTMLImageElement || active.has(el)) continue;
-      if (!el.paused) el.pause();
-    }
-  }, []);
+  /** Put a clip exactly where it was dropped, the way the drop setting says. */
+  const dropClip = useCallback((d: VideoDocument, clip: Clip, trackId: string | null) => {
+    const t = d.tracks.find((x) => x.id === trackId);
+    if (!t || t.locked || !TRACK_ACCEPTS[t.kind].includes(clip.type)) { putClips(d, [clip], clip.type === 'media' ? { kind: 'overlay' } : {}); return; }
+    const next = prefs.dropMode === 'insert' ? insertClipAt(d, t.id, clip) : prefs.dropMode === 'overwrite' ? overwriteClip(d, t.id, clip)
+      : isFree(t, clip.startMs, clip.durationMs) ? overwriteClip(d, t.id, clip) : placeClips(d, [clip], { kind: t.kind, after: t.kind === 'video' });
+    mutate(next);
+    setSelected([clip.id]);
+  }, [mutate, prefs.dropMode, putClips]);
 
-  // ── playback + drawing ─────────────────────────────────────────────────
+  const add = useCallback((item: DragItem, trackId: string | null = null, atMs?: number, onClip: string | null = null) => {
+    const d = docRef.current;
+    if (!d) return;
+    const dropped = atMs !== undefined;
+    const at = Math.round(atMs ?? playhead.ms);
+    const total = videoDurationMs(d);
+    const target = onClip ?? (selected.length === 1 ? selected[0] : null);
+    const clip = target ? findClip(d, target)?.clip : undefined;
+    switch (item.kind) {
+      case 'asset': {
+        if (!d.assets[item.id]) return;
+        const kind = d.tracks.find((t) => t.id === trackId)?.kind;
+        const layer = dropped ? kind !== 'video' : prefs.addAs === 'layer';
+        const c = clipFor(d, item.id, at, layer);
+        if (dropped) dropClip(d, c, trackId);
+        else if (c.type === 'audio') putClips(d, [c]);
+        else putClips(d, [c], layer ? { kind: 'overlay' } : { after: true });
+        return;
+      }
+      case 'sound': {
+        const s = soundById(item.id);
+        if (!s) return;
+        const until = s.kind === 'music' ? (total > at + 1000 ? total : at + 30_000) : Infinity;
+        const next = addSound(d, s, at, until, s.kind === 'music' ? 0.7 : 0.9, s.kind === 'music' ? 'music' : 'sfx');
+        mutate(next);
+        setSelected(next.tracks.flatMap((t) => t.clips).filter((c) => !findClip(d, c.id)).map((c) => c.id));
+        return;
+      }
+      case 'title': {
+        const p = TITLE_PRESETS.find((x) => x.key === item.id);
+        const accent = brand?.accent ?? undefined;
+        let clips: Clip[] = p ? titleClips(p, at, d, accent ? { accent } : undefined)
+          : [{ id: videoId('c'), type: 'text', text: 'Your words', startMs: at, durationMs: 3000, transform: boxOf([0.08, 0.42, 0.84, 0.16]), style: textStyle({ size: 0.08 * Math.min(1, (d.height / d.width) * 0.95) })}];
+        if (clips.length > 1) { const groupId = videoId('g'); clips = clips.map((c) => ({ ...c, groupId })); }
+        const next = placeClips(placeClips(d, clips.filter((c) => c.type === 'shape')), clips.filter((c) => c.type === 'text'));
+        mutate(next);
+        setSelected(clips.map((c) => c.id));
+        /* Titles arrive from nothing: step past the entrance, so what was added can be seen. */
+        if (p && !playing) playhead.set(at + Math.min(1300, (p.seconds * 1000) / 2));
+        return;
+      }
+      case 'shape': {
+        const w = Math.min(0.4, (0.4 * d.height) / d.width);
+        const h = item.id === 'line' ? 0.01 : item.id === 'arrow' ? (w * d.width * 0.5) / d.height : (w * d.width) / d.height;
+        putClips(d, [{ id: videoId('c'), type: 'shape', shape: item.id as VideoShapeKind, startMs: at, durationMs: 3000, fill: brand?.accent ?? '#22c55e', transform: { x: 0.5 - w / 2, y: 0.5 - h / 2, w, h, rotation: 0, opacity: 1 }, ...(item.id === 'ring' ? { stroke: { color: brand?.accent ?? '#22c55e', width: 0.02 } } : {}) }]);
+        return;
+      }
+      case 'background': {
+        const b = BACKGROUNDS.find((x) => x.name === item.id);
+        if (!b) return;
+        const c: Clip = { id: videoId('c'), type: 'shape', shape: 'rect', name: b.name, startMs: at, durationMs: Math.max(3000, total - at), fill: b.fill, ...(b.to ? { gradient: { to: b.to, angle: b.angle ?? 0 } } : {}), transform: { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 } };
+        /* Behind everything: its own track at the very bottom. */
+        const floor = d.tracks[0];
+        if (floor?.kind === 'graphic' && !floor.locked && isFree(floor, c.startMs, c.durationMs)) mutate({ ...d, tracks: [{ ...floor, clips: [...floor.clips, c].sort((x, y) => x.startMs - y.startMs) }, ...d.tracks.slice(1)] });
+        else mutate({ ...d, tracks: [{ id: videoId('t'), kind: 'graphic', name: 'Background', muted: false, locked: false, hidden: false, clips: [c] }, ...d.tracks] });
+        setSelected([c.id]);
+        return;
+      }
+      case 'adjust': {
+        const f = EFFECT_LAYERS.find((x) => x.key === item.id);
+        if (f) putClips(d, [{ id: videoId('c'), type: 'adjustment', name: f.name, effects: f.fx, amount: 1, startMs: at, durationMs: 3000 }]);
+        return;
+      }
+      case 'transition': {
+        if (!clip) { say('Drop a transition on the clip that should arrive with it.'); return; }
+        const type = item.id as TransitionType;
+        if (type === 'cut') { mutate(updateClip(d, clip.id, { transitionIn: undefined })); return; }
+        const ms = Math.min(clip.transitionIn?.ms || 600, clip.durationMs);
+        const joined = joinClips(d, clip.id, type, ms);
+        mutate(joined === d ? updateClip(d, clip.id, { transitionIn: { type, ms } }) : joined);
+        setSelected([clip.id]);
+        return;
+      }
+      case 'filter': {
+        const preset = item.id === 'none' ? undefined : item.id;
+        if (clip?.type === 'media' || clip?.type === 'adjustment') { mutate(updateClip(d, clip.id, { effects: { ...clip.effects, preset } } as never)); return; }
+        if (!total) { say('Add a clip first, then choose its colour.'); return; }
+        const NAME = 'Whole video colour';
+        const clean = { ...d, tracks: d.tracks.map((t) => (t.kind === 'effect' && !t.locked ? { ...t, clips: t.clips.filter((c) => c.name !== NAME) } : t)) };
+        mutate(preset ? placeClips(clean, [{ id: videoId('c'), type: 'adjustment', name: NAME, effects: { preset }, amount: 1, startMs: 0, durationMs: total }]) : clean);
+        return;
+      }
+      case 'motion': {
+        if (!clip) { say('Select a picture, words or a shape first.'); return; }
+        const next = applyMotion(d, clip.id, item.id, motion);
+        if (next === d) say('That clip cannot be animated, or its track is locked.');
+        mutate(next);
+      }
+    }
+  }, [playhead, selected, brand, motion, prefs.addAs, clipFor, dropClip, putClips, mutate, say, playing]);
 
-  const playingRef = useRef(false);
-  playingRef.current = playing;
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
+  /** Read files in: usable at once from this device, copied to the account behind the scenes. */
+  const takeFiles = useCallback(async (files: File[]): Promise<QuickMedia[]> => {
+    const out: QuickMedia[] = [];
+    for (const file of files) {
+      const check = checkMediaFile(file);
+      if (!check.ok) { toast.error(check.reason); continue; }
+      let facts: MediaFacts;
+      try { facts = await probeMedia(file, check.kind); } catch (err) { toast.error(err instanceof Error ? err.message : 'That file could not be read.'); continue; }
+      const path = await addLocalFile(file, check.ext);
+      if (userRef.current) void upload(path);
+      out.push({ assetId: videoId('a'), asset: { kind: check.kind, path, ...facts, name: file.name.slice(0, 120) } });
+    }
+    return out;
+  }, [upload]);
+
+  const addFiles = useCallback(async (files: File[], as?: 'voice', trackId: string | null = null, atMs?: number) => {
+    setBusy(true);
+    try {
+      const got = await takeFiles(files);
       const d = docRef.current;
-      const canvas = canvasRef.current;
-      if (d && canvas) {
-        let ms = playheadRef.current;
-        if (playingRef.current) {
-          ms += now - last;
-          const end = videoDurationMs(d);
-          if (ms >= end) { ms = end; setPlaying(false); }
-          playheadRef.current = ms;
-          setPlayheadMs(ms);
-        }
-        syncMedia(d, ms, playingRef.current);
-        if (canvas.width !== d.width) canvas.width = d.width;
-        if (canvas.height !== d.height) canvas.height = d.height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          drawVideoFrame(ctx, d, ms, {
-            media: (assetId) => {
-              const el = media.current.get(assetId);
-              return el && !(el instanceof HTMLAudioElement) ? (el as MediaSource) : null;
-            },
-            /* Platform videos show through from EmbedLayer underneath. */
-            hole: (assetId) => isEmbedAsset(d.assets[assetId]),
-          });
-        }
+      if (!got.length || !d) return;
+      let next: VideoDocument = { ...d, assets: { ...d.assets, ...Object.fromEntries(got.map((m) => [m.assetId, m.asset])) } };
+      const ids: string[] = [];
+      let at = Math.round(atMs ?? playhead.ms);
+      for (const m of got) {
+        const kind = next.tracks.find((t) => t.id === trackId)?.kind;
+        const layer = atMs === undefined ? prefs.addAs === 'layer' : !!kind && kind !== 'video';
+        const c = clipFor(next, m.assetId, at, layer);
+        ids.push(c.id);
+        next = c.type === 'audio' ? placeClips(next, [c], as === 'voice' ? { role: 'voice', trackName: 'Voice' } : {}) : placeClips(next, [c], layer ? { kind: 'overlay' } : { after: true });
+        /* Files added together follow each other. */
+        if (!layer && c.type !== 'audio') at = clipEndMs(findClip(next, c.id)!.clip);
       }
-      last = now;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [syncMedia]);
+      mutate(next);
+      setSelected(ids.slice(-1));
+      if (!userRef.current && !toldLocal.current) { toldLocal.current = true; say('Kept on this device. Sign in and press Save to keep it in your account.'); }
+    } finally { setBusy(false); }
+  }, [takeFiles, playhead, prefs.addAs, clipFor, mutate, say]);
 
-  const togglePlay = useCallback(() => {
-    const d = docRef.current;
-    if (!d) return;
-    if (!playingRef.current && playheadRef.current >= videoDurationMs(d)) setPlayheadMs(0);
-    setPlaying((p) => !p);
-  }, []);
-
-  const seek = useCallback((ms: number) => { setPlaying(false); setPlayheadMs(Math.max(0, ms)); }, []);
-
-  // ── editing commands ───────────────────────────────────────────────────
-
-  const selected = useMemo(() => (doc && selectedId ? findClip(doc, selectedId) : null), [doc, selectedId]);
-
-  const undo = useCallback(() => {
-    const d = docRef.current;
-    if (!d) return;
-    const r = undoStep(history, d);
-    if (!r) return;
-    setHistory(r.history);
-    setDocState(r.present);
-    setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-  }, [history]);
-
-  const redo = useCallback(() => {
-    const d = docRef.current;
-    if (!d) return;
-    const r = redoStep(history, d);
-    if (!r) return;
-    setHistory(r.history);
-    setDocState(r.present);
-    setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-  }, [history]);
-
-  const refuse = (why: string) => toast(why, { icon: 'ℹ️' });
-
-  const splitAtPlayhead = useCallback(() => {
-    const d = docRef.current;
-    if (!d) return;
-    const targetId = selectedId && findClip(d, selectedId) ? selectedId : null;
-    const candidates = targetId ? [targetId] : d.tracks.map((t) => clipAt(t, playheadRef.current)?.id).filter((x): x is string => !!x);
-    let next = d;
-    for (const cid of candidates) next = splitClip(next, cid, playheadRef.current);
-    if (next === d) refuse('Put the playhead inside a clip, at least 0.1 s from either end, to split it.');
-    mutate(next);
-  }, [mutate, selectedId]);
-
-  const removeSelected = useCallback(() => {
-    const d = docRef.current;
-    if (!d || !selectedId) return;
-    const next = deleteClip(d, selectedId);
-    if (next === d) { refuse('That track is locked.'); return; }
-    mutate(next);
-    setSelectedId(null);
-  }, [mutate, selectedId]);
-
-  const duplicateSelected = useCallback(() => {
-    const d = docRef.current;
-    if (!d || !selectedId) return;
-    const newId = videoId('c');
-    const next = duplicateClip(d, selectedId, newId);
-    if (next === d) { refuse('That track is locked.'); return; }
-    mutate(next);
-    setSelectedId(newId);
-  }, [mutate, selectedId]);
-
-  const addClip = (clip: Clip) => {
-    const d = docRef.current;
-    if (!d) return;
-    let target = firstTrackFor(d, clip.type);
-    let base = d;
-    if (!target) {
-      const kind: TrackKind = clip.type === 'audio' ? 'audio' : clip.type === 'text' ? 'text' : 'video';
-      base = addTrack(d, kind);
-      target = firstTrackFor(base, clip.type);
-    }
-    if (!target) return;
-    mutate(insertClip(base, target.id, clip));
-    setSelectedId(clip.id);
-  };
-
-  const addText = () => {
-    const clip: TextClip = {
-      id: videoId('c'), type: 'text', startMs: Math.round(playheadRef.current), durationMs: 3000, text: 'Your headline',
-      transform: { x: 0.08, y: 0.42, w: 0.84, h: 0.16, rotation: 0, opacity: 1 },
-      /* The face's own nearest weight: asking for one it lacks gets a smeared synthetic bold. */
-      style: { font: 'sans', size: 0.08, weight: resolveWeight('sans', 700), color: '#ffffff', align: 'center', letterSpacing: 0, lineHeight: 1.1 },
-      transitionIn: { type: 'fade', ms: 400 },
-    };
-    addClip(clip);
-  };
-
-  /** Put media on the timeline at the playhead. Every source ends here; returns the new asset id. */
-  const placeAsset = (asset: VideoAsset, label: string, lengthMs?: number) => {
-    const assetId = videoId('a');
+  const placeAsset = (asset: VideoAsset): string => {
     const d = docRef.current!;
-    const withAsset: VideoDocument = { ...d, assets: { ...d.assets, [assetId]: asset } };
-    const start = Math.round(playheadRef.current);
-    const len = lengthMs ?? (asset.kind === 'image' ? 3000 : Math.max(100, Math.min(asset.durationMs ?? 5000, 60_000)));
-    const clip: Clip = asset.kind === 'audio'
-      ? { id: videoId('c'), type: 'audio', assetId, startMs: start, durationMs: len, inMs: 0, volume: 1, fadeInMs: 0, fadeOutMs: 0 } satisfies AudioClip
-      : { id: videoId('c'), type: 'media', assetId, startMs: start, durationMs: len, inMs: 0, transform: { x: 0, y: 0, w: 1, h: 1, rotation: 0, opacity: 1 }, volume: 1 } satisfies MediaClip;
-    docRef.current = withAsset;
-    setDocState(withAsset);
-    addClip(clip);
-    toast.success(`${label} added.`);
+    const assetId = videoId('a');
+    const next = { ...d, assets: { ...d.assets, [assetId]: asset } };
+    const layer = prefs.addAs === 'layer' || asset.name === 'Logo';
+    putClips(next, [clipFor(next, assetId, Math.round(playhead.ms), layer)], asset.kind === 'audio' ? {} : layer ? { kind: 'overlay' } : { after: true });
     return assetId;
   };
 
-  /** A file NowOpen already holds (an OpenReel, an own-storage link, an upload). */
-  const addStored = async (path: string, kind: AssetKind, label?: string) => {
+  /** A file NowOpen already holds (an OpenReel, an own-storage link, a copied design). */
+  const addStored = async (path: string, kind: AssetKind, name?: string) => {
     let facts: MediaFacts;
     try { facts = await probeMediaUrl(publicUrl(path), kind); } catch (err) { toast.error(err instanceof Error ? err.message : 'That file could not be read.'); return false; }
-    placeAsset({ kind, path, ...facts }, label ?? assetLabel(kind, path));
+    placeAsset({ kind, path, ...facts, name: name ?? assetLabel(kind, path) });
     return true;
   };
 
-  /**
-   * A linked file has been copied into storage: point the asset at the copy.
-   * Not an undo step (nothing the person did), but it is saved.
-   */
-  const adoptCopy = (assetId: string, path: string) => {
+  /** Facts learned later about a file (its storage copy, its real length). Saved, but not an undo step: nobody did anything. */
+  const learn = useCallback((assetId: string, patch: Partial<VideoAsset>) => {
     const d = docRef.current;
     const a = d?.assets[assetId];
-    if (!d || !a || a.path) return;
-    const next: VideoDocument = { ...d, assets: { ...d.assets, [assetId]: { ...a, path } } };
-    docRef.current = next;
-    setDocState(next);
-    setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-  };
+    if (!d || !a || Object.entries(patch).every(([k, v]) => (a as unknown as Record<string, unknown>)[k] === v)) return;
+    show({ ...d, assets: { ...d.assets, [assetId]: { ...a, ...patch } } });
+    unsaved();
+  }, [show, unsaved]);
+  const embedLength = useCallback((assetId: string, durationMs: number) => learn(assetId, { durationMs }), [learn]);
 
-  /** A platform player reported its video's real length: record it (not an undo step). */
-  const adoptDuration = useCallback((assetId: string, durationMs: number) => {
-    const d = docRef.current;
-    const a = d?.assets[assetId];
-    if (!d || !a || a.durationMs === durationMs) return;
-    const next: VideoDocument = { ...d, assets: { ...d.assets, [assetId]: { ...a, durationMs } } };
-    docRef.current = next;
-    setDocState(next);
-    if (projectIdRef.current) setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-  }, []);
-
-  const onFiles = async (files: File[]) => {
-    if (!files.length) return;
-    if (!user) { toast.error('Sign in to upload media.'); return; }
-    setUploading(true);
-    try {
-      for (const file of files) {
-        const check = checkMediaFile(file);
-        if (!check.ok) { toast.error(check.reason); continue; }
-        let facts;
-        try { facts = await probeMedia(file, check.kind); } catch (err) { toast.error(err instanceof Error ? err.message : 'That file could not be read.'); continue; }
-        const path = mediaPath(user.id, check.ext);
-        const { error } = await supabase.storage.from(STUDIO_BUCKET).upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
-        if (error) { toast.error(`Upload failed: ${error.message}`); continue; }
-        placeAsset({ kind: check.kind, path, ...facts }, assetLabel(check.kind, path));
-      }
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const onLink = async (raw: string): Promise<boolean> => {
+  const addLink = async (raw: string, name?: string): Promise<boolean> => {
     if (!user) { toast.error('Sign in to add media from a link.'); return false; }
     const plan = planLink(raw, storageBaseUrl(), user.id);
     if (plan.type === 'refuse') { toast.error(plan.reason); return false; }
     /* A platform video shows at once, through its own player. */
-    if (plan.type === 'embed') {
-      placeAsset({ kind: 'video', link: { url: plan.url, platform: plan.platform, embedId: plan.embedId } }, `${plan.label} video`, EMBED_DEFAULT_MS);
-      return true;
-    }
-    setUploading(true);
+    if (plan.type === 'embed') { placeAsset({ kind: 'video', link: { url: plan.url, platform: plan.platform, embedId: plan.embedId } }); return true; }
+    setBusy(true);
     try {
-      if (plan.type === 'storage') return await addStored(plan.path, plan.kind);
+      if (plan.type === 'storage') return await addStored(plan.path, plan.kind, name);
       /* A direct file link plays from the link at once; a storage copy follows in the background. */
       let probed;
       try { probed = await probeLink(plan.url, plan.kind); } catch (err) { toast.error(err instanceof Error ? err.message : 'That link could not be opened.'); return false; }
-      const label = probed.kind === 'video' ? 'Clip from link' : probed.kind === 'image' ? 'Image from link' : 'Sound from link';
-      const assetId = placeAsset({ kind: probed.kind, link: { url: plan.url }, ...probed.facts }, label);
-      void importFromLink(plan.url).then((r) => { if (r.ok) adoptCopy(assetId, r.path); });
+      const assetId = placeAsset({ kind: probed.kind, link: { url: plan.url }, ...probed.facts, ...(name ? { name } : {}) });
+      void importFromLink(plan.url).then((r) => { if (r.ok) learn(assetId, { path: r.path }); else say('That file plays from its link, but could not be copied to your files, so it cannot be exported yet.'); });
       return true;
-    } finally {
-      setUploading(false);
-    }
+    } finally { setBusy(false); }
   };
 
-  const onReel = async (reel: ReelFile) => {
-    setUploading(true);
-    try { await addStored(reel.path, reel.kind, reel.kind === 'video' ? 'OpenReel' : 'OpenReel photo'); } finally { setUploading(false); }
-  };
-
+  const onReel = async (reel: ReelFile) => { setBusy(true); try { await addStored(reel.path, reel.kind, reel.kind === 'video' ? 'OpenReel' : 'OpenReel photo'); } finally { setBusy(false); } };
   const onRecorded = async (url: string) => {
-    setRecording(false);
+    setOverlay(null);
     if (!user) return;
     const plan = planLink(url, storageBaseUrl(), user.id);
     if (plan.type !== 'storage') { toast.error('The OpenReel was saved but could not be placed. Add it from OpenReel in the media panel.'); return; }
-    setUploading(true);
-    try { await addStored(plan.path, plan.kind, plan.kind === 'video' ? 'OpenReel' : 'OpenReel photo'); } finally { setUploading(false); }
+    await onReel({ path: plan.path, kind: plan.kind } as ReelFile);
   };
 
-  /**
-   * A video template from the library, as one clip at the playhead, in the
-   * template size closest to this project's frame (the rest is letterboxed,
-   * never stretched). Its words and colours are edited in the inspector.
-   */
+  /** A video template from the library, as one clip, in the template size closest to this frame. */
   const addVideoTemplate = async (t: ShownMotionTemplate) => {
     const d = docRef.current;
     if (!d) return;
-    let k;
-    try { k = await ensureMotionKit(); } catch { k = null; }
+    const k = await ensureMotionKit().catch(() => null);
     if (!k) { toast.error('The template could not load. Check your connection and try again.'); return; }
     const instance = k.createInstance(t.id, { size: sizeNearest(t, d.width, d.height).key });
-    const clip: MotionTemplateClip = {
-      id: videoId('c'), type: 'motion-template', startMs: Math.round(playheadRef.current),
-      durationMs: Math.round(instance.duration * 1000), inMs: 0, instance, volume: 1,
-    };
-    addClip(clip);
-    setTemplatesOpen(false);
-    toast.success(`${t.name} added at ${formatTime(playheadRef.current)}.`);
+    const clip: MotionTemplateClip = { id: videoId('c'), type: 'motion-template', startMs: Math.round(playhead.ms), durationMs: Math.round(instance.duration * 1000), inMs: 0, instance, volume: 1 };
+    putClips(d, [clip], { after: true });
+    setOverlay(null);
   };
 
-  /**
-   * A ready-made design from the library, as a picture at the playhead. It is
-   * copied into the person's own files first, so it saves and exports like
-   * any upload; a copy that cannot be placed is removed again.
-   */
+  /** A ready-made design from the library, as a picture. Copied in first, so it saves and exports like any upload. */
   const addBankDesign = async (b: BankDesign) => {
-    if (!user) { toast.error('Sign in to add a design to your video.'); return; }
-    setUploading(true);
+    setBusy(true);
     try {
       const res = await fetch(bankPreview(b.id));
       if (!res.ok) { toast.error(`That design could not be fetched (${res.status}). Try again.`); return; }
       const blob = await res.blob();
-      const path = mediaPath(user.id, 'webp');
-      const { error } = await supabase.storage.from(STUDIO_BUCKET).upload(path, blob, { cacheControl: '3600', upsert: false, contentType: 'image/webp' });
-      if (error) { toast.error(`The design could not be saved to your files: ${error.message}`); return; }
-      const placed = await addStored(path, 'image', b.name);
-      if (!placed) { await supabase.storage.from(STUDIO_BUCKET).remove([path]); return; }
-      setTemplatesOpen(false);
-    } catch {
-      toast.error('That design could not be added. Check your connection and try again.');
-    } finally {
-      setUploading(false);
-    }
+      await addFiles([new File([blob], b.name, { type: blob.type || 'image/webp' })]);
+      setOverlay(null);
+    } catch { toast.error('That design could not be added. Check your connection and try again.'); } finally { setBusy(false); }
   };
 
-  const downloadFrame = async () => {
+  const downloadFrame = () => {
     const d = docRef.current;
     if (!d) return;
     const c = document.createElement('canvas');
     c.width = d.width;
     c.height = d.height;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    drawVideoFrame(ctx, d, playheadRef.current, { media: (a) => { const el = media.current.get(a); return el && !(el instanceof HTMLAudioElement) ? (el as MediaSource) : null; } });
+    drawVideoFrame(c.getContext('2d')!, d, playhead.ms, { media: pool.media });
     try {
       c.toBlob((blob) => {
         if (!blob) { toast.error('This frame could not be saved.'); return; }
-        downloadBlob(blob, `${d.title.replace(/[^\w-]+/g, '-').toLowerCase() || 'frame'}-${formatTime(playheadRef.current).replace(':', 'm')}s.png`);
+        downloadBlob(blob, `${d.title.replace(/[^\w-]+/g, '-').toLowerCase() || 'frame'}-${formatTime(playhead.ms).replace(':', 'm')}s.png`);
       }, 'image/png');
     } catch {
       /* A file still playing from another site's link "taints" the canvas: the browser forbids saving it. */
       toast.error('This frame shows a clip still playing from its original link, so the browser will not save it. Upload that file instead.');
     }
-    if (Object.values(d.assets).some(isEmbedAsset)) toast('YouTube and other platform videos are not in saved frames or exports: only their own player can show them.');
+    if (Object.values(d.assets).some(isEmbedAsset)) say('YouTube and other platform videos are not in saved frames or exports: only their own player can show them.');
   };
 
-  // ── keyboard ───────────────────────────────────────────────────────────
+  // ── editing commands ───────────────────────────────────────────────────
+
+  const refuseLocked = 'Nothing changed: that track is locked.';
+  const split = useCallback(() => {
+    const d = docRef.current;
+    if (!d) return;
+    const ids = selected.length ? selected : d.tracks.filter((t) => !t.locked).map((t) => clipAt(t, playhead.ms)?.id).filter((x): x is string => !!x);
+    let next = d;
+    for (const cid of ids) next = splitClip(next, cid, playhead.ms);
+    if (next === d) say('Put the playhead inside a clip, at least 0.1 s from either end, to split it.');
+    mutate(next);
+  }, [mutate, selected, playhead, say]);
+  const remove = useCallback((ripple = false) => {
+    const d = docRef.current;
+    if (!d || !selected.length) return;
+    const next = deleteMany(d, selected, ripple);
+    if (next === d) { say(refuseLocked); return; }
+    mutate(next);
+    setSelected([]);
+  }, [mutate, selected, say]);
+  const duplicate = useCallback(() => {
+    const d = docRef.current;
+    if (!d || !selected.length) return;
+    const r = duplicateMany(d, selected);
+    if (r.doc === d) { say(refuseLocked); return; }
+    mutate(r.doc);
+    setSelected(r.ids);
+  }, [mutate, selected, say]);
+  const copy = useCallback(() => { const d = docRef.current; if (d && selected.length) clipboard.current = pickClips(d, selected); }, [selected]);
+  const paste = useCallback(() => {
+    const d = docRef.current;
+    if (!d || !clipboard.current.length) return;
+    const r = pasteClips(d, clipboard.current, Math.round(playhead.ms));
+    mutate(r.doc);
+    setSelected(r.ids);
+  }, [mutate, playhead]);
+  const group = useCallback((on: boolean) => { const d = docRef.current; if (d) mutate(on ? groupClips(d, selected) : ungroupClips(d, selected)); }, [mutate, selected]);
+  const grouped = !!doc && selected.some((s) => findClip(doc, s)?.clip.groupId);
+  const zoomTo = useCallback((f: number) => setPrefs({ pps: Math.min(400, Math.max(4, prefs.pps * f)) }), [prefs.pps, setPrefs]);
+  const zoom = useCallback((pps: number) => setPrefs({ pps }), [setPrefs]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || !docRef.current) return;
+      const d = docRef.current;
+      if (!d || overlay || typingIn(e.target) || e.defaultPrevented) return;
       const mod = e.ctrlKey || e.metaKey;
-      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
-      else if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
-      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
-      else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); }
-      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); void save(); }
-      else if (e.key.toLowerCase() === 's' && !mod) { e.preventDefault(); splitAtPlayhead(); }
-      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        const step = e.shiftKey ? 1000 : 1000 / docRef.current.fps;
-        seek(playheadRef.current + (e.key === 'ArrowLeft' ? -step : step));
+      const k = e.key.toLowerCase();
+      const t = e.target as HTMLElement;
+      const does = (f: () => void) => { e.preventDefault(); f(); };
+      /* Keys that belong to the focused control stay with it. */
+      if (!mod && t instanceof HTMLInputElement && /^(arrow|home|end| )/.test(k)) return;
+      if (k === ' ' && t.tagName === 'BUTTON' && t.matches(':focus-visible')) return;
+      if (mod) {
+        if (k === 'z') does(e.shiftKey ? redo : undo);
+        else if (k === 'y') does(redo);
+        else if (k === 'd') does(duplicate);
+        else if (k === 's') does(() => void save(true));
+        else if (k === 'c' && selected.length && !window.getSelection()?.toString()) does(copy);
+        else if (k === 'x' && selected.length) does(() => { copy(); remove(); });
+        else if (k === 'v' && clipboard.current.length) does(paste);
+        else if (k === 'a') does(() => setSelected(d.tracks.filter((x) => !x.locked).flatMap((x) => x.clips.map((c) => c.id))));
+        else if (k === 'g') does(() => group(!e.shiftKey));
+        return;
       }
+      if (k === ' ') does(() => play(!playing));
+      else if (k === 's') does(split);
+      else if (k === 'n') does(() => setPrefs({ snap: !prefs.snap }));
+      else if (k === 'delete' || k === 'backspace') does(() => remove(e.shiftKey));
+      else if (k === 'escape') { if (mode !== 'layer') setMode('layer'); else setSelected([]); }
+      else if (k === 'home') does(() => seek(0));
+      else if (k === 'end') does(() => seek(videoDurationMs(d)));
+      else if (k === '+' || k === '=') does(() => zoomTo(1.4));
+      else if (k === '-') does(() => zoomTo(1 / 1.4));
+      else if (k === 'arrowleft' || k === 'arrowright') does(() => {
+        const step = e.shiftKey ? 1000 : 1000 / d.fps;
+        seek(Math.max(0, Math.min(videoDurationMs(d), playhead.ms + (k === 'arrowleft' ? -step : step))));
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [togglePlay, undo, redo, duplicateSelected, splitAtPlayhead, removeSelected, seek, save]);
+  }, [overlay, undo, redo, duplicate, save, copy, paste, remove, group, play, playing, split, seek, playhead, mode, selected, prefs.snap, setPrefs, zoomTo]);
 
-  // ── start screen ───────────────────────────────────────────────────────
+  // ── the panels' view of all this ───────────────────────────────────────
 
-  if (loading) return <div className="min-h-screen grid place-items-center"><Loader2 className="animate-spin text-gray-400" /></div>;
+  const one = useMemo(() => (doc && selected.length === 1 ? findClip(doc, selected[0]) : null), [doc, selected]);
+  /* A tablet has room for one side panel: choosing a clip opens its settings, choosing a tool opens the tool. */
+  const tablet = screen === 'tablet';
+  const pickIds = useCallback((ids: string[]) => { setSelected(ids); setMode('layer'); if (tablet && ids.length) setPrefs({ panel: false, inspector: true }); }, [tablet, setPrefs]);
+  const settingsOpen = prefs.inspector && !(tablet && prefs.panel);
+  const assistantCtx = useCallback((): AssistantContext => ({
+    selected, playheadMs: playhead.ms,
+    silences: async (d, clip) => {
+      const bytes = await assetBytes(d.assets[clip.assetId], urlFor);
+      const s = bytes && await decodeMono(bytes);
+      if (!s) throw new Error('the sound of that clip could not be read');
+      return findSilences(s.samples, s.rate);
+    },
+    scenes: async (d, clip) => { const a = d.assets[clip.assetId]; if (!a?.path) throw new Error('that clip plays from a link, so its scenes cannot be read'); return detectScenes(urlFor(a.path), a.durationMs ?? 0); },
+  }), [selected, playhead]);
 
-  if (problem) {
-    return (
-      <div className="min-h-screen grid place-items-center p-6">
-        <div className="max-w-md text-center space-y-4">
-          <p className="text-sm text-gray-700 dark:text-gray-300">{problem}</p>
-          <Link to="/media/video" className="text-sm underline">Start a new video</Link>
-        </div>
-      </div>
-    );
-  }
-
+  const finishStart = (d: VideoDocument) => { void begin(d); };
+  const wrap = (body: React.ReactNode) => <div className="grid min-h-screen place-items-center bg-gray-50 px-4 text-center dark:bg-gray-950">{body}</div>;
+  if (loading) return wrap(<Loader2 className="animate-spin text-gray-400" aria-label="Opening" />);
+  if (problem) return wrap(<div className="max-w-md space-y-4"><p className="text-sm text-gray-700 dark:text-gray-300">{problem}</p><Link to="/media/video" className="text-sm underline">Start a new video</Link></div>);
   if (!doc && templateParam) {
+    return wrap(templateProblem
+      ? <div className="space-y-3"><p className="text-sm text-gray-700 dark:text-gray-300">{templateProblem}</p><Link to="/media" className="text-sm underline">Back to Create</Link></div>
+      : <p className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><Loader2 size={16} className="animate-spin" /> Opening the template…</p>);
+  }
+  const quick = overlay === 'quick' && (
+    <QuickEditDialog start={doc ? Object.entries(doc.assets).map(([assetId, asset]) => ({ assetId, asset })) : []} takeFiles={takeFiles} accent={brand?.accent} name={brand?.name} onClose={() => setOverlay(null)}
+      onDone={(d) => {
+        setOverlay(null);
+        if (!doc) { finishStart(d); return; }
+        void keepVersion(projectIdRef.current, withUploads(doc), 'Before Quick Edit');
+        mutate({ ...d, title: doc.title, assets: { ...doc.assets, ...d.assets } });
+        setSelected([]);
+        playhead.set(0);
+      }} />
+  );
+  if (!doc) {
     return (
-      <div className="min-h-screen grid place-items-center bg-gray-50 dark:bg-gray-950 px-4 text-center">
-        {templateProblem ? (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-700 dark:text-gray-300">{templateProblem}</p>
-            <Link to="/media" className="text-sm underline">Back to Create</Link>
-          </div>
-        ) : (
-          <p className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><Loader2 size={16} className="animate-spin" /> Opening the template…</p>
-        )}
-      </div>
+      <>
+        <VideoStart
+          onBlank={(w, h) => finishStart(blankVideoDocument(w, h))}
+          onQuick={() => setOverlay('quick')}
+          onResume={(r) => void resume(r)}
+          onMotion={async (p) => {
+            const { doc: converted, dropped } = fromMotionProject(p, { directionLabel: params.get('label') ?? undefined });
+            await begin(converted);
+            dropped.forEach(say);
+            if (userRef.current) await save();
+          }}
+          preselect={params.get('motion')}
+        />
+        <div className="dark text-gray-100">{quick}</div>
+      </>
     );
   }
 
-  if (!doc) {
-    return <StartScreen
-      onBlank={(w, h) => { setDocState(blankVideoDocument(w, h)); setHistory(emptyHistory()); setSaveState('unsaved'); }}
-      onMotion={async (p) => {
-        const label = params.get('label') ?? undefined;
-        const { doc: converted, dropped } = fromMotionProject(p, { directionLabel: label });
-        setDocState(converted);
-        setHistory(emptyHistory());
-        dropped.forEach((m) => toast(m, { icon: 'ℹ️' }));
-        if (user) await insertProject(converted);
-        else setSaveState('unsaved');
-      }}
-      preselect={params.get('motion')}
-    />;
-  }
-
-  const duration = videoDurationMs(doc);
-  const lockedSel = selected?.track.locked ?? false;
+  const ed: EditorApi = {
+    doc, selected, clip: one?.clip ?? null, playhead, busy, signedIn: !!user, urlFor, edit: mutate, select: pickIds,
+    /* On a phone the panel covers the picture, so it steps aside to show what was added. */
+    add: (item) => { add(item); if (screen === 'phone') setSheet(null); }, addFiles: (files, as) => void addFiles(files, as), addLink, assistant: assistantCtx, say, snapshot,
+  };
+  const phone = screen === 'phone';
+  const openTool = (key: string) => {
+    if (key === 'templates') { setOverlay('templates'); return; }
+    if (phone) { setSheet(sheet === 'tool' && prefs.tool === key ? null : 'tool'); setPrefs({ tool: key }); return; }
+    setPrefs(prefs.tool === key && prefs.panel ? { panel: false } : { tool: key, panel: true });
+  };
+  const tool = TOOLS.find((t) => t.key === prefs.tool && t.key !== 'templates') ?? TOOLS[0];
+  const panel = (() => {
+    switch (tool.key) {
+      case 'search': return <SearchPanel ed={ed} />;
+      case 'stock': return <StockPanel ed={ed} />;
+      case 'text': return <TextPanel ed={ed} />;
+      case 'stickers': return <TextPanel key="s" ed={ed} stickers />;
+      case 'captions': return <CaptionsPanel ed={ed} />;
+      case 'music': return <AudioPanel ed={ed} kind="music" />;
+      case 'sfx': return <AudioPanel ed={ed} kind="sfx" />;
+      case 'transitions': return <TransitionsPanel ed={ed} />;
+      case 'motion': return <MotionPanel ed={ed} options={motion} setOptions={setMotion} />;
+      case 'filters': case 'effects': return <EffectsPanel key={tool.key} ed={ed} tab={tool.key} />;
+      case 'shapes': case 'icons': case 'backgrounds': return <ElementsPanel ed={ed} tab={tool.key} />;
+      case 'brand': return <BrandPanel ed={ed} brand={brand} setBrand={setBrand} />;
+      case 'assistant': return <AssistantPanel ed={ed} />;
+      default: return (
+        <MediaPanel ed={ed}>
+          <div className="grid grid-cols-2 gap-1" role="group" aria-label="Where new media goes">
+            {([['main', 'Next in the video'], ['layer', 'On top, as a layer']] as const).map(([k, l]) => <button key={k} type="button" data-addas={k} aria-pressed={prefs.addAs === k} className={chip(prefs.addAs === k)} onClick={() => setPrefs({ addAs: k })}>{l}</button>)}
+          </div>
+          <details className="rounded-md bg-white/5 p-2 text-xs"><summary className="cursor-pointer">From a link or OpenReel</summary>
+            <div className="pt-2"><AddMediaPanel userId={user?.id ?? null} busy={busy} publicUrl={publicUrl} onFiles={(f) => void addFiles(f)} onLink={(u) => addLink(u)} onReel={(r) => void onReel(r)} onRecord={() => setOverlay('record')} /></div>
+          </details>
+        </MediaPanel>
+      );
+    }
+  })();
+  const inspector = one ? (
+    <VideoInspector key={one.clip.id} doc={doc} clip={one.clip} locked={one.track.locked} playhead={playhead} edit={mutate} seek={seek} say={say} mode={mode} setMode={setMode} />
+  ) : (
+    <div className="space-y-3 text-xs leading-relaxed text-gray-300">
+      {selected.length > 1 ? (
+        <><p className="text-sm font-semibold text-white">{selected.length} clips selected</p><p>Move, copy or delete them together. Group them to keep them together.</p>
+          <button type="button" className={solid} onClick={() => group(!grouped)}>{grouped ? 'Ungroup' : 'Group'}</button></>
+      ) : (
+        <>
+          <p className="text-sm font-semibold text-white">Whole video</p>
+          <p>{doc.width}×{doc.height} · {doc.fps} frames a second · {formatTime(videoDurationMs(doc))}</p>
+          <label className="block">Frames a second<select className={field} value={doc.fps} onChange={(e) => mutate({ ...doc, fps: Number(e.target.value) as VideoDocument['fps'] })}>{[24, 25, 30, 60].map((f) => <option key={f} value={f}>{f}</option>)}</select></label>
+          <p>Select a clip, in the picture or on the timeline, to change it.</p>
+          <ul className="space-y-1">{[['Space', 'play'], ['S', 'split'], ['Del', 'delete'], ['Shift Del', 'delete and close the gap'], ['Ctrl D', 'duplicate'], ['Ctrl G', 'group'], ['← →', 'one frame'], ['N', 'snapping'], ['+ −', 'zoom']].map(([k, w]) => <li key={k}><kbd className="rounded bg-white/10 px-1.5 py-0.5 text-white">{k}</kbd> {w}</li>)}</ul>
+        </>
+      )}
+    </div>
+  );
+  const divider = (axis: 'x' | 'y', set: (delta: number) => void, name: string) => <Divider axis={axis} onDrag={set} label={name} />;
+  const saved = saveState === 'unsaved' && !projectId ? 'Kept on this device' : uploads ? `Uploading ${uploads}…` : SAVE_LABEL[saveState];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-      {/* Top bar */}
-      <header className="flex items-center gap-2 px-3 py-2 border-b border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-x-auto">
-        <Link to="/media" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Back to Create"><ArrowLeft size={16} /></Link>
-        <Film size={16} className="text-gray-500 shrink-0" aria-hidden />
-        <input
-          aria-label="Video title"
-          className="min-w-[10rem] bg-transparent text-sm font-semibold px-1 rounded focus:outline focus:outline-1"
-          value={doc.title}
-          onChange={(e) => mutate({ ...doc, title: e.target.value })}
-        />
-        <span className="text-xs text-gray-500 whitespace-nowrap" title={autosave.reason}>{SAVE_LABEL[saveState]}</span>
+    <div className="dark fixed inset-0 z-[85] flex [color-scheme:dark] flex-col bg-[#0b0c0f] text-gray-100" data-testid="video-workspace">
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-white/10 bg-[#16181d] px-2">
+        <Link to="/media" className={iconBtn} aria-label="Back to Create" onClick={keepCopy}><ArrowLeft size={18} /></Link>
+        <input aria-label="Video title" className="w-28 min-w-0 rounded bg-transparent px-1.5 py-1 text-sm font-semibold hover:bg-white/5 focus:outline focus:outline-1 focus:outline-green-500 sm:w-52" value={doc.title} maxLength={120} onChange={(e) => mutate({ ...doc, title: e.target.value }, 'title')} />
+        <span className="hidden whitespace-nowrap text-xs text-gray-400 md:inline" title={autosave.reason} data-testid="save-status">{saved}</span>
         <div className="flex-1" />
-        <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40" aria-label="Undo" disabled={!canUndo(history)} onClick={undo}><Undo2 size={16} /></button>
-        <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40" aria-label="Redo" disabled={!canRedo(history)} onClick={redo}><Redo2 size={16} /></button>
-        <select
-          aria-label="Frame size"
-          className="text-xs rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-1 py-1"
-          value={FORMATS.find((f) => f.w === doc.width && f.h === doc.height)?.key ?? 'custom'}
-          onChange={(e) => { const f = FORMATS.find((x) => x.key === e.target.value); if (f) mutate({ ...doc, width: f.w, height: f.h }); }}
-        >
+        <TBtn label="Undo (Ctrl Z)" icon={Undo2} off={!canUndo(history)} onClick={undo} />
+        <TBtn label="Redo (Ctrl Y)" icon={Redo2} off={!canRedo(history)} onClick={redo} />
+        {!phone && <TBtn label="Version history" icon={HistoryIcon} onClick={() => setOverlay('versions')} />}
+        <select aria-label="Frame shape" className="h-8 w-20 rounded-md border border-white/15 bg-[#16181d] px-1 text-xs sm:w-auto sm:max-w-[13rem]" value={FORMATS.find((f) => f.w === doc.width && f.h === doc.height)?.key ?? 'custom'}
+          onChange={(e) => { const f = FORMATS.find((x) => x.key === e.target.value); if (f) mutate(reframe(doc, f.w, f.h)); }}>
           {FORMATS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
           {!FORMATS.some((f) => f.w === doc.width && f.h === doc.height) ? <option value="custom">{doc.width}×{doc.height}</option> : null}
         </select>
-        <button type="button" onClick={() => void downloadFrame()} className="hidden sm:inline-flex items-center gap-1 text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-700 whitespace-nowrap" title="Save the frame under the playhead as a PNG, at once.">
-          <Download size={14} /> Frame
-        </button>
-        <button type="button" onClick={() => { setPlaying(false); setExporting(true); }} data-testid="open-export"
-          className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-gray-900 text-white dark:bg-white dark:text-gray-900 whitespace-nowrap" title="MP4, WebM, GIF or PNG">
-          <Download size={14} /> Export
-        </button>
-        <button type="button" onClick={() => void save()} disabled={saveState === 'saving' || saveState === 'conflict'}
-          className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-blue-600 text-white disabled:opacity-50 whitespace-nowrap">
-          <Save size={14} /> Save
-        </button>
+        {!phone && <button type="button" className={`${iconBtn} gap-1 !flex items-center px-2 text-xs`} onClick={() => setOverlay('quick')}><Wand2 size={15} /> {screen === 'desktop' && 'Quick Edit'}</button>}
+        {!phone && <button type="button" className={`${iconBtn} gap-1 !flex items-center px-2 text-xs`} onClick={() => openTool('assistant')}><Bot size={15} /> {screen === 'desktop' && 'Assistant'}</button>}
+        {screen === 'desktop' && user && <CreditBalanceChip />}
+        {!phone && <TBtn label="Save this frame as a picture" icon={ImageIcon} onClick={downloadFrame} />}
+        {!phone && <TBtn label={settingsOpen ? 'Hide settings' : 'Show settings'} icon={PanelRight} on={settingsOpen} onClick={() => setPrefs(settingsOpen ? { inspector: false } : { inspector: true, ...(tablet ? { panel: false } : {}) })} />}
+        <button type="button" onClick={() => void save(true)} disabled={saveState === 'saving' || saveState === 'conflict'} className="inline-flex h-8 items-center gap-1 rounded-md border border-white/15 px-2 text-xs hover:bg-white/10 disabled:opacity-50"><Save size={14} /> <span className="hidden sm:inline">Save</span></button>
+        <button type="button" data-testid="open-export" onClick={() => { play(false); setOverlay('export'); }} className={`${solid} h-8 !py-0 !text-xs`}><Download size={14} /> Export</button>
       </header>
+      {recovery && (
+        <div role="status" className="flex flex-wrap items-center gap-3 bg-amber-300 px-3 py-2 text-sm text-gray-900">
+          <span className="flex-1">Changes from {new Date(recovery.at).toLocaleString()} were not saved to your account. Bring them back?</span>
+          <button type="button" className="rounded bg-gray-900 px-3 py-1 font-semibold text-white" onClick={() => void bringBack(recovery.doc).then((d) => { mutate(d); setRecovery(null); })}>Bring back</button>
+          <button type="button" className="underline" onClick={() => { void clearRecovery(recovery.id); setRecovery(null); }}>Discard them</button>
+        </div>
+      )}
 
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-        {/* Preview */}
-        <main className="flex-1 flex flex-col items-center justify-center p-3 gap-2 min-h-0">
-          <div className="flex-1 w-full min-h-[240px] grid place-items-center">
-            {/* Platform players sit under the canvas; the canvas is transparent where they show. */}
-            <div className="relative max-w-full bg-black shadow">
-              <EmbedLayer doc={doc} ms={playheadMs} playing={playing} onDuration={adoptDuration} />
-              <canvas
-                ref={canvasRef}
-                aria-label={`Preview of ${doc.title}, ${doc.width} by ${doc.height}`}
-                className="relative block max-w-full max-h-[52vh] lg:max-h-[58vh] cursor-pointer"
-                style={{ aspectRatio: `${doc.width} / ${doc.height}` }}
-                onPointerDown={(e) => {
-                  /* Click to select: the clip under the pointer at this moment, topmost first; empty black clears. */
-                  const r = e.currentTarget.getBoundingClientRect();
-                  if (r.width <= 0 || r.height <= 0) return;
-                  const hit = clipAtPoint(doc, playheadMs, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-                  setSelectedId(hit ? hit.clip.id : null);
-                }}
-              />
-              {!playing && selected && (() => {
-                const box = clipOutlineAt(selected.clip, playheadMs);
-                if (!box) return null;
-                return (
-                  <div
-                    aria-hidden
-                    data-testid="video-selection-outline"
-                    className="pointer-events-none absolute rounded-sm border-2 border-green-400 shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
-                    style={{
-                      left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%`,
-                      transform: box.rotation ? `rotate(${box.rotation}deg)` : undefined,
-                    }}
-                  />
-                );
-              })()}
-            </div>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <button type="button" className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800" aria-label="Go to start" onClick={() => seek(0)}><SkipBack size={16} /></button>
-            <button type="button" className="p-2 rounded-full bg-gray-900 text-white dark:bg-white dark:text-gray-900" aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-              {playing ? <Pause size={16} /> : <Play size={16} />}
-            </button>
-            <span className="tabular-nums text-xs text-gray-600 dark:text-gray-400">{formatTime(playheadMs)} / {formatTime(duration)}</span>
-            <span className="text-xs text-gray-500">· {doc.width}×{doc.height} · {doc.fps} fps</span>
-          </div>
+      <div className="flex min-h-0 flex-1">
+        {!phone && (
+          <nav aria-label="Tools" className="w-[68px] shrink-0 overflow-y-auto border-r border-white/10 bg-[#16181d] py-1 [scrollbar-width:none]">
+            {TOOLS.map((t) => { const on = prefs.panel && prefs.tool === t.key; return <button key={t.key} type="button" data-tool={t.key} aria-pressed={on} onClick={() => openTool(t.key)} className={`flex w-full flex-col items-center gap-0.5 px-0.5 py-1.5 text-[10px] ${on ? 'bg-green-600/25 text-white' : 'text-gray-300 hover:bg-white/10'}`}><t.icon size={18} />{t.label}</button>; })}
+          </nav>
+        )}
+        {!phone && prefs.panel && (
+          <>
+            <aside aria-label={tool.label} style={{ width: prefs.panelW }} className="flex shrink-0 flex-col bg-[#121419]">
+              <div className="flex h-10 shrink-0 items-center justify-between px-3"><h2 className="text-sm font-semibold">{tool.label}</h2><button type="button" className={iconBtn} aria-label="Hide this panel" onClick={() => setPrefs({ panel: false })}><X size={15} /></button></div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">{panel}</div>
+            </aside>
+            {divider('x', (dx) => setPrefs({ panelW: Math.min(520, Math.max(220, prefs.panelW + dx)) }), 'Resize the tool panel')}
+          </>
+        )}
+        <main className="min-w-0 flex-1">
+          <PreviewStage doc={doc} playhead={playhead} pool={pool} wake={wake} playing={playing} setPlaying={play} onSeek={seek} selected={selected} onSelect={pickIds} onLive={show} onCommit={commit}
+            mode={mode} onModeDone={() => setMode('layer')} onEditWords={() => { if (phone) setSheet('inspector'); else setPrefs({ inspector: true, ...(tablet ? { panel: false } : {}) }); window.setTimeout(() => (document.querySelector('[data-testid="clip-words"]') as HTMLTextAreaElement | null)?.select(), 60); }} onEmbedDuration={embedLength} compact={phone} />
         </main>
-
-        {/* Side panel */}
-        <aside className="w-full lg:w-80 shrink-0 border-t lg:border-t-0 lg:border-l border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 overflow-y-auto lg:max-h-[calc(100vh-49px-14rem)]">
-          <AddMediaPanel
-            userId={user?.id ?? null}
-            busy={uploading}
-            publicUrl={publicUrl}
-            onFiles={(files) => void onFiles(files)}
-            onLink={onLink}
-            onReel={(r) => void onReel(r)}
-            onRecord={() => setRecording(true)}
-          />
-          <div className="flex flex-wrap gap-2 mb-4">
-            <button type="button" onClick={addText} className="inline-flex items-center gap-1 text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-700"><Type size={14} /> Text</button>
-            <button type="button" onClick={() => setTemplatesOpen(true)} data-testid="open-templates"
-              className="inline-flex items-center gap-1 text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-700"><LayoutTemplate size={14} /> Templates</button>
-          </div>
-          {recording && user && (
-            <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-black/60"><Loader2 className="animate-spin text-white" aria-label="Opening the camera" /></div>}>
-              <OpenReelCapture userId={user.id} initialMode="video" onCaptured={(url) => void onRecorded(url)} onClose={() => setRecording(false)} />
-            </Suspense>
-          )}
-          {selected ? (
-            <>
-              <div className="flex items-center gap-1 mb-3">
-                <h2 className="flex-1 text-sm font-semibold capitalize">{selected.clip.type === 'motion-scene' ? 'Motion scene' : selected.clip.type === 'motion-template' ? 'Motion template' : selected.clip.type === 'media' ? 'Picture' : selected.clip.type}</h2>
-                <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Split at playhead (S)" title="Split at playhead (S)" onClick={splitAtPlayhead}><Scissors size={14} /></button>
-                <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Duplicate (Ctrl+D)" title="Duplicate (Ctrl+D)" onClick={duplicateSelected}><Copy size={14} /></button>
-                <button type="button" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Delete (Del)" title="Delete (Del)" onClick={removeSelected}><Trash2 size={14} /></button>
-              </div>
-              <VideoInspector
-                doc={doc}
-                clip={selected.clip}
-                locked={lockedSel}
-                onPatch={(patch) => mutate(updateClip(doc, selected.clip.id, patch as never))}
-                onDuration={(ms) => {
-                  const next = setClipDuration(doc, selected.clip.id, ms);
-                  if (next === doc) refuse('That length would overlap the next clip or run past the end of the footage.');
-                  mutate(next);
-                }}
-                onSpeed={(speed) => mutate(setClipSpeed(doc, selected.clip.id, speed))}
-                onTemplateLength={(seconds) => {
-                  const c = selected.clip;
-                  if (c.type !== 'motion-template') return;
-                  const room = Math.round(seconds * 1000) - c.inMs;
-                  if (room < 100) { refuse('This clip starts after that length ends. Pull its start back first.'); return; }
-                  const longer = updateClip(doc, c.id, { instance: { ...c.instance, duration: seconds } } as never);
-                  mutate(setClipDuration(longer, c.id, room));
-                }}
-              />
-            </>
-          ) : (
-            <div className="text-xs text-gray-600 dark:text-gray-400 space-y-2">
-              <p>Select a clip on the timeline to edit it.</p>
-              <ul className="list-disc pl-4 space-y-1">
-                <li>Drag a clip to move it, or onto another track of the same kind.</li>
-                <li>Drag either end to trim. Edges snap to other clips and the playhead.</li>
-                <li><kbd>Space</kbd> play · <kbd>S</kbd> split · <kbd>Del</kbd> delete · <kbd>Ctrl+D</kbd> duplicate · <kbd>←/→</kbd> one frame.</li>
-              </ul>
-              <p className="pt-2">Select a clip for its Effects, Transitions, Speed and (for words) Animation. <em>Export</em> makes an MP4, WebM, GIF or PNG.</p>
-            </div>
-          )}
-        </aside>
+        {!phone && settingsOpen && (
+          <>
+            {screen === 'desktop' && divider('x', (dx) => setPrefs({ inspectorW: Math.min(520, Math.max(240, prefs.inspectorW - dx)) }), 'Resize the settings panel')}
+            <aside aria-label="Settings" style={{ width: screen === 'desktop' ? prefs.inspectorW : 250 }} className="shrink-0 overflow-y-auto border-l border-white/10 bg-[#121419] p-3">{inspector}</aside>
+          </>
+        )}
       </div>
 
-      {templatesOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={(e) => { if (e.target === e.currentTarget) setTemplatesOpen(false); }}>
+      {!phone && divider('y', (dy) => setPrefs({ timelineH: Math.min(window.innerHeight - 280, Math.max(120, prefs.timelineH - dy)) }), 'Resize the timeline')}
+      <section aria-label="Timeline" className="flex shrink-0 flex-col border-t border-white/10" style={{ height: phone ? '30vh' : Math.min(prefs.timelineH, window.innerHeight - 260) }}>
+        <div className="flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-white/10 bg-[#16181d] px-2 text-xs [scrollbar-width:none] [&>*]:shrink-0">
+          <TBtn label="Split at the playhead (S)" icon={Scissors} onClick={split} />
+          <TBtn label="Delete (Del)" icon={Trash2} off={!selected.length} onClick={() => remove()} />
+          <button type="button" className={`${iconBtn} whitespace-nowrap`} disabled={!selected.length} title="Delete and close the gap (Shift Del)" onClick={() => remove(true)}>Close gap</button>
+          <TBtn label="Duplicate (Ctrl D)" icon={Copy} off={!selected.length} onClick={duplicate} />
+          <TBtn label={grouped ? 'Ungroup (Ctrl Shift G)' : 'Group (Ctrl G)'} icon={grouped ? Ungroup : Group} off={!grouped && selected.length < 2} onClick={() => group(!grouped)} />
+          <TBtn label="Hold this frame" icon={Snowflake} off={one?.clip.type !== 'media'} onClick={() => { const n = freezeAt(doc, selected[0], playhead.ms); if (n === doc) say('Put the playhead inside the clip, on the frame to hold.'); mutate(n); }} />
+          <span className="mx-1 h-5 w-px bg-white/15" />
+          <TBtn label={prefs.snap ? 'Snapping is on (N)' : 'Snapping is off (N)'} icon={Magnet} on={prefs.snap} onClick={() => setPrefs({ snap: !prefs.snap })} />
+          <select aria-label="What dropping a clip does" title="What dropping a clip does" className="h-7 rounded-md border border-white/15 bg-[#16181d] px-1" value={prefs.dropMode} onChange={(e) => setPrefs({ dropMode: e.target.value as 'free' })}>
+            <option value="free">Place</option><option value="insert">Insert</option><option value="overwrite">Overwrite</option>
+          </select>
+          <label className="relative inline-flex h-7 items-center gap-1 rounded-md px-2 hover:bg-white/10"><Plus size={14} /> Track
+            <select aria-label="Add a track" className="absolute inset-0 cursor-pointer opacity-0" value="" onChange={(e) => { if (e.target.value) mutate(addTrack(doc, e.target.value as TrackKind)); }}>
+              <option value="">Add a track…</option>{([['video', 'Video'], ['overlay', 'Overlay'], ['text', 'Text'], ['graphic', 'Graphics'], ['caption', 'Captions'], ['effect', 'Effects'], ['audio', 'Sound']] as const).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
+          <div className="flex-1" />
+          <TBtn label="Zoom out (−)" icon={ZoomOut} onClick={() => zoomTo(1 / 1.4)} />
+          <input type="range" aria-label="Timeline zoom" className="hidden w-24 accent-green-500 sm:block" min={Math.log(4)} max={Math.log(400)} step={0.01} value={Math.log(prefs.pps)} onChange={(e) => setPrefs({ pps: Math.exp(Number(e.target.value)) })} />
+          <TBtn label="Zoom in (+)" icon={ZoomIn} onClick={() => zoomTo(1.4)} />
+          <button type="button" className={iconBtn} title="Show the whole video" onClick={() => { const el = document.querySelector('[data-testid="timeline-scroller"]'); if (el) setPrefs({ pps: Math.min(400, Math.max(4, (el.clientWidth - 190) / Math.max(1, videoDurationMs(doc) / 1000))) }); }}>Fit</button>
+        </div>
+        <div className="min-h-0 flex-1">
+          <VideoTimeline doc={doc} selected={selected} playhead={playhead} pps={prefs.pps} onZoom={zoom} snap={prefs.snap} dropMode={prefs.dropMode} compact={phone} urlFor={urlFor} onSelect={pickIds} onSeek={seek} onLive={show} onCommit={commit} onEdit={mutate}
+            onDropItem={add} onDropFiles={(files, trackId, ms) => void addFiles(files, undefined, trackId, ms)} />
+        </div>
+      </section>
+
+      {phone && (
+        <nav aria-label="Tools" className="flex h-14 shrink-0 overflow-x-auto border-t border-white/10 bg-[#16181d] [scrollbar-width:none]">
+          <button type="button" className="flex min-w-[64px] flex-col items-center justify-center gap-0.5 text-[10px] text-green-300 disabled:text-gray-500" disabled={!one} onClick={() => setSheet(sheet === 'inspector' ? null : 'inspector')}><PanelRight size={20} />Settings</button>
+          <button type="button" className="flex min-w-[64px] flex-col items-center justify-center gap-0.5 text-[10px]" onClick={() => setOverlay('quick')}><Wand2 size={20} />Quick Edit</button>
+          {TOOLS.map((t) => <button key={t.key} type="button" data-tool={t.key} aria-pressed={sheet === 'tool' && prefs.tool === t.key} onClick={() => openTool(t.key)} className="flex min-w-[64px] flex-col items-center justify-center gap-0.5 text-[10px] text-gray-200 aria-pressed:text-green-400"><t.icon size={20} />{t.label}</button>)}
+        </nav>
+      )}
+      {phone && sheet && (sheet === 'tool' || one) && (
+        <div className="absolute inset-x-0 bottom-14 z-30 flex max-h-[56vh] flex-col rounded-t-2xl border-t border-white/15 bg-[#16181d] shadow-2xl" role="dialog" aria-label={sheet === 'tool' ? tool.label : 'Settings'}>
+          <div className="flex h-11 shrink-0 items-center justify-between px-4"><h2 className="text-sm font-semibold">{sheet === 'tool' ? tool.label : 'Settings'}</h2><button type="button" className={iconBtn} aria-label="Close" onClick={() => setSheet(null)}><X size={18} /></button></div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">{sheet === 'tool' ? panel : inspector}</div>
+        </div>
+      )}
+
+      {quick}
+      {overlay === 'record' && user && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-black/60"><Loader2 className="animate-spin text-white" aria-label="Opening the camera" /></div>}>
+          <OpenReelCapture userId={user.id} initialMode="video" onCaptured={(url) => void onRecorded(url)} onClose={() => setOverlay(null)} />
+        </Suspense>
+      )}
+      {overlay === 'templates' && (
+        <div className="fixed inset-0 z-50 flex justify-start bg-black/40" onClick={(e) => { if (e.target === e.currentTarget) setOverlay(null); }}>
           <div className="h-full w-full max-w-[380px] shadow-xl">
-            <Suspense fallback={<div className="grid h-full place-items-center bg-white dark:bg-gray-900"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
-              <TemplateLibraryPanel
-                initialTab="video"
-                onClose={() => setTemplatesOpen(false)}
-                videoHint="Adds the template at the playhead. Edit its words and colours in the panel on the right."
-                designHint="Adds the design as a picture at the playhead. To edit its words, open it in the design editor from Create."
-                onVideo={(t) => void addVideoTemplate(t)}
-                onDesign={(b) => void addBankDesign(b)}
-              />
+            <Suspense fallback={<div className="grid h-full place-items-center bg-gray-900"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
+              <TemplateLibraryPanel initialTab="video" onClose={() => setOverlay(null)}
+                videoHint="Adds the template to your video. Edit its words and colours in the settings on the right."
+                designHint="Adds the design as a picture. To edit its words, open it in the design editor from Create."
+                onVideo={(t) => void addVideoTemplate(t)} onDesign={(b) => void addBankDesign(b)} />
             </Suspense>
           </div>
         </div>
       )}
-      {exporting && <ExportDialog doc={doc} playheadMs={playheadMs} urlFor={publicUrl} onClose={() => setExporting(false)} />}
-
-      {/* Timeline */}
-      <section aria-label="Timeline" className="border-t border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900">
-        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-gray-200 dark:border-gray-800 text-xs overflow-x-auto">
-          <span className="font-medium">Tracks</span>
-          {(['video', 'overlay', 'text', 'audio'] as TrackKind[]).map((k) => (
-            <button key={k} type="button" className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-300 dark:border-gray-700 capitalize whitespace-nowrap"
-              onClick={() => mutate(addTrack(doc, k))}>
-              <Plus size={12} /> {k === 'audio' ? <Music size={12} aria-hidden /> : null}{k}
-            </button>
-          ))}
-          <div className="flex-1" />
-          <button type="button" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Zoom out" onClick={() => setPps((p) => Math.max(10, Math.round(p / 1.5)))}><ZoomOut size={14} /></button>
-          <button type="button" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Zoom in" onClick={() => setPps((p) => Math.min(400, Math.round(p * 1.5)))}><ZoomIn size={14} /></button>
-        </div>
-        <div className="max-h-[14rem] overflow-y-auto">
-          <VideoTimeline
-            doc={doc}
-            selectedId={selectedId}
-            playheadMs={playheadMs}
-            pps={pps}
-            onSelect={setSelectedId}
-            onSeek={seek}
-            onLive={(d) => { docRef.current = d; setDocState(d); }}
-            onCommit={(base) => {
-              const now = docRef.current;
-              if (!now || now === base) return;
-              setHistory((h) => record(h, base));
-              setSaveState((s) => (s === 'conflict' ? s : 'unsaved'));
-            }}
-            onTrackFlag={(tid, flag, value) => mutate(setTrackFlag(doc, tid, flag, value))}
-            onRemoveTrack={(tid) => mutate(removeTrack(doc, tid))}
-          />
-        </div>
-      </section>
+      {overlay === 'versions' && <VersionsDialog projectId={projectId} onRestore={(v) => void restoreVersion(v)} onKeep={(n) => keepVersion(projectIdRef.current, withUploads(doc), n)} onClose={() => setOverlay(null)} />}
+      {overlay === 'export' && <ExportDialog doc={doc} playheadMs={playhead.ms} urlFor={urlFor} blobFor={localBlob} onClose={() => setOverlay(null)} />}
     </div>
   );
 }
 
-// ── start screen ────────────────────────────────────────────────────────────
+function TBtn({ label, onClick, icon: Icon, off, on }: { label: string; onClick: () => void; icon: typeof Film; off?: boolean; on?: boolean }) {
+  return <button type="button" className={`${iconBtn} ${on ? 'text-green-400' : ''}`} aria-label={label} title={label} aria-pressed={on} disabled={off} onClick={onClick}><Icon size={16} /></button>;
+}
 
-function StartScreen({ onBlank, onMotion, preselect }: {
-  onBlank: (w: number, h: number) => void;
-  onMotion: (p: MotionProject) => Promise<void>;
-  preselect: string | null;
-}) {
-  const projects = useMemo(() => loadMotionProjects(), []);
-  const [busy, setBusy] = useState<string | null>(null);
-  const started = useRef(false);
-  const [customOpen, setCustomOpen] = useState(false);
-  const [library, setLibrary] = useState(false);
-  const [customW, setCustomW] = useState('1280');
-  const [customH, setCustomH] = useState('720');
-  const [customError, setCustomError] = useState<string | null>(null);
-
-  /* Arriving from Motion Studio with ?motion=<id> opens that project straight away. */
-  useEffect(() => {
-    if (!preselect || started.current) return;
-    const p = projects.find((x) => x.id === preselect);
-    if (!p) return;
-    started.current = true;
-    setBusy(p.id);
-    void onMotion(p).finally(() => setBusy(null));
-  }, [preselect, projects, onMotion]);
-
+function Divider({ axis, onDrag, label }: { axis: 'x' | 'y'; onDrag: (delta: number) => void; label: string }) {
+  const at = useRef<number | null>(null);
+  const pos = (e: React.PointerEvent) => (axis === 'x' ? e.clientX : e.clientY);
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 px-4 py-10">
-      <div className="max-w-3xl mx-auto space-y-8">
-        <div>
-          <Link to="/media" className="text-sm inline-flex items-center gap-1 text-gray-600 dark:text-gray-400"><ArrowLeft size={14} /> Create</Link>
-          <h1 className="text-2xl font-semibold mt-3">Video Studio</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Edit footage, pictures, words and sound on a timeline.</p>
-        </div>
-        <section aria-labelledby="start-template">
-          <h2 id="start-template" className="text-sm font-semibold mb-2">Start from a template</h2>
-          <button type="button" onClick={() => setLibrary(true)} data-testid="start-from-template"
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 text-sm font-semibold hover:border-blue-500">
-            <LayoutTemplate size={16} /> Browse video templates and designs
-          </button>
-        </section>
-        {library && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={(e) => { if (e.target === e.currentTarget) setLibrary(false); }}>
-            <div className="h-full w-full max-w-[380px] shadow-xl">
-              <Suspense fallback={<div className="grid h-full place-items-center bg-white dark:bg-gray-900"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
-                <TemplateLibraryPanel
-                  initialTab="video"
-                  onClose={() => setLibrary(false)}
-                  videoHint="Starts a new video holding the template, at its own size."
-                  designHint="Opens the design in the design editor, where every word can be changed."
-                  onVideo={(t) => window.location.assign(`/media/video?template=${encodeURIComponent(t.id)}`)}
-                  onDesign={(b) => window.location.assign(`/media/studio?bank=${encodeURIComponent(b.id)}`)}
-                />
-              </Suspense>
-            </div>
-          </div>
-        )}
+    <div role="separator" aria-label={label} aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'} tabIndex={0}
+      className={`z-10 shrink-0 touch-none bg-white/10 hover:bg-green-500 focus-visible:bg-green-500 focus:outline-none ${axis === 'x' ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize'}`}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = pos(e); }}
+      onPointerMove={(e) => { if (at.current === null) return; const p = pos(e); onDrag(p - at.current); at.current = p; }}
+      onPointerUp={() => { at.current = null; }} onPointerCancel={() => { at.current = null; }}
+      onKeyDown={(e) => { const d = { ArrowLeft: -16, ArrowUp: -16, ArrowRight: 16, ArrowDown: 16 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); onDrag(d); } }} />
+  );
+}
 
-        <section>
-          <h2 className="text-sm font-semibold mb-3">Start a new video</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {FORMATS.map((f) => (
-              <button key={f.key} type="button" onClick={() => onBlank(f.w, f.h)}
-                className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 text-left hover:border-blue-500">
-                <span className="block mx-auto mb-2 bg-gray-200 dark:bg-gray-700 rounded" style={{ aspectRatio: `${f.w} / ${f.h}`, height: 64 }} aria-hidden />
-                <span className="block text-xs font-medium">{f.label}</span>
-                <span className="block text-[11px] text-gray-500">{f.w}×{f.h}</span>
-              </button>
-            ))}
-            <button type="button" onClick={() => setCustomOpen((o) => !o)} aria-expanded={customOpen} aria-controls="video-custom-size"
-              className={`rounded-lg border bg-white dark:bg-gray-900 p-3 text-left hover:border-blue-500 ${customOpen ? 'border-blue-500' : 'border-dashed border-gray-300 dark:border-gray-700'}`}>
-              <span className="mx-auto mb-2 grid place-items-center rounded border border-dashed border-gray-300 dark:border-gray-600 text-gray-400" style={{ width: 64, height: 64 }} aria-hidden>
-                <Ruler size={20} />
-              </span>
-              <span className="block text-xs font-medium">Custom size</span>
-              <span className="block text-[11px] text-gray-500">Any width × height</span>
-            </button>
-          </div>
+const EVERYTHING: { name: string; group: string; item: DragItem }[] = [
+  ...TITLE_PRESETS.map((t) => ({ name: t.name, group: t.category === 'sticker' ? 'Sticker' : 'Title', item: { kind: 'title', id: t.key } as DragItem })),
+  ...SOUNDS.map((s) => ({ name: s.name, group: s.kind === 'music' ? 'Music' : 'Sound effect', item: { kind: 'sound', id: s.id } as DragItem })),
+  ...Object.entries(TRANSITION_LABELS).filter(([k]) => k !== 'cut').map(([k, l]) => ({ name: l, group: 'Transition', item: { kind: 'transition', id: k } as DragItem })),
+  ...MOTION_PRESETS.map((m) => ({ name: m.label, group: 'Motion', item: { kind: 'motion', id: m.key } as DragItem })),
+  ...Object.entries(FILTER_PRESETS).map(([k, f]) => ({ name: f.label, group: 'Filter', item: { kind: 'filter', id: k } as DragItem })),
+  ...EFFECT_LAYERS.map((f) => ({ name: f.name, group: 'Effect', item: { kind: 'adjust', id: f.key } as DragItem })),
+  ...Object.entries(SHAPE_LABELS).filter(([k]) => k !== 'icon').map(([k, l]) => ({ name: l, group: 'Shape', item: { kind: 'shape', id: k } as DragItem })),
+  ...BACKGROUNDS.map((b) => ({ name: b.name, group: 'Backdrop', item: { kind: 'background', id: b.name } as DragItem })),
+];
 
-          {customOpen && (
-            <form id="video-custom-size" className="mt-3 flex flex-wrap items-end gap-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const r = checkFrameSize(customW, customH);
-                if (!r.ok) { setCustomError(r.reason); return; }
-                onBlank(r.width, r.height);
-              }}>
-              <label className="text-xs">
-                <span className="block mb-1 text-gray-600 dark:text-gray-400">Width (px)</span>
-                <input inputMode="numeric" value={customW} onChange={(e) => { setCustomW(e.target.value); setCustomError(null); }}
-                  className="w-24 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-2 py-1.5 text-sm" aria-label="Width in pixels" autoFocus />
-              </label>
-              <span className="pb-2 text-gray-400" aria-hidden>×</span>
-              <label className="text-xs">
-                <span className="block mb-1 text-gray-600 dark:text-gray-400">Height (px)</span>
-                <input inputMode="numeric" value={customH} onChange={(e) => { setCustomH(e.target.value); setCustomError(null); }}
-                  className="w-24 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-2 py-1.5 text-sm" aria-label="Height in pixels" />
-              </label>
-              <button type="submit" className="text-sm px-3 py-1.5 rounded bg-blue-600 text-white">Create video</button>
-              <p className="w-full text-[11px] text-gray-500">
-                {MIN_PIXELS_PER_SIDE}–{MAX_PIXELS_PER_SIDE} px per side, even numbers. You can switch to a standard size later from the editor.
-              </p>
-              {customError && <p role="alert" className="w-full text-xs text-red-700 dark:text-red-400">{customError}</p>}
-            </form>
-          )}
-        </section>
-
-        <section>
-          <h2 className="text-sm font-semibold mb-1">Open a Motion Studio project</h2>
-          <p className="text-xs text-gray-500 mb-3">
-            Motion Studio keeps projects in this browser only. Opening one here copies it into your account as an editable video; the original stays where it is.
-          </p>
-          {projects.length === 0 ? (
-            <p className="text-sm text-gray-500">No Motion Studio projects in this browser.</p>
-          ) : (
-            <ul className="divide-y divide-gray-200 dark:divide-gray-800 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900">
-              {projects.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 px-3 py-2">
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-medium truncate">{p.name}</span>
-                    <span className="block text-[11px] text-gray-500">{p.brief.style} · {p.brief.aspect} · updated {new Date(p.updatedAt).toLocaleDateString()}</span>
-                  </span>
-                  <button type="button" disabled={busy !== null}
-                    onClick={() => { setBusy(p.id); void onMotion(p).finally(() => setBusy(null)); }}
-                    className="text-xs px-3 py-1.5 rounded bg-blue-600 text-white disabled:opacity-50 inline-flex items-center gap-1">
-                    {busy === p.id ? <Loader2 size={12} className="animate-spin" /> : null} Open as video
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+/** One search over everything that can be added. */
+function SearchPanel({ ed }: { ed: EditorApi }) {
+  const [q, setQ] = useState('');
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const mine = Object.entries(ed.doc.assets).map(([aid, a]) => ({ name: assetName(a), group: 'Your media', item: { kind: 'asset', id: aid } as DragItem }));
+  const hits = words.length ? [...mine, ...EVERYTHING].filter((x) => words.every((w) => `${x.name} ${x.group}`.toLowerCase().includes(w))).slice(0, 60) : [];
+  return (
+    <div className="space-y-2">
+      <input type="search" autoFocus aria-label="Search everything" placeholder="Try “whoosh”, “neon” or “title”" className={field} value={q} onChange={(e) => setQ(e.target.value)} />
+      <ul className="space-y-1">{hits.map((h) => <li key={`${h.group}${h.item.id}`}><button type="button" className="flex w-full items-center justify-between gap-2 rounded-md bg-white/5 px-2.5 py-2 text-left text-sm hover:bg-white/10" onClick={() => ed.add(h.item)}><span className="truncate">{h.name}</span><span className="shrink-0 text-[11px] text-gray-400">{h.group}</span></button></li>)}</ul>
+      {words.length > 0 && !hits.length && <p className="text-xs text-gray-400">Nothing matches. Templates, icons and stock have their own search.</p>}
     </div>
   );
 }

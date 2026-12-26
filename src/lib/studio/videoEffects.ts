@@ -39,11 +39,18 @@ export const FILTER_PRESETS: Record<string, { label: string; fx: ClipEffects }> 
   pop: { label: 'Pop', fx: { saturation: 175, contrast: 125, hue: 8 } },
   night: { label: 'Night', fx: { brightness: 80, hue: 200, saturation: 70, contrast: 115, vignette: 0.45 } },
   negative: { label: 'Negative', fx: { invert: 100 } },
+  cinema: { label: 'Cinema', fx: { temperature: 14, tint: -6, shadows: -18, highlights: -12, contrast: 112, saturation: 92, vignette: 0.3 } },
+  premium: { label: 'Premium', fx: { contrast: 110, saturation: 94, highlights: -14, shadows: 8, temperature: 6, sharpen: 0.25, vignette: 0.22 } },
+  product: { label: 'Clean product', fx: { brightness: 106, contrast: 106, highlights: -10, shadows: 18, sharpen: 0.35 } },
+  sunset: { label: 'Sunset', fx: { temperature: 42, tint: 10, saturation: 118, highlights: -8, glow: 0.2 } },
+  harmattan: { label: 'Harmattan', fx: { temperature: 28, saturation: 82, contrast: 90, brightness: 106, highlights: 10 } },
+  neon: { label: 'Neon night', fx: { temperature: -30, tint: 26, saturation: 150, contrast: 122, glow: 0.45 } },
+  vhs: { label: 'Tape', fx: { rgbSplit: 0.35, saturation: 120, contrast: 94, grain: 0.4, glitch: 0.12 } },
 };
 
 /** The preset under the sliders: a slider the person moved wins over the preset's value. */
 export function effectiveEffects(fx: ClipEffects | undefined): ClipEffects {
-  if (!fx) return {};
+  if (!fx || fx.off) return {};
   const base = fx.preset && FILTER_PRESETS[fx.preset] ? FILTER_PRESETS[fx.preset].fx : {};
   const own = Object.fromEntries(Object.entries(fx).filter(([k, v]) => k !== 'preset' && v !== undefined));
   return { ...base, ...own };
@@ -66,12 +73,35 @@ export function cssFilter(fx: ClipEffects | undefined, frameWidth: number, extra
   return parts.length ? parts.join(' ') : 'none';
 }
 
+/** Numbers for the pixel shader, or null when the picture needs none of it. */
+export interface GpuFx {
+  temperature: number; tint: number; highlights: number; shadows: number; sharpen: number; glow: number;
+  rgbSplit: number; glitch: number; pixelate: number; lens: number; leak: number;
+  chroma: { color: string; tolerance: number; softness: number } | null;
+}
+
+const GPU_KEYS = ['temperature', 'tint', 'highlights', 'shadows', 'sharpen', 'glow', 'rgbSplit', 'glitch', 'pixelate', 'lens', 'leak'] as const;
+
+export function gpuEffects(fx: ClipEffects | undefined, extra: Partial<Pick<GpuFx, 'glitch' | 'rgbSplit' | 'leak' | 'lens'>> = {}): GpuFx | null {
+  const e = effectiveEffects(fx);
+  const out = { chroma: e.chroma ?? null } as GpuFx;
+  let any = !!e.chroma;
+  for (const k of GPU_KEYS) {
+    const v = (e[k] ?? 0) + ((extra as Record<string, number | undefined>)[k] ?? 0);
+    out[k] = v;
+    if (Math.abs(v) > 0.001) any = true;
+  }
+  return any ? out : null;
+}
+
 // ── transitions ─────────────────────────────────────────────────────────────
 
 export const TRANSITION_LABELS: Record<TransitionType, string> = {
   cut: 'None', fade: 'Fade', slide: 'Slide from right', 'slide-left': 'Slide from left', 'slide-up': 'Slide up', 'slide-down': 'Slide down',
   'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', spin: 'Spin', 'wipe-left': 'Wipe from left', 'wipe-right': 'Wipe from right',
   'wipe-up': 'Wipe up', 'wipe-down': 'Wipe down', circle: 'Circle reveal', blur: 'Blur', 'dip-black': 'Dip to black', 'dip-white': 'Dip to white', flash: 'Flash',
+  dissolve: 'Dissolve', 'push-left': 'Push left', 'push-up': 'Push up', whip: 'Whip pan', 'zoom-through': 'Zoom through', glitch: 'Glitch',
+  'light-leak': 'Light leak', distort: 'Lens warp',
 };
 
 /** What a transition does to a clip at one moment. Neutral = { alpha 1, no offsets, scale 1 }. */
@@ -88,6 +118,8 @@ export interface TransitionLook {
   reveal: null | { kind: 'rect'; x: number; y: number; w: number; h: number } | { kind: 'circle'; r: number };
   /** A colour laid over the clip (dip, flash). */
   overlay: null | { color: string; alpha: number };
+  /** Shader amounts added while the transition runs. */
+  fx?: { glitch?: number; rgbSplit?: number; leak?: number; lens?: number };
 }
 
 export const NEUTRAL_LOOK: TransitionLook = { alpha: 1, dx: 0, dy: 0, scale: 1, rotation: 0, blur: 0, reveal: null, overlay: null };
@@ -117,6 +149,32 @@ export function transitionAt(type: TransitionType, p: number, exit = false): Tra
     case 'dip-black': out.overlay = { color: '#000000', alpha: clamp01(1 - p) }; break;
     case 'dip-white': out.overlay = { color: '#ffffff', alpha: clamp01(1 - p) }; break;
     case 'flash': out.overlay = { color: '#ffffff', alpha: clamp01((1 - p) ** 2) }; out.alpha = clamp01(p * 3); break;
+    case 'dissolve': out.alpha = smooth(p); break;
+    case 'push-left': out.dx = (1 - smooth(p)) * dir; break;
+    case 'push-up': out.dy = (1 - smooth(p)) * dir; break;
+    case 'whip': out.dx = (1 - smooth(p)) * dir; out.blur = 0.035 * Math.sin(Math.PI * clamp01(p)); break;
+    case 'zoom-through': out.scale = exit ? 1 + away * 1.4 : 0.6 + 0.4 * e; out.alpha = clamp01(p * 2); out.blur = away * 0.012; break;
+    case 'glitch': { const k = clamp01(1 - p); out.alpha = p <= 0 ? 0 : p > 0.55 || Math.floor(p * 14) % 2 === 0 ? 1 : 0; out.fx = { glitch: k, rgbSplit: k }; break; }
+    case 'light-leak': out.alpha = clamp01(p * 1.8); out.fx = { leak: Math.sin(Math.PI * clamp01(p)) }; break;
+    case 'distort': out.alpha = clamp01(p * 1.6); out.fx = { lens: away * 0.9 * dir, rgbSplit: away * 0.6 }; break;
+  }
+  return out;
+}
+
+const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
+
+/** Transitions where the outgoing clip moves too, instead of simply sitting underneath. */
+export function outgoingLook(type: TransitionType, p: number): TransitionLook {
+  const out: TransitionLook = { ...NEUTRAL_LOOK };
+  const s = smooth(p);
+  switch (type) {
+    case 'push-left': out.dx = -s; break;
+    case 'push-up': out.dy = -s; break;
+    case 'whip': out.dx = -s; out.blur = 0.035 * Math.sin(Math.PI * clamp01(p)); break;
+    case 'zoom-through': out.scale = 1 + s * 1.2; out.alpha = 1 - s; break;
+    case 'glitch': out.fx = { glitch: clamp01(p * 1.5), rgbSplit: clamp01(p * 1.5) }; break;
+    case 'distort': out.fx = { lens: -s * 0.8, rgbSplit: s * 0.5 }; break;
+    case 'blur': out.blur = s * 0.03; break;
   }
   return out;
 }
@@ -130,6 +188,7 @@ export function combineLooks(a: TransitionLook, b: TransitionLook): TransitionLo
     scale: a.scale * b.scale,
     rotation: a.rotation + b.rotation,
     blur: a.blur + b.blur,
+    ...(a.fx || b.fx ? { fx: { ...a.fx, ...b.fx } } : {}),
     reveal: a.reveal ?? b.reveal,
     overlay: a.overlay && b.overlay ? (a.overlay.alpha >= b.overlay.alpha ? a.overlay : b.overlay) : a.overlay ?? b.overlay,
   };

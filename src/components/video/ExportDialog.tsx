@@ -37,14 +37,16 @@ const QUALITIES: { key: ExportQuality; label: string }[] = [
 
 const mb = (b: number) => (b >= 1024 * 1024 * 1024 ? `${(b / 1024 / 1024 / 1024).toFixed(1)} GB` : b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
+export default function ExportDialog({ doc, playheadMs, urlFor, blobFor, onClose }: {
   doc: VideoDocument;
   playheadMs: number;
   urlFor: (path: string) => string;
+  blobFor?: (path: string) => Blob | undefined;
   onClose: () => void;
 }) {
   const [format, setFormat] = useState<ExportFormat>('mp4');
   const [short, setShort] = useState(0);
+  const [custom, setCustom] = useState<string | null>(null);
   const [fps, setFps] = useState<number>(doc.fps);
   const [quality, setQuality] = useState<ExportQuality>('standard');
   const [audio, setAudio] = useState(true);
@@ -57,7 +59,8 @@ export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
   const isGif = format === 'gif';
   const isStill = format === 'png';
   const hasAudio = format === 'mp4' || format === 'webm';
-  const shortSide = isGif ? (short || 360) : short;
+  const typed = Math.round(Number(custom) / 2) * 2;
+  const shortSide = isGif ? (short || 360) : custom !== null ? (typed >= 128 && typed <= 2160 ? typed : 720) : short;
   const frameRate = isGif ? (FPS_GIF.includes(fps) ? fps : 12) : (FPS_VIDEO.includes(fps) ? fps : 30);
   const duration = videoDurationMs(doc);
   const startMs = isStill ? playheadMs : range === 'from-playhead' ? Math.min(playheadMs, duration) : 0;
@@ -78,7 +81,7 @@ export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
     const ac = new AbortController();
     abort.current = ac;
     try {
-      const out = await exportVideo(doc, opts, { urlFor, signal: ac.signal, onProgress: (f, stage) => setProgress({ f, stage }) });
+      const out = await exportVideo(doc, opts, { urlFor, blobFor, signal: ac.signal, onProgress: (f, stage) => setProgress({ f, stage }) });
       downloadBlob(out.blob, out.filename);
       setDone({ name: out.filename, size: out.blob.size, notes: out.notes });
     } catch (e) {
@@ -93,7 +96,7 @@ export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
   const sel = 'w-full rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-title" data-testid="export-dialog">
+    <div className="fixed inset-0 z-[90] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-title" data-testid="export-dialog">
       <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-5 text-sm shadow-xl dark:bg-gray-900">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="export-title" className="text-lg font-bold">Export</h2>
@@ -105,7 +108,7 @@ export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
             <p className="mb-1.5 text-xs font-semibold text-gray-600 dark:text-gray-400">Format</p>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Format">
               {(Object.keys(FORMAT_INFO) as ExportFormat[]).map((f) => (
-                <button key={f} type="button" role="radio" aria-checked={format === f} className={card(format === f)} onClick={() => { setFormat(f); setShort(0); }}>
+                <button key={f} type="button" role="radio" aria-checked={format === f} className={card(format === f)} onClick={() => { setFormat(f); setShort(0); setCustom(null); }}>
                   <span className="block font-semibold">{FORMAT_INFO[f].label}</span>
                   <span className="block text-[11px] text-gray-500">{FORMAT_INFO[f].note}</span>
                 </button>
@@ -116,9 +119,11 @@ export default function ExportDialog({ doc, playheadMs, urlFor, onClose }: {
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-400">Size</span>
-              <select className={sel} value={shortSide} onChange={(e) => setShort(Number(e.target.value))}>
+              <select className={sel} value={!isGif && custom !== null ? -1 : isGif ? shortSide : short} onChange={(e) => { const v = Number(e.target.value); setCustom(v < 0 ? '900' : null); if (v >= 0) setShort(v); }}>
                 {(isGif ? GIF_SIZES : SIZES).map((s) => <option key={s.short} value={s.short}>{s.label}</option>)}
+                {!isGif && <option value={-1}>Custom</option>}
               </select>
+              {!isGif && custom !== null && <input type="number" min={128} max={2160} step={2} aria-label="Shorter side in pixels" className={`${sel} mt-1`} value={custom} onChange={(e) => setCustom(e.target.value)} />}
             </label>
             {!isStill && (
               <label className="block">

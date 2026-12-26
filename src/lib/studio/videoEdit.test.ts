@@ -112,8 +112,9 @@ describe('split / duplicate / delete', () => {
     const c = text('a', 0, 1000);
     c.keyframes = [{ prop: 'opacity', tMs: 200, value: 0, ease: 'linear' }, { prop: 'opacity', tMs: 800, value: 1, ease: 'linear' }];
     const s = splitClip(insertClip(doc(), 'text-1', c), 'a', 500, 'a2');
-    expect(findClip(s, 'a')!.clip.keyframes!.map((k) => k.tMs)).toEqual([200]);
-    expect(findClip(s, 'a2')!.clip.keyframes!.map((k) => k.tMs)).toEqual([300]);
+    /* The movement carries on through the cut: both halves hold the value it had there. */
+    expect(findClip(s, 'a')!.clip.keyframes!.map((k) => [k.tMs, k.value])).toEqual([[200, 0], [500, 0.5]]);
+    expect(findClip(s, 'a2')!.clip.keyframes!.map((k) => [k.tMs, k.value])).toEqual([[0, 0.5], [300, 1]]);
   });
 
   it('duplicates straight after, or at the end when that is taken', () => {

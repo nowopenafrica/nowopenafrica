@@ -25,10 +25,13 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { zipSync } from 'fflate';
 
-import { drawVideoFrame, type MediaSource } from './videoCompositor';
-import { ensureMotionKit, templateAssets, templateSlotTimes, templateSoundSpan } from './motionTemplateClip';
-import { clipAt, isEmbedAsset, speedOf, videoDurationMs, type VideoAsset, type VideoDocument } from './videoDocument';
+import { activeClips, drawVideoFrame, playerKey, scaledDoc, sourceSecondsAt, type MediaSource } from './videoCompositor';
+import { audioSpans, gainCurve, stretch, trackAudible } from './videoAudio';
+import { soundBlob } from './soundLibrary';
+import { ensureMotionKit, templateAssets, templateSlotTimes } from './motionTemplateClip';
+import { isEmbedAsset, videoDurationMs, type VideoAsset, type VideoDocument } from './videoDocument';
 import { GifEncoder } from './gifEncoder';
+import { ensureTypefacesReady, type TypefaceKey } from '../design/typefaces';
 
 export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'png' | 'png-zip';
 export type ExportQuality = 'small' | 'standard' | 'high';
@@ -96,10 +99,11 @@ export function checkExport(doc: VideoDocument, opts: ExportOptions, support: { 
   for (const t of doc.tracks) for (const c of t.clips) {
     if (c.type === 'media' || c.type === 'audio') used.add(c.assetId);
     else if (c.type === 'motion-template') templateAssets(c).forEach((id) => used.add(id));
+    if (c.mask?.assetId) used.add(c.mask.assetId);
   }
   const assets = [...used].map((id) => doc.assets[id]).filter(Boolean) as VideoAsset[];
   if (assets.some(isEmbedAsset)) warnings.push('YouTube, Vimeo and other platform videos only play in their own player, so they are left out of the file (black where they were).');
-  if (assets.some((a) => !a.path && !isEmbedAsset(a))) blocking.push('A clip is still playing from another site’s link. Upload that file (or wait until it has been copied into your files), then export.');
+  if (assets.some((a) => !a.path && !a.builtin && !isEmbedAsset(a))) blocking.push('A clip is still playing from another site’s link. Upload that file (or wait until it has been copied into your files), then export.');
   if (videoDurationMs(doc) === 0 && opts.format !== 'png') blocking.push('The timeline is empty.');
   if (opts.format === 'mp4' && !support.webCodecs) blocking.push('This browser cannot make MP4 files. Use Chrome or Edge, or choose WebM.');
   if (opts.format === 'webm' && !support.mediaRecorder) blocking.push('This browser cannot record WebM. Choose MP4 or GIF.');
@@ -125,34 +129,63 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 // ── media for export (separate from the preview's, so the preview is not disturbed) ──
 
-async function loadMedia(doc: VideoDocument, ctx: ExportContext): Promise<Map<string, HTMLImageElement | HTMLVideoElement>> {
-  const map = new Map<string, HTMLImageElement | HTMLVideoElement>();
-  const used = new Set<string>();
-  for (const t of doc.tracks) if (t.kind !== 'audio') for (const c of t.clips) {
-    if (c.type === 'media') used.add(c.assetId);
-    else if (c.type === 'motion-template') templateAssets(c).forEach((id) => used.add(id));
+type Loaded = Map<string, HTMLImageElement | HTMLVideoElement>;
+
+/** Pictures by asset id, footage by player key: a dissolve between two halves of one file needs both at once. */
+async function loadMedia(doc: VideoDocument, ctx: ExportContext, startMs = 0, endMs = Infinity): Promise<Loaded> {
+  const map: Loaded = new Map();
+  const want = new Map<string, { id: string; a: VideoAsset }>();
+  const add = (id: string | undefined, key: string) => {
+    const a = id ? doc.assets[id] : undefined;
+    if (!a?.path || a.kind === 'audio') return;
+    want.set(a.kind === 'image' ? id! : key, { id: id!, a });
+  };
+  for (const t of doc.tracks) {
+    if (t.kind === 'audio' || t.hidden) continue;
+    for (const c of t.clips) {
+      /* 5 s either side: an overlapping transition reaches past a clip's own end. */
+      if (c.startMs > endMs + 5000 || c.startMs + c.durationMs < startMs - 5000) continue;
+      if (c.type === 'media') add(c.assetId, playerKey(t, c, c.assetId));
+      else if (c.type === 'motion-template') templateAssets(c).forEach((id) => add(id, playerKey(t, c, id)));
+      add(c.mask?.assetId, '');
+    }
   }
-  await Promise.all([...used].map(async (id) => {
-    const a = doc.assets[id];
-    if (!a || !a.path || a.kind === 'audio') return;
+  const named = (a: VideoAsset) => (a.name ? `“${a.name}”` : `A ${a.kind}`);
+  const load = async ([key, { a }]: [string, { id: string; a: VideoAsset }]) => {
+    if (ctx.signal?.aborted) throw new ExportCancelled();
     /* The original, never the editing proxy: the file gets full quality. */
-    const url = ctx.urlFor(a.path);
+    const url = ctx.urlFor(a.path!);
+    const fail = () => new Error(`${named(a)} could not be loaded, so the export stopped. Check your connection, or replace that file, and try again.`);
     if (a.kind === 'image') {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('An image could not be loaded for export.')); img.src = url; });
-      map.set(id, img);
+      await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(fail()); img.src = url; });
+      map.set(key, img);
     } else {
       const v = document.createElement('video');
       v.crossOrigin = 'anonymous';
       v.muted = true;
       v.preload = 'auto';
       v.playsInline = true;
-      await new Promise<void>((res, rej) => { v.onloadeddata = () => res(); v.onerror = () => rej(new Error('A video could not be loaded for export.')); v.src = url; });
-      map.set(id, v);
+      await new Promise<void>((res, rej) => {
+        const timer = setTimeout(() => rej(fail()), 60_000);
+        v.onloadeddata = () => { clearTimeout(timer); res(); };
+        v.onerror = () => { clearTimeout(timer); rej(fail()); };
+        v.src = url;
+      });
+      map.set(key, v);
     }
-  }));
+  };
+  /* A few at a time: forty downloads at once starve each other. */
+  const jobs = [...want];
+  try { for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(load)); } catch (e) { releaseMedia(map); throw e; }
   return map;
+}
+
+/** Let the decoders go, or the next export (and the preview) may not get one. */
+function releaseMedia(map: Loaded) {
+  for (const el of map.values()) if (el instanceof HTMLVideoElement) { el.removeAttribute('src'); el.load(); }
+  map.clear();
 }
 
 function seek(v: HTMLVideoElement, seconds: number): Promise<void> {
@@ -167,39 +200,35 @@ function seek(v: HTMLVideoElement, seconds: number): Promise<void> {
 }
 
 /** Seek every video showing at `ms` to its exact source time. */
-async function prepareFrame(doc: VideoDocument, ms: number, media: Map<string, HTMLImageElement | HTMLVideoElement>): Promise<void> {
+async function prepareFrame(doc: VideoDocument, ms: number, media: Loaded): Promise<void> {
   const waits: Promise<void>[] = [];
-  for (const t of doc.tracks) {
-    if (t.kind === 'audio' || t.hidden) continue;
-    const c = clipAt(t, ms);
-    if (c?.type === 'motion-template') {
-      for (const st of templateSlotTimes(doc, c, ms - c.startMs, (id) => { const v = media.get(id); return v instanceof HTMLVideoElement && Number.isFinite(v.duration) ? v.duration : undefined; })) {
-        const el = media.get(st.assetId);
-        if (el instanceof HTMLVideoElement) waits.push(seek(el, st.seconds ?? st.holdAt));
+  for (const { track, clip, localMs } of activeClips(doc, ms)) {
+    if (clip.type === 'motion-template') {
+      const find = (id: string) => { const v = media.get(playerKey(track, clip, id)); return v instanceof HTMLVideoElement ? v : undefined; };
+      for (const st of templateSlotTimes(doc, clip, localMs, (id) => { const d = find(id)?.duration; return d && Number.isFinite(d) ? d : undefined; })) {
+        const el = find(st.assetId);
+        if (el) waits.push(seek(el, st.seconds ?? st.holdAt));
       }
-      continue;
+    } else if (clip.type === 'media') {
+      const el = media.get(playerKey(track, clip, clip.assetId));
+      if (el instanceof HTMLVideoElement) waits.push(seek(el, sourceSecondsAt(clip, clip.startMs + localMs)));
     }
-    if (!c || c.type !== 'media') continue;
-    const el = media.get(c.assetId);
-    if (el instanceof HTMLVideoElement) waits.push(seek(el, (c.inMs + (ms - c.startMs) * speedOf(c)) / 1000));
   }
   await Promise.all(waits);
 }
 
-function renderer(doc: VideoDocument, size: { width: number; height: number }, media: Map<string, HTMLImageElement | HTMLVideoElement>) {
-  const full = document.createElement('canvas');
-  full.width = doc.width;
-  full.height = doc.height;
-  const fctx = full.getContext('2d')!;
+function renderer(doc: VideoDocument, size: { width: number; height: number }, media: Loaded) {
+  /* Drawn at the output size, not scaled up afterwards: 4K from a 1080 project has 4K type and shapes. */
+  const sized = scaledDoc(doc, size.width / doc.width);
   const out = document.createElement('canvas');
   out.width = size.width;
   out.height = size.height;
-  const octx = out.getContext('2d', { willReadFrequently: true })!;
+  const octx = out.getContext('2d', { willReadFrequently: false })!;
   octx.imageSmoothingQuality = 'high';
+  const at = sized.width === size.width && sized.height === size.height ? sized : { ...sized, ...size };
   const draw = async (ms: number) => {
     await prepareFrame(doc, ms, media);
-    drawVideoFrame(fctx, doc, ms, { media: (id) => (media.get(id) as MediaSource | undefined) ?? null });
-    octx.drawImage(full, 0, 0, size.width, size.height);
+    drawVideoFrame(octx, at, ms, { media: (id, key) => (((key && media.get(key)) || media.get(id)) as MediaSource | undefined) ?? null });
   };
   return { canvas: out, ctx: octx, draw };
 }
@@ -213,25 +242,8 @@ function renderer(doc: VideoDocument, size: { width: number; height: number }, m
  */
 export async function mixAudio(doc: VideoDocument, ctx: ExportContext, startMs: number, endMs: number, sampleRate = 48_000): Promise<{ buffer: AudioBuffer | null; skipped: number }> {
   const length = Math.max(1, Math.ceil(((endMs - startMs) / 1000) * sampleRate));
-  type Item = { assetId: string; startMs: number; durationMs: number; inMs: number; speed: number; volume: number; fadeInMs: number; fadeOutMs: number };
-  const items: Item[] = [];
-  for (const t of doc.tracks) {
-    if (t.muted || (t.kind !== 'audio' && t.hidden)) continue;
-    for (const c of t.clips) {
-      if (c.type === 'audio') items.push({ assetId: c.assetId, startMs: c.startMs, durationMs: c.durationMs, inMs: c.inMs, speed: speedOf(c), volume: c.volume, fadeInMs: c.fadeInMs, fadeOutMs: c.fadeOutMs });
-      else if (c.type === 'motion-template' && (c.volume ?? 1) > 0) {
-        /* Only the slot the template's sound field names is heard. */
-        const span = templateSoundSpan(doc, c);
-        if (span && span.offsetMs < c.durationMs) {
-          items.push({ assetId: span.assetId, startMs: c.startMs + span.offsetMs, durationMs: c.durationMs - span.offsetMs, inMs: span.sourceMs, speed: 1, volume: c.volume ?? 1, fadeInMs: 0, fadeOutMs: 0 });
-        }
-      }
-      else if (c.type === 'media' && doc.assets[c.assetId]?.kind === 'video' && (c.volume ?? 1) > 0) {
-        items.push({ assetId: c.assetId, startMs: c.startMs, durationMs: c.durationMs, inMs: c.inMs, speed: speedOf(c), volume: c.volume ?? 1, fadeInMs: 0, fadeOutMs: 0 });
-      }
-    }
-  }
-  const audible = items.filter((i) => i.startMs < endMs && i.startMs + i.durationMs > startMs && doc.assets[i.assetId]?.path);
+  const audible = audioSpans(doc).filter((s) => trackAudible(doc, s.track) && s.startMs < endMs && s.endMs > startMs
+    && (doc.assets[s.assetId]?.path || doc.assets[s.assetId]?.builtin));
   if (audible.length === 0) return { buffer: null, skipped: 0 };
 
   const off = new OfflineAudioContext(2, length, sampleRate);
@@ -240,9 +252,9 @@ export async function mixAudio(doc: VideoDocument, ctx: ExportContext, startMs: 
   for (const id of new Set(audible.map((i) => i.assetId))) {
     if (ctx.signal?.aborted) throw new ExportCancelled();
     try {
-      const path = doc.assets[id].path!;
-      const held = ctx.blobFor?.(path);
-      const bytes = held ? await held.arrayBuffer() : await (await fetch(ctx.urlFor(path), { signal: ctx.signal })).arrayBuffer();
+      const a = doc.assets[id];
+      const held = a.builtin ? soundBlob(a.builtin) ?? undefined : ctx.blobFor?.(a.path!);
+      const bytes = held ? await held.arrayBuffer() : await (await fetch(ctx.urlFor(a.path!), { signal: ctx.signal })).arrayBuffer();
       decoded.set(id, await off.decodeAudioData(bytes));
     } catch {
       if (ctx.signal?.aborted) throw new ExportCancelled();
@@ -250,27 +262,52 @@ export async function mixAudio(doc: VideoDocument, ctx: ExportContext, startMs: 
       skipped++;
     }
   }
-  for (const i of audible) {
-    const buf = decoded.get(i.assetId);
+  /* Everything meets in one limiter, so three loud tracks together do not crackle. */
+  const limit = off.createDynamicsCompressor();
+  limit.threshold.value = -3;
+  limit.knee.value = 2;
+  limit.ratio.value = 16;
+  limit.attack.value = 0.003;
+  limit.release.value = 0.15;
+  limit.connect(off.destination);
+  for (const s of audible) {
+    const buf = decoded.get(s.assetId);
     if (!buf) continue;
+    const from = Math.max(s.startMs, startMs);
+    const to = Math.min(s.endMs, endMs);
+    const inS = s.sourceMs / 1000 + ((from - s.startMs) / 1000) * s.speed;
+    const playable = Math.min((to - from) / 1000, (buf.duration - inS) / s.speed);
+    if (playable <= 0.005) continue;
+    const curve = gainCurve(doc, s.track, s.clip, from, from + playable * 1000);
+    if (!curve.some((g) => g > 0.0005)) continue;
     const src = off.createBufferSource();
-    src.buffer = buf;
-    src.playbackRate.value = i.speed;
-    const gain = off.createGain();
-    const at = (i.startMs - startMs) / 1000;
-    const begin = Math.max(0, at);
-    const skipIn = Math.max(0, -at);
-    const playFor = Math.min(i.durationMs / 1000 - skipIn, (endMs - Math.max(i.startMs, startMs)) / 1000);
-    if (playFor <= 0) continue;
-    gain.gain.setValueAtTime(i.fadeInMs > 0 && skipIn === 0 ? 0 : i.volume, begin);
-    if (i.fadeInMs > 0 && skipIn === 0) gain.gain.linearRampToValueAtTime(i.volume, begin + i.fadeInMs / 1000);
-    if (i.fadeOutMs > 0) {
-      const endAt = at + i.durationMs / 1000;
-      gain.gain.setValueAtTime(i.volume, Math.max(begin, endAt - i.fadeOutMs / 1000));
-      gain.gain.linearRampToValueAtTime(0, endAt);
+    let offset = inS;
+    if (Math.abs(s.speed - 1) < 0.001) src.buffer = buf;
+    else {
+      const a0 = Math.floor(inS * buf.sampleRate);
+      const a1 = Math.min(buf.length, Math.ceil((inS + playable * s.speed) * buf.sampleRate));
+      const chans = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, c) => buf.getChannelData(c).subarray(a0, a1));
+      const slow = stretch(chans, s.speed, buf.sampleRate);
+      const b = off.createBuffer(slow.length, slow[0].length, buf.sampleRate);
+      slow.forEach((d, c) => b.getChannelData(c).set(d));
+      src.buffer = b;
+      offset = 0;
     }
-    src.connect(gain).connect(off.destination);
-    src.start(begin, (i.inMs / 1000) + skipIn * i.speed, playFor * i.speed);
+    const gain = off.createGain();
+    const at = (from - startMs) / 1000;
+    gain.gain.setValueCurveAtTime(curve, at, playable);
+    let node: AudioNode = src;
+    if (s.eq && (s.eq.low || s.eq.mid || s.eq.high)) {
+      (['lowshelf', 'peaking', 'highshelf'] as const).forEach((type, i) => {
+        const f = off.createBiquadFilter();
+        f.type = type;
+        f.frequency.value = [160, 1200, 5000][i];
+        f.gain.value = [s.eq!.low, s.eq!.mid, s.eq!.high][i];
+        node = node.connect(f);
+      });
+    }
+    node.connect(gain).connect(limit);
+    src.start(at, offset, playable);
   }
   return { buffer: await off.startRendering(), skipped };
 }
@@ -296,7 +333,7 @@ async function exportMp4(doc: VideoDocument, opts: ExportOptions, ctx: ExportCon
     ctx.onProgress?.(0, 'Mixing sound');
     const mixed = await mixAudio(doc, ctx, startMs, endMs);
     audio = mixed.buffer;
-    if (mixed.skipped) notes.push(`${mixed.skipped} clip${mixed.skipped === 1 ? '' : 's'} had no sound the browser could read and are silent.`);
+    if (mixed.skipped) notes.push(`${mixed.skipped} clip${mixed.skipped === 1 ? '' : 's'} ${mixed.skipped === 1 ? 'has' : 'have'} no sound, or none this browser can read.`);
   }
   let aconf: AudioEncoderConfig | null = null;
   if (audio && typeof AudioEncoder !== 'undefined') {
@@ -316,11 +353,12 @@ async function exportMp4(doc: VideoDocument, opts: ExportOptions, ctx: ExportCon
   const venc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failure = e; } });
   venc.configure(vconf);
 
-  const media = await loadMedia(doc, ctx);
+  ctx.onProgress?.(0, 'Loading your files');
+  const media = await loadMedia(doc, ctx, startMs, endMs);
   const r = renderer(doc, size, media);
   const frames = Math.max(1, Math.round(((endMs - startMs) * opts.fps) / 1000));
   const frameUs = 1_000_000 / opts.fps;
-  for (let i = 0; i < frames; i++) {
+  try { for (let i = 0; i < frames; i++) {
     if (ctx.signal?.aborted) { venc.close(); throw new ExportCancelled(); }
     if (failure) throw failure;
     await r.draw(startMs + (i * 1000) / opts.fps);
@@ -329,7 +367,7 @@ async function exportMp4(doc: VideoDocument, opts: ExportOptions, ctx: ExportCon
     frame.close();
     while (venc.encodeQueueSize > 6) await tick();
     ctx.onProgress?.((i + 1) / frames * (aconf ? 0.92 : 0.98), 'Drawing frames');
-  }
+  } } finally { releaseMedia(media); }
   await venc.flush();
   venc.close();
 
@@ -359,7 +397,7 @@ async function exportMp4(doc: VideoDocument, opts: ExportOptions, ctx: ExportCon
 
 async function exportWebm(doc: VideoDocument, opts: ExportOptions, ctx: ExportContext, size: { width: number; height: number }, startMs: number, endMs: number): Promise<{ blob: Blob; notes: string[] }> {
   const notes: string[] = [];
-  const media = await loadMedia(doc, ctx);
+  const media = await loadMedia(doc, ctx, startMs, endMs);
   const r = renderer(doc, size, media);
   const stream = r.canvas.captureStream(0);
   const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
@@ -369,7 +407,7 @@ async function exportWebm(doc: VideoDocument, opts: ExportOptions, ctx: ExportCo
   if (opts.includeAudio) {
     ctx.onProgress?.(0, 'Mixing sound');
     const mixed = await mixAudio(doc, ctx, startMs, endMs);
-    if (mixed.skipped) notes.push(`${mixed.skipped} clip${mixed.skipped === 1 ? '' : 's'} had no sound the browser could read and are silent.`);
+    if (mixed.skipped) notes.push(`${mixed.skipped} clip${mixed.skipped === 1 ? '' : 's'} ${mixed.skipped === 1 ? 'has' : 'have'} no sound, or none this browser can read.`);
     if (mixed.buffer) {
       audioCtx = new AudioContext({ sampleRate: mixed.buffer.sampleRate });
       const dest = audioCtx.createMediaStreamDestination();
@@ -408,7 +446,7 @@ async function exportWebm(doc: VideoDocument, opts: ExportOptions, ctx: ExportCo
 }
 
 async function exportGif(doc: VideoDocument, opts: ExportOptions, ctx: ExportContext, size: { width: number; height: number }, startMs: number, endMs: number): Promise<Blob> {
-  const media = await loadMedia(doc, ctx);
+  const media = await loadMedia(doc, ctx, startMs, endMs);
   const r = renderer(doc, size, media);
   const gif = new GifEncoder(size.width, size.height);
   const frames = Math.max(1, Math.round(((endMs - startMs) * opts.fps) / 1000));
@@ -425,13 +463,13 @@ async function exportGif(doc: VideoDocument, opts: ExportOptions, ctx: ExportCon
 const canvasPng = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('The frame could not be saved.'))), 'image/png'));
 
 async function exportPng(doc: VideoDocument, ctx: ExportContext, size: { width: number; height: number }, atMs: number): Promise<Blob> {
-  const r = renderer(doc, size, await loadMedia(doc, ctx));
+  const r = renderer(doc, size, await loadMedia(doc, ctx, atMs, atMs));
   await r.draw(atMs);
   return canvasPng(r.canvas);
 }
 
 async function exportPngZip(doc: VideoDocument, opts: ExportOptions, ctx: ExportContext, size: { width: number; height: number }, startMs: number, endMs: number): Promise<Blob> {
-  const r = renderer(doc, size, await loadMedia(doc, ctx));
+  const r = renderer(doc, size, await loadMedia(doc, ctx, startMs, endMs));
   const files: Record<string, Uint8Array> = {};
   const frames = Math.max(1, Math.round(((endMs - startMs) * opts.fps) / 1000));
   const pad = String(frames).length;
@@ -456,6 +494,8 @@ export async function exportVideo(doc: VideoDocument, opts: ExportOptions, ctx: 
   let notes: string[] = [];
   /* Template clips draw from code that loads on demand: have it before the first frame. */
   await ensureMotionKit(doc);
+  /* And the typefaces, or the first frames are drawn in a stand-in. */
+  await ensureTypefacesReady([...new Set(doc.tracks.flatMap((t) => t.clips.flatMap((c) => (c.type === 'text' ? [c.style.font] : c.mask?.font ? [c.mask.font] : []))))] as TypefaceKey[]);
   switch (opts.format) {
     case 'mp4': ({ blob, notes } = await exportMp4(doc, opts, ctx, size, startMs, endMs)); break;
     case 'webm': ({ blob, notes } = await exportWebm(doc, opts, ctx, size, startMs, endMs)); break;
