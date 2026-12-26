@@ -240,6 +240,9 @@ function App() {
                   login — the recipient never asked to have one. */}
               <Route path="/unsubscribe" element={<Unsubscribe />} />
               <Route path="/claim" element={<ClaimLink />} />
+              {/* The hub is called Promote but lives at /adverts. Without this,
+                  /promote is read as a business name and shows "not found". */}
+              <Route path="/promote" element={<Navigate replace to="/adverts" />} />
               <Route path="/adverts" element={<Adverts />} />
               <Route path="/adverts/:id" element={<AdvertDetail />} />
               <Route path="/media" element={<Media />} />

@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/promote", "destination": "/adverts", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/sb-fn/:path*",
