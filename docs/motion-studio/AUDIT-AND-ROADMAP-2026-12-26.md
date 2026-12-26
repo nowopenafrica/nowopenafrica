@@ -104,12 +104,12 @@ Five tests in four files (directory columns, advert strip, home cards, voice ans
 
 Known limits: reversed clips are silent. A WebM file does not carry its length. Platform videos (YouTube and similar) show only in their own player and are left out of exports.
 
-## Captions from speech (branch `speech-captions`; server part live, site not)
+## Captions from speech (live 2026-12-26, 7b3160e)
 
 - The Captions panel listens to the whole video or one clip and adds timed captions. NowOpen's own music and effects are left out of the sound that is sent.
 - `transcribe-speech` (edge function) passes the sound to Groq Whisper (`whisper-large-v3-turbo`, then `whisper-large-v3` when the first is full). Neither sound nor words are stored; one row per go is kept in `studio_ai_operations`.
 - Limits: signed in, 5 minutes a go, 5 goes and about 10 minutes of sound per person in 24 hours, no NOC charge. Groq's published limit for all of NowOpen is 100 goes and 2 hours of sound a day per model.
-- Live since 2026-12-26: the migration (recorded in the ledger) and the `transcribe-speech` function. The site is not: the panel is only on this branch. A site release must include 39dfc81 (business pages), which went live the same day.
+- Live since 2026-12-26: the migration (recorded in the ledger), the `transcribe-speech` function and the site.
 - Tested with the real service on computer-voiced English: 7 captions in 1.5 s, starting within 0.05 s of the voice. Over noise and music the words were right, but lines after a pause started up to 0.8 s early. Music alone gave one imagined word.
-- Both were then changed in the browser code (`unstretch`, `reallyHeard`) and unit tested, but not yet seen again with the real service.
+- Both were then changed in the browser code. On the live page, the noisy test now starts about 0.3 s early; the imagined-word rule is unit tested only. Real voices, African accents and other languages are untested.
 - Igbo, Zulu and Twi are not offered, because Whisper was not trained on them.
