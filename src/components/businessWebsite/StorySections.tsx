@@ -40,6 +40,8 @@ export type Story = ReturnType<typeof storyOf>;
 export const hasAbout = (s: Story) =>
   s.prose.length + s.whyUs.length + s.values.length + s.credentials.length > 0;
 
+export const hasPurposeOrTeam = (s: Story) => Boolean(s.vision || s.mission || s.team.length);
+
 /** "Strategy first - we understand the idea" reads better with its name set apart. */
 function Reason({ text: t }: { text: string }) {
   const m = /^(.{3,40}?)\s*(?: [-–—] |: )\s*(.+)$/s.exec(t);
@@ -86,7 +88,7 @@ export function About({ story, name }: { story: Story; name: string }) {
 }
 
 export function PurposeAndTeam({ story }: { story: Story }) {
-  if (!story.vision && !story.mission && story.team.length === 0) return null;
+  if (!hasPurposeOrTeam(story)) return null;
   return (
     <section aria-label="Purpose and team" className={`bg-[var(--bp-deep)] text-white py-14 sm:py-20 ${pad}`}>
       {(story.vision || story.mission) && (

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { CalendarCheck, MessageCircle, Phone, Radio, ShoppingCart, Star } from 'lucide-react';
+import { CalendarCheck, MessageCircle, Palette, Phone, Radio, ShoppingCart, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import BookingModal from '../components/BookingModal';
@@ -16,15 +16,18 @@ import MakePaymentModal from '../components/pay/MakePaymentModal';
 import { ProductList, ServiceList } from '../components/businessWebsite/Offerings';
 import { btn, muted, pad, Section } from '../components/businessWebsite/parts';
 import { pickShowcase, ProjectCards, Showcase } from '../components/businessWebsite/Showcase';
-import { About, hasAbout, PurposeAndTeam, Questions, storyOf } from '../components/businessWebsite/StorySections';
-import { useBusinessWebsite, type WebsiteData } from '../components/businessWebsite/useBusinessWebsite';
+import { About, hasAbout, hasPurposeOrTeam, PurposeAndTeam, Questions, storyOf } from '../components/businessWebsite/StorySections';
+import { isWide, useBusinessWebsite, type WebsiteData } from '../components/businessWebsite/useBusinessWebsite';
+import WebsiteCustomiser, { type StyleDraft } from '../components/businessWebsite/WebsiteCustomiser';
 import WebsiteHero from '../components/businessWebsite/WebsiteHero';
+import { useAuth } from '../contexts/AuthContext';
 import { getActiveFeatures } from '../data/categoryFeatures';
 import { getTabLabel, portfolioLabel } from '../data/categoryTabLabels';
 import { isSampleId } from '../data/populateData';
 import { socialEntries, stringList, yearsInBusiness } from '../lib/businessProfile';
 import { digitalWebsitePath, isManaged, isSuggestedOnly, profilePath, shortIntro } from '../lib/businessPage/pageRules';
 import { pageColour, pageVars } from '../lib/businessPage/theme';
+import { canStyle, sectionOrder, type SectionId } from '../lib/businessPage/websiteStyle';
 import { publicOpenState } from '../lib/openingHours';
 import { telHref, whatsappHref } from '../lib/phone';
 import { applySeo, SITE_URL } from '../lib/seo';
@@ -67,10 +70,29 @@ export default function BusinessWebsite() {
 }
 
 function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
-  const { business: b, services, products, reviews, gallery, projects, payWith, contentFailed } = data;
+  const { user } = useAuth();
+  const location = useLocation();
+  // What the owner has changed here: saved choices, then the ones still being tried.
+  const [saved, setSaved] = useState<StyleDraft>({});
+  const [draft, setDraft] = useState<StyleDraft>({});
+  const [customising, setCustomising] = useState(false);
+  const [newCoverWide, setNewCoverWide] = useState<boolean | null>(null);
+  const b = useMemo(() => ({ ...data.business, ...saved, ...draft }), [data.business, saved, draft]);
+  const uploaded = draft.image_url ?? saved.image_url;
+  const cover = uploaded ?? data.cover;
+  useEffect(() => {
+    if (!uploaded) { setNewCoverWide(null); return undefined; }
+    let live = true;
+    void isWide(uploaded).then((wide) => { if (live) setNewCoverWide(wide); });
+    return () => { live = false; };
+  }, [uploaded]);
+  const isOwner = Boolean(user && data.business.user_id && user.id === data.business.user_id);
+  // `?customise` opens the panel without an account while developing. It cannot save.
+  const trying = import.meta.env.DEV && new URLSearchParams(location.search).has('customise');
+  const mayCustomise = (isOwner && canStyle(data.business)) || trying;
+  const { services, products, reviews, gallery, projects, payWith, contentFailed } = data;
   const id = String(b.id);
   const profile = profilePath(b);
-  const location = useLocation();
   const fromProfile = Boolean((location.state as { fromProfile?: boolean } | null)?.fromProfile);
 
   const [enquiry, setEnquiry] = useState<{ context?: string } | null>(null);
@@ -90,9 +112,9 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
     title: `${b.name}${b.tagline ? `: ${b.tagline}` : ''}`,
     description: shortIntro(b.description, 300) || `${b.name} on NowOpen Africa.`,
     path: profile,
-    image: data.cover || data.logo || '/og-image.png',
+    image: cover || data.logo || '/og-image.png',
     type: 'profile',
-  }), [b, profile, data.cover, data.logo]);
+  }), [b, profile, cover, data.logo]);
 
   const features = getActiveFeatures(b.category, b.enabled_modules);
   const cartModule = features.find((f) => f.itemSource === 'product' && f.cart);
@@ -221,28 +243,69 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
         )}
       </Section>
     ),
+    ask: ideas.length > 0 && (
+        <Section key="ask" id="ask" title="What to ask for" intro="Typical for this kind of business. The owner has not confirmed these, so check before you travel or pay.">
+          <ul className="grid gap-x-14 sm:grid-cols-2 lg:grid-cols-3">
+            {ideas.map((name) => (
+              <li key={name} className="border-t border-gray-200 dark:border-gray-700">
+                <button type="button" onClick={() => setEnquiry({ context: name })} className="flex min-h-[52px] w-full items-center justify-between gap-4 text-left text-lg hover:underline underline-offset-4">
+                  {name}<span className={`text-sm ${muted}`}>Ask</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ),
+    about: (hasAbout(story) || hasPurposeOrTeam(story)) && (
+      <Fragment key="about">
+        {hasAbout(story) && <About story={story} name={b.name} />}
+        <PurposeAndTeam story={story} />
+      </Fragment>
+    ),
+    reviews: reviews.length > 0 && (
+        <Section key="reviews" id="reviews" title="Reviews">
+          <ul className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+            {reviews.slice(0, 6).map((r) => (
+              <li key={r.id}>
+                <p className="flex gap-1" role="img" aria-label={`${r.rating} out of 5`}>
+                  {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={20} className={n <= r.rating ? 'fill-amber-500 text-amber-500' : 'text-gray-300 dark:text-gray-600'} />)}
+                </p>
+                {r.comment && <blockquote className="mt-3 text-[clamp(22px,2.6vw,36px)] leading-tight font-bold">“{r.comment}”</blockquote>}
+                <p className={`mt-3 ${muted}`}>{r.author_name}</p>
+              </li>
+            ))}
+          </ul>
+          <Link to={`${profile}?tab=reviews`} className={`${btn.base} ${btn.outline} mt-9`}>{reviews.length > 6 ? `Read all ${reviews.length} reviews` : 'Write a review'}</Link>
+        </Section>
+      ),
+    questions: story.questions.length > 0 && <Questions key="questions" story={story} />,
   };
-  const ordered = cartModule || viewing
-    ? [sections.products, sections.services, sections.work]
-    : [sections.work, sections.services, sections.products];
+  const order = sectionOrder(b.website_sections, Boolean(cartModule || viewing));
 
+  const sectionLabel: Record<SectionId, string> = {
+    products: productsLabel, services: servicesLabel, ask: 'What to ask for', work: projects.length > 0 ? workLabel : 'Photos',
+    about: 'About', reviews: 'Reviews', questions: 'Questions',
+  };
+  const shown = order.filter((s) => sections[s]).map((s) => ({ id: s, label: sectionLabel[s] }));
   const nav = [
-    sections.products && { id: 'products', label: productsLabel },
-    sections.services && { id: 'services', label: servicesLabel },
-    ideas.length > 0 && { id: 'ask', label: 'What to ask for' },
-    sections.work && { id: 'work', label: projects.length > 0 ? workLabel : 'Photos' },
-    hasAbout(story) && { id: 'about', label: 'About' },
-    reviews.length > 0 && { id: 'reviews', label: 'Reviews' },
+    ...shown.filter((s) => s.id !== 'questions' && (s.id !== 'about' || hasAbout(story))),
     { id: 'contact', label: 'Contact' },
-  ].filter((n): n is { id: string; label: string } => Boolean(n));
+  ];
 
   const contactRow = 'min-h-[44px] flex items-center underline-offset-4 hover:underline break-words';
 
   return (
-    <div style={pageVars(pageColour(b))} className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white pb-[calc(76px+env(safe-area-inset-bottom))] sm:pb-0">
+    <div style={pageVars(pageColour(b))} className={`bg-white dark:bg-gray-900 text-gray-900 dark:text-white ${customising ? 'pb-[58vh] lg:pb-0 lg:pr-[380px]' : 'pb-[calc(76px+env(safe-area-inset-bottom))] sm:pb-0'}`}>
       <div className={`${pad} flex min-h-[44px] items-center justify-between gap-4 text-[13px] ${muted}`}>
         <Link to="/" className="inline-flex min-h-[44px] items-center">On&nbsp;<b className="text-gray-900 dark:text-white">NowOpen Africa</b></Link>
-        <Link to={profile} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Back to profile</Link>
+        <div className="flex items-center gap-5">
+          {mayCustomise && (
+            <button type="button" onClick={() => setCustomising(true)} aria-expanded={customising} className="inline-flex min-h-[44px] items-center gap-1.5 font-bold text-gray-900 dark:text-white">
+              <Palette size={16} aria-hidden="true" /> Customise
+            </button>
+          )}
+          <Link to={profile} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Back to profile</Link>
+        </div>
       </div>
 
       <header className={`sticky top-0 z-40 flex h-[60px] items-center gap-5 border-y border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 ${pad}`}>
@@ -268,7 +331,7 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
 
       <WebsiteHero
         business={b}
-        cover={data.cover} wide={data.coverWide}
+        cover={cover} wide={newCoverWide ?? data.coverWide}
         managed={managed}
         actions={(dark) => (
           <>
@@ -297,43 +360,7 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
 
       {contentFailed && <div className={`${pad} py-10`}><LoadFailure what="this business’s details" onRetry={retry} /></div>}
 
-      {ordered}
-
-      {ideas.length > 0 && (
-        <Section id="ask" title="What to ask for" intro="Typical for this kind of business. The owner has not confirmed these, so check before you travel or pay.">
-          <ul className="grid gap-x-14 sm:grid-cols-2 lg:grid-cols-3">
-            {ideas.map((name) => (
-              <li key={name} className="border-t border-gray-200 dark:border-gray-700">
-                <button type="button" onClick={() => setEnquiry({ context: name })} className="flex min-h-[52px] w-full items-center justify-between gap-4 text-left text-lg hover:underline underline-offset-4">
-                  {name}<span className={`text-sm ${muted}`}>Ask</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      {hasAbout(story) && <About story={story} name={b.name} />}
-      <PurposeAndTeam story={story} />
-
-      {reviews.length > 0 && (
-        <Section id="reviews" title="Reviews">
-          <ul className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-            {reviews.slice(0, 6).map((r) => (
-              <li key={r.id}>
-                <p className="flex gap-1" role="img" aria-label={`${r.rating} out of 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={20} className={n <= r.rating ? 'fill-amber-500 text-amber-500' : 'text-gray-300 dark:text-gray-600'} />)}
-                </p>
-                {r.comment && <blockquote className="mt-3 text-[clamp(22px,2.6vw,36px)] leading-tight font-bold">“{r.comment}”</blockquote>}
-                <p className={`mt-3 ${muted}`}>{r.author_name}</p>
-              </li>
-            ))}
-          </ul>
-          <Link to={`${profile}?tab=reviews`} className={`${btn.base} ${btn.outline} mt-9`}>{reviews.length > 6 ? `Read all ${reviews.length} reviews` : 'Write a review'}</Link>
-        </Section>
-      )}
-
-      {story.questions.length > 0 && <Questions story={story} />}
+      {order.map((s) => sections[s])}
 
       {!managed && (
         <section id="owner" aria-label="For the owner" className={`${pad} py-10`}>
@@ -400,6 +427,16 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
         {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => contacted('whatsapp')} className={`${btn.base} ${btn.outline} flex-1 !px-2`}><MessageCircle size={18} aria-hidden="true" /> WhatsApp</a>}
         <button type="button" onClick={mainAction.run} className={`${btn.base} ${btn.brand} flex-1 !px-2 !whitespace-normal leading-tight`}>{mainAction.label}</button>
       </div>
+
+      {customising && (
+        <WebsiteCustomiser
+          business={b} draft={draft} order={order} shown={shown}
+          onChange={(change) => setDraft((d) => ({ ...d, ...change }))}
+          onMoved={(sectionId) => requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ block: 'start' }))}
+          onClose={() => { setDraft({}); setCustomising(false); }}
+          onSaved={(done) => { setSaved((s) => ({ ...s, ...done })); setDraft({}); setCustomising(false); }}
+        />
+      )}
 
       {enquiry && <EnquiryModal businessId={id} businessName={b.name} businessEmail={b.email} context={enquiry.context} onClose={() => setEnquiry(null)} />}
       {activeModule && (

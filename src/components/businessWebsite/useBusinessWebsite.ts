@@ -41,7 +41,7 @@ const photoOnly = (url: string | null) => (url && mediaKindOf(url) === 'photo' ?
  * the rest is being read. Asked after drawing, the words jumped down the page.
  * A slow picture gets the standard layout and keeps it.
  */
-function isWide(url: string | null): Promise<boolean> {
+export function isWide(url: string | null): Promise<boolean> {
   if (!url) return Promise.resolve(false);
   return new Promise((resolve) => {
     const img = new Image();

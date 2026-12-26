@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 /**
  * The colour a business page is built around.
  *
- * An owner's own colour wins (`brand_color`, once that column exists). Without
+ * An owner's own colour wins (`brand_color`). Without
  * one the page takes a colour for the trade. That is a page style, not a claim
  * about the brand, so nothing may call it "your brand colour".
  */
