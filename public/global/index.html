@@ -11,40 +11,58 @@
 <meta property="og:title" content="The World Is NowOpen.">
 <meta property="og:description" content="A worldwide marketplace for businesses, places to advertise and creative people. In the making.">
 <meta property="og:url" content="https://www.nowopenafrica.com/global">
-<meta property="og:image" content="https://www.nowopenafrica.com/global/share.png?v=2">
+<meta property="og:image" content="https://www.nowopenafrica.com/global/share.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f172a">
-<link rel="icon" href="/global/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/global/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/fonts/coolvetica/Coolvetica-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/global/global.css?v=2">
-<script src="/global/global.js?v=2" defer></script>
+<link rel="stylesheet" href="/global/global.css?v=3">
+<script src="/global/global.js?v=3" defer></script>
 </head>
 <body>
 <header><div class="wrap"><span class="logo"><i class="wheel" aria-hidden="true"></i><span><b>NOWOPEN</b> GLOBAL</span></span></div></header>
 <main>
-  <div class="wrap">
-    <h1>The World Is NowOpen.</h1>
-    <p class="lead">We are building a worldwide marketplace for businesses, places to advertise and creative people. It is not open yet.</p>
-    <div class="row">
-      <a class="btn" href="mailto:hello@nowopenafrica.com?subject=NowOpen%20Global&amp;body=Tell%20me%20when%20NowOpen%20Global%20opens.%0A%0AMy%20business%3A%0AMy%20city%20and%20country%3A">Email us to hear first</a>
-      <button class="btn plain" id="share" type="button" hidden>Share this page</button>
+  <section class="hero"><div class="wrap split">
+    <div>
+      <h1>The World Is NowOpen.</h1>
+      <p class="lead">We are building a worldwide marketplace for businesses, places to advertise and creative people. It is not open yet.</p>
+      <div class="row">
+        <a class="btn" href="mailto:hello@nowopenafrica.com?subject=NowOpen%20Global&amp;body=Tell%20me%20when%20NowOpen%20Global%20opens.%0A%0AMy%20business%3A%0AMy%20city%20and%20country%3A">Email us to hear first</a>
+        <button class="btn plain" id="share" type="button" hidden>Share this page</button>
+      </div>
     </div>
-  </div>
-  <div class="world"><div class="plane"><img src="/global/land-night.svg?v=2" alt="World map, lit where it is daytime now" width="1000" height="500"></div></div>
-  <div class="wrap"><p class="note">Lit where it is daytime now.</p></div>
+    <div><div class="ball"><i class="halo" aria-hidden="true"></i><canvas role="img" aria-label="The Earth right now. The brighter side is in daylight and city lights show where it is dark."></canvas></div>
+      <p class="note"><span>Live: daylight and city lights as they are now. Drag to turn.</span><strong id="country"></strong></p></div>
+  </div></section>
   <section class="paper"><div class="wrap">
     <h2>What is coming</h2>
-    <ul class="ways">
-      <li><h3>Businesses</h3><p>Shops, makers, suppliers and services, with what they sell and how to reach them.</p></li>
-      <li><h3>Advertising</h3><p>Billboards, screens, airports, radio and more, listed by the people who own them.</p></li>
-      <li><h3>Creative services</h3><p>Studios, agencies and independents who design, film, build and write.</p></li>
-      <li><h3>Opportunities</h3><p>Open briefs from people who are ready to hire or buy.</p></li>
+    <ul class="doors">
+      <li><img src="/global/img/business.webp?v=3" alt="" loading="lazy"><div class="cap"><h3>Businesses</h3><p>Shops, makers, suppliers and services, with what they sell and how to reach them.</p></div></li>
+      <li><img src="/global/img/advertising.webp?v=3" alt="" loading="lazy"><div class="cap"><h3>Advertising</h3><p>Billboards, screens, airports, radio and more, listed by the people who own them.</p></div></li>
+      <li><img src="/global/img/creative.webp?v=3" alt="" loading="lazy"><div class="cap"><h3>Creative services</h3><p>Studios, agencies and independents who design, film, build and write.</p></div></li>
+      <li><img src="/global/img/opportunity.webp?v=3" alt="" loading="lazy"><div class="cap"><h3>Opportunities</h3><p>Open briefs from people who are ready to hire or buy.</p></div></li>
     </ul>
-    <div class="africa"><h2>Open today: NowOpen Africa</h2><p class="lead">Our first marketplace is already running. Find African businesses, or list yours.</p><a class="btn" href="/">Visit NowOpen Africa</a></div>
+  </div></section>
+  <section class="blue"><div class="wrap">
+    <h2>Open today: NowOpen Africa</h2><p class="lead">Our first marketplace is already running. Search it now, or list your business.</p>
+    <form class="search" role="search" action="/businesses"><label>What are you looking for?<input name="search" placeholder="Hotel, bakery, photographer" maxlength="80"></label><label>Where?<input name="location" placeholder="Lagos, Accra, Nairobi" maxlength="80"></label><button class="btn">Search Africa</button></form>
+    <a class="btn line" href="/">Visit NowOpen Africa</a>
+  </div></section>
+  <section class="road"><div class="wrap">
+    <h2>Real spaces, seen from the road</h2><p class="lead">Photographed by the media owners who list them on NowOpen Africa. Ask for a price on each page.</p>
+    <ul class="shots">
+      <li><a href="/adverts/2bfc4b59-c7a5-4029-a9ef-f0d3d1218778"><img src="/global/img/b1.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>Marina Board 5</strong><span>25m × 3m, Lagos</span></a></li>
+      <li><a href="/adverts/15d7a184-3672-46bf-ab7a-ec72be7b06c0"><img src="/global/img/b2.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>Maryland Board 1</strong><span>21.1m × 3.4m, Lagos</span></a></li>
+      <li><a href="/adverts/01f39f7a-04fb-46dc-ae80-357b965369e8"><img src="/global/img/b3.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>4-Sided Portrait, Awolowo Way</strong><span>5.31m × 10.92m, Lagos</span></a></li>
+      <li><a href="/adverts/3891a303-1862-4cae-b7ad-47d7fe7faddb"><img src="/global/img/b4.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>Lamata Ikeja Annex Billboard</strong><span>11.88m × 8.88m, Lagos</span></a></li>
+      <li><a href="/adverts/4c23f1d2-5552-4695-b270-547da07867ab"><img src="/global/img/b5.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>Egbeda-Idimu Road Billboard</strong><span>18m × 3.5m, Lagos</span></a></li>
+      <li><a href="/adverts/3216df62-ada0-4780-ae81-47f11cf759a8"><img src="/global/img/b6.webp?v=3" alt="" width="900" height="675" loading="lazy"><strong>4-Sided Portrait, Local Government</strong><span>5.33m × 10.92m, Lagos</span></a></li>
+    </ul>
+    <a class="btn plain" href="/adverts">See more advertising</a>
   </div></section>
 </main>
-<footer><div class="wrap"><p>Questions? <a href="mailto:hello@nowopenafrica.com">hello@nowopenafrica.com</a></p><p>Map outlines from Natural Earth.</p></div></footer>
+<footer><div class="wrap"><span class="logo"><i class="wheel" aria-hidden="true"></i><span><b>NOWOPEN</b> GLOBAL</span></span><p>Questions? <a href="mailto:hello@nowopenafrica.com">hello@nowopenafrica.com</a></p><p>City data from GeoNames (CC BY 4.0). Map outlines from Natural Earth. Pictures of trades are illustrations from Pexels.</p></div></footer>
 </body>
 </html>

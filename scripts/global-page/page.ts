@@ -1,0 +1,13 @@
+// Builds public/global/global.js. Run from the project folder:
+// npx esbuild scripts/global-page/page.ts --bundle --minify --charset=utf8 --target=es2020 --format=iife --outfile=public/global/global.js
+// globe.ts and sun.ts are copies from the nowopen-global project.
+import { mountGlobe } from './globe';
+const PINS: [string, string, number, number, string][] = [['New York', 'America/New_York', 40.71, -74.01, 'flip'], ['London', 'Europe/London', 51.51, -0.13, 'flip'], ['Lagos', 'Africa/Lagos', 6.52, 3.38, ''], ['Nairobi', 'Africa/Nairobi', -1.3, 36.8, ''], ['Johannesburg', 'Africa/Johannesburg', -26.2, 28.05, ''], ['Dubai', 'Asia/Dubai', 25.2, 55.27, ''], ['Singapore', 'Asia/Singapore', 1.35, 103.8, ''], ['Tokyo', 'Asia/Tokyo', 35.7, 139.7, ''], ['Sydney', 'Australia/Sydney', -33.87, 151.21, ''], ['São Paulo', 'America/Sao_Paulo', -23.55, -46.6, '']];
+const ball = document.querySelector<HTMLElement>('.ball')!, name = document.getElementById('country')!, say = new Intl.DisplayNames(['en'], { type: 'region' });
+const marks = PINS.map(([city, zone, , , c]) => { const n = document.createElement('div'); n.className = `mark back ${c}`; n.append(document.createElement('i')); const s = document.createElement('span'), b = document.createElement('b'); s.append(`${city} `, b); n.append(s); ball.append(n); const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' }); return { n, tick: () => { b.textContent = f.format(new Date()); } }; });
+const clocks = () => marks.forEach((m) => m.tick()); clocks(); setInterval(clocks, 30000);
+const show = (c: string | null) => { name.textContent = c ? say.of(c) ?? '' : ''; };
+fetch('/global/globe.json?v=3').then((r) => r.json()).then((data) => mountGlobe(document.querySelector('canvas')!, data, { lat: 16, lng: Math.max(-100, Math.min(140, -new Date().getTimezoneOffset() / 4)), spin: true, onHover: show, onPick: show, onFrame: (at) => PINS.forEach((p, i) => { const q = at(p[2], p[3]), n = marks[i]!.n; n.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; n.classList.toggle('back', !q.front); }) })).catch(() => {});
+const share = document.getElementById('share') as HTMLButtonElement, url = 'https://www.nowopenafrica.com/global'; share.hidden = false;
+const said = (t: string) => { share.textContent = t; setTimeout(() => { share.textContent = 'Share this page'; }, 2500); };
+share.addEventListener('click', () => { if (navigator.share) { navigator.share({ title: 'NowOpen Global', text: 'The World Is NowOpen.', url }).catch(() => {}); return; } navigator.clipboard.writeText(url).then(() => said('Link copied'), () => said('Copy the address above')); });
