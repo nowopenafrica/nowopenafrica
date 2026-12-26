@@ -90,7 +90,16 @@ export type TypefaceKey =
    * 'expressive' is the 96 pt cut, which the compose engine measures; it is
    * left exactly as it was so no existing design moves.
    */
-  | 'expressive-text';
+  | 'expressive-text'
+  /*
+   * Added 2026-12-26: the families the Template Bank's promotion kits are set
+   * in. The two '-text' faces keep their optical sizes. The '-full' faces are
+   * faces already here with weights and italics they lacked. They are faces of
+   * their own because layouts and saved designs name weights the old ones never
+   * had (Playfair 400 has always drawn as 700): adding a weight would move them.
+   */
+  | 'future' | 'everyday' | 'newsstand' | 'poster' | 'modern' | 'soft-text' | 'didone-text'
+  | 'serif-full' | 'editorial-full' | 'geometric-full' | 'oldstyle-full' | 'neutral-full' | 'sans-full' | 'archivo-full' | 'clean-full';
 
 /** Retained name — designTemplates and every template still speak in FontKey. */
 export type FontKey = TypefaceKey;
@@ -463,6 +472,116 @@ export const TYPEFACES: Typeface[] = [
     stack: `"DM Sans", ${COVER}, ${FALLBACK.sans}`, weights: [400, 700], role: 'text',
     voice: 'Compact low-contrast sans. A quiet partner under a display serif, and clear at small sizes.',
     licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/dm-sans-400.woff2', 700: '/fonts/studio/dm-sans-700.woff2' },
+    source: GOOGLE_FONTS('dmsans'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'future', label: 'Sora', family: 'Sora',
+    stack: `Sora, ${COVER}, ${FALLBACK.sans}`, weights: [400, 600], bankWeights: [300, 700], role: 'text',
+    voice: 'Clean technical sans with wide, open letters. Phones, apps, finance and launches.',
+    licence: 'SIL OFL 1.1', files: { 300: '/fonts/studio/sora-300.woff2', 400: '/fonts/studio/sora-400.woff2', 600: '/fonts/studio/sora-600.woff2', 700: '/fonts/studio/sora-700.woff2' },
+    source: GOOGLE_FONTS('sora'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'everyday', label: 'Figtree', family: 'Figtree',
+    stack: `Figtree, ${COVER}, ${FALLBACK.sans}`, weights: [400, 600], role: 'text',
+    voice: 'Friendly plain sans. Shops, care and delivery; clear in small print beside a serif headline.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/figtree-400.woff2', 600: '/fonts/studio/figtree-600.woff2' },
+    source: GOOGLE_FONTS('figtree'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'newsstand', label: 'Gloock', family: 'Gloock',
+    stack: `Gloock, ${COVER}, ${FALLBACK.serif}`, weights: [400], role: 'display',
+    voice: 'High-contrast headline serif with a newspaper voice. Furniture, food and long-established brands.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/gloock-400.woff2' },
+    source: GOOGLE_FONTS('gloock'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'poster', label: 'Bowlby One', family: 'Bowlby One',
+    stack: `"Bowlby One", ${COVER}, ${FALLBACK.sans}`, weights: [400], role: 'display',
+    voice: 'Very heavy, chunky poster sans. Burgers, sales and events; a few words at most.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/bowlby-one-400.woff2' },
+    source: GOOGLE_FONTS('bowlbyone'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'modern', label: 'Manrope', family: 'Manrope',
+    stack: `Manrope, ${COVER}, ${FALLBACK.sans}`, weights: [400, 600], bankWeights: [200, 300, 800], role: 'text',
+    voice: 'Even modern sans that stays elegant very light and very large. Cars, property and technology.',
+    licence: 'SIL OFL 1.1', files: { 200: '/fonts/studio/manrope-200.woff2', 300: '/fonts/studio/manrope-300.woff2', 400: '/fonts/studio/manrope-400.woff2', 600: '/fonts/studio/manrope-600.woff2', 800: '/fonts/studio/manrope-800.woff2' },
+    source: GOOGLE_FONTS('manrope'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'soft-text', label: 'Fraunces Text', family: 'Fraunces Text',
+    stack: `"Fraunces Text", ${COVER}, ${FALLBACK.serif}`, weights: [600, 900], role: 'text',
+    voice: 'Fraunces drawn for its size: sturdy small, soft and expressive large, with a true black italic.',
+    licence: 'SIL OFL 1.1', files: { 600: '/fonts/studio/fraunces-text-600.woff2', 900: '/fonts/studio/fraunces-text-900.woff2' },
+    italicFiles: { 900: '/fonts/studio/fraunces-text-italic-900.woff2' },
+    source: GOOGLE_FONTS('fraunces'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'didone-text', label: 'Bodoni Moda Text', family: 'Bodoni Moda Text',
+    stack: `"Bodoni Moda Text", ${COVER}, ${FALLBACK.serif}`, weights: [400, 500], role: 'display',
+    voice: 'Bodoni drawn for its size, so its thin strokes survive small. Beauty, fashion and jewellery.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/bodoni-moda-text-400.woff2', 500: '/fonts/studio/bodoni-moda-text-500.woff2' },
+    italicFiles: { 400: '/fonts/studio/bodoni-moda-text-italic-400.woff2' },
+    source: GOOGLE_FONTS('bodonimoda'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'serif-full', label: 'Playfair Display Full', family: 'Playfair Display Full',
+    stack: `"Playfair Display Full", ${COVER}, ${FALLBACK.serif}`, weights: [400, 700, 900], role: 'display',
+    voice: 'Playfair with its light weight and true italics. Restaurants, weddings and quiet luxury.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/playfair-display-400.woff2', 700: '/fonts/studio/playfair-display-700.woff2', 900: '/fonts/studio/playfair-display-900.woff2' },
+    italicFiles: { 400: '/fonts/studio/playfair-display-italic-400.woff2', 700: '/fonts/studio/playfair-display-italic-700.woff2' },
+    source: GOOGLE_FONTS('playfairdisplay'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'editorial-full', label: 'DM Serif Display Full', family: 'DM Serif Display Full',
+    stack: `"DM Serif Display Full", ${COVER}, ${FALLBACK.serif}`, weights: [400], role: 'display',
+    voice: 'DM Serif Display with its true italic. Hotels, features and long-established names.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/dm-serif-display-400.woff2' },
+    italicFiles: { 400: '/fonts/studio/dm-serif-display-italic-400.woff2' },
+    source: GOOGLE_FONTS('dmserifdisplay'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'geometric-full', label: 'Jost Full', family: 'Jost Full',
+    stack: `"Jost Full", ${COVER}, ${FALLBACK.sans}`, weights: [400, 500, 600], role: 'text',
+    voice: 'Jost with its text weights. Clean geometric lines beside a fine serif.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/jost-400.woff2', 500: '/fonts/studio/jost-500.woff2', 600: '/fonts/studio/jost-600.woff2' },
+    source: GOOGLE_FONTS('jost'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'oldstyle-full', label: 'Cormorant Garamond Full', family: 'Cormorant Garamond Full',
+    stack: `"Cormorant Garamond Full", ${COVER}, ${FALLBACK.serif}`, weights: [400, 500, 600], role: 'display',
+    voice: 'Cormorant with its lightest weight and true italics. Property, jewellery and invitations.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/cormorant-garamond-400.woff2', 500: '/fonts/studio/cormorant-garamond-500.woff2', 600: '/fonts/studio/cormorant-garamond-600.woff2' },
+    italicFiles: { 400: '/fonts/studio/cormorant-garamond-italic-400.woff2', 500: '/fonts/studio/cormorant-garamond-italic-500.woff2', 600: '/fonts/studio/cormorant-garamond-italic-600.woff2' },
+    source: GOOGLE_FONTS('cormorantgaramond'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'neutral-full', label: 'Inter Full', family: 'Inter Full',
+    stack: `"Inter Full", ${COVER}, ${FALLBACK.sans}`, weights: [400, 500, 600, 700, 800], role: 'text',
+    voice: 'Inter from regular to extra bold, for small print and strong labels.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/inter-400.woff2', 500: '/fonts/studio/inter-500.woff2', 600: '/fonts/studio/inter-600.woff2', 700: '/fonts/studio/inter-700.woff2', 800: '/fonts/studio/inter-800.woff2' },
+    source: GOOGLE_FONTS('inter'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'sans-full', label: 'Outfit Full', family: 'Outfit Full',
+    stack: `"Outfit Full", ${COVER}, ${FALLBACK.sans}`, weights: [300, 400, 500, 600, 700, 800], role: 'text',
+    voice: 'Outfit from light to extra bold. Travel, delivery and apps.',
+    licence: 'SIL OFL 1.1', files: { 300: '/fonts/studio/outfit-300.woff2', 400: '/fonts/studio/outfit-400.woff2', 500: '/fonts/studio/outfit-500.woff2', 600: '/fonts/studio/outfit-600.woff2', 700: '/fonts/studio/outfit-700.woff2', 800: '/fonts/studio/outfit-800.woff2' },
+    source: GOOGLE_FONTS('outfit'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'archivo-full', label: 'Archivo Full', family: 'Archivo Full',
+    stack: `"Archivo Full", ${COVER}, ${FALLBACK.sans}`, weights: [400, 500, 600, 700, 900], role: 'text',
+    voice: 'Archivo with a regular weight for small print.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/archivo-400.woff2', 500: '/fonts/studio/archivo-500.woff2', 600: '/fonts/studio/archivo-600.woff2', 700: '/fonts/studio/archivo-700.woff2', 900: '/fonts/studio/archivo-900.woff2' },
+    source: GOOGLE_FONTS('archivo'), tier: 'extended', glyphFallback: true,
+  },
+  {
+    key: 'clean-full', label: 'DM Sans Full', family: 'DM Sans Full',
+    stack: `"DM Sans Full", ${COVER}, ${FALLBACK.sans}`, weights: [400, 700, 900], role: 'text',
+    voice: 'DM Sans with a black weight for loud labels.',
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/dm-sans-400.woff2', 700: '/fonts/studio/dm-sans-700.woff2', 900: '/fonts/studio/dm-sans-900.woff2' },
     source: GOOGLE_FONTS('dmsans'), tier: 'extended', glyphFallback: true,
   },
   {

@@ -90,6 +90,22 @@ export const FACE_USE: Record<TypefaceKey, FaceUse> = {
   /* Template Bank (2026-12-12): Archivo runs from 500 text to 900 display. */
   archivo: job('text', 'either', true, true, true),
   'expressive-text': job('text', 'either', true, true, false),
+  /* Template Bank promotion kits (2026-12-26). */
+  future: job('small', 'either', true, true, true),
+  everyday: job('small', 'either', true, true, true),
+  newsstand: job('display', 'either', false, false, false),
+  poster: job('display', 'either', false, true, false, 5),
+  modern: job('small', 'either', true, true, true),
+  'soft-text': job('text', 'either', false, false, false),
+  'didone-text': job('text', 'either', false, false, false),
+  'serif-full': job('display', 'either', false, false, false),
+  'editorial-full': job('display', 'either', false, false, false),
+  'geometric-full': job('text', 'either', true, true, true),
+  'oldstyle-full': job('display', 'either', false, false, false),
+  'neutral-full': job('small', 'either', true, true, true),
+  'sans-full': job('small', 'either', true, true, true),
+  'archivo-full': job('text', 'either', true, true, true),
+  'clean-full': job('small', 'either', true, true, true),
 };
 
 export const faceUse = (key: TypefaceKey): FaceUse => FACE_USE[key] ?? FACE_USE.sans;

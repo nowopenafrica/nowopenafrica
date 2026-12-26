@@ -39,10 +39,9 @@ const FACE = {
   'inter': 'neutral', 'cormorant garamond': 'oldstyle', 'space grotesk': 'grotesk',
   /* With optical sizes, as Google serves it: see typefaces.ts 'expressive-text'. */
   'bricolage grotesque': 'expressive-text', 'archivo': 'archivo',
-  'outfit': 'sans', 'playfair display': 'serif', 'dm serif display': 'editorial', 'fraunces': 'soft',
-  'jost': 'geometric', 'bodoni moda': 'didone', 'anton': 'impact', 'dm sans': 'clean',
-  /* Faces the Studio does not carry: the nearest it does. */
-  'sora': 'sans', 'figtree': 'clean', 'gloock': 'editorial', 'bowlby one': 'heavy', 'manrope': 'neutral',
+  'outfit': 'sans', 'playfair display': 'serif', 'dm serif display': 'editorial', 'fraunces': 'soft-text',
+  'jost': 'geometric', 'bodoni moda': 'didone-text', 'anton': 'impact', 'dm sans': 'clean',
+  'sora': 'future', 'figtree': 'everyday', 'gloock': 'newsstand', 'bowlby one': 'poster', 'manrope': 'modern',
 };
 
 const bundle = (contents, opts) => esbuild.buildSync({ stdin: { contents, resolveDir: REPO, loader: 'tsx' }, bundle: true, write: false, ...opts }).outputFiles[0].text;
@@ -80,7 +79,10 @@ function boardHtml(file) {
 }
 
 function documentOf(id, title, accent, m) {
-  const { objects, flags } = layersFromWalk(m, { faceOf: (f) => FACE[f], assetOf: (i) => `bank:art/${id}-t${i.piece}.webp` });
+  const texts = m.items.filter((i) => i.kind === 'text');
+  /* A board that needs a weight or an italic its face lacks is set in the fuller cut of it throughout. */
+  const faceOf = (f) => { const key = FACE[f]; const full = `${key}-full`; return FACES[full] && texts.some((t) => t.family === f && !FACES[key][t.italic ? 'italics' : 'weights'].includes(t.weight)) ? full : key; };
+  const { objects, flags } = layersFromWalk(m, { faceOf, assetOf: (i) => `bank:art/${id}-t${i.piece}.webp` });
   return { flags, doc: { schemaVersion: 2, title, sourceTemplateKey: `bank:${id}`, ...(accent ? { accent } : {}), pages: [{ id: 'p1', name: 'Page 1', width: Math.round(m.w), height: Math.round(m.h), ...(m.background ? { background: m.background } : {}), objects }] } };
 }
 

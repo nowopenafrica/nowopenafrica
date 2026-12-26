@@ -17,9 +17,12 @@ All new document fields are optional, so `SCHEMA_VERSION` stays at 2.
 
 ## Results (12-26)
 
-- Template Bank: 882 boards (866 designs), 0 failures, 0 locked layers. 838 are
-  within 2% of the board. The other 44 are nearly all promo brands set in
-  typefaces the Studio does not have.
+- Template Bank: 882 boards (866 designs), 0 failures, 0 locked layers. 880 are
+  within 2% of the board; the other two are `seal-saffron-scallop` (2.45%) and
+  `wrap-mamapot` (2.26%).
+- Promotion kits: the 106 boards went from 1.98% different on average (worst
+  8.68%) to 0.19% (worst 0.75%) once their typefaces were added and a drawing's
+  shadow became one layer behind it, not one on every part.
 - Gallery layouts: 201 of 201 open. 198 are within 0.5% of the card. Two of
   the rest used to cut long words with "…" and now show them whole.
 - Downloads: 45 bank boards were downloaded as PNG and compared. Every one that
@@ -36,8 +39,6 @@ templates. Both are handled in `src/lib/studio.ts`:
 
 ## Known limits
 
-- Missing typefaces: Sora, Figtree, Gloock, Bowlby One, Manrope, and some
-  weights and italics of faces the Studio already has.
 - Film grain on a few promo boards stays a picture layer (it can be moved,
   hidden or deleted).
 - Three `type3d-*-tilt` boards are approximated.
@@ -46,5 +47,7 @@ templates. Both are handled in `src/lib/studio.ts`:
 ## Releasing
 
 Upload `layers/`, `art/` and `preview/` (see `scripts/template-bank/stage.cjs`)
-BEFORE deploying the site. Never delete the bucket's old `doc/` and
+BEFORE deploying the site. The exception is a release that adds typefaces the
+new layers name, such as the promotion kits: deploy the site FIRST, because the
+older site draws a face it does not know as Outfit. Never delete the bucket's old `doc/` and
 `art/<id>.webp` files: designs customers have saved still use them.

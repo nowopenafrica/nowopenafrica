@@ -771,7 +771,9 @@ export function walkPage(root, { skip, flow } = {}) {
         }
       }
     }
-    if (effect) for (const it of items.slice(start)) Object.assign(it, { ...effect, ...(it.shadow ? { shadow: it.shadow } : {}) });
+    if (!effect) return;
+    const one = effect.shadow && !effect.blur && oneShadow(effect.shadow, start, next); const { shadow: _, ...rest } = effect;
+    for (const it of items.slice(one ? start + 1 : start)) Object.assign(it, { ...(one ? rest : effect), ...(it.shadow ? { shadow: it.shadow } : {}) });
   };
   const svgName = (e, c, d) => (e.tagName === 'circle' || e.tagName === 'ellipse' ? 'Circle' : e.tagName === 'rect' ? 'Box' : c.fill === 'none' || e.tagName === 'line' ? 'Line' : 'Shape');
   /* A filter as the editor's own blur and shadow; 'piece' when it has none. */
@@ -860,7 +862,7 @@ export function walkPage(root, { skip, flow } = {}) {
     const done = new Set(layers.filter((l) => l.z < 0));
     for (;;) { const l = layers.map((x, i) => ({ x, i })).filter(({ x }) => !done.has(x)).sort((a, b2) => a.x.z - b2.x.z || a.i - b2.i)[0]; if (!l) break; done.add(l.x); l.x.run(); }
     if (e !== root) paintOutline(e, st, b, m);
-    if (effect) spread(effect, start);
+    if (effect) spread(effect, start, st);
   };
   /* A drawing that repeats is one layer of many parts, not hundreds of layers. */
   const layeredSvg = (e, st0) => {
@@ -876,14 +878,27 @@ export function walkPage(root, { skip, flow } = {}) {
     if (c.mixBlendMode !== 'normal') st.blend = c.mixBlendMode;
     const start = items.length; const effect = filterOf(c, e, st, parts2(flat(matOf(e), 0, 0)).sx);
     if (effect === 'piece' || e.querySelector('feTurbulence') && e.children.length <= 3) { if (e.querySelector('feTurbulence') || effect === 'piece') { piece(e, st); return; } }
-    paintSvg(e, st); if (effect) spread(effect, start);
+    paintSvg(e, st); if (effect) spread(effect, start, st);
   };
   /* A shadow under a whole group belongs to its ground when the ground covers it all. */
   const lit = (v, k) => (typeof v === 'string' ? v.replace(/#([0-9a-f]{6})([0-9a-f]{2})?/gi, (_, h, a = '') => `#${[0, 2, 4].map((i) => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}${a}`) : v);
-  const spread = (effect, start) => {
+  /* Shapes that share a shadow cast one between them, not one each on the shape below. */
+  const oneShadow = (s, start, st) => {
+    const all = items.slice(start); const list = all.filter((i) => i.kind === 'vector');
+    /* Words printed on a shape are inside its outline, so they add nothing to the shadow. */
+    const on = (t) => list.some(({ bounds: q }) => t.bounds.x >= q.x - 1 && t.bounds.y >= q.y - 1 && t.bounds.x + t.bounds.w <= q.x + q.w + 1 && t.bounds.y + t.bounds.h <= q.y + q.h + 1);
+    if (list.length < 2 || !all.every((i) => !i.shadow && !i.blend && !i.blur && (i.kind === 'vector' || (i.kind === 'text' && on(i))))) return false;
+    const ink = (i) => `${s.colour}${Math.round(255 * Math.min(1, i.opacity / st.opacity)).toString(16).padStart(2, '0')}`;
+    const parts = list.flatMap((i) => i.parts.map(({ seg: d, part: p }) => ({ seg: VP.transformPath(d, [1, 0, 0, 1, s.x, s.y]), part: { ...p, ...(p.fill ? { fill: ink(i) } : {}), ...(p.stroke ? { stroke: ink(i) } : {}) } })));
+    const made = vector({ ...st, opacity: st.opacity * s.opacity, group: list[0].group }, 'Shadow', parts, s.blur ? { blur: s.blur } : {}); /* drop-shadow() names its deviation */
+    if (!made) return false;
+    items.splice(items.indexOf(made), 1); items.splice(start, 0, made); return true;
+  };
+  const spread = (effect, start, st) => {
     const list = items.slice(start); if (!list.length) return;
     if (effect.light !== undefined) for (const i of list) { for (const o of [i, i.asShape, ...(i.parts ?? []).map((p) => p.part)]) if (o) for (const q of ['fill', 'stroke', 'colour']) if (o[q]) o[q] = lit(o[q], effect.light); if (i.outline) i.outline.colour = lit(i.outline.colour, effect.light); }
     const g = list[0].bounds; const covered = list.every((i) => i.bounds.x >= g.x - 2 && i.bounds.y >= g.y - 2 && i.bounds.x + i.bounds.w <= g.x + g.w + 2 && i.bounds.y + i.bounds.h <= g.y + g.h + 2);
+    if (effect.shadow && !effect.blur && !covered && oneShadow(effect.shadow, start, st)) return;
     for (const i of list) { if (effect.blur) i.blur = effect.blur; if (effect.shadow && !i.shadow && (!covered || i === list[0])) i.shadow = effect.shadow; }
   };
 

@@ -83,8 +83,9 @@ describe('every face is one we are allowed to ship', () => {
     const extended = TYPEFACES.filter((f) => f.tier === 'extended');
     expect(extended.length).toBeGreaterThanOrEqual(17);
     for (const f of extended) for (const w of f.weights) expect(size(f.files[w]), `${f.key} ${w}`).toBeLessThan(70 * 1024);
-    const all = TYPEFACES.flatMap((f) => f.weights.map((w) => size(f.files[w]))).reduce((a, b) => a + b, 0);
-    expect(all).toBeLessThan(1400 * 1024);
+    const all = [...new Set(TYPEFACES.flatMap((f) => f.weights.map((w) => f.files[w])))].map(size).reduce((a, b) => a + b, 0);
+    /* 1400 KB until 2026-12-26, when the promotion kits brought fifteen more faces. */
+    expect(all).toBeLessThan(2120 * 1024);
   });
 
   it('warms only the core faces when no face is named', async () => {
@@ -101,6 +102,13 @@ describe('every face is one we are allowed to ship', () => {
 });
 
 describe('Template Bank weights', () => {
+  it('draw every family a board is set in with that family, never the nearest one', () => {
+    const map = /const FACE = \{([\s\S]*?)\n\};/.exec(readFileSync('scripts/template-bank/layers.cjs', 'utf8'))![1];
+    const pairs = [...map.matchAll(/'([a-z ]+)': '([a-z-]+)'/g)];
+    expect(pairs.length).toBeGreaterThanOrEqual(18);
+    for (const [, family, key] of pairs) expect(typefaceOf(key as (typeof TYPEFACES)[number]['key']).family.toLowerCase().replace(/ (text|full)$/, ''), family).toBe(family);
+  });
+
   it('are real files, declared in index.css, and held to a ceiling of their own', () => {
     /*
      * The founder's boards (src/lib/create/templateBank.ts) are set at 500
@@ -123,7 +131,8 @@ describe('Template Bank weights', () => {
         expect(css, `${file} declared`).toMatch(declared);
       }
     }
-    expect(total).toBeLessThan(400 * 1024);
+    /* 400 KB until 2026-12-26: the promotion kits added true italics. */
+    expect(total).toBeLessThan(700 * 1024);
   });
 });
 
@@ -163,6 +172,21 @@ describe('weights', () => {
   it('picks the closest one', () => {
     expect(nearestWeight('serif', 900)).toBe(900);
     expect(nearestWeight('serif', 400)).toBe(700);
+    expect(nearestWeight('serif-full', 400)).toBe(400);
+  });
+
+  it('keeps the weights of faces that layouts and saved designs already use', () => {
+    /* Playfair at 400 has always drawn as 700; a lighter file here would change live designs. */
+    const all = (key: Parameters<typeof typefaceOf>[0]) => [...typefaceOf(key).weights, ...(typefaceOf(key).bankWeights ?? [])].sort();
+    expect(all('serif')).toEqual([700, 900]);
+    expect(all('sans')).toEqual([400, 500, 600, 700, 800]);
+    expect(all('geometric')).toEqual([600]);
+    expect(all('oldstyle')).toEqual([500, 600]);
+    expect(all('neutral')).toEqual([400, 500, 600, 700]);
+    expect(all('archivo')).toEqual([500, 600, 700, 900]);
+    expect(all('clean')).toEqual([400, 700]);
+    expect(typefaceOf('serif').italicFiles).toBeUndefined();
+    expect(typefaceOf('editorial').italicFiles).toBeUndefined();
     expect(nearestWeight('condensed', 900)).toBe(400);
   });
 });

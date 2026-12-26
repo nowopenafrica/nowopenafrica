@@ -10,8 +10,8 @@
  */
 import { TYPEFACES } from '../../src/lib/design/typefaces';
 
-const out: Record<string, { stack: string; weights: number[] }> = {};
+const out: Record<string, { stack: string; weights: number[]; italics: number[] }> = {};
 for (const face of TYPEFACES) {
-  out[face.key] = { stack: face.stack, weights: [...face.weights, ...(face.bankWeights ?? [])] };
+  out[face.key] = { stack: face.stack, weights: [...face.weights, ...(face.bankWeights ?? [])], italics: Object.keys(face.italicFiles ?? {}).map(Number) };
 }
 process.stdout.write(JSON.stringify(out));

@@ -41,8 +41,8 @@ RAW = f'https://raw.githubusercontent.com/google/fonts/{COMMIT}/ofl'
 
 # slug, upstream folder, upstream file, {weight: extra axis pins}
 FAMILIES = [
-    ('outfit', 'outfit', 'Outfit[wght].ttf', {400: {}, 500: {}, 600: {}, 700: {}, 800: {}}),
-    ('playfair-display', 'playfairdisplay', 'PlayfairDisplay[wght].ttf', {700: {}, 900: {}}),
+    ('outfit', 'outfit', 'Outfit[wght].ttf', {300: {}, 400: {}, 500: {}, 600: {}, 700: {}, 800: {}}),
+    ('playfair-display', 'playfairdisplay', 'PlayfairDisplay[wght].ttf', {400: {}, 700: {}, 900: {}}),
     ('space-mono', 'spacemono', 'SpaceMono-Bold.ttf', {700: None}),
     ('bebas-neue', 'bebasneue', 'BebasNeue-Regular.ttf', {400: None}),
     ('dm-serif-display', 'dmserifdisplay', 'DMSerifDisplay-Regular.ttf', {400: None}),
@@ -58,10 +58,10 @@ FAMILIES = [
     # Added 2026-11-16 for the Creative Intelligence Library (pairings.ts FACE_GAPS):
     # voices the first ten could not produce. One weight each, because the
     # 600 KB budget in typefaces.test.ts holds every face.
-    ('jost', 'jost', 'Jost[wght].ttf', {600: {}}),
+    ('jost', 'jost', 'Jost[wght].ttf', {400: {}, 500: {}, 600: {}}),
     ('bodoni-moda', 'bodonimoda', 'BodoniModa[opsz,wght].ttf', {600: {'opsz': 96}}),
     ('zilla-slab', 'zillaslab', 'ZillaSlab-Bold.ttf', {700: None}),
-    ('cormorant-garamond', 'cormorantgaramond', 'CormorantGaramond[wght].ttf', {500: {}, 600: {}}),
+    ('cormorant-garamond', 'cormorantgaramond', 'CormorantGaramond[wght].ttf', {400: {}, 500: {}, 600: {}}),
     # Added 2026-11-16 (second batch), on the founder's instruction to stock the
     # library with the strongest open-source faces. The 600 KB budget now holds
     # only the faces a page loads eagerly (tier 'core' in typefaces.ts); these
@@ -69,7 +69,7 @@ FAMILIES = [
     #
     # A family whose weights are separate static files gives a dict instead of
     # one file name.
-    ('inter', 'inter', 'Inter[opsz,wght].ttf', {400: {'opsz': 14}, 500: {'opsz': 14}, 600: {'opsz': 14}, 700: {'opsz': 14}}),
+    ('inter', 'inter', 'Inter[opsz,wght].ttf', {400: {'opsz': 14}, 500: {'opsz': 14}, 600: {'opsz': 14}, 700: {'opsz': 14}, 800: {'opsz': 14}}),
     ('unbounded', 'unbounded', 'Unbounded[wght].ttf', {700: {}}),
     ('anton', 'anton', 'Anton-Regular.ttf', {400: None}),
     ('oswald', 'oswald', 'Oswald[wght].ttf', {600: {}}),
@@ -86,14 +86,28 @@ FAMILIES = [
     # Added 2026-12-12 for the Template Bank: the weights and italics its boards are set in
     # (src/lib/create/templateBank.ts). Loaded only when a design uses them.
     ('bricolage-grotesque-text', 'bricolagegrotesque', 'BricolageGrotesque[opsz,wdth,wght].ttf', {700: {'opsz': None, 'wdth': 100}, 800: {'opsz': None, 'wdth': 100}}),
-    ('cormorant-garamond-italic', 'cormorantgaramond', 'CormorantGaramond-Italic[wght].ttf', {500: {}, 600: {}}),
-    ('archivo', 'archivo', 'Archivo[wdth,wght].ttf', {500: {'wdth': 100}, 600: {'wdth': 100}, 700: {'wdth': 100}, 900: {'wdth': 100}}),
+    ('cormorant-garamond-italic', 'cormorantgaramond', 'CormorantGaramond-Italic[wght].ttf', {400: {}, 500: {}, 600: {}}),
+    ('archivo', 'archivo', 'Archivo[wdth,wght].ttf', {400: {'wdth': 100}, 500: {'wdth': 100}, 600: {'wdth': 100}, 700: {'wdth': 100}, 900: {'wdth': 100}}),
     ('abril-fatface', 'abrilfatface', 'AbrilFatface-Regular.ttf', {400: None}),
     ('big-shoulders', 'bigshoulders', 'BigShoulders[opsz,wght].ttf', {800: {'opsz': 72}}),
     ('syne', 'syne', 'Syne[wght].ttf', {700: {}}),
     # Added 2026-11-17: the two open faces Pinterest's brand boards name that the library lacked.
     ('quicksand', 'quicksand', 'Quicksand[wght].ttf', {500: {}, 700: {}}),
-    ('dm-sans', 'dmsans', 'DMSans[opsz,wght].ttf', {400: {'opsz': 14}, 700: {'opsz': 14}}),
+    ('dm-sans', 'dmsans', 'DMSans[opsz,wght].ttf', {400: {'opsz': 14}, 700: {'opsz': 14}, 900: {'opsz': 14}}),
+    # Added 2026-12-26 for the Template Bank's promotion kits: five families the
+    # Studio lacked, two italics, and Fraunces and Bodoni with their optical
+    # sizes kept, because those boards set them from 4 px to 112 px.
+    ('sora', 'sora', 'Sora[wght].ttf', {300: {}, 400: {}, 600: {}, 700: {}}),
+    ('figtree', 'figtree', 'Figtree[wght].ttf', {400: {}, 600: {}}),
+    ('gloock', 'gloock', 'Gloock-Regular.ttf', {400: None}),
+    ('bowlby-one', 'bowlbyone', 'BowlbyOne-Regular.ttf', {400: None}),
+    ('manrope', 'manrope', 'Manrope[wght].ttf', {200: {}, 300: {}, 400: {}, 600: {}, 800: {}}),
+    ('playfair-display-italic', 'playfairdisplay', 'PlayfairDisplay-Italic[wght].ttf', {400: {}, 700: {}}),
+    ('dm-serif-display-italic', 'dmserifdisplay', 'DMSerifDisplay-Italic.ttf', {400: None}),
+    ('fraunces-text', 'fraunces', 'Fraunces[SOFT,WONK,opsz,wght].ttf', {600: {'opsz': None, 'SOFT': 0, 'WONK': 0}, 900: {'opsz': None, 'SOFT': 0, 'WONK': 0}}),
+    ('fraunces-text-italic', 'fraunces', 'Fraunces-Italic[SOFT,WONK,opsz,wght].ttf', {900: {'opsz': None, 'SOFT': 0, 'WONK': 0}}),
+    ('bodoni-moda-text', 'bodonimoda', 'BodoniModa[opsz,wght].ttf', {400: {'opsz': None}, 500: {'opsz': None}}),
+    ('bodoni-moda-text-italic', 'bodonimoda', 'BodoniModa-Italic[opsz,wght].ttf', {400: {'opsz': None}}),
     # The glyph fallback (Ruling L closed 2026-11-16): the one family here that
     # draws every supported African letter, Hausa hooked letters included.
     ('noto-sans', 'notosans', 'NotoSans[wdth,wght].ttf', {400: {'wdth': 100}, 700: {'wdth': 100}}),

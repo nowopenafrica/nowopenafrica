@@ -71,6 +71,21 @@
 | Noto Sans (`universal`) | small | either | yes | yes | yes | any | always | Plain sans that draws every supported African letter. It is the face every other face borrows missing letters from. |
 | Quicksand (`gentle`) | text | either | yes | no | yes | any | when used | Light, rounded geometric sans. Wellness, beauty, children and soft-spoken brands; best as a sub-heading and short text. |
 | DM Sans (`clean`) | small | either | yes | yes | yes | any | when used | Compact low-contrast sans. A quiet partner under a display serif, and clear at small sizes. |
+| Sora (`future`) | small | either | yes | yes | yes | any | when used | Clean technical sans with wide, open letters. Phones, apps, finance and launches. |
+| Figtree (`everyday`) | small | either | yes | yes | yes | any | when used | Friendly plain sans. Shops, care and delivery; clear in small print beside a serif headline. |
+| Gloock (`newsstand`) | display | either | no | no | no | any | when used | High-contrast headline serif with a newspaper voice. Furniture, food and long-established brands. |
+| Bowlby One (`poster`) | display | either | no | yes | no | 5 | when used | Very heavy, chunky poster sans. Burgers, sales and events; a few words at most. |
+| Manrope (`modern`) | small | either | yes | yes | yes | any | when used | Even modern sans that stays elegant very light and very large. Cars, property and technology. |
+| Fraunces Text (`soft-text`) | text | either | no | no | no | any | when used | Fraunces drawn for its size: sturdy small, soft and expressive large, with a true black italic. |
+| Bodoni Moda Text (`didone-text`) | text | either | no | no | no | any | when used | Bodoni drawn for its size, so its thin strokes survive small. Beauty, fashion and jewellery. |
+| Playfair Display Full (`serif-full`) | display | either | no | no | no | any | when used | Playfair with its light weight and true italics. Restaurants, weddings and quiet luxury. |
+| DM Serif Display Full (`editorial-full`) | display | either | no | no | no | any | when used | DM Serif Display with its true italic. Hotels, features and long-established names. |
+| Jost Full (`geometric-full`) | text | either | yes | yes | yes | any | when used | Jost with its text weights. Clean geometric lines beside a fine serif. |
+| Cormorant Garamond Full (`oldstyle-full`) | display | either | no | no | no | any | when used | Cormorant with its lightest weight and true italics. Property, jewellery and invitations. |
+| Inter Full (`neutral-full`) | small | either | yes | yes | yes | any | when used | Inter from regular to extra bold, for small print and strong labels. |
+| Outfit Full (`sans-full`) | small | either | yes | yes | yes | any | when used | Outfit from light to extra bold. Travel, delivery and apps. |
+| Archivo Full (`archivo-full`) | text | either | yes | yes | yes | any | when used | Archivo with a regular weight for small print. |
+| DM Sans Full (`clean-full`) | small | either | yes | yes | yes | any | when used | DM Sans with a black weight for loud labels. |
 | Coolvetica (`coolvetica`) | display | either | no | yes | no | any | always | Tight, rounded and confident. The NowOpen house face — good for a short, loud line. |
 
 ## Where these rules were checked
@@ -125,6 +140,21 @@ Customer designs use only faces we self-host with a recorded licence. NowOpen Cr
 | universal | Noto Sans | text | 400, 700 | SIL OFL 1.1 |
 | gentle | Quicksand | text | 500, 700 | SIL OFL 1.1 |
 | clean | DM Sans | text | 400, 700 | SIL OFL 1.1 |
+| future | Sora | text | 400, 600 | SIL OFL 1.1 |
+| everyday | Figtree | text | 400, 600 | SIL OFL 1.1 |
+| newsstand | Gloock | display | 400 | SIL OFL 1.1 |
+| poster | Bowlby One | display | 400 | SIL OFL 1.1 |
+| modern | Manrope | text | 400, 600 | SIL OFL 1.1 |
+| soft-text | Fraunces Text | text | 600, 900 | SIL OFL 1.1 |
+| didone-text | Bodoni Moda Text | display | 400, 500 | SIL OFL 1.1 |
+| serif-full | Playfair Display Full | display | 400, 700, 900 | SIL OFL 1.1 |
+| editorial-full | DM Serif Display Full | display | 400 | SIL OFL 1.1 |
+| geometric-full | Jost Full | text | 400, 500, 600 | SIL OFL 1.1 |
+| oldstyle-full | Cormorant Garamond Full | display | 400, 500, 600 | SIL OFL 1.1 |
+| neutral-full | Inter Full | text | 400, 500, 600, 700, 800 | SIL OFL 1.1 |
+| sans-full | Outfit Full | text | 300, 400, 500, 600, 700, 800 | SIL OFL 1.1 |
+| archivo-full | Archivo Full | text | 400, 500, 600, 700, 900 | SIL OFL 1.1 |
+| clean-full | DM Sans Full | text | 400, 700, 900 | SIL OFL 1.1 |
 | coolvetica | Coolvetica | display | 300, 400, 700 | Free for commercial use |
 
 ## Pairings

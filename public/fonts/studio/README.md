@@ -119,3 +119,30 @@ the upstream files use CRLF.
 
 Coolvetica (`public/fonts/coolvetica/`) is not built here and is not OFL. Its
 licence text is still pending from the founder.
+
+## Added 2026-12-26 (Template Bank promotion kits)
+
+Same commit, same subset ranges; every `OFL.txt` is SIL Open Font License 1.1.
+Loaded only when a design uses them.
+
+| Face | Key | Weights built |
+|---|---|---|
+| Sora | `future` | 300, 400, 600, 700 |
+| Figtree | `everyday` | 400, 600 |
+| Gloock | `newsstand` | 400 |
+| Bowlby One | `poster` | 400 |
+| Manrope | `modern` | 200, 300, 400, 600, 800 |
+| Fraunces Text (optical size kept) | `soft-text` | 600, 900, 900 italic |
+| Bodoni Moda Text (optical size kept) | `didone-text` | 400, 500, 400 italic |
+
+Eight faces already here were missing weights or true italics the kits use. The
+new files belong to separate "Full" faces (`serif-full`, `editorial-full`,
+`geometric-full`, `oldstyle-full`, `neutral-full`, `sans-full`, `archivo-full`,
+`clean-full`), which share the existing files for the weights they have in common.
+
+Do not add a weight to an existing face: layouts and saved designs name weights
+it never had (Playfair 400 has always drawn as 700), so they would change.
+
+New files: Outfit 300, Playfair Display 400, 400 italic and 700 italic, DM Serif
+Display 400 italic, Jost 400 and 500, Cormorant Garamond 400 and 400 italic,
+Inter 800, Archivo 400, DM Sans 900.
