@@ -287,7 +287,10 @@ describe('the columns the public directory asks for', () => {
    * directory, and the bug surfaces as a blank field months later.
    */
   it('has classified every column the migrations add to businesses', () => {
-    const known = new Set<string>([...PUBLIC_DIRECTORY_COLUMNS, ...COLUMNS_THE_CLIENT_NEVER_READS]);
+    // Read only by the digital website page, which selects the whole row for
+    // one business. The directory shows neither, so it should not pay for them.
+    const websiteOnly = ['brand_color', 'website_sections'];
+    const known = new Set<string>([...PUBLIC_DIRECTORY_COLUMNS, ...COLUMNS_THE_CLIENT_NEVER_READS, ...websiteOnly]);
     const dir = 'supabase/migrations';
     const unclassified = new Set<string>();
 

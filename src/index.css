@@ -795,3 +795,11 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+/* A page with its own action bar along the bottom of a phone sets has-action-bar on <html>.
+   The site-wide floating buttons then sit above it instead of on top of its buttons. */
+@media (max-width: 639px) {
+  .has-action-bar .lift-above-bar {
+    margin-bottom: 68px;
+  }
+}

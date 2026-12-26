@@ -186,6 +186,11 @@ export function shouldRenderProfile(pathname: string, userAgent: string | null):
 
   const segments = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
 
+  // `/<profile>/website` is the same business in its own layout. Crawlers get
+  // the profile, whose canonical address is the profile's, so a shared link
+  // previews properly and nothing is indexed twice.
+  if (segments.length > 1 && segments[segments.length - 1] === 'website') segments.pop();
+
   /*
    * The two-segment profile URLs.
    *

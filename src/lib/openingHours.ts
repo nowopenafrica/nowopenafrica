@@ -506,9 +506,15 @@ export function publicOpenState(b: OpenStateInput, now: Date = new Date()): Open
    * Checked after the override — an owner who says "we are open today" knows
    * more than the calendar — and before the schedule, which has no concept of
    * Christmas.
+   *
+   * Only a business with a timetable can be closed by one. On Boxing Day 2026
+   * 14,859 of 14,871 listings had no hours, and this rule told visitors every
+   * one of them was closed. "Open 24/7" is a claim about every day, so it
+   * stands too. The Nigerian calendar is assumed only in Nigeria's timezone.
    */
-  if (override !== 'open' && !b.opens_on_holidays) {
-    const holiday = holidayOn(now, zone, b.country || 'NG', b.extra_holidays ?? []);
+  const country = b.country || (zone === DEFAULT_BUSINESS_TIMEZONE ? 'NG' : '');
+  if (override !== 'open' && !b.opens_on_holidays && hours && !hours.alwaysOpen) {
+    const holiday = holidayOn(now, zone, country, b.extra_holidays ?? []);
     if (holiday) {
       return {
         kind: 'closed',

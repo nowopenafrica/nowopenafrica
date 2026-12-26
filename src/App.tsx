@@ -21,6 +21,7 @@ import PlanSync from './components/promote/PlanSync';
  * DeferredOverlays for how a voice opt-in is still honoured immediately.
  */
 import DeferredOverlays from './components/DeferredOverlays';
+import { isDigitalWebsitePath } from './lib/businessPage/pageRules';
 import WelcomeHost from './components/welcome/WelcomeHost';
 import RouteAnnouncer from './components/RouteAnnouncer';
 import { useI18n } from './contexts/I18nContext';
@@ -39,6 +40,7 @@ const Offers = lazyRoute(() => import('./pages/Offers'));
 const Founding = lazyRoute(() => import('./pages/Founding'));
 const Campaign = lazyRoute(() => import('./pages/Campaign'));
 const BusinessDetail = lazyRoute(() => import('./pages/BusinessDetail'));
+const BusinessWebsite = lazyRoute(() => import('./pages/BusinessWebsite'));
 const ProjectDetail = lazyRoute(() => import('./pages/ProjectDetail'));
 const Adverts = lazyRoute(() => import('./pages/Adverts'));
 const MediaPlan = lazyRoute(() => import('./pages/MediaPlan'));
@@ -119,6 +121,8 @@ function PageLoader() {
 function App() {
   const { pathname } = useLocation();
   const { locale, t } = useI18n();
+  // A business's own website: its name and menu lead, so NowOpen's step aside.
+  const ownSite = isDigitalWebsitePath(pathname);
 
   // overflow-x-clip, not overflow-x-hidden. The marquee sliders clip their own
   // tracks correctly, but their fractional widths still left the document 7px
@@ -162,9 +166,11 @@ function App() {
         * gives it the full height of the page to stick against; the nav keeps
         * its own background and border.
         */}
-      <header className="sticky top-0 z-50">
-        <Navbar />
-      </header>
+      {!ownSite && (
+        <header className="sticky top-0 z-50">
+          <Navbar />
+        </header>
+      )}
       {/*
         Below the sticky header, so it never covers the navigation.
 
@@ -173,7 +179,7 @@ function App() {
         Chrome's own prompt to show a nicer one, and that only works if a
         nicer one is genuinely shown.
       */}
-      <InstallBanner />
+      {!ownSite && <InstallBanner />}
       {/* Renders nothing unless Supabase is known to be failing (serviceStatus.ts). */}
       <LimitedModeBanner />
       {/* tabIndex={-1} so the skip target can actually receive focus; without it
@@ -223,6 +229,8 @@ function App() {
                   /business/:username is kept for backwards compatibility. */}
               <Route path="/business/:username" element={<BusinessDetail />} />
               <Route path="/:username" element={<BusinessDetail />} />
+              <Route path="/businesses/:id/website" element={<BusinessWebsite />} />
+              <Route path="/:username/website" element={<BusinessWebsite />} />
               {/* /advertise folded into the Promote hub (/adverts); old links
                   land on its On NowOpen section. The plan builder stays. */}
               <Route path="/advertise" element={<AdvertiseRedirect />} />
@@ -437,17 +445,17 @@ function App() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Footer />
+      {!ownSite && <Footer />}
       {/* Always reachable, outside the dashboard — the brief's core
           requirement. It hides itself on routes where it would compete with
           an existing creation surface (see the component). */}
-      <UniversalCreateButton />
+      {!ownSite && <UniversalCreateButton />}
       {/* Moves a signed-out visitor's browser-held plan into their account at sign-in. Renders nothing. */}
       <PlanSync />
       {/* Hides itself on browsers without SpeechRecognition (notably most of
           Safari), so it never offers a control that cannot work. */}
-      <DeferredOverlays />
-      <WelcomeHost />
+      {!ownSite && <DeferredOverlays />}
+      {!ownSite && <WelcomeHost />}
       <CookieConsent />
       <Toaster position="top-right" />
     </div>

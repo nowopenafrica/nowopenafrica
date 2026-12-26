@@ -64,6 +64,14 @@ describe('AI crawlers can read the directory', () => {
     }
   });
 
+  it('serves the profile for a business’s website view, so a shared link previews', () => {
+    for (const ua of Object.values(AI_AGENTS)) {
+      expect(shouldRenderProfile('/yemzoarts/website', ua)).toBe('yemzoarts');
+      expect(shouldRenderProfile('/businesses/abc-1/website', ua)).toBe('abc-1');
+      expect(shouldRenderProfile('/media/website', ua)).toBeNull();
+    }
+  });
+
   it('serves them city and category pages', () => {
     for (const ua of Object.values(AI_AGENTS)) {
       expect(shouldRenderDiscovery('/businesses/in/lagos', ua)).toEqual({ place: 'lagos', category: '' });

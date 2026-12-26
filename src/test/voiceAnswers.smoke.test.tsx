@@ -57,7 +57,7 @@ beforeEach(() => {
   dbRows = [{
     id: 'b1', name: 'Mama Put Kitchen', username: 'mama-put', location: 'Yaba, Lagos',
     phone: '08031234567', opening_hours: 'Mon-Sat: 9AM-8PM', hours: null,
-    timezone: 'Africa/Lagos', open_status: null,
+    timezone: 'Africa/Lagos', open_status: null, opens_on_holidays: true, // or this fails on Boxing Day
   }];
   (window as unknown as Record<string, unknown>).SpeechRecognition = FakeRecognition;
   (window as unknown as Record<string, unknown>).speechSynthesis = {
