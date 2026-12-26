@@ -3,35 +3,24 @@ import { usePremiumGate } from '../components/create/PremiumDownloadGate';
 import { premiumKeyOf } from '../lib/create/premiumDownload';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
-  Loader2, Undo2, Redo2, Save, ArrowLeft, Trash2, Copy, Download, ImagePlus,
-  Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
-  Plus, Files, FileX, FileText, Group, Ungroup, ZoomIn, ZoomOut, Maximize2, Ruler, Check, Wand2,
-  AlertTriangle, X, Images, Shapes,
-  Type, Square, FileUp,
-  AlignStartVertical, AlignCenterVertical, AlignEndVertical,
-  AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, LayoutTemplate,
+  AlertTriangle, ArrowLeft, BadgeCheck, ChevronDown, ChevronUp, Download, Eye, FileUp, FolderOpen, History, ImagePlus, Images, Keyboard, Layers, LayoutTemplate,
+  Loader2, Maximize2, Minimize2, MoreVertical, PaintBucket, Redo2, Save, Settings2, Shapes, Sparkles, Star, Type, Undo2, UserRound, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { applySeo } from '../lib/seo';
-import DesignCanvas from '../components/studio/DesignCanvas';
+import DesignCanvas, { type CanvasTool } from '../components/studio/DesignCanvas';
 import DesignSurface from '../components/studio/DesignSurface';
 import {
   blankDocument, documentFromTemplate, objectId, readDocument, SCHEMA_VERSION,
-  type DesignDocument, type DesignObject, type DesignPage, type IconObject, type ImageObject, type TextObject,
+  type DesignDocument, type DesignObject, type DesignPage, type IconObject, type ImageObject,
 } from '../lib/studio/designDocument';
-import { topZ, withObject } from '../lib/studio/editorGeometry';
+import { withObject } from '../lib/studio/editorGeometry';
 import { decideOpen } from '../lib/studio/projectKind';
-import {
-  SHAPE_CHOICES, clampRadius, clampStroke, newShape, supportsRadius,
-  type ShapeKind,
-} from '../lib/studio/shapes';
-import type { ShapeObject } from '../lib/studio/designDocument';
 import { applyPatch, type PatchOp } from '../lib/studio/designPatch';
-import PromptComposer from '../components/studio/PromptComposer';
-import RemixForBusiness, { type RemixReport } from '../components/create/RemixForBusiness';
+import type { RemixReport } from '../components/create/RemixForBusiness';
 import { remixDesign, type RemixBrand } from '../lib/create/brandRemix';
 // Stock search is its own chunk: nothing loads until the rail button is pressed.
 const StockAssetBrowser = lazy(() => import('../components/studio/StockAssetBrowser'));
@@ -43,7 +32,7 @@ import type { PromptVariant } from '../lib/studio/promptOps';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { isEnabled } from '../lib/featureFlags';
 import {
-  emptyHistory, record, redo as redoStep, undo as undoStep, type History,
+  emptyHistory, record, redo as redoStep, undo as undoStep, type History as Steps,
 } from '../lib/studio/history';
 import { templateByKeyAnywhere } from '../lib/create/templateCatalogue';
 import { formatForTemplate } from '../lib/design/deliverables';
@@ -51,21 +40,19 @@ import { DESIGN_FORMATS } from '../data/studioPresets';
 import { sampleFor } from '../lib/create/sampleCopy';
 import { lookFromParam } from '../lib/design/lookParam';
 import { previewPhotoFor } from '../lib/design/previewMedia';
-import { describeExport, pdfPlan } from '../lib/studio/exportDesign';
+import { describeExport } from '../lib/studio/exportDesign';
 import {
   autosaveDecision, AUTOSAVE_DELAY_MS, SAVE_LABEL, type SaveState,
 } from '../lib/studio/autosave';
-import {
-  alignObjects, distributeObjects, moveSelection, toggleSelection, type Align,
-} from '../lib/studio/selection';
-import {
-  expandSelection, groupObjects, groupOf, membersOf, syncGroups, topLevel, ungroup,
-} from '../lib/studio/groups';
-import {
-  clampPageSize, describeSize, PRESET_GROUPS, PRESETS, presetPixels, PRINT_DPI,
-  refitPage, shapeChangesMuch, toPixels, type RefitMode, type Unit,
-} from '../lib/studio/formats';
-import { dataUrlToBlob, downloadNodePng, exportNodeToPng } from '../lib/studio';
+import { flipSelection, moveSelection, outerBounds } from '../lib/studio/selection';
+import { groupObjects, syncGroups, ungroup } from '../lib/studio/groups';
+import { ancestorsOf, inherited, leavesOf, unitsOf, withDescendants } from '../lib/studio/hierarchy';
+import { placeCopies, takeCopy } from '../lib/studio/copyObjects';
+import { adoptVersions, keepVersion, savePiece } from '../lib/studio/designVersions';
+import { breakApart, readParts, vectorFrom } from '../lib/studio/vectors';
+import { pathData, simplify, smoothPath } from '../lib/studio/vectorPath';
+import { clampPageSize, refitPage, shapeChangesMuch, type RefitMode } from '../lib/studio/formats';
+import { dataUrlToBlob, exportNodeToPng } from '../lib/studio';
 import { planReturnPath, readPlanReturn, withPlanReturn } from '../lib/promote/planReturn';
 import { setLineArtwork, uploadLineArtworkBlob } from '../lib/promote/campaigns';
 import {
@@ -78,47 +65,57 @@ import {
   documentFromPdf, faithfulPage, pageHasText, pdfFailure, pdfSummary, renderPdf,
 } from '../lib/studio/importPdf';
 import { embeddedPdf, isPdfBytes, NO_EMBEDDED_PDF } from '../lib/studio/importEps';
-import { importSummary, importSvg } from '../lib/studio/importSvg';
+import { fitImport, importSummary, importSvg } from '../lib/studio/importSvg';
 import { documentFromPptx, importPptx, pptxSummary, WANTED_PART } from '../lib/studio/importPptx';
 import { asText, readZip } from '../lib/studio/zip';
-import {
-  clampDim, exportNote, isUsableUrl, kindOfUrl,
-} from '../lib/studio/pageBackground';
-import {
-  clampLineHeight, clampTracking, FONT_CHOICES, opacityToPercent, percentToOpacity,
-  percentToSize, resolveWeight, safeColour, sizeToPercent, weightsFor,
-} from '../lib/studio/textStyle';
-import type { FontKey } from '../lib/design/typefaces';
-import {
-  canMove, layerLabel, layerList, moveLayer, moveLayerTo, renameLayer, setLocked, setVisible,
-} from '../lib/studio/layers';
-import AppearancePanel from '../components/studio/AppearancePanel';
+import { isUsableUrl, kindOfUrl } from '../lib/studio/pageBackground';
+import { safeColour } from '../lib/studio/textStyle';
+import { asBlock, canMove, moveLayer, setLocked, setVisible, type LayerMove } from '../lib/studio/layers';
+import Stage, { MAX_ZOOM, MIN_ZOOM, type Zoom } from '../components/studio/editor/Stage';
+import Inspector from '../components/studio/editor/Inspector';
+import LayersPanel from '../components/studio/editor/LayersPanel';
+import Menu from '../components/studio/editor/Menu';
+import PagesBar from '../components/studio/editor/PagesBar';
+import Preview from '../components/studio/editor/Preview';
+import { BackgroundPanel, ElementsPanel, PanelClose, TextPanel, UploadsPanel } from '../components/studio/editor/Panels';
+import { AssistantPanel, BrandPanel, DesignsPanel } from '../components/studio/editor/WorkPanels';
+import { DesignVersionsDialog, ExportDialog, PieceDialog, SizeDialog, type ExportChoice } from '../components/studio/editor/Dialogs';
+import { COMMAND_KEYS, type Command, type CommandKey, type Commands } from '../components/studio/editor/commands';
+import { Fold } from '../components/studio/editor/controls';
+import { readItems } from '../components/studio/editor/items';
+import { pieceFrom } from '../components/studio/editor/pieces';
+import { useDesignPrefs, type ToolKey } from '../components/studio/editor/prefs';
+import { deliver, makeFiles } from '../components/studio/editor/runExport';
+import { chip, ghost, iconBtn, solid } from '../components/video/studioUi';
+import { useScreen } from '../components/video/workspacePrefs';
+import CreditBalanceChip from '../components/credits/CreditBalanceChip';
 import { iconLabel, type IconElement } from '../lib/studio/icons';
 import ShortcutsSheet from '../components/studio/ShortcutsSheet';
-import { copyStyle, pasteStyle, replacePicture, type CopiedStyle } from '../lib/studio/appearance';
-import { actionFor, isTypingTarget } from '../lib/studio/shortcuts';
+import { copyStyle, pasteStyle, replacePicture, type CopiedStyle, type MaskShape } from '../lib/studio/appearance';
+import { actionFor, isTypingTarget, keyLabel, SHORTCUTS, type ShortcutAction } from '../lib/studio/shortcuts';
 import {
   clearRecovery, readRecovery, recoveryKey, shouldOffer, writeRecovery, type RecoveryCopy,
 } from '../lib/studio/recovery';
 import {
-  addPage, canRemovePage, clampPageIndex, duplicatePage, movePage, pageLabel, removePage,
-  variantPage,
+  addPage, clampPageIndex, duplicatePage, movePage, removePage, variantPage,
 } from '../lib/studio/pages';
 
 /**
- * NowOpen Creative Studio — the editing workspace.
+ * NowOpen Design Studio: the full-screen editor.
  *
- * ── WHAT THIS RELEASE DOES AND DOES NOT DO ───────────────────────────────
- *
- * Does: open a blank page or any of the catalogue designs as a real editable
- * document, select objects, move and resize them, nudge with the keyboard,
- * duplicate, delete, undo, redo, and save to the owner's account.
- *
- * Does NOT: groups, image upload, rotation handles, multiple pages, export,
- * or AI reconstruction. Those are in the schema and not in this UI, and the
- * screen says so rather than showing controls that do nothing.
+ * This page owns the open document: loading, history, saving, recovery and
+ * imports. What is on screen lives in components/studio/editor. Everything on
+ * the page stays a separate, editable object; nothing here flattens one.
+ * See docs/design-studio-2 for the map and what is not built.
  */
 
+/** In px: the site shrinks its rem, and a thumb does not shrink with it. */
+const THUMB = '[&_header_a]:min-h-[40px] [&_header_a]:min-w-[40px] [&_header_button]:min-h-[40px] [&_header_button]:min-w-[40px] [&_[data-testid=pages-bar]>button]:min-h-[40px] [&_[data-testid=pages-bar]>button]:min-w-[40px] [&_[role=toolbar]_button]:min-h-[40px]';
+
+const VERSION_EVERY_MS = 5 * 60_000;
+const COALESCE_MS = 800;
+const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const keysFor = (action: ShortcutAction) => { const b = SHORTCUTS.find((x) => x.action === action); return b ? keyLabel(b, mac) : ''; };
 
 export default function StudioEditor() {
   const { id } = useParams();
@@ -153,33 +150,34 @@ export default function StudioEditor() {
     projectIdRef.current = next;
     setProjectIdState(next);
   }, []);
-  const [version, setVersion] = useState(1);
+  const versionRef = useRef(1);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const { flags } = useFeatureFlags();
   /*
-   * The single-object case, named separately because most of the properties
-   * panel only makes sense for one object. With several selected this is
-   * null, and the panel offers aligning and distributing instead of controls
-   * that would have to guess which object they meant.
+   * What is selected: things that draw, never groups, so one list serves the
+   * canvas, the layers and the inspector. `scope` is the group being worked
+   * inside. `units` says the same selection as whole things.
    */
-  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
-  const setSelectedId = useCallback((id: string | null) => setSelectedIds(id ? [id] : []), []);
-  const onCanvasSelect = useCallback(
-    (id: string | null, additive: boolean) =>
-      setSelectedIds((prev) => {
-        if (id === null) return [];
-        const next = toggleSelection(prev, id, additive);
-        /*
-         * Clicking one member selects every member — that is the whole point
-         * of having made a group.
-         */
-        const current = docRef.current?.pages[pageIndexRef.current];
-        return current ? expandSelection(current, next) : next;
-      }),
-    [],
-  );
+  const [chosen, setChosen] = useState<{ ids: string[]; scope: string | null }>({ ids: [], scope: null });
+  const select = useCallback((ids: string[], scope: string | null = null) => { setChosen({ ids, scope }); setEditing(null); }, []);
+  const { flags } = useFeatureFlags();
+  const [prefs, setPrefs] = useDesignPrefs();
+  const screen = useScreen();
+  const [tool, setTool] = useState<CanvasTool>('select');
+  const [ink, setInk] = useState({ colour: '#111827', width: 0.006 });
+  const [editingId, setEditing] = useState<string | null>(null);
+  const [croppingId, setCropping] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<Zoom>('fit');
+  const [scale, setScale] = useState(1);
+  const [sheet, setSheet] = useState<'panel' | 'edit' | 'layers' | null>(null);
+  const [focus, setFocus] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [dialog, setDialog] = useState<'export' | 'size' | 'versions' | 'piece' | null>(null);
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const [menuFor, setMenuFor] = useState<'selection' | 'more'>('selection');
+  const setMenu = useCallback((at: { x: number; y: number }) => { setMenuFor('selection'); setMenuAt(at); }, []);
+  const closeMenu = useCallback(() => setMenuAt(null), []);
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   /*
@@ -192,9 +190,9 @@ export default function StudioEditor() {
    * button that is always enabled and sometimes does nothing is the kind of
    * dead control this editor is not allowed to have.
    */
-  const history = useRef<History<DesignDocument>>(emptyHistory());
+  const history = useRef<Steps<DesignDocument>>(emptyHistory());
   const [steps, setSteps] = useState({ back: 0, forward: 0 });
-  const remember = useCallback((next: History<DesignDocument>) => {
+  const remember = useCallback((next: Steps<DesignDocument>) => {
     history.current = next;
     setSteps({ back: next.past.length, forward: next.future.length });
   }, []);
@@ -253,7 +251,7 @@ export default function StudioEditor() {
         if (!read.ok) { setProblem(read.reason); setLoading(false); return; }
         setDoc(read.doc);
         setProjectId((data as { id: string }).id);
-        setVersion((data as { version: number }).version);
+        versionRef.current = (data as { version: number }).version;
         offerRecovery(recoveryKey(id, null), read.doc, Date.parse((data as { updated_at?: string }).updated_at ?? '') || null);
         setLoading(false);
         return;
@@ -375,14 +373,11 @@ export default function StudioEditor() {
    */
   const [pageIndex, setPageIndexState] = useState(0);
   const pageIndexRef = useRef(0);
-  /* `runPatch` is declared above `mutate` so it can sit beside the other
-     document actions; the ref is how it reaches the later definition
-     without either of them depending on the order they are written in. */
-  const mutateRef = useRef<((change: (p: DesignPage) => DesignPage) => void) | null>(null);
   const setPageIndex = useCallback((i: number) => {
     pageIndexRef.current = i;
     setPageIndexState(i);
-    setSelectedId(null);
+    setChosen({ ids: [], scope: null });
+    setEditing(null); setCropping(null);
   }, []);
 
   /*
@@ -396,6 +391,16 @@ export default function StudioEditor() {
    */
   const safePageIndex = clampPageIndex(doc, pageIndex);
   const page: DesignPage | null = doc?.pages[safePageIndex] ?? null;
+
+  /* Undo can take away what was selected, so only what is still there counts. */
+  const { selectedIds, scope, units } = useMemo(() => {
+    const there = new Set(page?.objects.map((o) => o.id));
+    const ids = chosen.ids.filter((i) => there.has(i));
+    return { selectedIds: ids, scope: chosen.scope && there.has(chosen.scope) ? chosen.scope : null, units: page ? unitsOf(page, ids) : [] };
+  }, [chosen, page]);
+  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
 
   /* Put the state and the ref back in step once the render has settled. */
   useEffect(() => {
@@ -418,13 +423,22 @@ export default function StudioEditor() {
    * would record the document the drag just produced, and undo would appear
    * to do nothing.
    */
-  const commit = useCallback(() => { setSaveState('unsaved'); }, []);
+  const commit = useCallback(() => {
+    const d = docRef.current;
+    const pg = d?.pages[pageIndexRef.current];
+    /* A member moved by hand moves its group's edges with it. */
+    if (pg) { const settled = syncGroups(pg); if (settled !== pg) setPage(settled); }
+    setSaveState('unsaved');
+  }, [setPage]);
 
   /** Take the snapshot BEFORE a change, so undo returns to what preceded it. */
+  const lastEdit = useRef<{ el: Element | null; at: number }>({ el: null, at: 0 });
   const snapshot = useCallback(() => {
     const d = docRef.current;
     if (d) remember(record(history.current, d));
+    lastEdit.current = { el: null, at: 0 };
   }, [remember]);
+  const beginGesture = snapshot;
 
   const undo = useCallback(() => {
     const d = docRef.current;
@@ -432,6 +446,7 @@ export default function StudioEditor() {
     const step = undoStep(history.current, d);
     if (!step) return;
     remember(step.history);
+    lastEdit.current = { el: null, at: 0 };
     setDoc(step.present);
     setSaveState('unsaved');
   }, [remember, setDoc]);
@@ -442,36 +457,16 @@ export default function StudioEditor() {
     const step = redoStep(history.current, d);
     if (!step) return;
     remember(step.history);
+    lastEdit.current = { el: null, at: 0 };
     setDoc(step.present);
     setSaveState('unsaved');
   }, [remember, setDoc]);
-
-  /**
-   * Apply a typed instruction to the page.
-   *
-   * It goes through `mutate` like every other edit, so it lands in the same
-   * history the drag handles write to — a typed change and a dragged one
-   * undo in the same order, which is the whole reason not to give the
-   * composer a history of its own.
-   *
-   * The rejections are collected and handed back rather than toasted here:
-   * the composer is the thing with a sentence to put them in, and a toast
-   * for "it is already that colour" is noise.
-   */
-  const runPatch = useCallback((ops: PatchOp[]): { rejected: string[] } => {
-    const reasons: string[] = [];
-    mutateRef.current?.((pg) => {
-      const result = applyPatch(pg, ops);
-      reasons.push(...result.rejected.map((r) => r.why));
-      return result.page;
-    });
-    return { rejected: reasons };
-  }, []);
 
   /** Remix for my business, across every page, as one undo step. */
   const remixWithBrand = useCallback((brand: RemixBrand): RemixReport => {
     const d = docRef.current;
     if (!d) return { filled: [], skipped: [] };
+    void keepVersion(projectIdRef.current ?? recoveryKeyRef.current ?? 'new', d, 'Before filling in your business').catch(() => undefined);
     const plan = remixDesign(d.pages, brand, { demoBrand: demoBrandRef.current, accent: d.accent });
     const pages = d.pages.map((pg, i) => {
       const edits = plan.pages[i];
@@ -493,6 +488,7 @@ export default function StudioEditor() {
       };
     });
     if (pages.some((pg, i) => pg !== d.pages[i])) {
+      keepBefore('filling in your business');
       snapshot();
       setDoc({ ...d, pages });
       setSaveState('unsaved');
@@ -520,153 +516,190 @@ export default function StudioEditor() {
      * it here means no individual operation has to remember groups exist.
      */
     const settled = syncGroups(nextPage);
-    snapshot();
+    /*
+     * Dragging a slider or typing in a box is one change, however many events
+     * it takes. The first records what was there; the rest join it.
+     */
+    const el = document.activeElement;
+    const live = el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ['range', 'color', 'text'].includes(el.type)) ? el : null;
+    const now = Date.now();
+    const joins = !!live && lastEdit.current.el === live && now - lastEdit.current.at < COALESCE_MS;
+    if (!joins) snapshot();
+    lastEdit.current = { el: live, at: now };
     setDoc({ ...d, pages: d.pages.map((pg, i) => (i === pageIndexRef.current ? settled : pg)) });
     setSaveState('unsaved');
   }, [snapshot, setDoc]);
 
   /*
-   * A new object arrives SELECTED.
-   *
-   * It was not, and the result was quietly broken: adding text left nothing
-   * selected, so Duplicate and Delete sat disabled over the thing that had
-   * just been created, and the properties panel showed nothing to edit. The
-   * first thing anyone does after adding text is type into it.
+   * Everything that adds something comes through here: in front, inside the
+   * group being worked on, selected, and never exactly on top of its twin.
    */
-  const addText = () => {
-    const id = objectId('t');
-    mutate((p) => ({
-      ...p,
-      objects: [...p.objects, {
-        id, type: 'text', name: 'Text',
-        x: 0.1, y: 0.45, w: 0.8, h: 0.12,
-        rotation: 0, opacity: 1, visible: true, locked: false, z: topZ(p),
-        text: 'Your text', size: 0.08, weight: 700,
-      } as TextObject],
-    }));
-    setSelectedIds([id]);
-  };
+  const insert = useCallback((objects: DesignObject[] | null, at?: { x: number; y: number }) => {
+    if (!objects?.length) return;
+    let ids: string[] = [];
+    let into: string | null = null;
+    mutate((p) => {
+      into = p.objects.some((o) => o.id === scopeRef.current) ? scopeRef.current : null;
+      const box = outerBounds({ ...p, objects }, objects.filter((o) => o.type !== 'group').map((o) => o.id));
+      let by = at && box ? { x: at.x - (box.x + box.w / 2), y: at.y - (box.y + box.h / 2) } : { x: 0, y: 0 };
+      if (!at && box) {
+        const taken = (d: number) => p.objects.some((o) => Math.abs(o.x - objects[0].x - d) < 0.002 && Math.abs(o.y - objects[0].y - d) < 0.002);
+        let d = 0;
+        while (d < 0.3 && taken(d)) d += 0.03;
+        by = { x: d, y: d };
+      }
+      const placed = placeCopies(p, objects, by, into);
+      ids = placed.ids;
+      return placed.page;
+    });
+    select(ids, into);
+    setTool('select');
+    setSheet(null);
+  }, [mutate, select]);
 
-  /*
-   * Four shapes, not one.
-   *
-   * The rail offered a rectangle with a fixed 2% corner radius, so a sharp
-   * corner, a circle and a rule were all undrawable — while the renderer had
-   * been drawing ellipses, strokes and any radius since it was written. The
-   * catalogue lives in lib/studio/shapes.ts so the rail and the properties
-   * panel read one list.
-   */
-  const [shapeMenu, setShapeMenu] = useState(false);
-  const [stockOpen, setStockOpen] = useState(false);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
-  const [iconsOpen, setIconsOpen] = useState(false);
-  /*
-   * An icon arrives square on any page shape (the box is normalised, so its
-   * height is scaled by the page's aspect), centred, selected, in the
-   * design's accent colour.
-   */
   const addIcon = (name: string, elements: IconElement[]) => {
     if (!page) return;
     const w = 0.18;
     const h = Math.min(0.9, w * (page.width / page.height));
-    const id = objectId('i');
-    mutate((p) => ({
-      ...p,
-      objects: [...p.objects, {
-        id, type: 'icon', name: iconLabel(name), icon: name, elements,
-        x: (1 - w) / 2, y: (1 - h) / 2, w, h,
-        rotation: 0, opacity: 1, visible: true, locked: false, z: topZ(p),
-        colour: doc?.accent ?? '#111827', strokeWidth: 2,
-      } as IconObject],
-    }));
-    setSelectedIds([id]);
+    insert([{
+      id: objectId('i'), type: 'icon', name: iconLabel(name), icon: name, elements, x: (1 - w) / 2, y: (1 - h) / 2, w, h,
+      rotation: 0, opacity: 1, visible: true, locked: false, z: 1, colour: doc?.accent ?? '#111827', strokeWidth: 2,
+    } as IconObject]);
   };
-  const addShape = (kind: ShapeKind) => {
+
+  const onDropItem = (data: string, at: { x: number; y: number }, over: string | null) => {
+    const objects = readItems(data);
+    const [first] = objects;
+    if (over && objects.length === 1 && first.type === 'image') { mutate((p) => withObject(p, over, (o) => replacePicture(o as ImageObject, first.assetId))); return; }
+    insert(objects, at);
+  };
+
+  const onFrame = (shape: MaskShape) => {
+    const o = page?.objects.find((x) => x.id === selectedId);
+    if (o?.type === 'image') { mutate((p) => withObject(p, o.id, (x) => ({ ...x, mask: { shape } } as DesignObject))); return; }
+    const w = 0.5;
+    chooseImage(null);
+    framing.current = { mask: { shape }, w, h: Math.min(0.9, w * ((page?.width ?? 1) / (page?.height ?? 1))), x: 0.25, y: 0.25 };
+  };
+
+  /** A line drawn by hand: an editable shape, or the outline of a mask. */
+  const onDrawn = (points: [number, number][], kind: CanvasTool) => {
     if (!page) return;
-    const shape = newShape(kind, page, doc?.accent ?? '#4f46e5');
-    mutate((p) => ({ ...p, objects: [...p.objects, shape as DesignObject] }));
-    setSelectedIds([shape.id]);
-    setShapeMenu(false);
+    if (kind === 'mask') {
+      const o = page.objects.find((x) => x.id === selectedId);
+      setTool('select');
+      if (o?.type !== 'image') { toast('Pick a picture first, then draw round the part to keep.'); return; }
+      const local = points.map(([x, y]): [number, number] => [((x - o.x) / o.w) * 100, ((y - o.y) / o.h) * 100])
+        .map(([x, y]): [number, number] => [o.flipX ? 100 - x : x, o.flipY ? 100 - y : y]);
+      const d = pathData(smoothPath(simplify(local, 0.6), true));
+      mutate((p) => withObject(p, o.id, (x) => ({ ...x, mask: { shape: 'custom', d } } as DesignObject)));
+      return;
+    }
+    const path = smoothPath(simplify(points.map(([x, y]) => [x * page.width, y * page.height]), page.width / 1000), false);
+    const made = vectorFrom([{ path, part: { stroke: ink.colour, strokeWidth: ink.width * page.width } }], page, 'Drawing');
+    if (!made) return;
+    mutate((p) => placeCopies(p, [made], { x: 0, y: 0 }).page);
   };
 
-  const duplicate = () => {
-    if (!selectedId || !page) return;
-    const source = page.objects.find((o) => o.id === selectedId);
-    if (!source) return;
-    const copy = { ...source, id: objectId('c'), name: `${source.name} copy`, x: Math.min(source.x + 0.03, 1 - source.w), y: Math.min(source.y + 0.03, 1 - source.h), z: topZ(page) };
-    mutate((p) => ({ ...p, objects: [...p.objects, copy] }));
-    setSelectedId(copy.id);
-  };
+  /* ── commands: one table for keys, menus and buttons ─────────────────── */
 
-  const remove = () => {
-    if (selectedIds.length === 0) return;
-    mutate((p) => ({ ...p, objects: p.objects.filter((o) => !selectedIds.includes(o.id)) }));
-    setSelectedId(null);
-  };
-
-  /* ── clipboard and style (Create 2.0) ───────────────────────────────── */
-
-  /*
-   * An in-editor clipboard: objects copied keep their style, crop and mask
-   * exactly, which the system clipboard could not carry. Pasted objects get
-   * FRESH ids — the same id twice makes selecting one select both.
-   */
-  const clipboard = useRef<DesignObject[]>([]);
+  const clipboard = useRef<{ objects: DesignObject[]; pasted: number }>({ objects: [], pasted: 0 });
+  const [hasCopy, setHasCopy] = useState(false);
   const [copiedStyle, setCopiedStyle] = useState<CopiedStyle | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  /* Layers drag and drop: what is being dragged, and where it would land. */
-  const dragLayer = useRef<string | null>(null);
-  const [dropAt, setDropAt] = useState<{ id: string; place: 'above' | 'below' } | null>(null);
 
-  const copySelection = () => {
-    const pg = docRef.current?.pages[pageIndexRef.current];
-    if (!pg || selectedIds.length === 0) return false;
-    clipboard.current = pg.objects.filter((o) => selectedIds.includes(o.id)).map((o) => JSON.parse(JSON.stringify(o)) as DesignObject);
-    return clipboard.current.length > 0;
-  };
-
-  const paste = () => {
-    if (clipboard.current.length === 0) return;
-    const ids = new Map(clipboard.current.map((o) => [o.id, objectId('p')]));
-    const fresh: string[] = [];
-    mutate((p) => {
-      let z = topZ(p);
-      const added = clipboard.current.map((o) => {
-        const id = ids.get(o.id)!;
-        fresh.push(id);
-        const out = { ...o, id, x: Math.min(o.x + 0.03, 1 - Math.min(o.w, 1)), y: Math.min(o.y + 0.03, 1 - Math.min(o.h, 1)), z: z++ } as DesignObject;
-        if (out.parentId) out.parentId = ids.get(out.parentId) ?? null;
-        if (out.type === 'group') (out as Extract<DesignObject, { type: 'group' }>).childIds = (out as Extract<DesignObject, { type: 'group' }>).childIds.map((c) => ids.get(c)).filter((c): c is string => !!c);
-        return out;
-      });
-      return { ...p, objects: [...p.objects, ...added] };
+  const commands = useMemo<Commands>(() => {
+    const p = page;
+    const objects = p ? units.map((u) => p.objects.find((o) => o.id === u)).filter((o): o is DesignObject => !!o) : [];
+    const none = objects.length === 0;
+    const free = objects.filter((o) => !o.locked).map((o) => o.id);
+    const leaves = p ? free.flatMap((u) => leavesOf(p, u)) : [];
+    const one = objects.length === 1 ? objects[0] : null;
+    const drawn = p?.objects.find((o) => o.id === selectedIds[0]);
+    const sealed = !!p && (objects.some((o) => o.locked) || selectedIds.some((i) => ancestorsOf(p, i).some((g) => g.locked)));
+    const copy = () => { if (!p || none) return; clipboard.current = { objects: takeCopy(p, units), pasted: 0 }; setHasCopy(true); };
+    const drop = () => {
+      if (!p) return;
+      if (!free.length) { toast('That is locked. Unlock it first.'); return; }
+      const gone = new Set(withDescendants(p, free).map((o) => o.id));
+      mutate((q) => ({ ...q, objects: q.objects.filter((o) => !gone.has(o.id)) }));
+      select([], scope);
+    };
+    const put = (list: DesignObject[], step: number) => {
+      let ids: string[] = [];
+      mutate((q) => { const r = placeCopies(q, list, { x: 0.03 * step, y: 0.03 * step }, scope); ids = r.ids; return r.page; });
+      select(ids, scope);
+    };
+    const move = (how: LayerMove) => () => mutate((q) => {
+      /* In an order that keeps several things in step with each other. */
+      const order = [...units].sort((a, b) => (q.objects.find((o) => o.id === a)?.z ?? 0) - (q.objects.find((o) => o.id === b)?.z ?? 0));
+      if (how === 'up' || how === 'bottom') order.reverse();
+      return order.reduce((acc, u) => moveLayer(acc, u, how), q);
     });
-    /* The next paste lands a step further on, not on top of this one. */
-    clipboard.current = clipboard.current.map((o) => ({ ...o, x: o.x + 0.03, y: o.y + 0.03 }));
-    setSelectedIds(fresh);
+    const stuck = (how: LayerMove) => none || (!!one && !!p && !canMove(p, one.id, how));
+    const groups = objects.filter((o) => o.type === 'group');
+    const splits = one?.type === 'vector' && readParts(one.parts).length > 1;
+    const all: Record<CommandKey, Command> = {
+      undo: { label: 'Undo', run: undo, disabled: steps.back === 0 },
+      redo: { label: 'Redo', run: redo, disabled: steps.forward === 0 },
+      cut: { label: 'Cut', disabled: none || !free.length, run: () => { copy(); drop(); } },
+      copy: { label: 'Copy', disabled: none, run: copy },
+      paste: { label: 'Paste', disabled: !hasCopy, run: () => { clipboard.current.pasted += 1; put(clipboard.current.objects, clipboard.current.pasted); } },
+      pasteInPlace: { label: 'Paste in place', disabled: !hasCopy, run: () => put(clipboard.current.objects, 0) },
+      duplicate: { label: 'Duplicate', disabled: none, run: () => { if (p) put(takeCopy(p, units), 1); } },
+      delete: { label: 'Delete', disabled: none, danger: true, run: drop },
+      selectAll: { label: 'Select all', disabled: !p?.objects.length, run: () => { if (p) select(inherited(p).objects.filter((o) => o.type !== 'group' && o.visible && !o.locked && (!scope || ancestorsOf(p, o.id).some((g) => g.id === scope))).map((o) => o.id), scope); } },
+      group: { label: 'Group', disabled: objects.length < 2, run: () => mutate((q) => groupObjects(q, units)) },
+      ungroup: { label: 'Ungroup', disabled: !groups.length || sealed, run: () => { mutate((q) => groups.reduce((acc, g) => ungroup(acc, g.id), q)); select(selectedIds, scope); } },
+      enterGroup: { label: 'Go inside the group', disabled: one?.type !== 'group' && one?.type !== 'text', run: () => { if (one?.type === 'text') { if (!sealed) setEditing(one.id); } else if (one && p) select(leavesOf(p, one.id).slice(0, 1), one.id); } },
+      forward: { label: 'Bring forward', disabled: stuck('up'), run: move('up') },
+      backward: { label: 'Send backward', disabled: stuck('down'), run: move('down') },
+      toFront: { label: 'Bring to front', disabled: stuck('top'), run: move('top') },
+      toBack: { label: 'Send to back', disabled: stuck('bottom'), run: move('bottom') },
+      flipX: { label: 'Flip across', disabled: !leaves.length || drawn?.type === 'text', run: () => mutate((q) => flipSelection(q, leaves, 'x')) },
+      flipY: { label: 'Flip down', disabled: !leaves.length || drawn?.type === 'text', run: () => mutate((q) => flipSelection(q, leaves, 'y')) },
+      toggleLock: { label: sealed ? 'Unlock' : 'Lock', disabled: none, run: () => mutate((q) => {
+        const targets = sealed ? [...new Set([...units, ...selectedIds.flatMap((i) => ancestorsOf(q, i).map((g) => g.id))])] : units;
+        return targets.reduce((acc, u) => setLocked(acc, u, !sealed), q);
+      }) },
+      toggleHide: { label: one?.visible === false ? 'Show' : 'Hide', disabled: none, run: () => mutate((q) => { const on = objects.some((o) => !o.visible); return units.reduce((acc, u) => setVisible(acc, u, on), q); }) },
+      copyStyle: { label: 'Copy style', disabled: !drawn || selectedIds.length !== 1, run: () => { if (drawn) { setCopiedStyle(copyStyle(drawn as unknown as { type: string } & Record<string, unknown>)); toast.success('Style copied. Select something and paste it.'); } } },
+      pasteStyle: { label: 'Paste style', disabled: !copiedStyle || none || sealed, run: () => mutate((q) => {
+        if (!copiedStyle) return q;
+        const next = q.objects.map((o) => (selectedIds.includes(o.id) ? pasteStyle(o, copiedStyle) : o));
+        return next.some((o, i) => o !== q.objects[i]) ? { ...q, objects: next } : q;
+      }) },
+      rename: { label: 'Rename', disabled: !one, run: () => { if (one) { setPrefs({ layers: true, inspector: true }); if (screen === 'phone') setSheet('layers'); setRenaming(one.id); } } },
+      breakApart: { label: 'Break apart', disabled: !splits || sealed, run: () => {
+        if (!one) return;
+        let ids: string[] = [];
+        mutate((q) => { const r = breakApart(q, one.id); ids = r.ids; return asBlock(r.page); });
+        select(ids, scope);
+      } },
+      savePiece: { label: 'Save to reuse', disabled: none, run: () => setDialog('piece') },
+    };
+    for (const k of COMMAND_KEYS) all[k].keys = keysFor(k as ShortcutAction) || undefined;
+    return all;
+  }, [page, units, selectedIds, scope, steps, hasCopy, copiedStyle, screen, mutate, select, undo, redo, setPrefs]);
+
+  const savePieceAs = (name: string) => {
+    const piece = page && pieceFrom(page, units);
+    setDialog(null);
+    if (!piece) return;
+    savePiece({ name, ...piece }).then(() => toast.success('Saved. Find it under Elements, Saved pieces.'), () => toast.error('This browser would not store that piece.'));
   };
 
-  const onCopyStyle = () => {
-    const pg = docRef.current?.pages[pageIndexRef.current];
-    const source = pg?.objects.find((o) => o.id === selectedId);
-    if (!source || source.type === 'group') return;
-    setCopiedStyle(copyStyle(source as unknown as { type: string } & Record<string, unknown>));
-    toast.success('Style copied. Select something and paste it.');
+  const zoomBy = (direction: 1 | -1) => setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale * (direction > 0 ? 1.25 : 0.8))));
+  const enterFocus = (on: boolean) => {
+    setFocus(on); setSheet(null);
+    if (on) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    else if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   };
-
-  const onPasteStyle = () => {
-    if (!copiedStyle || selectedIds.length === 0) return;
-    mutate((p) => {
-      let changed = false;
-      const objects = p.objects.map((o) => {
-        if (!selectedIds.includes(o.id)) return o;
-        const next = pasteStyle(o, copiedStyle);
-        if (next !== o) changed = true;
-        return next;
-      });
-      return changed ? { ...p, objects } : p;
-    });
-  };
+  useEffect(() => {
+    const left = () => { if (!document.fullscreenElement) setFocus(false); };
+    document.addEventListener('fullscreenchange', left);
+    return () => document.removeEventListener('fullscreenchange', left);
+  }, []);
 
   /*
    * Every shortcut comes from lib/studio/shortcuts.ts, the same table the
@@ -674,128 +707,74 @@ export default function StudioEditor() {
    */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = isTypingTarget(e.target);
+      if (dialog || preview || menuAt || e.defaultPrevented) return;
+      const el = e.target as HTMLElement;
+      const typing = isTypingTarget(el);
       const action = actionFor(e);
+      if (action === 'save' && user) { e.preventDefault(); void save(); return; }
       if (typing && action !== 'deselect') return;
-      const pg = docRef.current?.pages[pageIndexRef.current];
-
+      /* A button that has focus keeps its own Enter. */
+      if (e.key === 'Enter' && /^(BUTTON|A|INPUT)$/.test(el.tagName)) return;
       if (action) {
-        switch (action) {
-          case 'undo': e.preventDefault(); undo(); return;
-          case 'redo': e.preventDefault(); redo(); return;
-          case 'help': e.preventDefault(); setShortcutsOpen((v) => !v); return;
-          case 'deselect':
-            if (typing) (e.target as HTMLElement).blur?.();
-            setShortcutsOpen(false); setSelectedIds([]); return;
-          case 'selectAll':
-            if (!pg) return;
-            e.preventDefault();
-            setSelectedIds(pg.objects.filter((o) => o.visible && !o.locked && o.type !== 'group').map((o) => o.id));
-            return;
-          case 'paste': e.preventDefault(); paste(); return;
-          default: break;
-        }
-        if (selectedIds.length === 0) return;
+        if (['copy', 'cut'].includes(action) && !units.length) return;
         e.preventDefault();
         switch (action) {
-          case 'copy': copySelection(); return;
-          case 'cut': if (copySelection()) remove(); return;
-          case 'duplicate': {
-            const kept = clipboard.current;
-            if (copySelection()) paste();
-            clipboard.current = kept;
+          case 'help': setShortcutsOpen((v) => !v); return;
+          case 'preview': setPreview(true); return;
+          case 'focus': enterFocus(!focus); return;
+          case 'zoomIn': zoomBy(1); return;
+          case 'zoomOut': zoomBy(-1); return;
+          case 'zoomFit': setZoom('fit'); return;
+          case 'save': return;
+          case 'deselect':
+            /* One step back at a time: the field, the tool, the crop, the group, then the selection. */
+            if (typing) { el.blur?.(); return; }
+            if (shortcutsOpen) setShortcutsOpen(false);
+            else if (tool !== 'select') setTool('select');
+            else if (croppingId) setCropping(null);
+            else if (scope && page) select(leavesOf(page, scope), null);
+            else select([]);
             return;
-          }
-          case 'delete': remove(); return;
-          case 'group': if (selectedIds.length > 1) onGroup(); return;
-          case 'ungroup': onUngroup(); return;
-          case 'forward': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'up')); return;
-          case 'backward': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'down')); return;
-          case 'toFront': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'top')); return;
-          case 'toBack': if (selectedId) mutate((p) => moveLayer(p, selectedId, 'bottom')); return;
-          case 'copyStyle': onCopyStyle(); return;
-          case 'pasteStyle': onPasteStyle(); return;
-          case 'toggleLock': {
-            const locked = pg?.objects.find((o) => o.id === selectedIds[0])?.locked;
-            mutate((p) => selectedIds.reduce((acc, sid) => setLocked(acc, sid, !locked), p));
-            return;
-          }
-          case 'toggleHide': {
-            const visible = pg?.objects.find((o) => o.id === selectedIds[0])?.visible;
-            mutate((p) => selectedIds.reduce((acc, sid) => setVisible(acc, sid, !visible), p));
-            return;
-          }
-          default: return;
+          default: if (!commands[action].disabled) commands[action].run(); return;
         }
       }
-
-      if (typing || selectedIds.length === 0) return;
-      const step = e.shiftKey ? 0.05 : 0.005;
-      const moves: Record<string, [number, number]> = {
-        ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
-      };
+      /* Arrow keys on a slider move the slider. */
+      if (!selectedIds.length || el.tagName === 'INPUT' || el.getAttribute?.('role') === 'separator' || el.getAttribute?.('role') === 'tab') return;
+      const by = e.shiftKey ? 10 : 1;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] };
       const d = moves[e.key];
-      if (!d) return;
+      if (!d || !page) return;
       e.preventDefault();
-      /* The selection moves as one, clamped on its own bounds. */
-      mutate((p) => moveSelection(p, selectedIds, d[0], d[1]));
+      const loose = inherited(page).objects.filter((o) => selectedIds.includes(o.id) && !o.locked).map((o) => o.id);
+      mutate((p) => moveSelection(p, loose, d[0] / p.width, d[1] / p.height));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  /* ── how big the canvas may be ───────────────────────────────────────── */
-
   /*
-   * The preview sizes itself to the room it actually has.
-   *
-   * A design is a fixed shape, so filling the width alone is wrong: a square
-   * document in a wide column becomes as tall as it is wide and runs off the
-   * bottom of the screen, and the user scrolls to see a design that would
-   * have fitted. The canvas therefore takes the SMALLER of the width
-   * available and the width that would fit the height — the same rule a
-   * lightbox uses — and zoom multiplies the result.
-   *
-   * Measured rather than assumed: the toolbars above and below differ in
-   * height between phone and desktop, and a constant would be wrong on one
-   * of them the first time either changed.
+   * Words that no longer fit their box get a taller one. Measured after the
+   * page has drawn, only when words were just changed, and never as an undo
+   * step of its own.
    */
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const [stage, setStage] = useState({ w: 0, h: 0 });
-
+  const stageRef = useRef<HTMLElement | null>(null);
+  const typed = useRef(false);
   useEffect(() => {
-    const measure = () => {
-      const el = stageRef.current;
-      if (!el) return;
-      const box = el.getBoundingClientRect();
-      const w = Math.round(box.width);
-      /* Whatever is left between the top of the stage and the window floor. */
-      const h = Math.round(Math.max(240, window.innerHeight - box.top - 16));
-      setStage((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
-    };
-
-    measure();
-    /*
-     * Observing the stage is safe: the canvas is sized INSIDE it and the
-     * stage scrolls rather than growing, so this cannot feed itself.
-     */
-    const observer = new ResizeObserver(measure);
-    if (stageRef.current) observer.observe(stageRef.current);
-    window.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-    /*
-     * Re-run when the editor actually appears. While the project is loading
-     * this component renders a spinner, so the stage does not exist yet and
-     * an effect that ran only on mount attached its observer to nothing —
-     * leaving the canvas at its fallback full width, overflowing the window
-     * by exactly the height of the toolbars.
-     */
-  }, [loading, problem]);
+    if (!typed.current || !page) return;
+    typed.current = false;
+    const canvas = stageRef.current?.querySelector('[data-testid="design-canvas"]');
+    const taller = new Map<string, number>();
+    for (const o of page.objects) {
+      if (o.type !== 'text' || o.curve || !selectedIds.includes(o.id)) continue;
+      const el = editingId === o.id ? canvas?.querySelector('[data-testid="canvas-text-editor"]') : canvas?.querySelector(`[data-object-id="${o.id}"]`);
+      if (el && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1) taller.set(o.id, Math.min(3, (o.h * el.scrollHeight) / el.clientHeight));
+    }
+    if (taller.size) setPage(syncGroups({ ...page, objects: page.objects.map((o) => (taller.has(o.id) ? { ...o, h: taller.get(o.id)! } : o)) }));
+  }, [page, selectedIds, editingId, setPage]);
 
   /* ── page background ─────────────────────────────────────────────────── */
 
   const backgroundInput = useRef<HTMLInputElement | null>(null);
-  const [bgUrl, setBgUrl] = useState('');
   const [bgBusy, setBgBusy] = useState(false);
 
   const setBackgroundMedia = (media: { assetId: string; kind: 'image' | 'video' } | null) => {
@@ -805,19 +784,19 @@ export default function StudioEditor() {
   };
 
   /** A pasted address. Refused unless it is fetchable and says what it is. */
-  const applyBackgroundUrl = () => {
-    const url = bgUrl.trim();
+  const applyBackgroundUrl = (typedUrl: string): boolean => {
+    const url = typedUrl.trim();
     if (!isUsableUrl(url)) {
       toast.error('That address cannot be loaded. Use an http or https link to an image or video file.');
-      return;
+      return false;
     }
     const kind = kindOfUrl(url);
     if (!kind) {
       toast.error('That link does not say whether it is an image or a video. Use one ending in .jpg, .png, .webp or .mp4.');
-      return;
+      return false;
     }
     setBackgroundMedia({ assetId: url, kind });
-    setBgUrl('');
+    return true;
   };
 
   const onBackgroundChosen = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -891,14 +870,14 @@ export default function StudioEditor() {
 
       snapshot();
       setDoc(rebuilt);
-      setSelectedIds([]);
+      select([]);
       setPageIndex(0);
       /*
        * A recreation is a NEW design. Keeping the old project id would make
        * the next save overwrite the design the user was working on with a
        * different one.
        */
-      setProjectId(null);
+      startFresh();
       setSaveState('unsaved');
 
       toast.success(
@@ -915,84 +894,21 @@ export default function StudioEditor() {
 
   /* ── page size ───────────────────────────────────────────────────────── */
 
-  const [sizeOpen, setSizeOpen] = useState(false);
-  const [unit, setUnit] = useState<Unit>('px');
-  const [dpi, setDpi] = useState(PRINT_DPI);
-  const [customW, setCustomW] = useState('');
-  const [customH, setCustomH] = useState('');
-  /*
-   * How a design is carried into a new shape. Offered rather than guessed:
-   * see lib/studio/formats.ts — stretching a square into a story turns a
-   * round logo into an oval, and fitting leaves deliberate empty space. Only
-   * the user knows which they want.
-   */
-  const [refitMode, setRefitMode] = useState<RefitMode>('fit');
-
-  mutateRef.current = mutate;
-
-  const applySize = (width: number, height: number) => {
+  const applySize = (width: number, height: number, mode: RefitMode) => {
     const size = clampPageSize(width, height);
-    mutate((pg) => refitPage(
-      pg, size.width, size.height,
-      /* A small adjustment never needs the distortion question asked. */
-      shapeChangesMuch(pg, size.width, size.height) ? refitMode : 'stretch',
-    ));
-    setSizeOpen(false);
+    keepBefore('changing the page size');
+    /* A small adjustment never needs the distortion question asked. */
+    mutate((pg) => refitPage(pg, size.width, size.height, shapeChangesMuch(pg, size.width, size.height) ? mode : 'stretch'));
+    setDialog(null);
   };
-
-  const applyCustomSize = () => {
-    const width = toPixels(Number(customW), unit, dpi);
-    const height = toPixels(Number(customH), unit, dpi);
-    if (width <= 0 || height <= 0) {
-      toast.error('Enter a width and a height greater than zero.');
-      return;
-    }
-    applySize(width, height);
-  };
-
-  /* ── zoom ────────────────────────────────────────────────────────────── */
 
   /*
-   * Zoom is the canvas's LAYOUT width, not a CSS transform.
-   *
-   * The pointer maths converts screen pixels to the document's 0..1 space
-   * using the surface's own bounding rectangle, so a surface that is really
-   * wider needs no changes anywhere: clicks, drags, handles and snapping stay
-   * correct by construction. A transform would scale the painted result while
-   * the layout box stayed put, and every coordinate would need dividing by
-   * the zoom — in several places, each one a chance to be wrong.
-   *
-   * Panning is then just the scroll bars the browser already provides.
+   * An imported file is a new design. It must not save over the one that was
+   * open, nor leave its safety copy under that one's name.
    */
-  const [zoom, setZoom] = useState(1);
-  const ZOOM_STEPS = [0.5, 0.75, 1, 1.5, 2, 3];
-  const zoomBy = (direction: 1 | -1) => {
-    const i = ZOOM_STEPS.findIndex((z) => Math.abs(z - zoom) < 0.01);
-    const at = i < 0 ? ZOOM_STEPS.indexOf(1) : i;
-    setZoom(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, at + direction))]);
-  };
-
-  const canvasWidth = (() => {
-    if (!page || stage.w === 0) return undefined;
-    const ratio = page.width / page.height;
-    const fits = Math.min(stage.w, stage.h * ratio);
-    return Math.max(160, Math.round(fits * zoom));
-  })();
-
-
-  /* ── grouping ────────────────────────────────────────────────────────── */
-
-  const selectedGroup = page && selectedIds.length > 0 ? groupOf(page, selectedIds[0]) : null;
-
-  const onGroup = () => {
-    mutate((pg) => groupObjects(pg, selectedIds));
-  };
-
-  const onUngroup = () => {
-    if (!selectedGroup) return;
-    const members = page ? membersOf(page, selectedGroup.id).map((m) => m.id) : [];
-    mutate((pg) => ungroup(pg, selectedGroup.id));
-    setSelectedIds(members);
+  const startFresh = () => {
+    setProjectId(null);
+    recoveryKeyRef.current = recoveryKey(null, `import:${Date.now()}`);
   };
 
   /* ── pages ───────────────────────────────────────────────────────────── */
@@ -1109,11 +1025,11 @@ export default function StudioEditor() {
 
     snapshot();
     setDoc(imported);
-    setSelectedIds([]);
+    select([]);
     setPageIndex(0);
     /* A deck is a NEW design; keeping the project id would overwrite the one
      * the user was working on with something else entirely. */
-    setProjectId(null);
+    startFresh();
     setSaveState('unsaved');
 
     const lost = droppedPictures > 0
@@ -1211,9 +1127,9 @@ export default function StudioEditor() {
       setDoc(documentFromPdf(guessed, title));
     }
 
-    setSelectedIds([]);
+    select([]);
     setPageIndex(0);
-    setProjectId(null);
+    startFresh();
     setSaveState('unsaved');
 
     toast.success(pdfSummary(
@@ -1259,6 +1175,10 @@ export default function StudioEditor() {
       return;
     }
 
+    await importSvgFile(file);
+  };
+
+  const importSvgFile = async (file: File, at?: { x: number; y: number }) => {
     setImporting(true);
     try {
       const text = await file.text();
@@ -1266,15 +1186,10 @@ export default function StudioEditor() {
       if ('error' in result) { toast.error(result.error); return; }
 
       if (result.objects.length === 0) {
-        toast.error('Nothing in that file could be made editable — it is all paths or grouped artwork.');
+        toast.error('Nothing in that file could be brought in as editable shapes or words.');
         return;
       }
-
-      mutate((pg) => ({
-        ...pg,
-        objects: [...pg.objects, ...result.objects.map((ob, i) => ({ ...ob, z: topZ(pg) + i }))],
-      }));
-      setSelectedIds(result.objects.map((ob) => ob.id));
+      insert(fitImport(result, page!), at);
       toast.success(importSummary(result));
     } catch (err) {
       toast.error(err instanceof Error ? `Could not import that file: ${err.message}` : 'Could not import that file.');
@@ -1290,7 +1205,10 @@ export default function StudioEditor() {
   /** Set when the picker was opened to REPLACE a picture rather than add one. */
   const replacing = useRef<string | null>(null);
 
+  const [uploads, setUploads] = useState(0);
+  const framing = useRef<Partial<ImageObject> | undefined>(undefined);
   const chooseImage = (replaceId: string | null) => {
+    framing.current = undefined;
     replacing.current = replaceId;
     fileInput.current?.click();
   };
@@ -1329,6 +1247,7 @@ export default function StudioEditor() {
     file: File,
     replaceId: string | null,
     at?: { x: number; y: number },
+    extra: Partial<ImageObject> = {},
   ) => {
     /*
      * The bucket only accepts writes from a signed-in account, so saying this
@@ -1354,18 +1273,13 @@ export default function StudioEditor() {
         return;
       }
 
-      const newId = objectId('i');
-      mutate((pg) => ({
-        ...pg,
-        objects: [...pg.objects, {
-          id: newId, type: 'image', name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Image',
-          /* Dropped pictures land under the pointer; picked ones are centred. */
-          ...(at ? placeDroppedImage(natural, pg, at) : placeImage(natural, pg)),
-          rotation: 0, opacity: 1, visible: true, locked: false, z: topZ(pg),
-          assetId: path, fit: 'cover',
-        } as ImageObject],
-      }));
-      setSelectedId(newId);
+      insert([{
+        id: objectId('i'), type: 'image', name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Image',
+        /* Dropped pictures land under the pointer; picked ones are centred. */
+        ...(at ? placeDroppedImage(natural, page!, at) : placeImage(natural, page!)),
+        rotation: 0, opacity: 1, visible: true, locked: false, z: 1, assetId: path, fit: 'cover', ...extra,
+      } as ImageObject]);
+      setUploads((n) => n + 1);
       toast.success('Picture added.');
     } catch (err) {
       toast.error(err instanceof Error ? `Could not add that picture: ${err.message}` : 'Could not add that picture.');
@@ -1381,7 +1295,9 @@ export default function StudioEditor() {
     const replaceId = replacing.current;
     replacing.current = null;
     if (!file) return;
-    await addImageFile(file, replaceId);
+    const extra = framing.current;
+    framing.current = undefined;
+    await addImageFile(file, replaceId, undefined, extra);
   };
 
   /**
@@ -1394,6 +1310,7 @@ export default function StudioEditor() {
   const onDropFiles = (files: File[], at: { x: number; y: number }, overImageId: string | null) => {
     const file = files[0];
     if (!file) return;
+    if (file.type === 'image/svg+xml') { void importSvgFile(file, at); return; }
     if (files.length > 1) toast('Added the first picture. Drop them one at a time to place each.');
     void addImageFile(file, overImageId, overImageId ? undefined : at);
   };
@@ -1401,47 +1318,19 @@ export default function StudioEditor() {
   /* ── export ──────────────────────────────────────────────────────────── */
 
   /*
-   * A hidden copy of the page, drawn by the same component as the canvas.
-   *
-   * It is captured instead of the live canvas for two reasons: the live one
-   * carries a selection box and eight resize handles that must not appear in
-   * a customer's file, and it is laid out at whatever width the screen gives
-   * it, which would make the export size depend on the window. This node is
-   * forced to the document's own width at capture time, so a 1080px design
-   * produces a 1080px file from a phone and from a desktop alike.
+   * The pages drawn again off screen at their own size, by the same component
+   * as the canvas, only while a file is made. A phone and a desktop then give
+   * the same file, and handles can never be in it.
    */
   const exportNodes = useRef<(HTMLDivElement | null)[]>([]);
-  const [exporting, setExporting] = useState<'png' | 'pdf' | null>(null);
-
-  const plan = useMemo(
-    () => (doc && page ? describeExport(doc, page, 2) : null),
-    [doc, page],
-  );
-
-  /*
-   * Transparent PNG: the same page drawn by the same renderer with its
-   * background left out, on a node mounted only for the capture.
-   */
-  const transparentNode = useRef<HTMLDivElement | null>(null);
-  const [transparentPage, setTransparentPage] = useState<number | null>(null);
-  const exportTransparentPng = async () => {
-    if (!plan || !page) return;
-    setExporting('png');
-    setTransparentPage(safePageIndex);
-    try {
-      /* Two frames: one to mount the node, one for its pictures to be laid out. */
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const node = transparentNode.current;
-      if (!node) throw new Error('nothing to capture');
-      const filename = plan.filename.replace(/\.png$/i, '') + '-transparent.png';
-      await downloadNodePng(node, filename, { pixelRatio: plan.scale, designWidth: page.width });
-      toast.success(`Saved ${filename} with a transparent background (${plan.label}).`);
-    } catch (e) {
-      toast.error(e instanceof Error ? `Could not export: ${e.message}` : 'Could not export this design.');
-    } finally {
-      setTransparentPage(null);
-      setExporting(null);
-    }
+  const [capture, setCapture] = useState<{ pages: number[]; transparent: boolean } | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const mountPages = async (pages: number[], transparent: boolean): Promise<HTMLDivElement[]> => {
+    exportNodes.current = [];
+    setCapture({ pages, transparent });
+    /* Two frames to lay out; a hidden tab draws no frames, so a timer stands in. */
+    await new Promise<void>((r) => { const t = setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); });
+    return exportNodes.current.filter((n): n is HTMLDivElement => !!n);
   };
 
   /*
@@ -1453,127 +1342,78 @@ export default function StudioEditor() {
   const premiumKey = premiumKeyOf(doc);
   const paidExport = (run: () => Promise<void>) => premium.gate(premiumKey, doc?.title || 'this design', run);
 
-  const exportPng = async () => {
-    const node = exportNodes.current[safePageIndex];
-    if (!node || !plan) return;
-    setExporting('png');
+  const exportAs = async (choice: ExportChoice) => {
+    const d = docRef.current;
+    if (!d || exporting) return;
+    setExporting(true);
     try {
-      await downloadNodePng(node, plan.filename, {
-        pixelRatio: plan.scale,
-        designWidth: page?.width,
-        backgroundColor: page?.background ?? '#ffffff',
-      });
-      /*
-       * Says the size it actually produced. When the limit forced a smaller
-       * file than the button offered, the message says so rather than letting
-       * someone send a reduced image to a printer believing it is full size.
-       */
-      toast.success(plan.reduced
-        ? `Saved ${plan.filename} at ${plan.label} — reduced so the file is not blank on mobile browsers.`
-        : `Saved ${plan.filename} (${plan.label})`);
+      const wanted = choice.pages === 'all' ? d.pages.map((_, i) => i) : [safePageIndex];
+      const nodes = await mountPages(wanted, choice.transparent);
+      const files = await makeFiles(d, wanted.map((i) => d.pages[i]), nodes, choice);
+      const how = await deliver(files, !!choice.share);
+      if (how === 'saved') toast.success(files.length === 1 ? `Saved ${files[0].name}` : `Saved ${files.length} files`);
+      if (how !== 'cancelled') setDialog(null);
     } catch (e) {
-      toast.error(e instanceof Error ? `Could not export: ${e.message}` : 'Could not export this design.');
+      toast.error(e instanceof Error ? `Could not make the file: ${e.message}` : 'Could not make the file.');
     } finally {
-      setExporting(null);
-    }
-  };
-
-  /**
-   * Every page, as pictures inside one PDF.
-   *
-   * Each page is captured and measured on its own terms, because pages in one
-   * document may differ in size. See exportDesign.ts for what this PDF is and
-   * is not — in short, it is an image PDF, not a prepress file.
-   */
-  const exportPdf = async () => {
-    if (!doc) return;
-    const sheets = pdfPlan(doc, doc.pages, 2);
-    setExporting('pdf');
-    try {
-      const { jsPDF } = await import('jspdf');
-      let pdf: InstanceType<typeof jsPDF> | null = null;
-
-      for (let i = 0; i < doc.pages.length; i += 1) {
-        const node = exportNodes.current[i];
-        const sheet = sheets.pages[i];
-        if (!node) throw new Error(`Page ${i + 1} was not ready to export.`);
-
-        const dataUrl = await exportNodeToPng(node, {
-          pixelRatio: sheet.scale,
-          designWidth: doc.pages[i].width,
-          backgroundColor: doc.pages[i].background ?? '#ffffff',
-        });
-        const format: [number, number] = [doc.pages[i].width, doc.pages[i].height];
-        /*
-         * `compress` is not optional in practice. Without it jsPDF stores each
-         * page as raw bitmap: a two-page square design measured 27,341 kB
-         * against 142 kB with it — 192 times larger, and far beyond what this
-         * product's audience can send over mobile data or attach to an email.
-         */
-        if (!pdf) pdf = new jsPDF({ orientation: sheet.orientation, unit: 'px', format, compress: true });
-        else pdf.addPage(format, sheet.orientation);
-        pdf.addImage(dataUrl, 'PNG', 0, 0, format[0], format[1], undefined, 'FAST');
-      }
-
-      if (!pdf) throw new Error('There was nothing to export.');
-      pdf.save(sheets.filename);
-      toast.success(`Saved ${sheets.filename} — ${doc.pages.length} page${doc.pages.length === 1 ? '' : 's'}, images not print-ready artwork.`);
-    } catch (e) {
-      toast.error(e instanceof Error ? `Could not export the PDF: ${e.message}` : 'Could not export the PDF.');
-    } finally {
-      setExporting(null);
+      setCapture(null);
+      setExporting(false);
     }
   };
 
   /* ── saving ──────────────────────────────────────────────────────────── */
 
-  const save = async (): Promise<boolean> => {
-    if (!doc || !user) return false;
+  /** Where this design's earlier versions are kept: its id, or what it was started from. */
+  const versionKey = () => projectIdRef.current ?? recoveryKeyRef.current ?? 'new';
+  const keptAt = useRef(0);
+  const keepBefore = (what: string) => { if (docRef.current) void keepVersion(versionKey(), docRef.current, `Before ${what}`).catch(() => undefined); };
+  const keep = (saved: DesignDocument, label: string, always: boolean) => {
+    if (!always && Date.now() - keptAt.current < VERSION_EVERY_MS) return;
+    keptAt.current = Date.now();
+    void keepVersion(versionKey(), saved, label).catch(() => undefined);
+  };
+
+  const saveNow = async (auto: boolean): Promise<boolean> => {
+    const sent = docRef.current;
+    if (!sent || !user) return false;
     setSaveState('saving');
     try {
-      if (!projectId) {
+      if (!projectIdRef.current) {
         const { data, error } = await supabase.from('design_projects')
-          .insert({ user_id: user.id, title: doc.title, document: doc, source_template_key: doc.sourceTemplateKey ?? null })
+          .insert({ user_id: user.id, title: sent.title, document: sent, source_template_key: sent.sourceTemplateKey ?? null })
           .select('id, version').single();
         if (error) throw new Error(error.message);
         const savedId = (data as { id: string }).id;
+        const before = versionKey();
         setProjectId(savedId);
-        setVersion((data as { version: number }).version);
+        versionRef.current = (data as { version: number }).version;
+        await adoptVersions(before, savedId).catch(() => undefined);
         /*
-         * The address has to become the project's own.
-         *
-         * Until it did, a save left the browser on `?template=…`: reloading
-         * started a brand new document from that template, the saved work was
-         * unreachable from where the user was standing, and the next save
-         * inserted a SECOND row. The work was never lost from the database,
-         * which is exactly why nobody would have noticed.
-         *
-         * Replaced rather than pushed, so Back does not return to a stale
-         * template URL that would open yet another copy.
+         * The address has to become the project's own, or a reload starts a
+         * new document and the next save inserts a second row. Replaced, not
+         * pushed, so Back does not open yet another copy.
          */
         navigate(withPlanReturn(`/media/studio/${savedId}`, params), { replace: true });
       } else {
         /*
-         * Version-checked. Two tabs autosaving is how work disappears: the
-         * function refuses a stale write and returns null rather than
-         * overwriting whatever the other tab saved.
+         * Version-checked: the function refuses a stale write and returns
+         * null rather than overwriting what another tab saved.
          */
         const { data, error } = await supabase.rpc('save_design_project', {
-          p_id: projectId, p_document: doc, p_expected_version: version, p_title: doc.title, p_thumbnail_path: null,
+          p_id: projectIdRef.current, p_document: sent, p_expected_version: versionRef.current, p_title: sent.title, p_thumbnail_path: null,
         });
         if (error) throw new Error(error.message);
         if (data === null) {
-          /*
-           * Another tab or device holds something newer. This is NOT an
-           * error to retry: retrying either fails forever or eventually wins
-           * and overwrites work this tab cannot see.
-           */
+          /* Not an error to retry: retrying could overwrite work this tab cannot see. */
           setSaveState('conflict');
           toast.error('This design was saved somewhere else since you opened it. Reload to get the newer version.');
           return false;
         }
-        setVersion(data as number);
+        versionRef.current = data as number;
       }
+      keep(sent, auto ? 'While you worked' : 'Saved', !auto);
+      /* Something changed while it was on its way: that part is not saved yet. */
+      if (docRef.current !== sent) { setSaveState('unsaved'); return true; }
       setSaveState('saved');
       /*
        * Saved, so the local copy is no longer the only one. A new design's
@@ -1587,6 +1427,12 @@ export default function StudioEditor() {
       toast.error(e instanceof Error ? e.message : 'Could not save.');
       return false;
     }
+  };
+  /* One save at a time: two at once would each expect the other's version, and look like a conflict. */
+  const saving = useRef<Promise<boolean>>(Promise.resolve(true));
+  const save = (auto = false): Promise<boolean> => {
+    saving.current = saving.current.then(() => saveNow(auto));
+    return saving.current;
   };
 
   /* ── attach to a media plan ──────────────────────────────────────────── */
@@ -1607,7 +1453,7 @@ export default function StudioEditor() {
       if (needsSave && !(await save())) return;
       const current = docRef.current;
       const pg = current?.pages[0];
-      const node = exportNodes.current[0];
+      const [node] = await mountPages([0], false);
       if (!current || !pg || !node) throw new Error('The design was not ready to export. Try again.');
 
       const dataUrl = await exportNodeToPng(node, {
@@ -1638,6 +1484,7 @@ export default function StudioEditor() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not attach the artwork.');
     } finally {
+      setCapture(null);
       setAttaching(false);
     }
   };
@@ -1666,7 +1513,7 @@ export default function StudioEditor() {
 
   useEffect(() => {
     if (!autosave.save) return undefined;
-    const timer = setTimeout(() => { void saveRef.current(); }, AUTOSAVE_DELAY_MS);
+    const timer = setTimeout(() => { void saveRef.current(true); }, AUTOSAVE_DELAY_MS);
     /* Each edit restarts the wait, so a sentence is one save and not forty. */
     return () => clearTimeout(timer);
   }, [autosave.save, doc]);
@@ -1680,15 +1527,15 @@ export default function StudioEditor() {
     if (!doc || recovery || !recoveryKeyRef.current) return undefined;
     if (!['unsaved', 'error', 'conflict'].includes(saveState)) return undefined;
     const key = recoveryKeyRef.current;
-    const timer = setTimeout(() => { writeRecovery(key, doc, projectIdRef.current ? version : null); }, 1000);
+    const timer = setTimeout(() => { writeRecovery(key, doc, projectIdRef.current ? versionRef.current : null); }, 1000);
     return () => clearTimeout(timer);
-  }, [doc, saveState, recovery, version]);
+  }, [doc, saveState, recovery]);
 
   const restoreRecovery = () => {
     if (!recovery || !docRef.current) return;
     snapshot();
     setDoc(recovery.doc);
-    setSelectedIds([]);
+    select([]);
     setSaveState('unsaved');
     setRecovery(null);
     toast.success('Your unsaved changes are back. Undo returns to the saved version.');
@@ -1704,7 +1551,7 @@ export default function StudioEditor() {
    */
   const openElsewhere = (href: string) => {
     if (['unsaved', 'error', 'conflict', 'saving'].includes(saveState)
-      && !window.confirm('This design has changes that are not saved yet. Leave it and open the template?')) return;
+      && !window.confirm('This design has changes that are not saved yet. Leave it?')) return;
     window.location.assign(href);
   };
 
@@ -1716,11 +1563,6 @@ export default function StudioEditor() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [saveState]);
-
-  const selected = useMemo(
-    () => page?.objects.find((o) => o.id === selectedId) ?? null,
-    [page, selectedId],
-  );
 
   /* ── render ──────────────────────────────────────────────────────────── */
 
@@ -1739,1202 +1581,291 @@ export default function StudioEditor() {
     );
   }
 
+  /* ── the workspace ───────────────────────────────────────────────────── */
+
+  const accent = doc.accent ?? '#4f46e5';
+  const phone = screen === 'phone';
+  const desktop = screen === 'desktop';
+  const assistantOn = isEnabled(flags, 'editor_prompt');
+  const tools = TOOLS.filter((t) => t.key !== 'assistant' || assistantOn);
+  const panelOpen = desktop ? prefs.panel && !focus : sheet === 'panel';
+  const openTool = (key: ToolKey) => {
+    const same = prefs.tool === key && panelOpen;
+    setPrefs({ tool: key, ...(desktop ? { panel: !same } : {}) });
+    if (!desktop) setSheet(same ? null : 'panel');
+  };
+  const closePanel = () => { if (!desktop) setSheet(null); else setPrefs({ panel: false }); };
+  const toolName = tools.find((t) => t.key === prefs.tool)?.name ?? 'Templates';
+  const waiting = <div className="grid h-40 place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>;
+  const ownHeader = prefs.tool === 'templates' || prefs.tool === 'icons' || prefs.tool === 'stock';
+  const panel = (
+    <div className="flex h-full min-h-0 flex-col bg-[#121419]" data-testid="tool-panel">
+      {ownHeader ? (
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <Suspense fallback={waiting}>
+            {prefs.tool === 'templates' && (
+              <TemplateLibraryPanel
+                onClose={closePanel}
+                designHint="Opens as a new design you can edit. This one stays as it is."
+                videoHint="Opens in the Video Studio as a new video."
+                onDesign={(d) => openElsewhere(`/media/studio?bank=${encodeURIComponent(d.id)}`)}
+                onVideo={(t) => openElsewhere(`/media/video?template=${encodeURIComponent(t.id)}`)}
+              />
+            )}
+            {prefs.tool === 'icons' && <IconBrowser onInsert={addIcon} onClose={closePanel} />}
+            {prefs.tool === 'stock' && <StockAssetBrowser onClose={closePanel} />}
+          </Suspense>
+        </div>
+      ) : (
+        <>
+          <PanelClose title={toolName} onClose={closePanel} />
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            {prefs.tool === 'elements' && <ElementsPanel page={page} accent={accent} insert={insert} drawing={tool === 'draw'} onDraw={() => { setTool((t) => (t === 'draw' ? 'select' : 'draw')); if (!desktop) setSheet(null); }} ink={ink} setInk={setInk} onFrame={onFrame} />}
+            {prefs.tool === 'text' && <TextPanel page={page} insert={insert} />}
+            {prefs.tool === 'uploads' && (
+              <>
+                <UploadsPanel page={page} insert={insert} uploading={uploading} refresh={uploads} onUpload={() => chooseImage(null)} onBackground={(path) => setBackgroundMedia({ assetId: path, kind: 'image' })} />
+                <Fold title="Bring in a design">
+                  <button type="button" className={`${ghost} w-full`} disabled={importing} onClick={() => importInput.current?.click()}>{importing ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />} SVG, PowerPoint, PDF, EPS or AI</button>
+                  <button type="button" className={`${ghost} w-full`} disabled={recreating} onClick={() => referenceInput.current?.click()}>{recreating ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />} Rebuild from a photo of a design</button>
+                  <p className="text-xs text-gray-400">An SVG joins this page as separate layers. The others open as a new design.</p>
+                </Fold>
+              </>
+            )}
+            {prefs.tool === 'background' && <BackgroundPanel page={page} accent={accent} mutate={mutate} busy={bgBusy} onUpload={() => backgroundInput.current?.click()} onUrl={applyBackgroundUrl} />}
+            {prefs.tool === 'brand' && <BrandPanel page={page} remix={remixWithBrand} insert={insert} mutate={mutate} />}
+            {prefs.tool === 'assistant' && assistantOn && <AssistantPanel page={page} accent={accent} selectedId={selectedId} onUse={(next) => mutate(() => next)} onVariant={runVariant} />}
+            {prefs.tool === 'designs' && <DesignsPanel currentId={projectId} onOpen={openElsewhere} onNew={() => openElsewhere('/media/studio')} onRenamed={(title) => { setDoc({ ...doc, title }); setSaveState('unsaved'); }} />}
+          </div>
+        </>
+      )}
+    </div>
+  );
+  const inspector = (
+    <Inspector
+      page={page} accent={accent} selectedIds={selectedIds} units={units} commands={commands} mutate={mutate} onTyped={() => { typed.current = true; }}
+      prefs={prefs} setPrefs={setPrefs} setTool={setTool} croppingId={croppingId} setCropping={setCropping}
+      onReplace={chooseImage} uploading={uploading} onSize={() => setDialog('size')} onBackground={() => { setPrefs({ tool: 'background', panel: true }); if (!desktop) setSheet('panel'); }}
+    />
+  );
+  const layers = (
+    <LayersPanel page={page} selectedIds={selectedIds} scope={scope} onSelect={select} mutate={mutate} onMenu={setMenu} rename={renaming} onRenamed={() => setRenaming(null)} />
+  );
+  const zoomTo = (z: Zoom) => setZoom(z);
+  const zoomBox = (
+    <div className="flex items-center">
+      <button type="button" className={iconBtn} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(-1)}><ZoomOut size={15} /></button>
+      <select aria-label="Zoom" data-testid="zoom" value={zoom === 'fit' ? 'fit' : 'now'} className="rounded-md bg-transparent py-1 text-center text-xs tabular-nums text-gray-200 [&>option]:bg-[#16181d]"
+        onChange={(e) => zoomTo(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}>
+        <option value="fit">Fit ({Math.round(scale * 100)}%)</option>
+        {zoom !== 'fit' && <option value="now">{Math.round(scale * 100)}%</option>}
+        <option value={1}>Actual size</option>
+        {[0.25, 0.5, 2, 4].map((z) => <option key={z} value={z}>{z * 100}%</option>)}
+      </select>
+      <button type="button" className={iconBtn} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1)}><ZoomIn size={15} /></button>
+    </div>
+  );
+  const signIn = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  const menuItems: (Command | '-')[] = menuFor === 'more'
+    ? [
+      { label: 'Save', run: () => void save(), disabled: !user }, { label: 'Page size', run: () => setDialog('size') }, { label: 'Preview', run: () => setPreview(true) },
+      { label: 'Version history', run: () => setDialog('versions') }, '-', { label: 'Fit the page on screen', run: () => setZoom('fit') }, commands.paste, commands.selectAll,
+    ]
+    : units.length
+      ? ([
+        commands.cut, commands.copy, commands.paste, commands.pasteInPlace, commands.duplicate, commands.delete, '-',
+        commands.group, commands.ungroup, commands.enterGroup, '-', commands.toFront, commands.forward, commands.backward, commands.toBack, '-',
+        commands.flipX, commands.flipY, commands.copyStyle, commands.pasteStyle, '-', commands.toggleLock, commands.toggleHide, commands.rename, commands.breakApart, commands.savePiece,
+      ] as (Command | '-')[]).filter((c) => c === '-' || !c.disabled || c === commands.paste)
+      : [commands.paste, commands.pasteInPlace, commands.selectAll, '-', { label: 'Page size', run: () => setDialog('size') }, { label: 'Fit the page on screen', run: () => setZoom('fit') }];
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-200/70 dark:bg-gray-950">
-      <header className="sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-        <div className="flex items-center gap-2 px-3 py-2 flex-wrap">
-          <Link to="/media" className="p-2 min-h-[44px] inline-flex items-center text-gray-500" aria-label="Back to NowOpen Create">
-            <ArrowLeft size={18} />
-          </Link>
+    <div className={`dark fixed inset-0 z-[85] flex touch-manipulation flex-col bg-[#0b0c0f] text-gray-100 [color-scheme:dark] ${desktop ? '' : THUMB}`} data-testid="design-editor" data-screen={screen}>
+      {!focus && (
+        <header className="relative z-30 flex h-12 shrink-0 items-center gap-1 border-b border-white/10 bg-[#16181d] px-1.5 sm:px-2">
+          <Link to="/media" className={iconBtn} aria-label="Back to NowOpen Create" title="Back to NowOpen Create"><ArrowLeft size={17} /></Link>
+          <div className={phone ? 'flex min-w-0 flex-1 flex-col' : 'contents'}>
           <input
-            value={doc.title}
+            value={doc.title} aria-label="Project title" maxLength={120}
             onChange={(e) => { setDoc({ ...doc, title: e.target.value }); setSaveState('unsaved'); }}
-            aria-label="Project title"
-            className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold bg-transparent text-gray-900 dark:text-white focus:bg-gray-50 dark:focus:bg-gray-800 outline-none"
+            className="min-w-0 max-w-64 flex-1 truncate rounded-md bg-transparent px-2 py-1 text-sm font-semibold outline-none hover:bg-white/5 focus:bg-black/40"
           />
-          {/*
-            * Says what is true. "Saved" never appears before the write came
-            * back, because a save indicator that lies is worse than none.
-            */}
-          <span
-            title={autosave.reason}
-            className={`text-[11px] ${saveState === 'error' || saveState === 'conflict' ? 'text-rose-600' : 'text-gray-500'}`}
-          >
-            {SAVE_LABEL[saveState]}
-          </span>
-          <button onClick={undo} disabled={steps.back === 0} aria-label="Undo" className="p-2 min-h-[44px] text-gray-600 dark:text-gray-300 disabled:opacity-30"><Undo2 size={16} /></button>
-          <button onClick={redo} disabled={steps.forward === 0} aria-label="Redo" className="p-2 min-h-[44px] text-gray-600 dark:text-gray-300 disabled:opacity-30"><Redo2 size={16} /></button>
-          <button
-            onClick={() => paidExport(exportPng)}
-            disabled={exporting !== null}
-            title={plan ? `PNG of this page, ${plan.label}` : undefined}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
-          >
-            {exporting === 'png' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PNG
-          </button>
-          <button
-            onClick={() => paidExport(exportTransparentPng)}
-            disabled={exporting !== null}
-            title="PNG with no page colour or background picture: only your text, shapes and pictures."
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
-          >
-            <Download size={14} /> Transparent PNG
-          </button>
-          {/*
-            * Labelled "image PDF" on purpose. The pages are pictures: no
-            * selectable text, no embedded fonts, no CMYK and no bleed. A
-            * printer discovers that, not the customer after paying.
-            */}
-          <button
-            onClick={() => paidExport(exportPdf)}
-            disabled={exporting !== null}
-            title="Every page in one PDF. The pages are images, not print-ready artwork."
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[44px] text-sm font-semibold disabled:opacity-50"
-          >
-            {exporting === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} image PDF
-          </button>
-          {user ? (
-            <button
-              onClick={() => void save()}
-              disabled={saveState === 'saving'}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 min-h-[44px] text-sm font-bold text-white disabled:opacity-50"
-            >
-              {saveState === 'saving' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
-            </button>
-          ) : (
-            <Link to={`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
-              className="rounded-lg bg-blue-600 px-3 min-h-[44px] inline-flex items-center text-sm font-bold text-white">
-              Sign in to save
-            </Link>
+          {/* "Saved" never appears before the write came back. */}
+          <span title={autosave.reason} data-testid="save-state" className={`shrink-0 text-[11px] ${saveState === 'error' || saveState === 'conflict' ? 'text-red-300' : 'text-gray-400'} ${phone ? 'truncate px-2' : ''}`}>{SAVE_LABEL[saveState]}</span>
+          </div>
+          {!phone && <span className="flex-1" />}
+          <button type="button" className={iconBtn} onClick={undo} disabled={steps.back === 0} aria-label="Undo" title={`Undo (${keysFor('undo')})`}><Undo2 size={16} /></button>
+          <button type="button" className={iconBtn} onClick={redo} disabled={steps.forward === 0} aria-label="Redo" title={`Redo (${keysFor('redo')})`}><Redo2 size={16} /></button>
+          {!phone && (
+            <>
+              {desktop && <button type="button" className={iconBtn} aria-label="Version history" title="Version history" onClick={() => setDialog('versions')}><History size={16} /></button>}
+              {desktop && <button type="button" className={`${iconBtn} whitespace-nowrap text-xs`} title="Change the page size" onClick={() => setDialog('size')}>{page.width} × {page.height}</button>}
+              {zoomBox}
+              <button type="button" className={iconBtn} aria-label="Hide the panels" title={`Only the design (${keysFor('focus')})`} onClick={() => enterFocus(true)}><Maximize2 size={15} /></button>
+              <button type="button" className={iconBtn} aria-label="Preview" title={`Preview (${keysFor('preview')})`} onClick={() => setPreview(true)}><Eye size={16} /></button>
+              {desktop && <button type="button" className={iconBtn} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShortcutsOpen(true)}><Keyboard size={16} /></button>}
+              <CreditBalanceChip className="ml-1" />
+            </>
           )}
-        </div>
-      </header>
+          {!desktop && <button type="button" className={iconBtn} aria-label="More" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenuFor('more'); setMenuAt({ x: r.left, y: r.bottom + 4 }); }}><MoreVertical size={17} /></button>}
+          {user ? (!phone && <button type="button" className={ghost} disabled={saveState === 'saving'} onClick={() => void save()}>{saveState === 'saving' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save</button>)
+            : <Link to={signIn} className={`${ghost} whitespace-nowrap`}>{desktop ? 'Sign in to save' : 'Sign in'}</Link>}
+          <button type="button" className={solid} aria-label="Download or share" onClick={() => setDialog('export')}><Download size={14} /> {!phone && 'Download'}</button>
+          {user && desktop && <Link to="/profile" className={iconBtn} aria-label="Your account" title={user.email ?? 'Your account'}><UserRound size={16} /></Link>}
+        </header>
+      )}
 
       {recovery && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100">
+        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-500/40 bg-amber-500/15 px-3 py-2 text-sm text-amber-100">
           <AlertTriangle size={14} className="shrink-0" />
-          <span className="flex-1">
-            This browser kept unsaved changes to this design from {new Date(recovery.savedAt).toLocaleString()}.
-          </span>
-          <button type="button" onClick={restoreRecovery} className="rounded-lg bg-amber-600 px-3 min-h-[32px] font-semibold text-white">
-            Bring them back
-          </button>
-          <button type="button" onClick={discardRecovery} className="rounded-lg border border-amber-300 px-3 min-h-[32px] font-semibold dark:border-amber-800">
-            Discard
-          </button>
+          <span className="min-w-40 flex-1">This browser kept unsaved changes to this design from {new Date(recovery.savedAt).toLocaleString()}.</span>
+          <button type="button" onClick={restoreRecovery} className={solid}>Bring them back</button>
+          <button type="button" onClick={discardRecovery} className={ghost}>Discard</button>
         </div>
       )}
-
       {planReturn && user && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-blue-200 bg-blue-50 px-3 py-2 dark:border-blue-900 dark:bg-blue-950">
-          <p className="min-w-0 flex-1 text-sm font-semibold text-blue-900 dark:text-blue-100">Making artwork for your plan</p>
-          <button
-            onClick={() => void attachToPlan()}
-            disabled={attaching}
-            style={{ minHeight: 44 }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white disabled:opacity-50"
-          >
-            {attaching && <Loader2 size={14} className="animate-spin" />} Attach to plan
-          </button>
+        <div className="flex items-center gap-3 border-b border-white/10 bg-blue-500/15 px-3 py-2 text-sm">
+          <p className="min-w-0 flex-1">Making artwork for your plan</p>
+          <button type="button" onClick={() => void attachToPlan()} disabled={attaching} className={solid}>{attaching && <Loader2 size={14} className="animate-spin" />} Attach to plan</button>
         </div>
       )}
 
-      {/*
-        * Off-screen, not hidden. html-to-image can only capture a node the
-        * browser has actually laid out, so `display: none` or `visibility:
-        * hidden` would produce an empty file.
-        */}
-      <div aria-hidden style={{ position: 'fixed', top: 0, left: -20000, pointerEvents: 'none' }}>
-        {doc.pages.map((pg, i) => (
-          <div key={pg.id} style={{ width: pg.width }}>
-            <DesignSurface
-              ref={(el) => { exportNodes.current[i] = el; }}
-              page={pg}
-              accent={doc.accent ?? '#4f46e5'}
-            />
+      <div className="relative flex min-h-0 flex-1">
+        {!phone && !focus && (
+          <nav aria-label="Tools" className="flex w-[68px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-white/10 bg-[#16181d] p-1 [scrollbar-width:none]">
+            {tools.map((t) => <ToolButton key={t.key} tool={t} on={panelOpen && prefs.tool === t.key} onClick={() => openTool(t.key)} />)}
+          </nav>
+        )}
+        {!phone && panelOpen && (
+          <div className={`shrink-0 border-r border-white/10 ${desktop ? 'relative' : 'absolute bottom-0 left-[68px] top-0 z-20 shadow-2xl'}`} style={{ width: prefs.panelW }}>
+            {panel}
+            <Splitter axis="x" label="Width of the tool panel" value={prefs.panelW} onChange={(panelW) => setPrefs({ panelW: Math.min(480, Math.max(240, panelW)) })} className="-right-1" />
           </div>
-        ))}
-        {transparentPage !== null && doc.pages[transparentPage] && (
-          <div style={{ width: doc.pages[transparentPage].width }}>
-            <DesignSurface
-              ref={transparentNode}
-              page={doc.pages[transparentPage]}
-              accent={doc.accent ?? '#4f46e5'}
-              transparent
+        )}
+
+        <main className={`relative flex min-w-0 flex-1 flex-col ${phone && sheet ? 'h-[44%]' : ''}`} ref={stageRef}>
+          <Stage page={page} zoom={zoom} onZoom={setZoom} rulers={prefs.rulers && !phone && !focus} onScale={setScale}
+            onGuide={(axis, at) => mutate((p) => ({ ...p, guides: { x: p.guides?.x ?? [], y: p.guides?.y ?? [], [axis]: [...(p.guides?.[axis] ?? []), at] } }))}>
+            <DesignCanvas
+              page={page} selectedIds={selectedIds} scope={scope} onSelect={select} onChange={setPage} onGestureStart={beginGesture} onCommit={commit} accent={accent}
+              tool={tool} ink={ink} onDrawn={onDrawn} editingId={editingId} onEdit={setEditing} croppingId={croppingId} onCrop={setCropping} onTyped={() => { typed.current = true; }}
+              onMenu={(at) => setMenu(at)} snap={prefs.snap} grid={prefs.grid} margins={prefs.margins} lockRatio={prefs.lockRatio}
+              onDropItem={onDropItem} onDropFiles={onDropFiles}
             />
-          </div>
+          </Stage>
+          {(tool !== 'select' || croppingId) && (
+            <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-[#16181d] py-1 pl-4 pr-1 text-sm shadow-xl" role="status">
+              {croppingId ? 'Drag the picture inside its frame' : tool === 'mask' ? 'Draw round the part to keep' : 'Draw on the page'}
+              <button type="button" className={`${solid} rounded-full`} onClick={() => { setTool('select'); setCropping(null); }}>Done</button>
+            </div>
+          )}
+          {focus && <button type="button" className={`${ghost} absolute right-3 top-3 z-10 bg-[#16181d]`} onClick={() => enterFocus(false)}><Minimize2 size={14} /> Show the panels</button>}
+          {!prefs.tipsSeen && !phone && !focus && (
+            <div className="absolute bottom-[76px] left-1/2 z-10 flex w-[min(480px,92%)] -translate-x-1/2 items-start gap-3 rounded-lg border border-white/15 bg-[#16181d] p-3 text-xs leading-relaxed text-gray-200 shadow-xl">
+              <span>Drag things from the left onto the page. Double-click words to type, a picture to move it in its frame, or a group to go inside it.<br />Right-click for more, hold Space to move around, and press ? for every shortcut.</span>
+              <button type="button" className={solid} onClick={() => setPrefs({ tipsSeen: true })}>Got it</button>
+            </div>
+          )}
+          {phone && selectedIds.length > 0 && !sheet && !editingId && (
+            <div className="flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-t border-white/10 bg-[#16181d] px-2 text-xs [scrollbar-width:none]" role="toolbar" aria-label="Selected">
+              <button type="button" className={`${solid} shrink-0`} onClick={() => setSheet('edit')}>Edit</button>
+              {(['duplicate', 'delete', 'forward', 'backward', 'group', 'ungroup', 'enterGroup', 'toggleLock'] as const).filter((k) => !commands[k].disabled).map((k) => <button key={k} type="button" className={`${chip(false)} min-h-9 shrink-0 whitespace-nowrap`} onClick={commands[k].run}>{commands[k].label}</button>)}
+            </div>
+          )}
+          {!focus && !sheet && (
+            <PagesBar doc={doc} index={safePageIndex} onGo={setPageIndex} onAdd={onAddPage} onCopy={onDuplicatePage} onRemove={onRemovePage} onMove={onMovePage} />
+          )}
+        </main>
+
+        {!phone && !focus && prefs.inspector && (
+          <aside className="relative flex shrink-0 flex-col border-l border-white/10 bg-[#121419]" style={{ width: desktop ? prefs.inspectorW : 270 }} aria-label="Properties and layers">
+            {desktop && <Splitter axis="x" back label="Width of the properties" value={prefs.inspectorW} onChange={(inspectorW) => setPrefs({ inspectorW: Math.min(460, Math.max(260, inspectorW)) })} className="-left-1" />}
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-1">{inspector}</div>
+            <div className="relative flex shrink-0 flex-col border-t border-white/10" style={{ height: prefs.layers ? prefs.layersH : 36, maxHeight: '70%' }}>
+              {prefs.layers && <Splitter axis="y" back label="Height of the layers" value={prefs.layersH} onChange={(layersH) => setPrefs({ layersH: Math.min(640, Math.max(120, layersH)) })} className="-top-1" />}
+              <button type="button" aria-expanded={prefs.layers} onClick={() => setPrefs({ layers: !prefs.layers })} className="flex h-9 shrink-0 items-center justify-between px-3 text-xs font-semibold text-gray-200">
+                <span>Layers <span className="font-normal text-gray-400">{page.objects.length}</span></span>{prefs.layers ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+              </button>
+              {prefs.layers && <div className="min-h-0 flex-1">{layers}</div>}
+            </div>
+          </aside>
+        )}
+
+        {phone && sheet && (
+          <section aria-label={sheet === 'panel' ? toolName : sheet === 'edit' ? 'Edit' : 'Layers'} className="absolute inset-x-0 bottom-0 z-20 flex h-[56%] flex-col overflow-hidden rounded-t-2xl border-t border-white/15 bg-[#121419] shadow-2xl" data-testid="phone-sheet">
+            {sheet === 'panel' ? panel : <><PanelClose title={sheet === 'edit' ? 'Edit' : 'Layers'} onClose={() => setSheet(null)} /><div className={`min-h-0 flex-1 ${sheet === 'edit' ? 'overflow-y-auto px-3' : 'pt-2'}`}>{sheet === 'edit' ? inspector : layers}</div></>}
+          </section>
         )}
       </div>
 
-      {/*
-        * Full width, and a column that owns the rest of the height. The old
-        * layout was capped at a fixed maximum, so on a wide screen most of
-        * the desk was empty while the design itself stayed small.
-        */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-4 lg:p-4">
-        {/*
-          * The tool rail.
-          *
-          * These were a horizontal row above the canvas. On a screen where
-          * the design is limited by HEIGHT — which is every desktop — a row
-          * is 40px taken directly out of the thing being designed, while the
-          * column beside it had room to spare. Standing them up costs
-          * nothing and gives it back.
-          *
-          * It runs along the top on a phone, where width is the scarce axis
-          * instead, and scrolls rather than hiding anything.
-          */}
-        <div className="flex shrink-0 flex-row gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900 lg:flex-col lg:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <RailButton onClick={addText} icon={Type} label="Add text" />
-          <div className="relative">
-            <RailButton onClick={() => setShapeMenu((v) => !v)} icon={Square} label="Add a shape" />
-            {shapeMenu && (
-              <div
-                className="absolute left-full top-0 z-30 ml-1 w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
-                role="menu"
-              >
-                {SHAPE_CHOICES.map((choice) => (
-                  <button
-                    key={choice.kind}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => addShape(choice.kind)}
-                    className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800"
-                  >
-                    <span className="block text-xs font-semibold text-gray-900 dark:text-gray-100">{choice.label}</span>
-                    <span className="block text-[11px] text-gray-500">{choice.hint}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+      {phone && !focus && (
+        <nav aria-label="Tools" className="flex h-[58px] shrink-0 border-t border-white/10 bg-[#16181d] pb-[env(safe-area-inset-bottom)]">
+          <div className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 [scrollbar-width:none]">
+          {tools.map((t) => <ToolButton key={t.key} tool={t} on={sheet === 'panel' && prefs.tool === t.key} onClick={() => openTool(t.key)} />)}
           </div>
-          <div className="relative">
-            <RailButton onClick={() => { setStockOpen(false); setTemplatesOpen((v) => !v); }} icon={LayoutTemplate} label="Templates" />
-            {templatesOpen && (
-              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(680px,calc(100vh-160px))] lg:w-[360px]">
-                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
-                  <TemplateLibraryPanel
-                    onClose={() => setTemplatesOpen(false)}
-                    designHint="Opens as a new design you can edit. This one stays as it is."
-                    videoHint="Opens in the Video Studio as a new video."
-                    onDesign={(d) => openElsewhere(`/media/studio?bank=${encodeURIComponent(d.id)}`)}
-                    onVideo={(t) => openElsewhere(`/media/video?template=${encodeURIComponent(t.id)}`)}
-                  />
-                </Suspense>
-              </div>
-            )}
+          <div className="flex shrink-0 border-l border-white/10 px-1">
+          <ToolButton tool={{ name: 'Layers', icon: Layers }} on={sheet === 'layers'} onClick={() => setSheet((s) => (s === 'layers' ? null : 'layers'))} />
+          <ToolButton tool={{ name: 'Page', icon: Settings2 }} on={sheet === 'edit' && !selectedIds.length} onClick={() => { select([], null); setSheet('edit'); }} />
           </div>
-          <RailButton onClick={() => chooseImage(null)} disabled={uploading} busy={uploading} icon={ImagePlus} label="Add picture" />
-          <div className="relative">
-            <RailButton onClick={() => setIconsOpen((v) => !v)} icon={Shapes} label="Icons" />
-            {iconsOpen && (
-              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(640px,calc(100vh-160px))] lg:w-[340px]">
-                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
-                  <IconBrowser onInsert={addIcon} onClose={() => setIconsOpen(false)} />
-                </Suspense>
-              </div>
-            )}
-          </div>
-          <div className="relative">
-            <RailButton onClick={() => { setTemplatesOpen(false); setStockOpen((v) => !v); }} icon={Images} label="Stock assets (Freepik)" />
-            {stockOpen && (
-              <div className="fixed inset-x-2 bottom-2 top-24 z-40 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 lg:absolute lg:inset-auto lg:left-full lg:top-0 lg:ml-1 lg:h-[min(640px,calc(100vh-160px))] lg:w-[340px]">
-                <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 size={16} className="animate-spin text-gray-400" /></div>}>
-                  <StockAssetBrowser onClose={() => setStockOpen(false)} />
-                </Suspense>
-              </div>
-            )}
-          </div>
-          <RailButton
-            onClick={() => referenceInput.current?.click()}
-            disabled={recreating}
-            busy={recreating}
-            icon={Wand2}
-            label="Recreate from a reference"
-          />
-          <RailButton
-            onClick={() => importInput.current?.click()}
-            disabled={importing}
-            busy={importing}
-            icon={FileUp}
-            label="Import a design: SVG, PowerPoint, PDF or EPS"
-          />
-          <input
-            ref={importInput}
-            type="file"
-            accept=".svg,.pptx,.pdf,.eps,.ai,image/svg+xml,application/pdf,application/postscript,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-            onChange={(e) => void onDesignChosen(e)}
-            className="hidden"
-          />
+        </nav>
+      )}
 
-          <span aria-hidden className="my-0.5 hidden h-px w-full bg-gray-200 dark:bg-gray-800 lg:block" />
-
-          <RailButton onClick={duplicate} disabled={!selected} icon={Copy} label="Duplicate" />
-          <RailButton onClick={onGroup} disabled={selectedIds.length < 2 || !!selectedGroup} icon={Group} label="Group" />
-          <RailButton onClick={onUngroup} disabled={!selectedGroup} icon={Ungroup} label="Ungroup" />
-          <RailButton onClick={remove} disabled={selectedIds.length === 0} icon={Trash2} label="Delete" danger />
-
-            <input
-              ref={fileInput}
-              type="file"
-              accept={ACCEPTED_IMAGE_TYPES.join(',')}
-              onChange={(e) => void onImageChosen(e)}
-              className="hidden"
-            />
-            <input
-              ref={referenceInput}
-              type="file"
-              accept={ACCEPTED_IMAGE_TYPES.join(',')}
-              onChange={(e) => void onReferenceChosen(e)}
-              className="hidden"
-            />
+      {/* Off-screen, not hidden: only a node the browser has laid out can be captured. Mounted only while a file is being made. */}
+      {capture && (
+        <div aria-hidden style={{ position: 'fixed', top: 0, left: -20000, pointerEvents: 'none' }}>
+          {capture.pages.map((i, n) => doc.pages[i] && (
+            <div key={doc.pages[i].id} style={{ width: doc.pages[i].width }}>
+              <DesignSurface ref={(el) => { exportNodes.current[n] = el; }} page={doc.pages[i]} accent={accent} transparent={capture.transparent} />
+            </div>
+          ))}
         </div>
+      )}
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/*
-            * One scrolling row on a phone, wrapping only from `sm` up.
-            *
-            * MEASURED on a 375x812 screen: wrapped, these buttons took 134px
-            * and left the canvas 44% of the display. The brief asks for a
-            * practical editing experience on a phone rather than a dense
-            * desktop one squeezed onto it, and the first thing a phone needs
-            * is for the design itself to be big enough to work on. Nothing is
-            * hidden here — the row scrolls.
-            */}
+      <input ref={importInput} type="file" accept=".svg,.pptx,.pdf,.eps,.ai,image/svg+xml,application/pdf,application/postscript,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(e) => void onDesignChosen(e)} className="hidden" aria-label="Bring in a design file" />
+      <input ref={fileInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={(e) => void onImageChosen(e)} className="hidden" aria-label="Choose a picture" />
+      <input ref={referenceInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={(e) => void onReferenceChosen(e)} className="hidden" aria-label="Choose a photo of a design" />
+      <input ref={backgroundInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={(e) => void onBackgroundChosen(e)} className="hidden" aria-label="Choose a background picture" />
 
-          {/*
-            * Pages.
-            *
-            * Shown whenever the document has more than one, and always
-            * reachable through "Add page" — a single-page design should not
-            * have to look at a page strip it is not using.
-            */}
-          <div className="mt-2 sm:mt-3 flex items-center gap-2 overflow-x-auto flex-nowrap pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
-            {doc.pages.length > 1 && (
-              <div className="flex items-center gap-1 flex-wrap">
-                {doc.pages.map((pg, i) => (
-                  <button
-                    key={pg.id}
-                    onClick={() => setPageIndex(i)}
-                    aria-current={i === safePageIndex}
-                    className={`rounded-lg border px-2 min-h-[36px] text-[11px] font-semibold ${
-                      i === safePageIndex
-                        ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                        : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'
-                    }`}
-                  >
-                    {pageLabel(pg, i)}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button onClick={onAddPage} className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 min-h-[36px] text-[11px] font-semibold">
-              <Plus size={12} /> Add page
-            </button>
-            <button onClick={onDuplicatePage} className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 min-h-[36px] text-[11px] font-semibold">
-              <Files size={12} /> Duplicate page
-            </button>
-            <button
-              onClick={onRemovePage}
-              disabled={!doc || !canRemovePage(doc, safePageIndex)}
-              title={doc.pages.length <= 1 ? 'A design must keep at least one page.' : undefined}
-              className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 min-h-[36px] text-[11px] font-semibold text-rose-600 disabled:opacity-40"
-            >
-              <FileX size={12} /> Delete page
-            </button>
-            {doc.pages.length > 1 && (
-              <>
-                <button onClick={() => onMovePage(safePageIndex - 1)} disabled={safePageIndex === 0} aria-label="Move page earlier" className="shrink-0 grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 disabled:opacity-30">
-                  <ChevronUp size={13} className="-rotate-90" />
-                </button>
-                <button onClick={() => onMovePage(safePageIndex + 1)} disabled={safePageIndex === doc.pages.length - 1} aria-label="Move page later" className="shrink-0 grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 disabled:opacity-30">
-                  <ChevronDown size={13} className="-rotate-90" />
-                </button>
-              </>
-            )}
-            {/* One control bar instead of two.
-                MEASURED: the zoom row cost the preview 48px of height on a
-                desktop, where the canvas is limited by height, not width —
-                so a row removed is a bigger design, not just a tidier page. */}
-            <span aria-hidden className="shrink-0 mx-1 h-6 w-px bg-gray-200 dark:bg-gray-700" />
-
-            <button onClick={() => zoomBy(-1)} disabled={zoom <= ZOOM_STEPS[0]} aria-label="Zoom out"
-              className="shrink-0 grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 disabled:opacity-30">
-              <ZoomOut size={14} />
-            </button>
-            <span className="shrink-0 min-w-[3.5rem] text-center text-[11px] font-semibold text-gray-600 dark:text-gray-300">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button onClick={() => zoomBy(1)} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]} aria-label="Zoom in"
-              className="shrink-0 grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 disabled:opacity-30">
-              <ZoomIn size={14} />
-            </button>
-            <button onClick={() => setZoom(1)} disabled={zoom === 1} aria-label="Fit the canvas"
-              className="shrink-0 grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 disabled:opacity-30">
-              <Maximize2 size={14} />
-            </button>
-
-            <div className="relative ml-auto">
-              <button
-                onClick={() => setSizeOpen((v) => !v)}
-                aria-expanded={sizeOpen}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 min-h-[36px] text-[11px] font-semibold"
-              >
-                <Ruler size={13} /> {page.width} × {page.height} px
-              </button>
-
-              {sizeOpen && (
-                <div className="absolute right-0 z-30 mt-1 max-h-[70vh] w-[320px] overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 shadow-xl">
-                  {/*
-                    * Said plainly: these are sizes in common use, written
-                    * down here. They are not read from any platform's API,
-                    * and a network can change its specification tomorrow —
-                    * which is exactly why the custom fields are not an
-                    * afterthought at the bottom of the list.
-                    */}
-                  <p className="text-[11px] text-gray-500">
-                    Common sizes, and your own. Platforms change their specifications, so check
-                    anything critical against the platform or your printer.
-                  </p>
-
-                  <div className="mt-3 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
-                    <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">When the shape changes</p>
-                    <div className="mt-1 flex gap-1">
-                      {([['fit', 'Keep proportions'], ['stretch', 'Fill the new page']] as [RefitMode, string][]).map(([mode, label]) => (
-                        <button
-                          key={mode}
-                          onClick={() => setRefitMode(mode)}
-                          aria-pressed={refitMode === mode}
-                          className={`flex-1 rounded-lg border px-2 min-h-[32px] text-[11px] font-semibold ${
-                            refitMode === mode
-                              ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                              : 'border-gray-300 dark:border-gray-700'
-                          }`}
-                        >
-                          {refitMode === mode ? <Check size={11} className="inline mr-1" /> : null}{label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="mt-1 text-[10px] leading-snug text-gray-500">
-                      {refitMode === 'fit'
-                        ? 'Nothing is distorted; there will be space to fill along the longer side.'
-                        : 'Everything keeps its share of the page, so shapes change with it.'}
-                    </p>
-                  </div>
-
-                  <div className="mt-3 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
-                    <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">Your own size</p>
-                    <div className="mt-1 flex items-center gap-1">
-                      <input
-                        value={customW} onChange={(e) => setCustomW(e.target.value)}
-                        inputMode="decimal" placeholder="Width" aria-label="Custom width"
-                        className="w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                      />
-                      <span className="text-[11px] text-gray-400">×</span>
-                      <input
-                        value={customH} onChange={(e) => setCustomH(e.target.value)}
-                        inputMode="decimal" placeholder="Height" aria-label="Custom height"
-                        className="w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                      />
-                      <select
-                        value={unit} onChange={(e) => setUnit(e.target.value as Unit)} aria-label="Unit"
-                        className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-1 py-1.5 text-xs"
-                      >
-                        <option value="px">px</option>
-                        <option value="mm">mm</option>
-                        <option value="cm">cm</option>
-                        <option value="in">in</option>
-                      </select>
-                    </div>
-                    {unit !== 'px' && (
-                      <label className="mt-1 flex items-center gap-2 text-[10px] text-gray-500">
-                        Resolution
-                        <input
-                          type="number" min={72} max={600} value={dpi}
-                          onChange={(e) => setDpi(Math.min(600, Math.max(72, Number(e.target.value) || PRINT_DPI)))}
-                          aria-label="Resolution in dots per inch"
-                          className="w-16 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-1 py-1 text-[11px]"
-                        />
-                        dpi — 300 is the usual minimum for printing
-                      </label>
-                    )}
-                    <button
-                      onClick={applyCustomSize}
-                      className="mt-2 w-full rounded-lg bg-blue-600 px-2 min-h-[32px] text-[11px] font-bold text-white"
-                    >
-                      Use this size
-                    </button>
-                  </div>
-
-                  {PRESET_GROUPS.map((group) => (
-                    <div key={group} className="mt-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">{group}</p>
-                      <div className="mt-1 space-y-0.5">
-                        {PRESETS.filter((preset) => preset.group === group).map((preset) => {
-                          const size = presetPixels(preset);
-                          const current = size.width === page.width && size.height === page.height;
-                          return (
-                            <button
-                              key={preset.id}
-                              onClick={() => applySize(size.width, size.height)}
-                              title={preset.note}
-                              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] ${
-                                current ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
-                              }`}
-                            >
-                              <span className="min-w-0 truncate">{preset.label}</span>
-                              <span className="shrink-0 text-[10px] text-gray-400">
-                                {describeSize(size.width, size.height, preset.unit, preset.dpi)}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-
-          {/*
-            * Scrolls when zoomed in; that scrolling IS the pan. DesignSurface
-            * declares its own container, so `cqw` still means "of this page"
-            * at any zoom and the type scales with the canvas.
-            */}
-          <div
-            ref={stageRef}
-            className="flex min-h-0 flex-1 items-start justify-center overflow-auto"
-          >
-            <div style={{ width: canvasWidth ? `${canvasWidth}px` : '100%' }}>
-            <DesignCanvas
-              onDropFiles={onDropFiles}
-              page={page}
-              selectedIds={selectedIds}
-              onSelect={onCanvasSelect}
-              onChange={setPage}
-              onGestureStart={snapshot}
-              onCommit={commit}
-              accent={doc.accent ?? '#4f46e5'}
-            />
-            </div>
-          </div>
-
-          {/*
-            Say what you want changed, in words.
-
-            Under the canvas rather than in the right-hand panel: it is about
-            the design, not about the selected object's properties, and a
-            person reaches for it while looking at the artwork.
-          */}
-          {/*
-            Behind an operator switch, like every other surface.
-
-            `isEnabled` answers true for a flag that has not been created
-            yet, so an older database does not silently remove a working
-            feature — the failure mode of a typo is a bar that stays, not
-            one that disappears with no error anywhere.
-          */}
-          {isEnabled(flags, 'editor_prompt') && (
-            <PromptComposer
-              page={page}
-              selectedId={selectedIds.length === 1 ? selectedIds[0] : null}
-              onApply={runPatch}
-              onVariant={runVariant}
-            />
-          )}
-        </div>
-
-        <aside className="w-full shrink-0 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 lg:w-[320px]">
-          {/*
-            * The page itself: what sits behind the design.
-            *
-            * Above Properties because it applies with nothing selected — a
-            * control you can only reach by first selecting an object is a
-            * control for something else.
-            */}
-          {/*
-            * Remix for my business: swaps the demo brand's name for the
-            * business's, fills [PHONE], [ADDRESS] and similar placeholders,
-            * and recolours only text drawn in the design's accent. One undo.
-            */}
-          <div className="mb-3">
-            <RemixForBusiness compact run={remixWithBrand} />
-          </div>
-          <section className="mb-3 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500">Background</h2>
-
-            <div className="mt-2 flex items-center gap-2">
-              <label className="flex-1">
-                <span className="block text-[11px] text-gray-500 mb-1">Colour</span>
-                <input
-                  type="color"
-                  value={safeColour(page.background) ?? '#ffffff'}
-                  onChange={(e) => mutate((pg) => ({ ...pg, background: safeColour(e.target.value) ?? '#ffffff' }))}
-                  aria-label="Page colour"
-                  className="h-[34px] w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800"
-                />
-              </label>
-              <button
-                onClick={() => backgroundInput.current?.click()}
-                disabled={bgBusy}
-                className="mt-4 inline-flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[34px] text-[11px] font-semibold disabled:opacity-40"
-              >
-                {bgBusy ? <Loader2 size={12} className="animate-spin" /> : <ImagePlus size={12} />} Upload
-              </button>
-              <input
-                ref={backgroundInput}
-                type="file"
-                accept={ACCEPTED_IMAGE_TYPES.join(',')}
-                onChange={(e) => void onBackgroundChosen(e)}
-                className="hidden"
-              />
-            </div>
-
-            <div className="mt-2 flex items-center gap-1">
-              <input
-                value={bgUrl}
-                onChange={(e) => setBgUrl(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') applyBackgroundUrl(); }}
-                placeholder="Paste an image or video link"
-                aria-label="Background image or video link"
-                className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-[11px]"
-              />
-              <button
-                onClick={applyBackgroundUrl}
-                disabled={!bgUrl.trim()}
-                className="shrink-0 rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[32px] text-[11px] font-semibold disabled:opacity-40"
-              >
-                Use
-              </button>
-            </div>
-
-            {page.backgroundMedia?.assetId && (
-              <div className="mt-2 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[11px] text-gray-500">
-                    {page.backgroundMedia.kind === 'video' ? 'Video' : 'Image'} background
-                  </span>
-                  <button
-                    onClick={() => setBackgroundMedia(null)}
-                    aria-label="Remove the background media"
-                    className="inline-flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[30px] text-[11px] font-semibold"
-                  >
-                    <X size={11} /> Remove
-                  </button>
-                </div>
-
-                <label className="block">
-                  <span className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
-                    Darken <span>{Math.round(clampDim(page.backgroundMedia.dim ?? 0) * 100)}%</span>
-                  </span>
-                  {/* So words stay readable on a photograph. */}
-                  <input
-                    type="range" min={0} max={90} step={5}
-                    value={Math.round(clampDim(page.backgroundMedia.dim ?? 0) * 100)}
-                    onChange={(e) => mutate((pg) => (pg.backgroundMedia
-                      ? { ...pg, backgroundMedia: { ...pg.backgroundMedia, dim: clampDim(Number(e.target.value) / 100) } }
-                      : pg))}
-                    aria-label="Darken the background"
-                    className="w-full"
-                  />
-                </label>
-
-                <div className="flex gap-1">
-                  {(['cover', 'contain'] as const).map((fit) => (
-                    <button
-                      key={fit}
-                      onClick={() => mutate((pg) => (pg.backgroundMedia ? { ...pg, backgroundMedia: { ...pg.backgroundMedia, fit } } : pg))}
-                      aria-pressed={(page.backgroundMedia?.fit ?? 'cover') === fit}
-                      className={`flex-1 rounded-lg border px-2 min-h-[30px] text-[11px] font-semibold ${
-                        (page.backgroundMedia?.fit ?? 'cover') === fit
-                          ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                          : 'border-gray-300 dark:border-gray-700'
-                      }`}
-                    >
-                      {fit === 'cover' ? 'Fill' : 'Fit inside'}
-                    </button>
-                  ))}
-                </div>
-
-                {/*
-                  * Said BEFORE the export, not discovered after it. A playing
-                  * video is not DOM, so the rasteriser cannot see it.
-                  */}
-                {exportNote(page.backgroundMedia) && (
-                  <p className="flex gap-1.5 rounded-lg bg-amber-50 p-2 text-[10px] leading-snug text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                    <AlertTriangle size={12} className="mt-px shrink-0" />
-                    {exportNote(page.backgroundMedia)}
-                  </p>
-                )}
-              </div>
-            )}
-          </section>
-
-          <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500">Properties</h2>
-          {selectedIds.length > 1 ? (
-            <div className="mt-2">
-              {/*
-                * Aligning and distributing, offered only when there is more
-                * than one object to align. Shown greyed-out with one selected
-                * it would be a control that cannot work, and distributing
-                * needs three — with two, the ends are already the ends.
-                */}
-              {selectedIds.length > 1 && (
-                <div className="space-y-2">
-                  <p className="text-[11px] text-gray-500">{selectedIds.length} objects selected</p>
-                  <div className="flex flex-wrap gap-1">
-                    {([
-                      ['left', AlignStartVertical, 'Align left'],
-                      ['centre', AlignCenterVertical, 'Align centres'],
-                      ['right', AlignEndVertical, 'Align right'],
-                      ['top', AlignStartHorizontal, 'Align tops'],
-                      ['middle', AlignCenterHorizontal, 'Align middles'],
-                      ['bottom', AlignEndHorizontal, 'Align bottoms'],
-                    ] as [Align, typeof AlignStartVertical, string][]).map(([how, Icon, label]) => (
-                      <button
-                        key={how}
-                        onClick={() => mutate((pg) => alignObjects(pg, selectedIds, how))}
-                        aria-label={label}
-                        title={label}
-                        className="grid h-9 w-9 place-items-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
-                      >
-                        <Icon size={14} />
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => mutate((pg) => distributeObjects(pg, selectedIds, 'h'))}
-                      disabled={selectedIds.length < 3}
-                      title={selectedIds.length < 3 ? 'Select three or more to space them evenly.' : undefined}
-                      className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[36px] text-[11px] font-semibold disabled:opacity-40"
-                    >
-                      Space across
-                    </button>
-                    <button
-                      onClick={() => mutate((pg) => distributeObjects(pg, selectedIds, 'v'))}
-                      disabled={selectedIds.length < 3}
-                      title={selectedIds.length < 3 ? 'Select three or more to space them evenly.' : undefined}
-                      className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[36px] text-[11px] font-semibold disabled:opacity-40"
-                    >
-                      Space down
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : !selected ? (
-            <p className="mt-2 text-xs text-gray-500">
-              Select something on the canvas. Hold Shift to select more than one.
-            </p>
-          ) : (
-            <div className="mt-2 space-y-3">
-              <label className="block">
-                <span className="block text-[11px] text-gray-500 mb-1">Name</span>
-                <input
-                  value={selected.name}
-                  onChange={(e) => mutate((pg) => renameLayer(pg, selected.id, e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs font-semibold"
-                />
-              </label>
-
-              {selected.type === 'text' && (
-                <label className="block">
-                  <span className="block text-[11px] text-gray-500 mb-1">Text</span>
-                  <textarea
-                    value={(selected as TextObject).text}
-                    onChange={(e) => mutate((p) => withObject(p, selected.id, (o) => ({ ...o, text: e.target.value } as TextObject)))}
-                    rows={3}
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                  />
-                </label>
-              )}
-
-              {/*
-                Shape properties, which did not exist.
-
-                A shape could be added and then never changed: no fill, no
-                corner radius, no stroke anywhere in the editor, though the
-                renderer drew all three. An ellipse is already fully round,
-                so it is not offered a radius that would do nothing.
-              */}
-              {selected.type === 'shape' && (
-                <div className="space-y-2.5">
-                  <label className="block">
-                    <span className="block text-[11px] text-gray-500 mb-1">Fill</span>
-                    <input
-                      type="color"
-                      value={(selected as ShapeObject).fill ?? '#4f46e5'}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, fill: e.target.value } as ShapeObject)))}
-                      className="h-9 w-full cursor-pointer rounded-lg border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800"
-                    />
-                  </label>
-
-                  {supportsRadius(selected as ShapeObject) && (
-                    <label className="block">
-                      <span className="block text-[11px] text-gray-500 mb-1">Corner rounding</span>
-                      <input
-                        type="range" min={0} max={50} step={1}
-                        value={Math.round(((selected as ShapeObject).radius ?? 0) * 100)}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, radius: clampRadius(Number(e.target.value) / 100) } as ShapeObject)))}
-                        className="w-full"
-                      />
-                    </label>
-                  )}
-
-                  <label className="block">
-                    <span className="block text-[11px] text-gray-500 mb-1">Outline</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={(selected as ShapeObject).stroke ?? '#111827'}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, stroke: e.target.value } as ShapeObject)))}
-                        className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800"
-                      />
-                      <input
-                        type="range" min={0} max={20} step={1}
-                        value={Math.round(((selected as ShapeObject).strokeWidth ?? 0) * 1000)}
-                        /*
-                          Thickness alone draws nothing.
-
-                          DesignSurface only emits a border when `stroke` is
-                          set, so a new shape — which has no stroke colour —
-                          ignored this slider completely. MEASURED in the
-                          browser: dragging it to 10 left borderWidth at 0px.
-                          Raising the thickness therefore sets a colour too,
-                          so the control does the thing it appears to do.
-                        */
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => {
-                          const width = clampStroke(Number(e.target.value) / 1000);
-                          const shape = ob as ShapeObject;
-                          return {
-                            ...shape,
-                            strokeWidth: width,
-                            stroke: width > 0 ? (shape.stroke ?? '#111827') : shape.stroke,
-                          } as ShapeObject;
-                        }))}
-                        className="w-full"
-                        aria-label="Outline thickness"
-                      />
-                    </div>
-                    {/* Zero thickness is how you remove an outline, so say so. */}
-                    <span className="mt-1 block text-[11px] text-gray-400">
-                      Slide to nothing for no outline.
-                    </span>
-                  </label>
-                </div>
-              )}
-
-              {selected.type === 'image' && (
-                <div className="space-y-2">
-                  <label className="block">
-                    <span className="block text-[11px] text-gray-500 mb-1">How it fills its box</span>
-                    <select
-                      value={(selected as ImageObject).fit ?? 'cover'}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, fit: e.target.value } as ImageObject)))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                    >
-                      {/* Both keep the picture in proportion; neither stretches it. */}
-                      <option value="cover">Fill the box (crops)</option>
-                      <option value="contain">Fit inside (shows all of it)</option>
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="block text-[11px] text-gray-500 mb-1">Corner rounding</span>
-                    <input
-                      type="range" min={0} max={50} step={1}
-                      value={Math.round(((selected as ImageObject).radius ?? 0) * 100)}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, radius: Number(e.target.value) / 100 } as ImageObject)))}
-                      className="w-full"
-                    />
-                  </label>
-                  <button
-                    onClick={() => chooseImage(selected.id)}
-                    disabled={uploading}
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-2 min-h-[36px] text-xs font-semibold disabled:opacity-40"
-                  >
-                    Replace picture
-                  </button>
-                </div>
-              )}
-
-              {selected.type === 'icon' && (
-                <div className="space-y-2 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
-                  <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">Icon</p>
-                  <input
-                    type="color"
-                    value={((selected as IconObject).colour ?? '#111827').slice(0, 7)}
-                    onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, colour: e.target.value } as IconObject)))}
-                    aria-label="Icon colour"
-                    className="h-9 w-full cursor-pointer rounded-lg border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800"
-                  />
-                  <label className="block">
-                    <span className="flex justify-between text-[11px] text-gray-500 mb-0.5">
-                      <span>Line weight</span><span className="tabular-nums">{((selected as IconObject).strokeWidth ?? 2).toFixed(1)}</span>
-                    </span>
-                    <input
-                      type="range" min={0.5} max={4} step={0.25}
-                      value={(selected as IconObject).strokeWidth ?? 2}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, strokeWidth: Number(e.target.value) } as IconObject)))}
-                      aria-label="Line weight"
-                      className="w-full"
-                    />
-                  </label>
-                  <label className="flex items-center gap-2 text-[11px] font-semibold">
-                    <input
-                      type="checkbox"
-                      checked={!!(selected as IconObject).filled}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, filled: e.target.checked || undefined } as IconObject)))}
-                    />
-                    Solid fill
-                  </label>
-                </div>
-              )}
-
-              <AppearancePanel
-                object={selected}
-                onChange={(update) => mutate((pg) => withObject(pg, selected.id, update))}
-                copied={copiedStyle}
-                onCopyStyle={onCopyStyle}
-                onPasteStyle={onPasteStyle}
-              />
-
-              {/*
-                * Position and size in whole percents. Pixels would be a lie:
-                * the document is normalised so one design renders at any
-                * output size.
-                */}
-              {selected.type === 'text' && (
-                <div className="space-y-2 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
-                  <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">Type</p>
-
-                  <label className="block">
-                    <span className="block text-[11px] text-gray-500 mb-1">Typeface</span>
-                    <select
-                      value={(selected as TextObject).font ?? 'sans'}
-                      onChange={(e) => {
-                        const font = e.target.value as FontKey;
-                        mutate((pg) => withObject(pg, selected.id, (ob) => ({
-                          ...ob,
-                          font,
-                          /* Snap to a weight this face really ships. */
-                          weight: resolveWeight(font, (ob as TextObject).weight ?? 600),
-                        } as TextObject)));
-                      }}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                    >
-                      {FONT_CHOICES.map((face) => (
-                        <option key={face.key} value={face.key} title={face.voice}>{face.label}</option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="block">
-                      <span className="block text-[11px] text-gray-500 mb-1">Weight</span>
-                      <select
-                        value={resolveWeight((selected as TextObject).font, (selected as TextObject).weight ?? 600)}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, weight: Number(e.target.value) } as TextObject)))}
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                      >
-                        {/* Only the weights this face has — the rest would be synthesised. */}
-                        {weightsFor((selected as TextObject).font).map((w) => (
-                          <option key={w} value={w}>{w}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="block text-[11px] text-gray-500 mb-1">Colour</span>
-                      <input
-                        type="color"
-                        value={safeColour((selected as TextObject).colour) ?? '#111827'}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, colour: safeColour(e.target.value) } as TextObject)))}
-                        className="h-[34px] w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800"
-                        aria-label="Text colour"
-                      />
-                    </label>
-                  </div>
-
-                  <label className="block">
-                    <span className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
-                      Size <span>{sizeToPercent((selected as TextObject).size)}% of the page</span>
-                    </span>
-                    <input
-                      type="range" min={0.8} max={40} step={0.1}
-                      value={sizeToPercent((selected as TextObject).size)}
-                      onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, size: percentToSize(Number(e.target.value)) } as TextObject)))}
-                      className="w-full"
-                      aria-label="Text size"
-                    />
-                  </label>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="block">
-                      <span className="block text-[11px] text-gray-500 mb-1">Letter spacing</span>
-                      <input
-                        type="range" min={-10} max={50} step={1}
-                        value={Math.round(((selected as TextObject).tracking ?? 0) * 100)}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, tracking: clampTracking(Number(e.target.value) / 100) } as TextObject)))}
-                        className="w-full"
-                        aria-label="Letter spacing"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="block text-[11px] text-gray-500 mb-1">Line height</span>
-                      <input
-                        type="range" min={70} max={300} step={5}
-                        value={Math.round(((selected as TextObject).lineHeight ?? 1.1) * 100)}
-                        onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, lineHeight: clampLineHeight(Number(e.target.value) / 100) } as TextObject)))}
-                        className="w-full"
-                        aria-label="Line height"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="flex gap-1">
-                    {(['left', 'center', 'right'] as const).map((how) => (
-                      <button
-                        key={how}
-                        onClick={() => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, align: how } as TextObject)))}
-                        aria-label={`Align text ${how}`}
-                        aria-pressed={((selected as TextObject).align ?? 'left') === how}
-                        className={`flex-1 rounded-lg border px-2 min-h-[32px] text-[11px] font-semibold ${
-                          ((selected as TextObject).align ?? 'left') === how
-                            ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                            : 'border-gray-300 dark:border-gray-700'
-                        }`}
-                      >
-                        {how === 'center' ? 'Centre' : how === 'left' ? 'Left' : 'Right'}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, upper: !(ob as TextObject).upper } as TextObject)))}
-                      aria-pressed={!!(selected as TextObject).upper}
-                      aria-label="Capitals"
-                      className={`rounded-lg border px-2 min-h-[32px] text-[11px] font-bold ${
-                        (selected as TextObject).upper
-                          ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                          : 'border-gray-300 dark:border-gray-700'
-                      }`}
-                    >
-                      AA
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/*
-                * Transparency, for any object. Fully transparent is allowed —
-                * it is a reasonable way to park a layer — which is why the
-                * layers list shows every object whatever its opacity, so an
-                * invisible one can still be found and brought back.
-                */}
-              <label className="block">
-                <span className="flex items-center justify-between text-[11px] uppercase text-gray-500 mb-1">
-                  Opacity <span className="normal-case">{opacityToPercent(selected.opacity)}%</span>
-                </span>
-                <input
-                  type="range" min={0} max={100} step={1}
-                  value={opacityToPercent(selected.opacity)}
-                  onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, opacity: percentToOpacity(Number(e.target.value)) })))}
-                  className="w-full"
-                  aria-label="Opacity"
-                />
-              </label>
-
-              {/*
-                * Rotation by number as well as by handle. A control that can
-                * only be reached by dragging cannot be reached by keyboard at
-                * all, and this editor is meant to be operable without a mouse.
-                */}
-              <label className="block">
-                <span className="block text-[11px] uppercase text-gray-500 mb-1">Rotation</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min={0} max={359} step={1}
-                    value={Math.round(selected.rotation ?? 0)}
-                    onChange={(e) => mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, rotation: Number(e.target.value) })))}
-                    className="min-w-0 flex-1"
-                    aria-label="Rotation in degrees"
-                  />
-                  <input
-                    type="number"
-                    min={0} max={359}
-                    value={Math.round(selected.rotation ?? 0)}
-                    onChange={(e) => {
-                      const deg = ((Math.round(Number(e.target.value)) % 360) + 360) % 360;
-                      mutate((pg) => withObject(pg, selected.id, (ob) => ({ ...ob, rotation: deg })));
-                    }}
-                    className="w-16 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                    aria-label="Rotation, degrees"
-                  />
-                </div>
-              </label>
-
-              <div className="grid grid-cols-2 gap-2">
-                {(['x', 'y', 'w', 'h'] as const).map((k) => (
-                  <label key={k} className="block">
-                    <span className="block text-[11px] uppercase text-gray-500 mb-1">{k}</span>
-                    <input
-                      type="number"
-                      value={Math.round(selected[k] * 100)}
-                      onChange={(e) => {
-                        const v = Math.min(100, Math.max(0, Number(e.target.value))) / 100;
-                        mutate((p) => withObject(p, selected.id, (o) => ({ ...o, [k]: v })));
-                      }}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs"
-                    />
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-
-
-          {/*
-            * Layers.
-            *
-            * This list is the ONLY way to reach a hidden or locked object:
-            * a click on the canvas deliberately passes straight through both.
-            * Without it, hiding something would be indistinguishable from
-            * deleting it, and locking it would be irreversible.
-            */}
-          <section className="mt-4 border-t border-gray-100 dark:border-gray-800 pt-3">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-gray-500">Layers</h2>
-            <ul className="mt-2 space-y-1">
-              {layerList({ ...page, objects: topLevel(page) }).map((layer) => {
-                const label = layer.type === 'group'
-                  ? `${layer.name || 'Group'} (${membersOf(page, layer.id).length})`
-                  : layerLabel(layer);
-                return (
-                  <li
-                    key={layer.id}
-                    draggable
-                    onDragStart={(e) => { dragLayer.current = layer.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', layer.id); }}
-                    onDragOver={(e) => {
-                      if (!dragLayer.current || dragLayer.current === layer.id) return;
-                      e.preventDefault();
-                      const r = e.currentTarget.getBoundingClientRect();
-                      setDropAt({ id: layer.id, place: e.clientY < r.top + r.height / 2 ? 'above' : 'below' });
-                    }}
-                    onDragLeave={() => setDropAt((d) => (d?.id === layer.id ? null : d))}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const from = dragLayer.current;
-                      dragLayer.current = null;
-                      const at = dropAt;
-                      setDropAt(null);
-                      if (from && at) mutate((pg) => moveLayerTo(pg, from, at.id, at.place));
-                    }}
-                    onDragEnd={() => { dragLayer.current = null; setDropAt(null); }}
-                    title="Drag to move this layer up or down the stack"
-                    className={`flex cursor-grab items-center gap-0.5 rounded-lg border px-1 ${
-                      dropAt?.id === layer.id ? (dropAt.place === 'above' ? 'shadow-[inset_0_2px_0_0_#3b82f6]' : 'shadow-[inset_0_-2px_0_0_#3b82f6]') : ''
-                    } ${
-                      selectedIds.includes(layer.id)
-                        || (layer.type === 'group' && membersOf(page, layer.id).some((m) => selectedIds.includes(m.id)))
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
-                        : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    <button
-                      onClick={() => setSelectedIds(
-                        layer.type === 'group' ? membersOf(page, layer.id).map((m) => m.id) : [layer.id],
-                      )}
-                      title={label}
-                      className={`min-w-0 flex-1 truncate py-2 text-left text-[11px] ${layer.visible ? '' : 'text-gray-400 line-through'}`}
-                    >
-                      {label}
-                    </button>
-                    <button
-                      onClick={() => mutate((pg) => setVisible(pg, layer.id, !layer.visible))}
-                      aria-label={layer.visible ? `Hide ${label}` : `Show ${label}`}
-                      aria-pressed={!layer.visible}
-                      className="grid h-8 w-8 place-items-center text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                      {layer.visible ? <Eye size={13} /> : <EyeOff size={13} />}
-                    </button>
-                    <button
-                      onClick={() => mutate((pg) => setLocked(pg, layer.id, !layer.locked))}
-                      aria-label={layer.locked ? `Unlock ${label}` : `Lock ${label}`}
-                      aria-pressed={layer.locked}
-                      className="grid h-8 w-8 place-items-center text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                      {layer.locked ? <Lock size={13} /> : <Unlock size={13} />}
-                    </button>
-                    <button
-                      onClick={() => mutate((pg) => moveLayer(pg, layer.id, 'up'))}
-                      disabled={!canMove(page, layer.id, 'up')}
-                      aria-label={`Bring ${label} forward`}
-                      className="grid h-8 w-8 place-items-center text-gray-500 disabled:opacity-25"
-                    >
-                      <ChevronUp size={13} />
-                    </button>
-                    <button
-                      onClick={() => mutate((pg) => moveLayer(pg, layer.id, 'down'))}
-                      disabled={!canMove(page, layer.id, 'down')}
-                      aria-label={`Send ${label} backward`}
-                      className="grid h-8 w-8 place-items-center text-gray-500 disabled:opacity-25"
-                    >
-                      <ChevronDown size={13} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          {/*
-            * What is not built yet, said plainly rather than shown as
-            * controls that do nothing.
-            */}
-          <button
-            type="button"
-            onClick={() => setShortcutsOpen(true)}
-            className="mt-4 w-full border-t border-gray-100 dark:border-gray-800 pt-3 text-left text-[11px] text-gray-500 hover:text-gray-900 dark:hover:text-white"
-          >
-            Keyboard shortcuts <kbd className="ml-1 rounded border border-gray-300 px-1 font-mono dark:border-gray-700">?</kbd>
-          </button>
-          {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
-        </aside>
-      </div>
+      {menuAt && <Menu at={menuAt} label={menuFor === 'more' ? 'More' : 'Actions'} items={menuItems} onClose={closeMenu} />}
+      {dialog === 'export' && <ExportDialog doc={doc} page={page} busy={exporting} onClose={() => setDialog(null)} onRun={(choice) => paidExport(() => exportAs(choice))} />}
+      {dialog === 'size' && <SizeDialog page={page} onClose={() => setDialog(null)} onApply={applySize} onCopy={(w, h, label) => { const s = clampPageSize(w, h); runVariant({ presetId: 'custom', label, width: s.width, height: s.height }); setDialog(null); }} />}
+      {dialog === 'versions' && <DesignVersionsDialog project={versionKey()} onClose={() => setDialog(null)} onKeep={(name) => keepVersion(versionKey(), doc, name)} onRestore={(v) => { snapshot(); setDoc(v.doc); select([], null); setPageIndex(0); setSaveState('unsaved'); setDialog(null); toast.success('That version is back. Undo returns to what you had.'); }} />}
+      {dialog === 'piece' && <PieceDialog onClose={() => setDialog(null)} onSave={savePieceAs} />}
+      {preview && <Preview doc={doc} start={safePageIndex} onClose={() => setPreview(false)} />}
+      {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
       {premium.dialog}
     </div>
   );
 }
 
-/**
- * One tool in the rail.
- *
- * The label is the accessible name AND the tooltip, so an icon-only control
- * is never a guess — for a screen reader or for anybody else.
- */
-function RailButton({
-  onClick, icon: Icon, label, disabled, busy, danger,
-}: {
-  onClick: () => void;
-  icon: typeof Type;
-  label: string;
-  disabled?: boolean;
-  busy?: boolean;
-  danger?: boolean;
-}) {
+const TOOLS: { key: ToolKey; name: string; icon: typeof Type }[] = [
+  { key: 'templates', name: 'Templates', icon: LayoutTemplate }, { key: 'elements', name: 'Elements', icon: Shapes }, { key: 'text', name: 'Text', icon: Type },
+  { key: 'uploads', name: 'Uploads', icon: ImagePlus }, { key: 'icons', name: 'Icons', icon: Star }, { key: 'stock', name: 'Stock', icon: Images },
+  { key: 'background', name: 'Background', icon: PaintBucket }, { key: 'brand', name: 'Brand', icon: BadgeCheck }, { key: 'assistant', name: 'Assistant', icon: Sparkles },
+  { key: 'designs', name: 'Designs', icon: FolderOpen },
+];
+
+function ToolButton({ tool: { name, icon: Icon }, on, onClick }: { tool: { name: string; icon: typeof Type }; on: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-transparent transition hover:border-gray-300 hover:bg-gray-50 disabled:opacity-30 dark:hover:border-gray-700 dark:hover:bg-gray-800 ${
-        danger ? 'text-rose-600' : 'text-gray-600 dark:text-gray-300'
-      }`}
-    >
-      {busy ? <Loader2 size={16} className="animate-spin" /> : <Icon size={16} />}
+    <button type="button" aria-pressed={on} onClick={onClick} className={`flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center gap-1 rounded-md text-[11px] ${on ? 'bg-white/10 text-white' : 'text-gray-300 hover:bg-white/5'}`}>
+      <Icon size={18} aria-hidden="true" />{name}
     </button>
+  );
+}
+
+/** A panel edge that can be dragged, or moved with the arrow keys. */
+function Splitter({ axis, value, onChange, back, label, className }: { axis: 'x' | 'y'; value: number; onChange: (v: number) => void; back?: boolean; label: string; className: string }) {
+  const sign = back ? -1 : 1;
+  return (
+    <div role="separator" tabIndex={0} aria-label={label} aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'} aria-valuenow={Math.round(value)}
+      className={`absolute z-10 touch-none hover:bg-green-500/50 focus-visible:bg-green-500/50 focus:outline-none ${axis === 'x' ? 'bottom-0 top-0 w-2 cursor-col-resize' : 'left-0 right-0 h-2 cursor-row-resize'} ${className}`}
+      onKeyDown={(e) => { const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); onChange(value + by * 16 * sign); } }}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const from = axis === 'x' ? e.clientX : e.clientY;
+        const move = (m: PointerEvent) => onChange(value + ((axis === 'x' ? m.clientX : m.clientY) - from) * sign);
+        const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+        window.addEventListener('pointermove', move); window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
+      }} />
   );
 }

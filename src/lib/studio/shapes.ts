@@ -67,7 +67,8 @@ const SIZES: Record<ShapeKind, { w: number; h: number }> = {
  * having happened.
  */
 export function newShape(kind: ShapeKind, page: DesignPage, fill = '#4f46e5'): ShapeObject {
-  const size = SIZES[kind];
+  /* Sizes are shares of the page both ways, so a circle's height follows the page's own shape. */
+  const size = kind === 'circle' ? { w: SIZES.circle.w, h: Math.min(0.9, SIZES.circle.w * (page.width / page.height)) } : SIZES[kind];
   const choice = SHAPE_CHOICES.find((c) => c.kind === kind) ?? SHAPE_CHOICES[0];
 
   return {
@@ -109,3 +110,44 @@ export const clampStroke = (value: number): number =>
 
 export const clampRadius = (value: number): number =>
   Math.max(0, Math.min(0.5, Number.isFinite(value) ? value : 0));
+
+/** Straight-sided shapes, corners as fractions of their own box. */
+const star = (n: number, inner: number): [number, number][] => Array.from({ length: n * 2 }, (_, i) => {
+  const a = (Math.PI * i) / n; const r = i % 2 ? inner / 2 : 0.5;
+  return [Math.round((0.5 + r * Math.sin(a)) * 1000) / 1000, Math.round((0.5 - r * Math.cos(a)) * 1000) / 1000];
+});
+const regular = (n: number) => star(n, Math.cos(Math.PI / n)).filter((_, i) => i % 2 === 0);
+export const POLYGON_SHAPES: { key: string; name: string; points: [number, number][]; ratio?: number }[] = [
+  { key: 'triangle', name: 'Triangle', points: [[0.5, 0], [1, 1], [0, 1]] },
+  { key: 'right-triangle', name: 'Corner triangle', points: [[0, 0], [1, 1], [0, 1]] },
+  { key: 'diamond', name: 'Diamond', points: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]] },
+  { key: 'pentagon', name: 'Pentagon', points: regular(5) },
+  { key: 'hexagon', name: 'Hexagon', points: regular(6) },
+  { key: 'octagon', name: 'Octagon', points: regular(8) },
+  { key: 'star', name: 'Star', points: star(5, 0.42) },
+  { key: 'star4', name: 'Sparkle', points: star(4, 0.3) },
+  { key: 'star8', name: 'Eight-point star', points: star(8, 0.62) },
+  { key: 'burst', name: 'Sale burst', points: star(16, 0.8) },
+  { key: 'seal', name: 'Seal', points: star(28, 0.9) },
+  { key: 'arrow', name: 'Arrow', points: [[0, 0.3], [0.6, 0.3], [0.6, 0], [1, 0.5], [0.6, 1], [0.6, 0.7], [0, 0.7]], ratio: 1.6 },
+  { key: 'double-arrow', name: 'Two-way arrow', points: [[0, 0.5], [0.25, 0], [0.25, 0.3], [0.75, 0.3], [0.75, 0], [1, 0.5], [0.75, 1], [0.75, 0.7], [0.25, 0.7], [0.25, 1]], ratio: 2.2 },
+  { key: 'chevron', name: 'Chevron', points: [[0, 0], [0.7, 0], [1, 0.5], [0.7, 1], [0, 1], [0.3, 0.5]], ratio: 1.3 },
+  { key: 'pointer', name: 'Pointer label', points: [[0, 0], [0.82, 0], [1, 0.5], [0.82, 1], [0, 1]], ratio: 2.6 },
+  { key: 'slant', name: 'Slanted box', points: [[0.18, 0], [1, 0], [0.82, 1], [0, 1]], ratio: 2.4 },
+  { key: 'trapezium', name: 'Trapezium', points: [[0.2, 0], [0.8, 0], [1, 1], [0, 1]], ratio: 1.6 },
+  { key: 'cross', name: 'Plus', points: [[0.33, 0], [0.67, 0], [0.67, 0.33], [1, 0.33], [1, 0.67], [0.67, 0.67], [0.67, 1], [0.33, 1], [0.33, 0.67], [0, 0.67], [0, 0.33], [0.33, 0.33]] },
+  { key: 'banner', name: 'Pennant', points: [[0, 0], [1, 0], [1, 1], [0.5, 0.78], [0, 1]], ratio: 0.75 },
+  { key: 'ticket', name: 'Cut corners', points: [[0.08, 0], [0.92, 0], [1, 0.15], [1, 0.85], [0.92, 1], [0.08, 1], [0, 0.85], [0, 0.15]], ratio: 1.9 },
+];
+
+export function newPolygon(key: string, page: DesignPage, fill: string): ShapeObject | null {
+  const s = POLYGON_SHAPES.find((x) => x.key === key);
+  if (!s) return null;
+  const ratio = s.ratio ?? 1;
+  const w = ratio > 1.8 ? 0.4 : 0.28;
+  const h = (w * page.width) / ratio / page.height;
+  return {
+    id: objectId('s'), type: 'shape', shape: 'polygon', name: s.name, points: s.points, fill,
+    x: (1 - w) / 2, y: (1 - h) / 2, w, h, rotation: 0, opacity: 1, visible: true, locked: false, z: topZ(page),
+  };
+}

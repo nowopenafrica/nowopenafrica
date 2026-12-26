@@ -2,6 +2,7 @@ import type { FontKey } from '../design/typefaces';
 import type { Adjustments, BlendMode, Crop, Mask, Outline, Shadow } from './appearance';
 import type { IconElement } from './icons';
 import type { PageBackground } from './pageBackground';
+import type { VectorPart } from './vectors';
 import type { DesignTemplate, SlotSpec, SurfaceLayer } from '../designTemplates';
 import {
   estimateLines, fitSlotSize, frontShapes, hexAlpha, lineHeightFor, pageTemplate, photoMaskShapes, shapeColor, wrapEstimate,
@@ -53,7 +54,7 @@ import { dressTemplate, toneColour } from './templateDressing';
 /** Bumped when a reader must upgrade an older document. */
 export const SCHEMA_VERSION = 2;
 
-export type ObjectType = 'text' | 'image' | 'shape' | 'group' | 'icon';
+export type ObjectType = 'text' | 'image' | 'shape' | 'group' | 'icon' | 'vector';
 
 export interface DesignObjectBase {
   id: string;
@@ -116,6 +117,16 @@ export interface TextObject extends DesignObjectBase {
    * in Cormorant Garamond italic: dropping it would change the design.
    */
   italic?: boolean;
+  underline?: boolean;
+  strike?: boolean;
+  /** Even both edges. Wins over `align`, which older builds still read. */
+  justify?: boolean;
+  /** A gradient across the letters (paint.ts). `colour` stays as the fallback. */
+  gradient?: string;
+  /** A block of colour behind each line of words. */
+  highlight?: { colour: string; pad: number; radius: number };
+  /** Bend the line: -100 (smile) to 100 (arch). One line only. */
+  curve?: number;
 }
 
 export interface ImageObject extends DesignObjectBase {
@@ -195,7 +206,19 @@ export interface IconObject extends DesignObjectBase {
   filled?: boolean;
 }
 
-export type DesignObject = TextObject | ImageObject | ShapeObject | GroupObject | IconObject;
+/**
+ * Vector artwork with its own paths and paints (lib/studio/vectors.ts): part of
+ * an imported logo, a drawn line, a heart. Like `icon`, an older build that
+ * does not know it keeps it through a save and draws nothing in its place.
+ */
+export interface VectorObject extends DesignObjectBase {
+  type: 'vector';
+  /** The size of the sheet the paths are drawn on; stretched to the object's box. */
+  box: [number, number];
+  parts: VectorPart[];
+}
+
+export type DesignObject = TextObject | ImageObject | ShapeObject | GroupObject | IconObject | VectorObject;
 
 export interface DesignPage {
   id: string;
@@ -234,6 +257,8 @@ export interface DesignPage {
    */
   duotone?: [string, string];
   objects: DesignObject[];
+  /** Ruler guides, fractions of the page. Never drawn in an export. */
+  guides?: { x: number[]; y: number[] };
 }
 
 /**

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-  hitTest, HANDLES, MIN_SIZE, moveBy, normToPx, pxToNorm, resizeFrom, snap, topZ, withObject,
+  hitTest, HANDLES, MIN_SIZE, moveBy, normToPx, pxToNorm, resizeFrom, snap, topZ, withObject, KEEP_ON_PAGE, resizeOnPage, rotateAround,
 } from './editorGeometry';
 import type { DesignObject, DesignPage } from './designDocument';
 
@@ -23,17 +23,13 @@ describe('moving', () => {
     expect(moved.y).toBeCloseTo(0.15);
   });
 
-  /*
-   * An object dragged off the page is invisible, unselectable and
-   * indistinguishable from one that was deleted. Undo is the only way back
-   * and a user who did not see it happen will not reach for undo.
-   */
-  it('keeps the object on the page', () => {
-    expect(moveBy(box(), -5, -5)).toMatchObject({ x: 0, y: 0 });
+  /* Bleed is allowed, but a strip always stays where it can be clicked. */
+  it('lets an object hang off the page but never leave it', () => {
+    const near = moveBy(box(), -5, -5);
+    expect(near.x + near.w).toBeCloseTo(KEEP_ON_PAGE);
     const far = moveBy(box(), 5, 5);
-    expect(far.x).toBeCloseTo(0.6);
-    expect(far.y).toBeCloseTo(0.6);
-    expect(far.x + far.w).toBeLessThanOrEqual(1.0001);
+    expect(far.x).toBeCloseTo(1 - KEEP_ON_PAGE);
+    expect(far.y).toBeCloseTo(1 - KEEP_ON_PAGE);
   });
 });
 
@@ -76,10 +72,24 @@ describe('resizing', () => {
     }
   });
 
-  it('stays inside the page', () => {
-    const r = resizeFrom(box(), 'se', 9, 9);
-    expect(r.x + r.w).toBeLessThanOrEqual(1.0001);
-    expect(r.y + r.h).toBeLessThanOrEqual(1.0001);
+  it('may be made bigger than the page, for a full-bleed picture', () => {
+    const r = resizeFrom(box(), 'se', 0.9, 0.9);
+    expect(r.x + r.w).toBeGreaterThan(1);
+  });
+
+  it('keeps the far corner of a turned object still', () => {
+    const o = { ...box(), rotation: 90 };
+    const page = { width: 1000, height: 1000 };
+    const r = resizeOnPage(page, o, 'se', 0.1, 0.05, false);
+    const corner = (b: typeof r) => rotateAround(b.x, b.y, b.x + b.w / 2, b.y + b.h / 2, 90);
+    expect(corner(r).x).toBeCloseTo(corner(o).x, 9);
+    expect(corner(r).y).toBeCloseTo(corner(o).y, 9);
+  });
+
+  it('keeps its shape when asked', () => {
+    const o = box();
+    const r = resizeOnPage({ width: 1000, height: 500 }, o, 'se', 0.2, 0, true);
+    expect(r.w / r.h).toBeCloseTo(o.w / o.h, 9);
   });
 });
 

@@ -14,6 +14,7 @@ export type ShortcutAction =
   | 'forward' | 'backward' | 'toFront' | 'toBack'
   | 'copyStyle' | 'pasteStyle'
   | 'toggleLock' | 'toggleHide'
+  | 'pasteInPlace' | 'enterGroup' | 'rename' | 'save' | 'preview' | 'focus' | 'zoomIn' | 'zoomOut' | 'zoomFit'
   | 'help';
 
 export interface KeyLike {
@@ -41,6 +42,7 @@ export const SHORTCUTS: Binding[] = [
   { action: 'copy', key: 'c', mod: true, label: 'Copy' },
   { action: 'cut', key: 'x', mod: true, label: 'Cut' },
   { action: 'paste', key: 'v', mod: true, label: 'Paste' },
+  { action: 'pasteInPlace', key: 'v', mod: true, shift: true, label: 'Paste in the same place' },
   { action: 'duplicate', key: 'd', mod: true, label: 'Duplicate' },
   { action: 'delete', key: 'Delete', label: 'Delete' },
   { action: 'delete', key: 'Backspace', label: 'Delete' },
@@ -48,6 +50,8 @@ export const SHORTCUTS: Binding[] = [
   { action: 'deselect', key: 'Escape', label: 'Select nothing' },
   { action: 'group', key: 'g', mod: true, label: 'Group' },
   { action: 'ungroup', key: 'g', mod: true, shift: true, label: 'Ungroup' },
+  { action: 'enterGroup', key: 'Enter', label: 'Go inside a group, or edit words' },
+  { action: 'rename', key: 'F2', label: 'Rename the layer' },
   { action: 'forward', key: ']', mod: true, label: 'Bring forward' },
   { action: 'backward', key: '[', mod: true, label: 'Send backward' },
   { action: 'toFront', key: ']', mod: true, shift: true, label: 'Bring to front' },
@@ -56,6 +60,12 @@ export const SHORTCUTS: Binding[] = [
   { action: 'pasteStyle', key: 'v', mod: true, alt: true, label: 'Paste style' },
   { action: 'toggleLock', key: 'l', mod: true, shift: true, label: 'Lock or unlock' },
   { action: 'toggleHide', key: 'h', mod: true, shift: true, label: 'Hide or show' },
+  { action: 'save', key: 's', mod: true, label: 'Save' },
+  { action: 'zoomIn', key: '=', mod: true, label: 'Zoom in' },
+  { action: 'zoomOut', key: '-', mod: true, label: 'Zoom out' },
+  { action: 'zoomFit', key: '0', mod: true, label: 'Fit the page on screen' },
+  { action: 'preview', key: 'p', mod: true, alt: true, label: 'Preview' },
+  { action: 'focus', key: '\\', mod: true, label: 'Hide or show the panels' },
   { action: 'help', key: '?', label: 'Show these shortcuts' },
 ];
 

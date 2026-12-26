@@ -93,7 +93,7 @@ function PremiumDownloadDialog({ designKey, name, run, onClose }: Pending & { on
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
 
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" role="presentation" onClick={() => !busy && onClose()}>
+    <div className="fixed inset-0 z-[95] grid place-items-center bg-black/50 p-4" role="presentation" onClick={() => !busy && onClose()}>
       <div
         role="dialog" aria-modal="true" aria-labelledby="premium-dl-title"
         data-testid="premium-download-dialog"

@@ -122,6 +122,9 @@ export function snapMove(
     /** Held Alt: move freely. */
     disabled?: boolean;
     thresholdPx?: number;
+    /** Ruler guides and grid lines to catch as well. */
+    linesX?: readonly number[];
+    linesY?: readonly number[];
   },
 ): SnapResult {
   if (opts.disabled || opts.pageW <= 0 || opts.pageH <= 0) return { dx: 0, dy: 0, guides: [] };
@@ -139,8 +142,8 @@ export function snapMove(
    * on the page's thirds still finds them.
    */
   const allBoxes: (Box | null)[] = [...targets, null];
-  const xLines = [...targets.map(edgesX), PAGE_LINES];
-  const yLines = [...targets.map(edgesY), PAGE_LINES];
+  const xLines = [...targets.map(edgesX), [...PAGE_LINES, ...(opts.linesX ?? [])]];
+  const yLines = [...targets.map(edgesY), [...PAGE_LINES, ...(opts.linesY ?? [])]];
 
   const hitX = nearest(edgesX(box), xLines, allBoxes, tolX);
   const hitY = nearest(edgesY(box), yLines, allBoxes, tolY);
@@ -184,4 +187,26 @@ export function boundsOf(objects: DesignObject[]): Box | null {
   const r = Math.max(...objects.map((o) => o.x + o.w));
   const b = Math.max(...objects.map((o) => o.y + o.h));
   return { x, y, w: r - x, h: b - y };
+}
+
+export interface Gap { axis: GuideAxis; from: number; to: number; at: number }
+
+/**
+ * Equal spacing: where the moving box would sit with the same gap on both
+ * sides of it, or the same gap its neighbours already have between them.
+ */
+export function snapGaps(box: Box, targets: Box[], axis: GuideAxis, tolerance: number): { delta: number; gaps: Gap[] } | null {
+  const [p, s, q, t] = axis === 'x' ? (['x', 'w', 'y', 'h'] as const) : (['y', 'h', 'x', 'w'] as const);
+  const row = targets.filter((b) => b[q] < box[q] + box[t] && b[q] + b[t] > box[q] && (b[p] + b[s] <= box[p] + tolerance || b[p] >= box[p] + box[s] - tolerance)).sort((a, b) => a[p] - b[p]);
+  const before = row.filter((b) => b[p] + b[s] <= box[p] + tolerance);
+  const after = row.filter((b) => b[p] >= box[p] + box[s] - tolerance);
+  const [l, l2] = [before[before.length - 1], before[before.length - 2]];
+  const [r, r2] = after;
+  const end = (b: Box) => b[p] + b[s];
+  const tries: { at: number; gaps: [number, number][] }[] = [];
+  if (l && r) { const g = (r[p] - end(l) - box[s]) / 2; if (g > 0) tries.push({ at: end(l) + g, gaps: [[end(l), end(l) + g], [r[p] - g, r[p]]] }); }
+  if (l && l2 && l[p] > end(l2)) { const g = l[p] - end(l2); tries.push({ at: end(l) + g, gaps: [[end(l2), l[p]], [end(l), end(l) + g]] }); }
+  if (r && r2 && r2[p] > end(r)) { const g = r2[p] - end(r); tries.push({ at: r[p] - g - box[s], gaps: [[r[p] - g, r[p]], [end(r), r2[p]]] }); }
+  const best = tries.map((x) => ({ ...x, delta: x.at - box[p] })).filter((x) => Math.abs(x.delta) <= tolerance).sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0];
+  return best ? { delta: best.delta, gaps: best.gaps.map(([from, to]) => ({ axis, from, to, at: box[q] + box[t] / 2 })) } : null;
 }

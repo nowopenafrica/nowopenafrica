@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { importSummary, importSvg, svgSize, type SvgImport } from './importSvg';
+import { fitImport, importSummary, importSvg, svgSize, type SvgImport } from './importSvg';
 
 const parse = (text: string) => new DOMParser().parseFromString(text, 'image/svg+xml');
 const run = (svg: string) => importSvg(svg, parse) as SvgImport;
@@ -47,7 +47,7 @@ describe('what becomes editable', () => {
       <rect x="20" y="20" width="100" height="50" fill="#fff"/>
       <circle cx="200" cy="100" r="40"/>
       <ellipse cx="300" cy="100" rx="30" ry="20"/>
-      <line x1="0" y1="190" x2="400" y2="190"/>
+      <line x1="0" y1="190" x2="400" y2="190" stroke="#000"/>
     `));
     expect(r.editable).toBe(4);
     expect(r.objects.map((o) => (o as { shape?: string }).shape).sort())
@@ -61,31 +61,47 @@ describe('what becomes editable', () => {
 
   it('keeps the colours', () => {
     const r = run(wrap('<rect x="0" y="0" width="10" height="10" fill="#0a7d4b" stroke="#111"/>'));
-    expect(r.objects[0]).toMatchObject({ fill: '#0a7d4b', stroke: '#111' });
+    expect(r.objects[0]).toMatchObject({ fill: '#0a7d4b', stroke: '#111111' });
   });
 });
 
 describe('what honestly cannot', () => {
-  /*
-   * The document model has no path. Counting these is the difference between
-   * "imported successfully" and telling somebody which half of their logo
-   * they can actually edit.
-   */
-  it('counts paths and polygons as flattened rather than dropping them silently', () => {
-    const r = run(wrap('<path d="M0 0 L10 10"/><polygon points="0,0 5,5 10,0"/>'));
-    expect(r.editable).toBe(0);
-    expect(r.flattened).toBe(2);
+  it('brings paths and polygons in as vector objects with their colours', () => {
+    const r = run(wrap('<path d="M10 20 L110 20 L110 70 Z" fill="#c00"/><polygon points="0,0 50,50 100,0"/>'));
+    expect(r.editable).toBe(2);
+    expect(r.objects.map((o) => o.type)).toEqual(['vector', 'vector']);
+    expect(r.objects[0]).toMatchObject({ x: 0.025, y: 0.1, w: 0.25, h: 0.25, parts: [{ fill: '#cc0000' }] });
   });
 
-  /*
-   * A shape inside a transformed group needs the transform composed before
-   * its coordinates mean anything here. Placing it anyway puts it in the
-   * wrong place, which is worse than leaving it in the picture.
-   */
-  it('does not misplace shapes inside a transformed group', () => {
-    const r = run(wrap('<g transform="translate(100,50) rotate(30)"><rect x="0" y="0" width="10" height="10"/></g>'));
-    expect(r.editable).toBe(0);
-    expect(r.flattened).toBe(1);
+  it('counts what has no equivalent instead of dropping it silently', () => {
+    const r = run(wrap('<image href="data:image/png;base64,AA" width="10" height="10"/><rect width="10" height="10"/>'));
+    expect(r.editable).toBe(1);
+    expect(r.skipped).toBe(1);
+  });
+
+  it('places shapes inside transformed groups where they are drawn, and keeps the group', () => {
+    const r = run(wrap('<g id="logo" transform="translate(100,50) scale(2)"><rect width="10" height="10"/><circle cx="20" cy="5" r="5"/></g>'));
+    const group = r.objects.find((o) => o.type === 'group');
+    expect(group?.name).toBe('logo');
+    expect(r.objects.filter((o) => o.parentId === group?.id)).toHaveLength(2);
+    expect(r.objects.find((o) => o.name === 'Rectangle')).toMatchObject({ x: 0.25, y: 0.25, w: 0.05, h: 0.1 });
+  });
+
+  it('reads colours from style, class and gradients', () => {
+    const r = run(wrap('<style>.a{fill:#123456}</style><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient></defs><rect class="a" width="10" height="10"/><rect style="fill:#abcdef" width="10" height="10"/><rect fill="url(#g)" width="10" height="10"/><rect fill="none" stroke="#111" width="10" height="10"/>'));
+    expect(r.objects.map((o) => (o as { fill?: string }).fill)).toEqual(['#123456', '#abcdef', 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)', 'transparent']);
+  });
+
+  it('brings a big drawing in as one object that still lists its colours', () => {
+    const r = run(wrap(Array.from({ length: 80 }, (_, i) => `<path d="M${i} 0h2v2z" fill="${i % 2 ? '#ff0000' : '#00ff00'}"/>`).join('')));
+    expect(r.objects).toHaveLength(1);
+    expect(r.editable).toBe(80);
+  });
+
+  it('keeps its proportions on a page of another shape', () => {
+    const r = run(wrap('<rect width="100" height="100"/>'));
+    const [o] = fitImport(r, { width: 1000, height: 2000 });
+    expect(o.w * 1000).toBeCloseTo(o.h * 2000, 6);
   });
 
   it('still returns the artwork so nothing is lost', () => {
@@ -155,10 +171,10 @@ describe('refusals', () => {
 
 describe('what the user is told', () => {
   it('says how much is editable and how much is not', () => {
-    const r = run(wrap('<text x="0" y="20">Hi</text><path d="M0 0 L1 1"/>'));
+    const r = run(wrap('<text x="0" y="20">Hi</text><image width="1" height="1"/>'));
     const summary = importSummary(r);
     expect(summary).toMatch(/1 element is editable/);
-    expect(summary).toMatch(/1 stayed part of the artwork/);
+    expect(summary).toMatch(/1 could not be brought in/);
   });
 
   it('mentions anything that was stripped', () => {

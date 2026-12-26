@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-  alignObjects, distributeObjects, moveSelection, selectionBounds, toggleSelection,
+  alignObjects, distributeObjects, moveSelection, selectionBounds, toggleSelection, alignToPage, rotateSelection, scaleSelection,
 } from './selection';
 import type { DesignObject, DesignPage } from './designDocument';
 
@@ -79,20 +79,20 @@ describe('moving several objects at once', () => {
     const xs = ['a', 'b', 'c'].map((id) => posOf(shoved, id).x);
     expect([xs[1] - xs[0], xs[2] - xs[1]].map((g) => Number(g.toFixed(6))))
       .toEqual(gapsBefore.map((g) => Number(g.toFixed(6))));
-    /* and the group came to rest exactly against the edge */
-    expect(xs[2] + 0.2).toBeCloseTo(1, 6);
+    /* and a strip of the group is still on the page */
+    expect(xs[0]).toBeCloseTo(0.98, 6);
   });
 
   it('stops at the near edge too, without inverting', () => {
     const p = page([at('a', 0.1, 0.1), at('b', 0.4, 0.1)]);
     const shoved = moveSelection(p, ['a', 'b'], -5, -5);
-    expect(posOf(shoved, 'a')).toEqual({ x: 0, y: 0 });
-    expect(posOf(shoved, 'b')).toEqual({ x: 0.3, y: 0 });
+    expect(posOf(shoved, 'b').x + 0.2).toBeCloseTo(0.02, 6);
+    expect(posOf(shoved, 'b').x - posOf(shoved, 'a').x).toBeCloseTo(0.3, 6);
   });
 
   it('is identity when the move changes nothing', () => {
     const p = page([at('a', 0, 0)]);
-    expect(moveSelection(p, ['a'], -1, -1)).toBe(p);
+    expect(moveSelection(p, ['a'], 0, 0)).toBe(p);
     expect(moveSelection(p, [], 0.1, 0.1)).toBe(p);
   });
 });
@@ -166,5 +166,30 @@ describe('distributing', () => {
   it('is identity when they are already evenly spaced', () => {
     const p = page([at('a', 0, 0.1), at('b', 0.3, 0.1), at('c', 0.6, 0.1)]);
     expect(distributeObjects(p, ['a', 'b', 'c'], 'h')).toBe(p);
+  });
+});
+
+describe('several objects as one thing', () => {
+  const p = page([at('a', 0.1, 0.1), at('b', 0.4, 0.1)]);
+  it('scales positions and sizes together, from a fixed point', () => {
+    const r = scaleSelection(p, ['a', 'b'], 2, 2, { x: 0.1, y: 0.1 });
+    expect(posOf(r, 'a')).toMatchObject({ x: 0.1, y: 0.1 });
+    expect(posOf(r, 'b').x).toBeCloseTo(0.7, 9);
+    expect(r.objects[0].w).toBeCloseTo(0.4, 9);
+  });
+  it('takes type with an even resize and leaves it alone in an uneven one', () => {
+    const t = page([{ ...at('t', 0.1, 0.1), type: 'text', text: 'Hi', size: 0.05 } as DesignObject]);
+    expect((scaleSelection(t, ['t'], 2, 2, { x: 0, y: 0 }).objects[0] as { size: number }).size).toBeCloseTo(0.1);
+    expect((scaleSelection(t, ['t'], 2, 1, { x: 0, y: 0 }).objects[0] as { size: number }).size).toBe(0.05);
+  });
+  it('turns round one point and comes back after a full turn', () => {
+    let r = p;
+    for (let i = 0; i < 4; i += 1) r = rotateSelection(r, ['a', 'b'], 90, { x: 0.5, y: 0.5 });
+    expect(posOf(r, 'b').x).toBeCloseTo(0.4, 9);
+    expect(r.objects[0].rotation).toBe(0);
+  });
+  it('lines up with the page', () => {
+    const r = alignToPage(p, ['a', 'b'], 'centre');
+    expect(posOf(r, 'a').x + posOf(r, 'b').x + 0.2).toBeCloseTo(1, 9);
   });
 });

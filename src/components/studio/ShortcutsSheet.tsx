@@ -13,7 +13,7 @@ export default function ShortcutsSheet({ onClose }: { onClose: () => void }) {
   rows.set('Nudge (Shift for a bigger step)', ['Arrow keys']);
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose}>
+    <div className="fixed inset-0 z-[95] grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose}>
       <div className="w-full max-w-md rounded-xl bg-white p-4 shadow-xl dark:bg-gray-900" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold">Keyboard shortcuts</h2>

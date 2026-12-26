@@ -1,4 +1,5 @@
 import type { DesignObject, DesignPage } from './designDocument';
+import { inherited } from './hierarchy';
 
 /**
  * The arithmetic behind dragging things around.
@@ -28,8 +29,6 @@ export const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
  */
 export const MIN_SIZE = 0.01;
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
 /** Pixels within the rendered page to the document's 0..1 space. */
 export const pxToNorm = (px: number, extent: number): number => (extent > 0 ? px / extent : 0);
 
@@ -37,19 +36,19 @@ export const pxToNorm = (px: number, extent: number): number => (extent > 0 ? px
 export const normToPx = (n: number, extent: number): number => n * extent;
 
 /**
- * Move an object by a delta, keeping it reachable.
- *
- * The object is held INSIDE the page rather than allowed to wander off the
- * edge. Bleed work needs objects to cross the trim, so this is a deliberate
- * first-release limit rather than a law: an object dragged off-canvas is
- * invisible, unselectable and indistinguishable from one that was deleted.
+ * Artwork may hang off the page, as bleed and cropped pictures need. A strip
+ * always stays on it: something wholly outside is invisible, cannot be
+ * clicked, and looks exactly like something deleted.
  */
+export const KEEP_ON_PAGE = 0.02;
+export function keepOnPage(at: number, size: number): number {
+  const strip = Math.min(KEEP_ON_PAGE, size / 2);
+  return Math.min(1 - strip, Math.max(strip - size, at));
+}
+
+/** Move an object by a delta, keeping it reachable. */
 export function moveBy(object: DesignObject, dx: number, dy: number): DesignObject {
-  return {
-    ...object,
-    x: clamp01(Math.min(object.x + dx, 1 - object.w)),
-    y: clamp01(Math.min(object.y + dy, 1 - object.h)),
-  };
+  return { ...object, x: keepOnPage(object.x + dx, object.w), y: keepOnPage(object.y + dy, object.h) };
 }
 
 /**
@@ -70,22 +69,10 @@ export function resizeFrom(
   const right = x + w;
   const bottom = y + h;
 
-  if (handle.includes('w')) {
-    const nextX = Math.min(clamp01(x + dx), right - MIN_SIZE);
-    w = right - nextX;
-    x = nextX;
-  }
-  if (handle.includes('e')) {
-    w = Math.max(MIN_SIZE, Math.min(clamp01(right + dx), 1) - x);
-  }
-  if (handle.includes('n')) {
-    const nextY = Math.min(clamp01(y + dy), bottom - MIN_SIZE);
-    h = bottom - nextY;
-    y = nextY;
-  }
-  if (handle.includes('s')) {
-    h = Math.max(MIN_SIZE, Math.min(clamp01(bottom + dy), 1) - y);
-  }
+  if (handle.includes('w')) { x = Math.min(x + dx, right - MIN_SIZE); w = right - x; }
+  if (handle.includes('e')) w = Math.max(MIN_SIZE, w + dx);
+  if (handle.includes('n')) { y = Math.min(y + dy, bottom - MIN_SIZE); h = bottom - y; }
+  if (handle.includes('s')) h = Math.max(MIN_SIZE, h + dy);
 
   return { ...object, x, y, w, h };
 }
@@ -178,7 +165,7 @@ export function snapAngle(degrees: number, tolerance = 4): number {
  * catch, and selecting an invisible one looks like a bug.
  */
 export function hitTest(page: DesignPage, nx: number, ny: number): DesignObject | null {
-  const candidates = page.objects
+  const candidates = inherited(page).objects
     /*
      * A group has no pixels of its own — it is a remembered selection whose
      * box spans its members. Leaving it in would put an invisible rectangle
@@ -254,3 +241,29 @@ export function withObject(
 /** The next z that puts an object above everything currently on the page. */
 export const topZ = (page: DesignPage): number =>
   page.objects.reduce((max, o) => Math.max(max, o.z), 0) + 1;
+
+/**
+ * Resize one object by a drag measured on screen, whatever its angle, with
+ * the opposite side staying exactly where it is. `lock` keeps its shape.
+ */
+export function resizeOnPage(page: Pick<DesignPage, 'width' | 'height'>, o: DesignObject, handle: Handle, dx: number, dy: number, lock: boolean): DesignObject {
+  const a = pageAspect(page);
+  const local = localDelta(dx, dy, o.rotation || 0, a);
+  let out = resizeFrom(o, handle, local.dx, local.dy);
+  if (lock) {
+    const s = handle.length === 1
+      ? (handle === 'e' || handle === 'w' ? out.w / o.w : out.h / o.h)
+      : Math.max(out.w / o.w, out.h / o.h);
+    const w = o.w * s; const h = o.h * s;
+    const x = handle.includes('w') ? o.x + o.w - w : handle.includes('e') ? o.x : o.x + (o.w - w) / 2;
+    const y = handle.includes('n') ? o.y + o.h - h : handle.includes('s') ? o.y : o.y + (o.h - h) / 2;
+    out = { ...out, x, y, w, h };
+  }
+  if (!o.rotation) return out;
+  /* A turned box pivots on its own centre, which has just moved: put the fixed side back. */
+  const fx = handle.includes('w') ? 1 : handle.includes('e') ? 0 : 0.5;
+  const fy = handle.includes('n') ? 1 : handle.includes('s') ? 0 : 0.5;
+  const pin = (b: DesignObject) => rotateAround(b.x + b.w * fx, (b.y + b.h * fy) * a, b.x + b.w / 2, (b.y + b.h / 2) * a, o.rotation);
+  const was = pin(o); const now = pin(out);
+  return { ...out, x: out.x + was.x - now.x, y: out.y + (was.y - now.y) / a };
+}

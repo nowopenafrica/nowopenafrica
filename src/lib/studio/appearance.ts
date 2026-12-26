@@ -65,6 +65,16 @@ export interface Adjustments {
   grayscale?: number;
   /** 0..1 */
   sepia?: number;
+  /** -1..1, all 0 when unchanged: drawn by an SVG filter (pictureFx). */
+  exposure?: number;
+  temperature?: number;
+  tint?: number;
+  highlights?: number;
+  shadows?: number;
+  /** 0..1 */
+  sharpen?: number;
+  /** Darkened corners, 0..1. */
+  vignette?: number;
 }
 
 /**
@@ -79,18 +89,26 @@ export interface Crop {
   y: number;
 }
 
-export const MASKS = ['none', 'circle', 'ellipse', 'triangle', 'diamond', 'pentagon', 'hexagon', 'star', 'arch'] as const;
+export const MASKS = ['none', 'circle', 'ellipse', 'triangle', 'diamond', 'pentagon', 'hexagon', 'star', 'arch', 'custom'] as const;
 export type MaskShape = (typeof MASKS)[number];
 
 export const MASK_LABELS: Record<MaskShape, string> = {
   none: 'None', circle: 'Circle', ellipse: 'Oval', triangle: 'Triangle', diamond: 'Diamond',
-  pentagon: 'Pentagon', hexagon: 'Hexagon', star: 'Star', arch: 'Arch',
+  pentagon: 'Pentagon', hexagon: 'Hexagon', star: 'Star', arch: 'Arch', custom: 'Your own',
 };
 
 export interface Mask {
   shape: MaskShape;
-  /** Soft edge, 0..0.5 of the object's box. Circle and oval only. */
+  /** Soft edge, 0..0.5 of the object's box. */
   feather?: number;
+  /** `custom` only: path data on a 100 by 100 sheet stretched to the frame. */
+  d?: string;
+  /** Cut the shape out of the picture instead of keeping it. */
+  invert?: boolean;
+  /** Moved and resized inside the frame. */
+  x?: number;
+  y?: number;
+  scale?: number;
 }
 
 /** The appearance fields every object may carry. */
@@ -146,6 +164,13 @@ export function readAdjustments(v: unknown): Required<Adjustments> {
     blur: clamp(a.blur, 0, 0.05, 0),
     grayscale: clamp(a.grayscale, 0, 1, 0),
     sepia: clamp(a.sepia, 0, 1, 0),
+    exposure: clamp(a.exposure, -1, 1, 0),
+    temperature: clamp(a.temperature, -1, 1, 0),
+    tint: clamp(a.tint, -1, 1, 0),
+    highlights: clamp(a.highlights, -1, 1, 0),
+    shadows: clamp(a.shadows, -1, 1, 0),
+    sharpen: clamp(a.sharpen, 0, 1, 0),
+    vignette: clamp(a.vignette, 0, 1, 0),
   };
 }
 
@@ -154,10 +179,19 @@ export function readCrop(v: unknown): Crop {
   return { zoom: clamp(c.zoom, 1, 5, 1), x: clamp(c.x, 0, 1, 0.5), y: clamp(c.y, 0, 1, 0.5) };
 }
 
+const SAFE_D = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]{1,60000}$/;
 export function readMask(v: unknown): Mask {
   const m = (v && typeof v === 'object' ? v : {}) as Partial<Mask>;
-  const shape = typeof m.shape === 'string' && (MASKS as readonly string[]).includes(m.shape) ? m.shape : 'none';
-  return { shape, feather: clamp(m.feather, 0, 0.5, 0) };
+  const known = typeof m.shape === 'string' && (MASKS as readonly string[]).includes(m.shape) ? m.shape : 'none';
+  const d = known === 'custom' && typeof m.d === 'string' && SAFE_D.test(m.d) ? m.d : undefined;
+  const out: Mask = { shape: known === 'custom' && !d ? 'none' : known, feather: clamp(m.feather, 0, 0.5, 0) };
+  if (d) out.d = d;
+  if (m.invert) out.invert = true;
+  for (const [k, lo, hi, was] of [['x', -1, 1, 0], ['y', -1, 1, 0], ['scale', 0.1, 4, 1]] as const) {
+    const n = clamp(m[k], lo, hi, was);
+    if (n !== was) out[k] = n;
+  }
+  return out;
 }
 
 /* ── CSS ───────────────────────────────────────────────────────────────── */
@@ -219,7 +253,47 @@ export function adjustmentsCss(v: unknown): string | undefined {
   return parts.length ? parts.join(' ') : undefined;
 }
 
-export const isNeutralAdjustments = (v: unknown): boolean => adjustmentsCss(v) === undefined;
+export const isNeutralAdjustments = (v: unknown): boolean => adjustmentsCss(v) === undefined && !pictureFx(v) && !readAdjustments(v).vignette;
+
+/**
+ * The adjustments CSS has no function for, as the numbers of one SVG filter:
+ * a colour matrix (exposure, warmth, tint), a tone curve (highlights,
+ * shadows) and a sharpening kernel. Null when there is nothing to do.
+ */
+export function pictureFx(v: unknown): { matrix: string; curve: string; kernel: string | null } | null {
+  const a = readAdjustments(v);
+  if (!a.exposure && !a.temperature && !a.tint && !a.highlights && !a.shadows && !a.sharpen) return null;
+  const gain = 2 ** a.exposure;
+  const r = gain * (1 + 0.22 * a.temperature + 0.08 * a.tint);
+  const g = gain * (1 - 0.16 * a.tint);
+  const b = gain * (1 - 0.22 * a.temperature + 0.08 * a.tint);
+  const n = (x: number) => Math.round(x * 1000) / 1000;
+  const curve = Array.from({ length: 11 }, (_, i) => {
+    const x = i / 10;
+    return n(Math.min(1, Math.max(0, x + 0.9 * a.shadows * x * (1 - x) ** 3 + 0.9 * a.highlights * x ** 3 * (1 - x) + 0.12 * a.highlights * x ** 4)));
+  }).join(' ');
+  const s = n(a.sharpen * 0.8);
+  return {
+    matrix: `${n(r)} 0 0 0 0 0 ${n(g)} 0 0 0 0 0 ${n(b)} 0 0 0 0 0 1 0`,
+    curve,
+    kernel: s ? `0 ${-s} 0 ${-s} ${n(1 + 4 * s)} ${-s} 0 ${-s} 0` : null,
+  };
+}
+
+export const FILTERS: { name: string; adjust: Adjustments }[] = [
+  { name: 'Original', adjust: {} },
+  { name: 'Bright', adjust: { exposure: 0.18, contrast: 1.05, saturation: 1.1, shadows: 0.3 } },
+  { name: 'Crisp', adjust: { contrast: 1.12, saturation: 1.08, sharpen: 0.35 } },
+  { name: 'Golden', adjust: { temperature: 0.45, saturation: 1.12, highlights: 0.2, vignette: 0.15 } },
+  { name: 'Cool', adjust: { temperature: -0.4, contrast: 1.06 } },
+  { name: 'Rich', adjust: { contrast: 1.18, saturation: 1.3, shadows: -0.2 } },
+  { name: 'Soft', adjust: { contrast: 0.88, brightness: 1.05, saturation: 0.9, shadows: 0.35 } },
+  { name: 'Faded', adjust: { contrast: 0.8, saturation: 0.75, brightness: 1.08, sepia: 0.15 } },
+  { name: 'Vintage', adjust: { sepia: 0.45, contrast: 0.95, vignette: 0.35, temperature: 0.15 } },
+  { name: 'Drama', adjust: { contrast: 1.35, saturation: 0.85, vignette: 0.5, highlights: -0.2 } },
+  { name: 'Mono', adjust: { grayscale: 1, contrast: 1.08 } },
+  { name: 'Noir', adjust: { grayscale: 1, contrast: 1.45, vignette: 0.45 } },
+];
 
 /**
  * The picture inside its frame. The focal point stays put as you zoom:
@@ -250,9 +324,14 @@ const POLYGONS: Partial<Record<MaskShape, [number, number][]>> = {
  * circle in a wide or tall box rather than an oval. Feather (circle and oval)
  * is a radial mask-image; the other shapes have hard edges.
  */
-export function maskCss(v: unknown): React.CSSProperties {
+export function maskCss(v: unknown, ratio = 1): React.CSSProperties {
   const m = readMask(v);
   if (m.shape === 'none') return {};
+  const round = m.shape === 'circle' || m.shape === 'ellipse';
+  if (m.shape === 'custom' || m.invert || m.x || m.y || (m.scale ?? 1) !== 1 || (m.feather && !round)) {
+    const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(maskSvg(m, ratio))}")`;
+    return { WebkitMaskImage: url, maskImage: url, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' };
+  }
   if (m.shape === 'circle' || m.shape === 'ellipse') {
     const f = m.feather ?? 0;
     if (f > 0) {
@@ -269,6 +348,26 @@ export function maskCss(v: unknown): React.CSSProperties {
   }
   const pts = POLYGONS[m.shape];
   return pts ? { clipPath: `polygon(${pts.map(([x, y]) => `${x}% ${y}%`).join(', ')})` } : {};
+}
+
+/** A mask's outline on a 100 by 100 sheet. `ratio` is the frame's width over its height, so a circle stays round. */
+export function maskPath(m: Mask, ratio = 1): string {
+  if (m.shape === 'custom') return m.d ?? '';
+  const oval = (rx: number, ry: number) => `M${50 - rx} 50A${rx} ${ry} 0 1 0 ${50 + rx} 50A${rx} ${ry} 0 1 0 ${50 - rx} 50Z`;
+  if (m.shape === 'circle') return ratio > 1 ? oval(50 / ratio, 50) : oval(50, 50 * ratio);
+  if (m.shape === 'ellipse') return oval(50, 50);
+  if (m.shape === 'arch') return 'M0 100V35A50 35 0 0 1 100 35V100Z';
+  const pts = POLYGONS[m.shape];
+  return pts ? `M${pts.map((p) => p.join(' ')).join('L')}Z` : 'M0 0H100V100H0Z';
+}
+function maskSvg(m: Mask, ratio: number): string {
+  const s = m.scale ?? 1;
+  const place = `translate(${50 + (m.x ?? 0) * 100} ${50 + (m.y ?? 0) * 100}) scale(${s}) translate(-50 -50)`;
+  const soft = (m.feather ?? 0) * 30;
+  const blur = soft ? `<filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${soft / Math.max(1, ratio)} ${soft * Math.min(1, ratio)}"/></filter>` : '';
+  const shape = `<path d="${maskPath(m, ratio)}" transform="${place}" fill="${m.invert ? '#000' : '#fff'}"${soft ? ' filter="url(#f)"' : ''} fill-rule="evenodd"/>`;
+  const body = m.invert ? `<mask id="m"><rect width="100" height="100" fill="#fff"/>${shape}</mask><rect width="100" height="100" fill="#fff" mask="url(#m)"/>` : shape;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">${blur}${body}</svg>`;
 }
 
 /** Outline on a picture frame or shape: a border, in page units. */
@@ -293,7 +392,8 @@ export function textStrokeCss(v: unknown): React.CSSProperties {
  */
 const SHARED_STYLE = ['opacity', 'blend', 'shadow', 'outline'] as const;
 const STYLE_BY_TYPE: Record<string, readonly string[]> = {
-  text: [...SHARED_STYLE, 'font', 'size', 'weight', 'tracking', 'lineHeight', 'align', 'upper', 'colour', 'italic'],
+  text: [...SHARED_STYLE, 'font', 'size', 'weight', 'tracking', 'lineHeight', 'align', 'upper', 'colour', 'italic', 'underline', 'strike', 'justify', 'gradient', 'highlight', 'curve'],
+  vector: [...SHARED_STYLE, 'flipX', 'flipY'],
   image: [...SHARED_STYLE, 'fit', 'radius', 'adjust', 'mask', 'flipX', 'flipY'],
   shape: [...SHARED_STYLE, 'fill', 'stroke', 'strokeWidth', 'radius', 'cornerRadius', 'flipX', 'flipY'],
   icon: [...SHARED_STYLE, 'colour', 'strokeWidth', 'filled', 'flipX', 'flipY'],

@@ -3,18 +3,15 @@
  *
  * ── WHAT COMES IN EDITABLE, AND WHAT DOES NOT ────────────────────────────
  *
- * This document model holds text, rectangles, ellipses, lines and images.
- * An SVG holds all of those plus paths, polygons, gradients, filters,
- * clipping, masks and arbitrary transforms. So the honest result is a split:
+ *   - `<text>` becomes a text object; upright rectangles, ellipses and level
+ *     lines become shapes; every path, polygon and tilted shape becomes a
+ *     vector object with its own colours. `<g>` becomes a group.
+ *   - Embedded pictures, patterns, filters, clipping and masks have no
+ *     equivalent and are left out, and the import says how many.
  *
- *   - `<text>`, `<rect>`, `<circle>`, `<ellipse>` and `<line>` become real
- *     objects you can select, retype, recolour and move.
- *   - Everything else stays in the artwork, which is placed as one locked
- *     image layer beneath them.
- *
- * The import reports both numbers, because "imported successfully" is not a
- * useful thing to tell somebody whose logo arrived as a flat picture. They
- * need to know which parts they can edit before they start.
+ * A drawing in more than MAX_PIECES pieces arrives as one vector object whose
+ * colours can be changed and which can be broken apart, because sixty loose
+ * outlines in the layers list help nobody.
  *
  * ── WHY THE FILE IS SANITISED FIRST ──────────────────────────────────────
  *
@@ -25,8 +22,8 @@
  * removed before the file is parsed for content or shown on a canvas.
  */
 
-import type { DesignObject, TextObject } from './designDocument';
-import { objectId } from './designDocument';
+import type { DesignObject, DesignPage } from './designDocument';
+import { walkSvg } from './importSvgWalk';
 import { DANGEROUS_TAGS, isUnsafeAttribute } from './svgSanitise.mjs';
 
 export interface SvgImport {
@@ -37,16 +34,13 @@ export interface SvgImport {
   objects: DesignObject[];
   /** Elements that became editable objects. */
   editable: number;
-  /** Elements that could only stay in the picture. */
-  flattened: number;
+  /** Elements that could not be brought in. */
+  skipped: number;
   /** What was removed for safety, so it can be said out loud. */
   removed: string[];
 }
 
 /* DANGEROUS_TAGS and isUnsafeAttribute live in svgSanitise.mjs, shared with the asset intake script. */
-
-/** Tags this document model can represent as real, editable objects. */
-const EDITABLE_TAGS = new Set(['text', 'rect', 'circle', 'ellipse', 'line']);
 
 const num = (v: string | null, fallback = 0): number => {
   const n = Number.parseFloat(v ?? '');
@@ -131,113 +125,27 @@ export function importSvg(
   const removed = sanitiseSvg(doc);
   const { width, height } = svgSize(root);
 
-  const objects: DesignObject[] = [];
-  let editable = 0;
-  let flattened = 0;
-  let z = 1;
+  return { artwork: new XMLSerializer().serializeToString(doc), width, height, removed, ...walkSvg(root, { width, height }) };
+}
 
-  for (const el of [...root.querySelectorAll('*')]) {
-    const tag = el.nodeName.toLowerCase();
-    if (!EDITABLE_TAGS.has(tag)) {
-      /* Paths, polygons, groups, gradients — counted, not converted. */
-      if (['path', 'polygon', 'polyline', 'image', 'use'].includes(tag)) flattened += 1;
-      continue;
-    }
-
-    /*
-     * Anything inside a transformed group would need the transform composed
-     * before its coordinates mean anything on this canvas. Rather than place
-     * it wrongly, it stays part of the artwork and is counted as flattened.
-     */
-    if (el.closest('[transform]')) { flattened += 1; continue; }
-
-    const common = {
-      id: objectId(tag === 'text' ? 't' : 's'),
-      rotation: 0,
-      opacity: num(el.getAttribute('opacity'), 1),
-      visible: true,
-      locked: false,
-      z: z += 1,
-    };
-
-    if (tag === 'text') {
-      const x = num(el.getAttribute('x'));
-      const y = num(el.getAttribute('y'));
-      const size = num(el.getAttribute('font-size'), height * 0.05);
-      objects.push({
-        ...common,
-        type: 'text',
-        name: (el.textContent ?? 'Text').trim().slice(0, 40) || 'Text',
-        x: x / width,
-        /* SVG text sits ON its baseline; the box starts above it. */
-        y: Math.max(0, (y - size) / height),
-        w: Math.min(1, 0.9),
-        h: Math.min(1, (size * 1.4) / height),
-        text: (el.textContent ?? '').trim(),
-        size: size / width,
-        colour: el.getAttribute('fill') ?? undefined,
-      } as TextObject);
-      editable += 1;
-      continue;
-    }
-
-    let x = 0; let y = 0; let w = 0; let h = 0;
-    if (tag === 'rect') {
-      x = num(el.getAttribute('x')); y = num(el.getAttribute('y'));
-      w = num(el.getAttribute('width')); h = num(el.getAttribute('height'));
-    } else if (tag === 'circle') {
-      const r = num(el.getAttribute('r'));
-      x = num(el.getAttribute('cx')) - r; y = num(el.getAttribute('cy')) - r;
-      w = r * 2; h = r * 2;
-    } else if (tag === 'ellipse') {
-      const rx = num(el.getAttribute('rx'));
-      const ry = num(el.getAttribute('ry'));
-      x = num(el.getAttribute('cx')) - rx; y = num(el.getAttribute('cy')) - ry;
-      w = rx * 2; h = ry * 2;
-    } else {
-      const x1 = num(el.getAttribute('x1')); const x2 = num(el.getAttribute('x2'));
-      const y1 = num(el.getAttribute('y1')); const y2 = num(el.getAttribute('y2'));
-      x = Math.min(x1, x2); y = Math.min(y1, y2);
-      w = Math.abs(x2 - x1); h = Math.max(1, Math.abs(y2 - y1));
-    }
-
-    if (w <= 0 || h <= 0) { flattened += 1; continue; }
-
-    objects.push({
-      ...common,
-      type: 'shape',
-      shape: tag === 'rect' ? 'rect' : tag === 'line' ? 'line' : 'ellipse',
-      name: tag === 'rect' ? 'Rectangle' : tag === 'line' ? 'Line' : 'Ellipse',
-      x: x / width,
-      y: y / height,
-      w: Math.min(1, w / width),
-      h: Math.min(1, h / height),
-      fill: el.getAttribute('fill') ?? undefined,
-      stroke: el.getAttribute('stroke') ?? undefined,
-    } as DesignObject);
-    editable += 1;
-  }
-
-  return {
-    artwork: new XMLSerializer().serializeToString(doc),
-    width,
-    height,
-    objects,
-    editable,
-    flattened,
-    removed,
-  };
+/** Put imported objects on a page at their own proportions, `share` of it at most, centred. */
+export function fitImport(result: Pick<SvgImport, 'objects' | 'width' | 'height'>, page: Pick<DesignPage, 'width' | 'height'>, share = 0.7): DesignObject[] {
+  const s = Math.min((page.width * share) / result.width, (page.height * share) / result.height);
+  const [w, h] = [(result.width * s) / page.width, (result.height * s) / page.height];
+  const [x, y] = [(1 - w) / 2, (1 - h) / 2];
+  return result.objects.map((o) => {
+    const out = { ...o, x: x + o.x * w, y: y + o.y * h, w: o.w * w, h: o.h * h } as DesignObject;
+    if (out.type === 'text') out.size *= w;
+    if (out.type === 'shape') { if (out.cornerRadius) out.cornerRadius *= w; if (out.strokeWidth) out.strokeWidth *= w; }
+    return out;
+  });
 }
 
 /** What to tell the user about what they just imported. */
 export function importSummary(result: SvgImport): string {
   const parts: string[] = [];
   parts.push(result.editable === 1 ? '1 element is editable' : `${result.editable} elements are editable`);
-  if (result.flattened > 0) {
-    parts.push(result.flattened === 1
-      ? '1 stayed part of the artwork'
-      : `${result.flattened} stayed part of the artwork`);
-  }
+  if (result.skipped > 0) parts.push(`${result.skipped} could not be brought in (pictures, patterns or effects inside the file)`);
   if (result.removed.length > 0) parts.push('scripts and external references were removed');
   return `${parts.join(', ')}.`;
 }

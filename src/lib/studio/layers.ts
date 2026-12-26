@@ -1,5 +1,6 @@
 import type { DesignObject, DesignPage } from './designDocument';
 import { inPaintOrder } from './designDocument';
+import { ancestorsOf, leavesOf } from './hierarchy';
 
 /**
  * Stacking, hiding and locking.
@@ -29,32 +30,43 @@ export const layerList = (page: DesignPage): DesignObject[] => [...inPaintOrder(
 export type LayerMove = 'up' | 'down' | 'top' | 'bottom';
 
 /**
- * Move one object through the stack.
- *
- * `up` means towards the viewer. Returns the SAME page when the object is
- * already as far as it goes, or is not on the page at all.
+ * Things with the same parent, back to front. A group stands where its
+ * frontmost member is.
+ */
+export function siblings(page: DesignPage, parentId: string | null): DesignObject[] {
+  const rank = new Map(inPaintOrder(page).map((o, i) => [o.id, i]));
+  const at = (o: DesignObject) => (o.type === 'group' ? Math.max(rank.get(o.id)!, ...leavesOf(page, o.id).map((l) => rank.get(l)!)) : rank.get(o.id)!);
+  return page.objects.filter((o) => (o.parentId ?? null) === parentId).map((o) => ({ o, at: at(o) })).sort((a, b) => a.at - b.at).map((x) => x.o);
+}
+
+/** Renumber 1..n from the tree, so every group is one unbroken run. */
+function renumber(page: DesignPage, parentId: string | null, order: DesignObject[], under = (id: string | null) => siblings(page, id)): DesignPage {
+  const out: string[] = [];
+  const walk = (list: DesignObject[]) => list.forEach((o) => {
+    out.push(o.id);
+    if (o.type === 'group') walk(o.id === parentId ? order : under(o.id));
+  });
+  walk(parentId === null ? order : under(null));
+  const depth = new Map(out.map((id, i) => [id, i + 1]));
+  return { ...page, objects: page.objects.map((o) => ({ ...o, z: depth.get(o.id) ?? o.z })) };
+}
+export const asBlock = (page: DesignPage): DesignPage => renumber(page, null, siblings(page, null));
+
+/**
+ * Move one object, or a whole group, past its neighbours. `up` means towards
+ * the viewer. Something inside a group moves among that group's members.
+ * Returns the SAME page when it is already as far as it goes.
  */
 export function moveLayer(page: DesignPage, id: string, move: LayerMove): DesignPage {
-  const order = inPaintOrder(page);
+  const parentId = page.objects.find((o) => o.id === id)?.parentId ?? null;
+  const order = siblings(page, parentId);
   const from = order.findIndex((o) => o.id === id);
   if (from < 0) return page;
-
-  const to = move === 'up' ? from + 1
-    : move === 'down' ? from - 1
-      : move === 'top' ? order.length - 1
-        : 0;
-
+  const to = move === 'up' ? from + 1 : move === 'down' ? from - 1 : move === 'top' ? order.length - 1 : 0;
   if (to === from || to < 0 || to >= order.length) return page;
-
   const next = [...order];
   next.splice(to, 0, ...next.splice(from, 1));
-
-  /*
-   * Renumbered from the new order, so the document never carries two objects
-   * at the same depth and the next reorder cannot be ambiguous.
-   */
-  const depth = new Map(next.map((o, i) => [o.id, i + 1]));
-  return { ...page, objects: page.objects.map((o) => ({ ...o, z: depth.get(o.id) ?? o.z })) };
+  return renumber(page, parentId, next);
 }
 
 /** True when the move would do nothing, so a button can say so. */
@@ -116,36 +128,27 @@ export function layerLabel(object: DesignObject): string {
 
 /**
  * Drag and drop in the layers list: put a layer directly above or below
- * another one. (Create 2.0 stage 1.)
+ * another one, or `inside` a group, in front of what is there.
  *
- * A group travels as a BLOCK — the group object and every member — so
- * dragging a group never strands half of it behind something else. Dropping
- * on a group lands outside its block, never inside it: joining a group is
- * what the Group command is for, and doing it by accident is how a layer goes
- * missing. Renumbered 1..n like every other reorder; same page back when the
- * drop changes nothing.
+ * It joins whatever the target belongs to, so a row dropped between two rows
+ * of an open group becomes a member, and one dropped beside the group itself
+ * stays outside. A group travels whole and can never land inside itself. Same
+ * page back when the drop changes nothing.
  */
-export function moveLayerTo(page: DesignPage, id: string, targetId: string, place: 'above' | 'below'): DesignPage {
-  if (id === targetId) return page;
-  const order = inPaintOrder(page);
-  const block = (rootId: string): Set<string> => {
-    const ids = new Set([rootId]);
-    for (const o of order) if (o.parentId === rootId) ids.add(o.id);
-    return ids;
-  };
-  const moving = block(id);
-  if (!order.some((o) => o.id === id) || moving.has(targetId)) return page;
-  const target = block(targetId);
+export function moveLayerTo(page: DesignPage, id: string, targetId: string, place: 'above' | 'below' | 'inside'): DesignPage {
+  const moving = page.objects.find((o) => o.id === id);
+  const target = page.objects.find((o) => o.id === targetId);
+  if (!moving || !target || id === targetId || ancestorsOf(page, targetId).some((g) => g.id === id)) return page;
+  if (place === 'inside' && target.type !== 'group') return page;
 
-  const rest = order.filter((o) => !moving.has(o.id));
-  const movers = order.filter((o) => moving.has(o.id));
-  const positions = rest.map((o, i) => (target.has(o.id) ? i : -1)).filter((i) => i >= 0);
-  if (positions.length === 0) return page;
-  /* "above" in the list means painted later, so after the target block. */
-  const at = place === 'above' ? Math.max(...positions) + 1 : Math.min(...positions);
-  const next = [...rest.slice(0, at), ...movers, ...rest.slice(at)];
-
-  if (next.every((o, i) => o.id === order[i].id)) return page;
-  const depth = new Map(next.map((o, i) => [o.id, i + 1]));
-  return { ...page, objects: page.objects.map((o) => ({ ...o, z: depth.get(o.id) ?? o.z })) };
+  const parentId = place === 'inside' ? targetId : target.parentId ?? null;
+  const before = siblings(page, parentId);
+  const rest = before.filter((o) => o.id !== id);
+  const spot = rest.findIndex((o) => o.id === targetId);
+  /* "above" in the list means painted later, so after the target. */
+  const next = place === 'inside' ? [...rest, moving] : [...rest.slice(0, place === 'above' ? spot + 1 : spot), moving, ...rest.slice(place === 'above' ? spot + 1 : spot)];
+  if ((moving.parentId ?? null) === parentId && next.every((o, i) => o.id === before[i]?.id)) return page;
+  const joined = (moving.parentId ?? null) === parentId ? page : { ...page, objects: page.objects.map((o) => (o.id === id ? { ...o, parentId } : o)) };
+  /* Everything else keeps the order it had before the layer joined, or its new group would jump to its height. */
+  return renumber(joined, parentId, next, (at) => siblings(page, at).filter((o) => o.id !== id));
 }

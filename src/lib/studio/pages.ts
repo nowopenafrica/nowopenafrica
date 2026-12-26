@@ -1,5 +1,6 @@
 import type { DesignDocument, DesignPage } from './designDocument';
 import { objectId } from './designDocument';
+import { freshCopies } from './copyObjects';
 import { refitPage, shapeChangesMuch } from './formats';
 
 /**
@@ -52,7 +53,7 @@ export function duplicatePage(doc: DesignDocument, index: number): DesignDocumen
     ...source,
     id: objectId('pg'),
     name: `${source.name} copy`,
-    objects: source.objects.map((o) => ({ ...o, id: objectId(o.type.charAt(0)) })),
+    objects: freshCopies(source.objects).objects,
   };
   const next = [...doc.pages];
   next.splice(index + 1, 0, copy);
@@ -128,7 +129,7 @@ export function variantPage(
       ...source,
       id: objectId('pg'),
       name: label,
-      objects: source.objects.map((o) => ({ ...o, id: objectId(o.type.charAt(0)) })),
+      objects: freshCopies(source.objects).objects,
     },
     width,
     height,

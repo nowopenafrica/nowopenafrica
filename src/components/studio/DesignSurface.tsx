@@ -1,19 +1,20 @@
-import { forwardRef, useId } from 'react';
+import { createElement, forwardRef, memo, useId } from 'react';
 
-import type { DesignObject, DesignPage, IconObject, ImageObject, TextObject } from '../../lib/studio/designDocument';
+import type { DesignObject, DesignPage, IconObject, ImageObject, TextObject, VectorObject } from '../../lib/studio/designDocument';
 import { sanitiseIconElements } from '../../lib/studio/icons';
 import { safeColour } from '../../lib/studio/appearance';
-import { createElement } from 'react';
 import { inPaintOrder } from '../../lib/studio/designDocument';
 import { assetUrl, STUDIO_BUCKET } from '../../lib/studio/designAssets';
-import { fontStack, nearestWeight } from '../../lib/design/typefaces';
+import { inherited } from '../../lib/studio/hierarchy';
+import { gradientLine, parsePaint } from '../../lib/studio/paint';
+import { readParts, type VectorPart } from '../../lib/studio/vectors';
+import { CurvedText, isCurved, textCss, textEffects, TextView } from './textDrawing';
 import { clampDim, mediaStyle } from '../../lib/studio/pageBackground';
 import { patternZoneBox } from '../../lib/design/patterns';
 import { duotoneMatrix } from '../../lib/design/look';
 import { supabase } from '../../lib/supabase';
 import {
-  adjustmentsCss, blendCss, cropCss, dropShadowCss, maskCss, outlineBorderCss,
-  textShadowCss, textStrokeCss, transformCss,
+  adjustmentsCss, blendCss, cropCss, dropShadowCss, maskCss, outlineBorderCss, pictureFx, readAdjustments, transformCss,
 } from '../../lib/studio/appearance';
 
 /**
@@ -55,10 +56,12 @@ interface Props {
    * somewhere else).
    */
   transparent?: boolean;
+  /** An object being typed into on the canvas; its editor is drawn in its place. */
+  hideId?: string | null;
 }
 
 const DesignSurface = forwardRef<HTMLDivElement, Props & React.HTMLAttributes<HTMLDivElement>>(
-  function DesignSurface({ page: given, accent, selectedId = null, className = '', children, transparent = false, ...rest }, ref) {
+  function DesignSurface({ page: given, accent, selectedId = null, className = '', children, transparent = false, hideId = null, ...rest }, ref) {
     const page: DesignPage = transparent
       ? { ...given, background: 'transparent', backgroundMedia: undefined, pattern: undefined, duotone: undefined }
       : given;
@@ -137,8 +140,8 @@ const DesignSurface = forwardRef<HTMLDivElement, Props & React.HTMLAttributes<HT
 
         {page.pattern && <PatternLayer page={page} pattern={page.pattern} />}
 
-        {inPaintOrder(page).filter((o) => o.visible).map((o) => (
-          <ObjectView key={o.id} object={o} accent={accent} selected={o.id === selectedId} />
+        {inPaintOrder(inherited(page)).filter((o) => o.visible && o.id !== hideId).map((o) => (
+          <ObjectView key={o.id} object={o} accent={accent} selected={o.id === selectedId} aspect={page.height / page.width} />
         ))}
         {children}
       </div>
@@ -197,7 +200,8 @@ function PatternLayer({ page, pattern }: { page: DesignPage; pattern: NonNullabl
  * Sizes are a fraction of the page, exactly as the template slots are, so the
  * same document renders correctly at any output size.
  */
-function ObjectView({ object, accent, selected }: { object: DesignObject; accent: string; selected: boolean }) {
+const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }: { object: DesignObject; accent: string; selected: boolean; aspect: number }) {
+  const uid = `o${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   const common: React.CSSProperties = {
     position: 'absolute',
     left: `${object.x * 100}%`,
@@ -215,59 +219,32 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
 
   if (object.type === 'text') {
     const t = object as TextObject;
+    if (isCurved(t)) return <CurvedText t={t} id={uid} aspect={aspect} style={common} />;
     return (
       <div
-        style={{
-          ...common,
-          color: t.colour ?? '#111827',
-          fontSize: `${(t.size ?? 0.05) * 100}cqw`,
-          /*
-           * The weight the chosen face really ships. Asking for one it does
-           * not have gets a synthesised fake: smeared on screen, and different
-           * again once html-to-image rasterises it.
-           */
-          fontWeight: nearestWeight(t.font, t.weight ?? 600),
-          letterSpacing: t.tracking ? `${t.tracking}em` : undefined,
-          lineHeight: t.lineHeight ?? 1.1,
-          textAlign: t.align ?? 'left',
-          textTransform: t.upper ? 'uppercase' : undefined,
-          fontStyle: t.italic ? 'italic' : undefined,
-          /*
-           * The real face, not a web-safe guess.
-           *
-           * This read `Georgia` for 'serif' and `ui-monospace` for 'mono',
-           * with 'condensed' falling through to the browser default. The
-           * product has shipped Playfair Display, Space Mono and Bebas Neue
-           * as self-hosted faces for some time, so the editor was showing a
-           * different design from the one the catalogue renders — and
-           * exporting that difference.
-           */
-          fontFamily: fontStack(t.font),
-          /*
-           * Line breaks the user typed are line breaks.
-           *
-           * The properties panel has always offered a <textarea>, so a break
-           * could always be entered — and the canvas collapsed it, because
-           * HTML treats a newline as a space. An address or a two-line
-           * headline came out as one run, and the export matched the canvas,
-           * so the only clue was that it looked wrong. `pre-wrap` keeps the
-           * breaks and still wraps the long lines.
-           */
-          whiteSpace: 'pre-wrap',
-          overflow: 'hidden',
-          textShadow: textShadowCss(t.shadow),
-          ...textStrokeCss(t.outline),
-        }}
+        style={{ ...common, ...textCss(t), overflow: t.highlight ? 'visible' : 'hidden', ...textEffects(t) }}
         data-object-id={object.id}
         data-selected={selected || undefined}
       >
-        {t.text}
+        <TextView t={t} />
       </div>
     );
   }
 
   if (object.type === 'shape') {
     const s = object as Extract<DesignObject, { type: 'shape' }>;
+    /* A clip-path would cut away half of an outline, so an outlined polygon is drawn as a path. */
+    if (s.shape === 'polygon' && s.points?.length && s.stroke && s.strokeWidth) {
+      /* Drawn at its real proportions, so the outline is one even width all round. */
+      const tall = (100 * s.h * aspect) / s.w;
+      const d = `M${s.points.map(([px, py]) => `${px * 100} ${py * tall}`).join('L')}Z`;
+      return (
+        <Artwork
+          id={uid} objectId={s.id} name={s.name} box={[100, tall]} parts={[{ d, fill: s.fill ?? accent, stroke: s.stroke, strokeWidth: (s.strokeWidth / s.w) * 100 }]}
+          style={{ ...common, filter: dropShadowCss(s.shadow) }}
+        />
+      );
+    }
     return (
       <div
         data-object-id={object.id}
@@ -305,7 +282,10 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
      *      hides the part of a zoomed picture outside the frame;
      *   3. the picture — fit, crop and adjustments.
      */
-    const mask = maskCss(i.mask);
+    const mask = maskCss(i.mask, i.w / (i.h * aspect));
+    const fx = pictureFx(i.adjust);
+    const { vignette } = readAdjustments(i.adjust);
+    const filter = [adjustmentsCss(i.adjust), fx && `url(#${uid}-fx)`].filter(Boolean).join(' ') || undefined;
     const crop = cropCss(i.crop);
     return (
       <div data-object-id={object.id} style={{ ...common, filter: dropShadowCss(i.shadow) }}>
@@ -318,6 +298,17 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
             ...mask,
           }}
         >
+          {fx && (
+            <svg width={0} height={0} aria-hidden="true" style={{ position: 'absolute' }}>
+              <filter id={`${uid}-fx`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+                <feColorMatrix type="matrix" values={fx.matrix} />
+                <feComponentTransfer>
+                  <feFuncR type="table" tableValues={fx.curve} /><feFuncG type="table" tableValues={fx.curve} /><feFuncB type="table" tableValues={fx.curve} />
+                </feComponentTransfer>
+                {fx.kernel && <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix={fx.kernel} />}
+              </filter>
+            </svg>
+          )}
           <img
             src={assetUrl(i.assetId, publicUrlFor)}
             /*
@@ -337,13 +328,19 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
             style={{
               display: 'block', width: '100%', height: '100%',
               objectFit: i.fit ?? 'cover',
-              filter: adjustmentsCss(i.adjust),
+              filter,
               ...crop,
             }}
           />
+          {vignette > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,${vignette * 0.85}) 120%)` }} />}
         </div>
       </div>
     );
+  }
+
+  if (object.type === 'vector') {
+    const v = object as VectorObject;
+    return <Artwork id={uid} objectId={v.id} name={v.name} box={Array.isArray(v.box) && v.box[0] > 0 && v.box[1] > 0 ? v.box : [100, 100]} parts={readParts(v.parts)} style={{ ...common, filter: dropShadowCss(v.shadow) }} />;
   }
 
   if (object.type === 'icon') {
@@ -388,4 +385,35 @@ function ObjectView({ object, accent, selected }: { object: DesignObject; accent
   const unreachable: never = object;
   void unreachable;
   return null;
+});
+
+/** Paths with their own paints, stretched to the object's box. */
+function Artwork({ id, objectId, name, box, parts, style }: {
+  id: string; objectId: string; name: string; box: [number, number]; parts: VectorPart[]; style: React.CSSProperties;
+}) {
+  const paints = parts.map((p) => { const g = parsePaint(p.fill); return g && g.kind !== 'solid' ? g : null; });
+  return (
+    <svg
+      data-object-id={objectId} viewBox={`0 0 ${box[0]} ${box[1]}`} preserveAspectRatio="none" role="img" aria-label={name || 'Artwork'}
+      style={{ ...style, display: 'block', overflow: 'visible' }}
+    >
+      {paints.some(Boolean) && (
+        <defs>
+          {paints.map((g, i) => {
+            if (!g) return null;
+            const stops = g.stops.map((s, k) => <stop key={k} offset={s.at} stopColor={s.colour} />);
+            return g.kind === 'linear'
+              ? <linearGradient key={i} id={`${id}-${i}`} {...gradientLine(g.angle)}>{stops}</linearGradient>
+              : <radialGradient key={i} id={`${id}-${i}`}>{stops}</radialGradient>;
+          })}
+        </defs>
+      )}
+      {parts.map((p, i) => (
+        <path
+          key={i} d={p.d} fill={paints[i] ? `url(#${id}-${i})` : p.fill ?? 'none'} fillRule={p.evenOdd ? 'evenodd' : undefined} opacity={p.opacity}
+          stroke={p.stroke} strokeLinecap="round" strokeLinejoin="round" strokeWidth={p.strokeWidth}
+        />
+      ))}
+    </svg>
+  );
 }
