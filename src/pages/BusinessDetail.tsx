@@ -33,6 +33,7 @@ import UpdatesStrip from '../components/updates/UpdatesStrip';
 import FoundingBadge, { useFoundingNumber } from '../components/business/FoundingBadge';
 import type { ProfileStory } from '../lib/businessProfile';
 import BusinessTimeline from '../components/BusinessTimeline';
+import { publicOpenState } from '../lib/openingHours';
 import { resolveBusinessStatus, loadClockConfig, resolvePublicStatus } from '../lib/businessStatus';
 import { applySeo, SITE_URL } from '../lib/seo';
 import { track } from '../lib/telemetry';
@@ -1825,6 +1826,7 @@ export default function BusinessDetail() {
                     <OpeningHoursPanel
                       hours={business.opening_hours || business.hours}
                       timeZone={business.timezone}
+                      state={publicOpenState(business)}
                       showLiveState={!snapshotAt}
                     />
                   </div>

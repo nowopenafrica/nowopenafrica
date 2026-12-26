@@ -1,7 +1,7 @@
 import { Clock, AlertCircle } from 'lucide-react';
 import {
   parseOpeningHours, isOpenAt, nextChange, formatClock, WEEKDAY_FULL,
-  isOpenAtInZone, nextChangeInZone, dayAndMinutesInZone,
+  isOpenAtInZone, nextChangeInZone, dayAndMinutesInZone, type OpenState,
 } from '../lib/openingHours';
 
 // The week's opening hours, with today highlighted and the next open/close time.
@@ -19,6 +19,7 @@ export default function OpeningHoursPanel({
   timeZone,
   className = '',
   showLiveState = true,
+  state,
 }: {
   hours?: string | null;
   /**
@@ -26,6 +27,12 @@ export default function OpeningHoursPanel({
    * hours are still worth showing, "Open now" computed from them is not.
    */
   showLiveState?: boolean;
+  /**
+   * The page's own answer from `publicOpenState`. The timetable alone does not
+   * know about holidays or an owner's "closed today", so without this the panel
+   * could say "Open now" under a header saying "Closed".
+   */
+  state?: OpenState;
   /** IANA timezone of the business — makes "Open now" mean their local clock. */
   timeZone?: string | null;
   className?: string;
@@ -70,10 +77,13 @@ export default function OpeningHoursPanel({
     );
   }
 
-  const open = timeZone ? isOpenAtInZone(parsed, now, timeZone) : isOpenAt(parsed, now);
+  const timetableOpen = timeZone ? isOpenAtInZone(parsed, now, timeZone) : isOpenAt(parsed, now);
   const change = timeZone ? nextChangeInZone(parsed, now, timeZone) : nextChange(parsed, now);
 
+  const open = state ? state.kind === 'open' || state.kind === 'closing-soon' : timetableOpen;
+
   const changeLabel = (() => {
+    if (state) return state.detail || null;
     if (parsed.alwaysOpen) return 'Open 24 hours';
     if (!change) return null;
     const when = formatClock(change.minutes);
@@ -92,7 +102,7 @@ export default function OpeningHoursPanel({
         {showLiveState && <span className="inline-flex items-center gap-1.5">
           <span className={`w-2 h-2 rounded-full ${open ? 'bg-green-500' : 'bg-gray-400'}`} aria-hidden="true" />
           <span className={`text-[11px] font-bold ${open ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}>
-            {open ? 'Open now' : 'Closed'}
+            {state?.label ?? (open ? 'Open now' : 'Closed')}
           </span>
           {changeLabel && <span className="text-[11px] text-gray-400">· {changeLabel}</span>}
         </span>}
