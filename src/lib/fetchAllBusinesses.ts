@@ -142,6 +142,13 @@ export interface FetchAllBusinessesOptions {
    * everything.
    */
   columns?: string;
+  /**
+   * How many pages to ask for at once. Above 1 the walk orders by id: the
+   * directory order has ties, and pages read side by side need an order where
+   * no row can land on two pages or on none. For a caller that sorts the rows
+   * itself.
+   */
+  parallel?: number;
 }
 
 export interface FetchAllBusinessesResult<T = Business> {
@@ -163,10 +170,10 @@ export interface FetchAllBusinessesResult<T = Business> {
 export async function fetchAllBusinesses<T = Business>(
   opts: FetchAllBusinessesOptions = {},
 ): Promise<FetchAllBusinessesResult<T>> {
-  const { isListable = false, cap = DEFAULT_CAP, columns } = opts;
+  const { isListable = false, cap = DEFAULT_CAP, columns, parallel = 1 } = opts;
   const out: T[] = [];
 
-  for (let offset = 0; offset < cap; offset += PAGE_SIZE) {
+  const readPage = (offset: number) => {
     /*
      * The public walk names its columns (30% less JSON over the wire); the
      * admin walk still reads everything, because an operator inspecting a
@@ -179,14 +186,20 @@ export async function fetchAllBusinesses<T = Business>(
         // A submission awaiting review is not part of the directory yet. See
         // isPubliclyListed() in listingStatus.ts for why this is separate from
         // is_listable, which mirrors the database's generated column.
-        .eq('profile_state', 'published')
-        .order('listing_score', { ascending: false })
-        .order('created_at', { ascending: false });
-    } else {
-      query = query.order('created_at', { ascending: false });
+        .eq('profile_state', 'published');
     }
-    const { data, error } = await query.range(offset, Math.min(offset + PAGE_SIZE - 1, cap - 1));
-    if (error) return { data: out, error: error.message, truncated: false };
+    if (parallel > 1) query = query.order('id', { ascending: true });
+    else if (isListable) query = query.order('listing_score', { ascending: false }).order('created_at', { ascending: false });
+    else query = query.order('created_at', { ascending: false });
+    return query.range(offset, Math.min(offset + PAGE_SIZE - 1, cap - 1));
+  };
+
+  let ended = false;
+  for (let start = 0; start < cap && !ended; start += PAGE_SIZE * parallel) {
+    const offsets = Array.from({ length: parallel }, (_, i) => start + i * PAGE_SIZE).filter((o) => o < cap);
+    const pages = await Promise.all(offsets.map(readPage));
+    const failed = pages.find((p) => p.error);
+    if (failed?.error) return { data: out, error: failed.error.message, truncated: false };
     /*
      * Through `unknown` because supabase-js infers a row type by parsing the
      * select string at COMPILE time, and ours is chosen at runtime — so it
@@ -196,9 +209,11 @@ export async function fetchAllBusinesses<T = Business>(
      * reason the two guards in the test file exist: nothing in the type
      * system is checking this list any more, so something else has to.
      */
-    const rows = (data ?? []) as unknown as T[];
-    out.push(...rows);
-    if (rows.length === 0) break;
+    for (const { data } of pages) {
+      const rows = (data ?? []) as unknown as T[];
+      out.push(...rows);
+      if (rows.length === 0) { ended = true; break; }
+    }
   }
 
   return { data: out, error: null, truncated: out.length >= cap };

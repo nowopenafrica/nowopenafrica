@@ -145,6 +145,23 @@ describe('fetchAllBusinesses', () => {
     expect(requests[requests.length - 1].to).toBe(2499);
   });
 
+  it('reads pages side by side in an order without ties, and loses none', async () => {
+    responder(({ from }) => ({
+      data: Array.from({ length: Math.max(0, Math.min(PAGE_SIZE, 5300 - from)) }, (_, i) => row(from + i)), error: null,
+    }));
+    const { data, error, truncated } = await fetchAllBusinesses<{ id: string }>({ isListable: true, parallel: 4 });
+    expect(error).toBeNull();
+    expect(truncated).toBe(false);
+    expect(new Set(data.map((b) => b.id)).size).toBe(5300);
+    expect(data).toHaveLength(5300);
+    expect(requests[0].orders).toEqual([{ column: 'id', ascending: true }]);
+  });
+
+  it('reports a failed page even when its neighbours arrived', async () => {
+    responder(({ from }) => (from === PAGE_SIZE * 2 ? { data: null, error: { message: 'boom' } } : ok(PAGE_SIZE)));
+    expect((await fetchAllBusinesses({ isListable: true, parallel: 4 })).error).toBe('boom');
+  });
+
   it('surfaces the first failed request instead of pretending the walk finished', async () => {
     responder(({ from }) => (from === PAGE_SIZE ? { data: null, error: { message: 'boom' } } : ok(PAGE_SIZE)));
     const result = await fetchAllBusinesses();

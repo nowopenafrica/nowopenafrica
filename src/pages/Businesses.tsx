@@ -3,6 +3,7 @@ import { showsVerifiedBadge } from '../lib/trustClaims';
 import { relatedFacets, hasFacets } from '../lib/relatedFacets';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fetchAllBusinesses } from '../lib/fetchAllBusinesses';
+import { DIRECTORY_CARD_SELECT, askKey, firstAnswer, isAsking } from '../lib/directorySearch';
 import { generateBusinesses } from '../data/populateData';
 import type { Business } from '../types';
 import {
@@ -135,6 +136,17 @@ export default function Businesses() {
   const [now, setNow] = useState(() => new Date());
 
   /*
+   * The first answer, shown while the whole directory is still arriving.
+   * `loading` below keeps its meaning: the WHOLE directory has not arrived, so
+   * nothing may be said about it yet, neither a total nor "no match".
+   */
+  const [early, setEarly] = useState<{ key: string; asking: boolean; rows: Business[]; capped: boolean } | null>(null);
+  const earlyRef = useRef(early);
+  earlyRef.current = early;
+  const currentKey = askKey({ search, location, category: categoryFilter });
+  const askedOnce = useRef(false);
+
+  /*
    * ── Offering filter: ?service=… / ?product=… ────────────────────────────
    *
    * This page filters on name, description and category. A service is none of
@@ -221,14 +233,24 @@ export default function Businesses() {
          * listings where a customer sees 32 — and have no way to tell the
          * difference.
          */
-        const { data, error, truncated } = await fetchAllBusinesses({ isListable: true, cap: DIRECTORY_FETCH_LIMIT });
+        const { data, error, truncated } = await fetchAllBusinesses({
+          isListable: true, cap: DIRECTORY_FETCH_LIMIT, columns: DIRECTORY_CARD_SELECT, parallel: 4,
+        });
         if (error) throw error;
         setTruncated(truncated);
         // Shuffled once at fetch, so each visit opens on a different slice of
         // the same tiers — the ranking below is a stable sort, which keeps the
         // wash random WITHIN a tier and never scrambles the priority order.
         const entries = data && data.length > 0 ? data : generateBusinesses(30);
-        setBusinesses(shuffle<Business>(entries));
+        // Rows already on screen stay first, so equal-ranked cards do not swap
+        // places under somebody's finger when the rest arrives.
+        const shown = earlyRef.current?.rows ?? [];
+        const shownIds = new Set(shown.map((b) => b.id));
+        const fresh = new Map<string, Business>(entries.map((b: Business) => [b.id, b]));
+        setBusinesses([
+          ...shown.flatMap((b) => fresh.get(b.id) ?? []),
+          ...shuffle<Business>(entries.filter((b: Business) => !shownIds.has(b.id))),
+        ]);
       } catch (err) {
         console.error('Error fetching businesses:', err);
         // Say so, rather than falling through to the empty state. In DEV the
@@ -251,6 +273,24 @@ export default function Businesses() {
     setSnapshot(null);
     fetchBusinesses();
   }, [reloadKey]);
+
+  // Ask the database the visitor's own question first. At once on arrival,
+  // then after a pause in typing, and not at all once everything is here.
+  useEffect(() => {
+    if (!loading || offeringName.trim()) return;
+    let live = true;
+    const ask = { search, location, category: categoryFilter };
+    const timer = setTimeout(() => {
+      askedOnce.current = true;
+      firstAnswer(ask).then((answer) => {
+        // A failure here says nothing: the full walk reports its own.
+        if (live && answer) {
+          setEarly({ key: askKey(ask), asking: isAsking(ask), rows: shuffle<Business>(answer.rows), capped: answer.capped });
+        }
+      }, () => {});
+    }, askedOnce.current ? 250 : 0);
+    return () => { live = false; clearTimeout(timer); };
+  }, [search, location, categoryFilter, loading, offeringName]);
 
   /**
    * How many cards to draw. Reset whenever the result set changes, so a new
@@ -317,9 +357,9 @@ export default function Businesses() {
   // timezone. null means "hours not confirmed" — never a category guess.
   const statusMap = useMemo(() => {
     const m = new Map<string, OpenState>();
-    for (const b of businesses) m.set(b.id, publicOpenState(b, now));
+    for (const b of loading ? early?.rows ?? [] : businesses) m.set(b.id, publicOpenState(b, now));
     return m;
-  }, [businesses, now]);
+  }, [businesses, early, loading, now]);
 
   const pulse = useMemo(() => buildBusinessPulse(businesses, now), [businesses, now]);
 
@@ -377,7 +417,8 @@ export default function Businesses() {
     return `${names.slice(0, 3).join(', ')} and ${names.length - 3} more categories`;
   })();
 
-  let filteredBusinesses = businesses;
+  const earlyRows = early && early.key === currentKey ? early.rows : [];
+  let filteredBusinesses: any[] = loading ? earlyRows : businesses;
   if (categoryFilter) filteredBusinesses = filteredBusinesses.filter((b) => matchesCategory(b, categoryFilter));
   if (activeGroupObj) filteredBusinesses = filteredBusinesses.filter((b) => businessCategories(b).some((cat) => activeGroupObj.items.includes(cat)));
   if (location.trim()) {
@@ -470,6 +511,14 @@ export default function Businesses() {
     return fastScore(b) - fastScore(a);
   });
 
+  // When the first answer was only part of the result (browsing, or a search
+  // wider than one server page), the cards already shown keep their places at
+  // the top and the rest of the directory arrives below them.
+  if (!loading && early?.capped && early.key === currentKey) {
+    const lead = new Set(early.rows.map((b) => b.id));
+    rankedBusinesses.sort((a, b) => Number(lead.has(b.id)) - Number(lead.has(a.id)));
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero */}
@@ -484,15 +533,17 @@ export default function Businesses() {
               "verified" was applied to every listing when verification is a
               tier a business earns — see lib/trustClaims.ts. State the number,
               and only when there is one. */}
-          <p className="mt-3 text-white/85 max-w-xl text-sm sm:text-base">
+          <p className="mt-3 text-white/85 max-w-xl text-sm sm:text-base min-h-[60px] sm:min-h-[48px]">
             {businesses.length > 0
               ? `${truncated ? 'Showing the first ' : ''}${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'}${categoriesRepresented ? ` in ${categoriesRepresented}` : ''}${truncated ? ' — search or filter to narrow it down.' : '.'}`
-              : 'Businesses are being added one at a time, each one claimed by its owner.'}
+              : loading
+                ? 'Search by name, by category or by place.'
+                : 'Businesses are being added one at a time, each one claimed by its owner.'}
           </p>
           {/* Business Pulse — honest rollup of the directory right now: open and
               closed come from each business's own stored hours. No fabricated
               "busy"/"live" counts — those are owner-only signals. */}
-          <div className="mt-6 flex flex-wrap gap-2 text-xs">
+          <div className={`mt-6 flex flex-wrap gap-2 text-xs ${loading ? 'invisible' : ''}`}>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 font-medium">
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" /> {pulse.open} open
             </span>
@@ -628,6 +679,17 @@ export default function Businesses() {
           * already answers "what is NowOpen for" without inviting a click that
           * goes nowhere.
           */}
+        {/* Holds the rail's place, so results do not jump down when it arrives. */}
+        {loading && (
+          <div className="mb-8" aria-hidden="true">
+            <p className="text-lg font-bold text-gray-900 dark:text-white mb-3">Browse by category</p>
+            <div className="flex gap-2 overflow-hidden md:px-10 pb-1">
+              {BUSINESS_CATEGORY_GROUPS.map((g) => (
+                <div key={g.group} className="flex-shrink-0 w-[86px] h-[90px] rounded-xl bg-gray-200/60 dark:bg-gray-800" />
+              ))}
+            </div>
+          </div>
+        )}
         <div className={`mb-8 ${businesses.length < THIN_DIRECTORY ? 'hidden' : ''}`}>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Browse by category</h2>
           <CategoryCarousel
@@ -641,7 +703,11 @@ export default function Businesses() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
             {categoryFilter || (activeGroupObj ? activeGroupObj.group : 'All businesses')}
-            <span className="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{rankedBusinesses.length}</span>
+            <span className="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
+              {!loading
+                ? rankedBusinesses.length
+                : early?.asking && rankedBusinesses.length > 0 ? `${rankedBusinesses.length}${early.capped ? '+' : ''}` : ''}
+            </span>
           </h2>
           {(activeGroupObj || categoryFilter) && (
             <button onClick={() => { setActiveGroup(null); setCategoryFilter(''); }} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400">
@@ -666,9 +732,9 @@ export default function Businesses() {
             never managed to read the directory. */}
         {loadError && businesses.length === 0 ? (
           <LoadFailure what="businesses" onRetry={() => setReloadKey((k) => k + 1)} />
-        ) : loading ? (
-          <div className="text-center py-12"><p className="text-gray-600 dark:text-gray-400">Loading businesses…</p></div>
-        ) : businesses.length === 0 ? (
+        ) : loading && rankedBusinesses.length === 0 ? (
+          <div role="status" className="text-center py-12"><p className="text-gray-600 dark:text-gray-400">{hasFilters ? 'Searching the directory…' : 'Loading businesses…'}</p></div>
+        ) : !loading && businesses.length === 0 ? (
           // Nothing in the directory at all, which is not the same as filters
           // that matched nothing. "No businesses match your filters" is a lie
           // when there are no businesses and no filters.
@@ -722,6 +788,7 @@ export default function Businesses() {
             * a search is active — with no query there is no "related", just
             * the filters already on screen.
             */}
+          {loading && search.trim() && <div className="mb-5 h-24 sm:h-7" aria-hidden="true" />}
           {hasFacets(facets) && (
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Related</span>

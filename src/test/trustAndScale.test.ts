@@ -139,7 +139,7 @@ describe('the directory cannot silently show a partial answer', () => {
    */
   it('bounds the fetch explicitly', () => {
     expect(directory).toContain('const DIRECTORY_FETCH_LIMIT');
-    expect(directory).toMatch(/fetchAllBusinesses\(\{\s*isListable: true,\s*cap: DIRECTORY_FETCH_LIMIT\s*\}\)/);
+    expect(directory).toMatch(/fetchAllBusinesses\(\{\s*isListable: true,\s*cap: DIRECTORY_FETCH_LIMIT\b/);
   });
 
   it('detects when it has hit its own ceiling', () => {
