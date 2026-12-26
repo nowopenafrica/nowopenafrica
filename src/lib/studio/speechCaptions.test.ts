@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SPEECH_LANGUAGES as SERVER, MAX_SECONDS } from '../../../supabase/functions/_shared/speech';
 import { captionClips } from './videoCaptions';
 import { blankVideoDocument, MIN_CLIP_MS, type VideoDocument } from './videoDocument';
-import { anySound, hearSpeech, loudness, MAX_SPEECH_MS, reallyHeard, SPEECH_LANGUAGES, speechCues, speechPart, third, tighten, WEAK_LANGUAGES, wavOf, type HeardWord } from './speechCaptions';
+import { anySound, hearSpeech, loudness, MAX_SPEECH_MS, reallyHeard, SPEECH_LANGUAGES, speechCues, speechPart, third, tighten, unstretch, WEAK_LANGUAGES, wavOf, type HeardWord } from './speechCaptions';
 
 vi.mock('../supabase', () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 
@@ -47,6 +47,15 @@ describe('the sound that is sent', () => {
     expect(tighten(quick, levels)).toEqual(quick);
     const noSound = [{ text: 'x', startMs: 0, endMs: 600 }];
     expect(tighten(noSound, levels)).toEqual(noSound);
+  });
+  it('drops the lone word imagined over music, and keeps a real short answer', () => {
+    const loud = new Float32Array(60).fill(0.1);
+    expect(reallyHeard([{ text: 'so', startMs: 0, endMs: 2500 }], loud)).toEqual([]);
+    expect(reallyHeard([{ text: 'Welcome!', startMs: 200, endMs: 900 }], loud)).toHaveLength(1);
+  });
+  it('shortens a sentence’s first word that reaches back over the pause', () => {
+    const w = [{ text: 'Lagos.', startMs: 0, endMs: 900 }, { text: 'Fresh', startMs: 900, endMs: 2000 }, { text: 'bread', startMs: 2000, endMs: 3000 }];
+    expect(unstretch(w).map((x) => [x.startMs, x.endMs])).toEqual([[290, 900], [1450, 2000], [2000, 3000]]);
   });
   it('writes a WAV the server can read', async () => {
     const b = wavOf(third(new Float32Array(48_000)), 16_000);

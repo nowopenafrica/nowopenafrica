@@ -60,6 +60,8 @@ export const anySound = (levels: Float32Array) => levels.some((l) => l > HUSH);
 
 /** The model sometimes writes words over silence. A word with no sound under it was not said. */
 export function reallyHeard(words: HeardWord[], levels: Float32Array): HeardWord[] {
+  /* Over music alone it offers a word or two, each held for seconds. Nobody talks like that. */
+  if (words.length <= 2 && words.every((w) => w.endMs - w.startMs > 1500)) return [];
   return words.filter((w) => {
     const from = Math.max(0, Math.floor((w.startMs - 150) / WINDOW_MS));
     const to = Math.min(levels.length - 1, Math.ceil((w.endMs + 150) / WINDOW_MS));
@@ -81,6 +83,19 @@ export function tighten(words: HeardWord[], levels: Float32Array): HeardWord[] {
     while (b > a && levels[b] <= floor) b--;
     if (levels[a] <= floor) return w;
     return { ...w, startMs: Math.max(w.startMs, a * WINDOW_MS), endMs: Math.min(w.endMs, (b + 1) * WINDOW_MS) };
+  });
+}
+
+/**
+ * Over noise or music there is no silence to trim to, and the first word of a
+ * sentence can still reach back over the pause. No short word takes that long
+ * to say, so its start moves up towards its end.
+ */
+export function unstretch(words: HeardWord[]): HeardWord[] {
+  return words.map((w, i) => {
+    const longest = 250 + 60 * w.text.length;
+    const opens = i === 0 || /[.!?…,]["'”’)]*$/.test(words[i - 1].text);
+    return opens && w.endMs - w.startMs > longest ? { ...w, startMs: w.endMs - longest } : w;
   });
 }
 
@@ -183,7 +198,7 @@ export async function hearSpeech(doc: VideoDocument, ctx: Pick<ExportContext, 'u
     let body = data as Record<string, unknown> | null;
     if (error) { try { body = await ((error as { context?: Response }).context?.clone().json() ?? null); } catch { body = null; } }
     if (body?.ok !== true) return no(typeof body?.message === 'string' ? body.message : LOST);
-    const words = tighten(reallyHeard(wordsIn(body.words), levels), levels).map((w) => ({ text: w.text, startMs: w.startMs + part.startMs, endMs: w.endMs + part.startMs }));
+    const words = unstretch(tighten(reallyHeard(wordsIn(body.words), levels), levels)).map((w) => ({ text: w.text, startMs: w.startMs + part.startMs, endMs: w.endMs + part.startMs }));
     return { ok: true, words, language: typeof body.language === 'string' ? body.language : null, runsLeft: typeof body.runsLeft === 'number' ? body.runsLeft : null };
   } catch {
     return opts.signal?.aborted ? stopped() : no(LOST);
