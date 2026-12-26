@@ -65,7 +65,7 @@ describe('the first answer on the directory', () => {
   });
 
   it('carries every field the directory page reads off a listing', () => {
-    const page = readFileSync('src/pages/Businesses.tsx', 'utf8');
+    const page = readFileSync('src/pages/Businesses.tsx', 'utf8') + readFileSync('src/components/directory/DirectoryCard.tsx', 'utf8');
     const read = [...page.matchAll(/\b(?:business|b)\.([a-z_0-9]+)\b/g)].map((m) => m[1]);
     const known = read.filter((f) => (PUBLIC_DIRECTORY_COLUMNS as readonly string[]).includes(f));
     expect(known.length).toBeGreaterThan(5);

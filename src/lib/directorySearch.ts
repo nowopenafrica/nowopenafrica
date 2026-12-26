@@ -20,7 +20,7 @@ import type { Business } from '../types';
 /** What a card, its badges, the filters and the ranking read. Nothing else. */
 export const DIRECTORY_CARD_COLUMNS = [
   'id', 'username', 'name', 'description', 'category', 'secondary_categories', 'location',
-  'phone', 'website', 'image_url', 'rating', 'user_id', 'claim_status',
+  'phone', 'website', 'image_url', 'cover_focal_x', 'cover_focal_y', 'rating', 'user_id', 'claim_status',
   // showsVerifiedBadge
   'verified', 'verification_tier', 'trust_score', 'email_verified', 'phone_verified', 'id_verified',
   'registration_verified', 'address_verified', 'documents_reviewed', 'onsite_verified',

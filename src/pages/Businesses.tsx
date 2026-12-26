@@ -1,32 +1,26 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { showsVerifiedBadge } from '../lib/trustClaims';
 import { relatedFacets, hasFacets } from '../lib/relatedFacets';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { fetchAllBusinesses } from '../lib/fetchAllBusinesses';
 import { DIRECTORY_CARD_SELECT, askKey, firstAnswer, isAsking } from '../lib/directorySearch';
 import { generateBusinesses } from '../data/populateData';
 import type { Business } from '../types';
 import {
-  Search, MapPin, Star, Phone, Globe, X, ArrowRight, Store,
+  Search, MapPin, X, ArrowRight, Store,
 } from 'lucide-react';
-import VerifiedBadge from '../components/VerifiedBadge';
 import IndustryDirectory, { THIN_DIRECTORY } from '../components/home/IndustryDirectory';
 import IndustryExamples from '../components/discover/IndustryExamples';
-import CategoryCarousel from '../components/discover/CategoryCarousel';
+import DirectoryCard from '../components/directory/DirectoryCard';
+import GroupTiles from '../components/directory/GroupTiles';
 import LocationAutocomplete from '../components/LocationAutocomplete';
 import LoadFailure from '../components/LoadFailure';
-import OpenStateBadge from '../components/OpenStateBadge';
-import SmartImg from '../components/SmartImg';
 import { normalize } from '../lib/search';
 import { businessesOffering } from '../lib/universalSearch';
-import { BUSINESS_CATEGORY_GROUPS, businessCategories, matchesCategory } from '../data/categories';
-import {
-  isOrderingCategory, buildBusinessPulse, statusSortRank,
-} from '../lib/businessStatus';
+import { businessCategories, matchesCategory } from '../data/categories';
+import { DIRECTORY_GROUPS, groupsOf } from '../lib/directoryGroups';
+import { statusSortRank } from '../lib/businessStatus';
 import { parseOpeningHours, publicOpenState, type OpenState } from '../lib/openingHours';
 import { shuffle, isClaimed } from '../lib/discover';
-import { businessWebsiteLink } from '../lib/webLink';
-import { SITE_URL } from '../lib/seo';
 
 /**
  * Collapse the four-state open model onto the two the sort ranks by.
@@ -52,21 +46,17 @@ import { loadSnapshotDirectory, formatSnapshotDate } from '../lib/snapshot/clien
 // business's own stored hours (honest public status). Busy/Available/Live/
 // Delivery are OWNER-only signals that don't exist for visitors, so they are
 // not offered here — a chip that could never match is a lie wearing a filter.
+// Four more were removed 2026-12-26: Responds Fast, Trending and Recently
+// Opened were a hash of the listing's id, and Near Me matched everything.
+// Taking Orders and Book Now went with them: they were guessed from the
+// category, so 5,341 listings nobody has set up read as bookable.
 const STATUS_CHIPS: { key: string; label: string }[] = [
   { key: 'open', label: 'Open Now' },
   { key: 'closing', label: 'Closing Soon' },
   { key: 'open24', label: 'Open 24 Hours' },
-  { key: 'orders', label: 'Taking Orders' },
-  { key: 'book', label: 'Book Now' },
   { key: 'verified', label: 'Verified' },
-  { key: 'fast', label: 'Responds Fast' },
-  { key: 'near', label: 'Near Me' },
-  { key: 'trending', label: 'Trending' },
-  { key: 'recent', label: 'Recently Opened' },
   { key: 'rating', label: 'Highest Rated' },
 ];
-
-const BOOKING_CATEGORIES = ['Hotel & Lodging', 'Guesthouse & Short-let / B&B', 'Salon / Barber', 'Spa & Beauty', 'Restaurant', 'Fast Food', 'Bar & Lounge', 'Real Estate / Property', 'Auto Dealer / Showroom', 'Car Wash & Detailing', 'Mechanic / Auto Repair', 'Fitness / Gym', 'Hospital & Clinic', 'Dental Care', 'Veterinary Services', 'Travel Agency', 'Event Planning & Catering'];
 
 // Tiny deterministic hash so page-level seeds don't pull in the video engine.
 const h = (s: string): number => {
@@ -104,7 +94,10 @@ const DIRECTORY_FETCH_LIMIT = 100_000;
  * counting and search stay accurate across the whole directory. This caps only
  * what is DRAWN.
  */
-const CARDS_PER_PAGE = 300;
+const CARDS_PER_PAGE = 60; // ten full rows of six
+
+/** A category or place to narrow to, beside the results or instead of none. */
+const FACET_CHIP = 'inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition hover:border-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300';
 
 export default function Businesses() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -145,6 +138,7 @@ export default function Businesses() {
   earlyRef.current = early;
   const currentKey = askKey({ search, location, category: categoryFilter });
   const askedOnce = useRef(false);
+  const resultsRef = useRef<HTMLElement>(null);
 
   /*
    * ── Offering filter: ?service=… / ?product=… ────────────────────────────
@@ -325,14 +319,7 @@ export default function Businesses() {
     const counts: Record<string, number> = {};
     // Count a business under every group one of its categories (primary or
     // secondary) belongs to, so multi-category businesses boost each group.
-    for (const b of businesses) {
-      const groups = new Set<string>();
-      for (const cat of businessCategories(b)) {
-        const g = BUSINESS_CATEGORY_GROUPS.find((grp) => grp.items.includes(cat));
-        if (g) groups.add(g.group);
-      }
-      for (const g of groups) counts[g] = (counts[g] ?? 0) + 1;
-    }
+    for (const b of businesses) for (const g of groupsOf(b)) counts[g] = (counts[g] ?? 0) + 1;
     return counts;
   }, [businesses]);
 
@@ -344,13 +331,13 @@ export default function Businesses() {
    * page is worse than one fewer tile. Six of the twelve are empty today.
    */
   const browseGroups = useMemo(
-    () => BUSINESS_CATEGORY_GROUPS
+    () => DIRECTORY_GROUPS
       .map((g) => ({ group: g.group, n: groupCounts[g.group] ?? 0 }))
       .filter((g) => g.n > 0),
     [groupCounts],
   );
 
-  const activeGroupObj = BUSINESS_CATEGORY_GROUPS.find((g) => g.group === activeGroup) ?? null;
+  const activeGroupObj = DIRECTORY_GROUPS.find((g) => g.group === activeGroup) ?? null;
   const hasFilters = !!search.trim() || !!location.trim() || !!activeGroup || !!categoryFilter || statusFilter.length > 0;
 
   // Honest public status per card: each business's OWN stored hours in its OWN
@@ -361,40 +348,29 @@ export default function Businesses() {
     return m;
   }, [businesses, early, loading, now]);
 
-  const pulse = useMemo(() => buildBusinessPulse(businesses, now), [businesses, now]);
-
   const isOpen24 = (b: any): boolean => {
     const parsed = parseOpeningHours(b.opening_hours || b.hours);
     if (!parsed) return false;
     if (parsed.alwaysOpen) return true;
     return parsed.days.every((d) => d.open === 0 && d.close === 1440);
   };
-  const isBookingCategory = (b: any): boolean => BOOKING_CATEGORIES.some((c) => (b.category || '').toLowerCase() === c.toLowerCase());
 
-  const fastScore = (b: any): number => h(`${b.id}:fast`) % 100;
-  const trendingScore = (b: any): number => h(`${b.id}:trending`) % 100;
-  const recentScore = (b: any): number => h(`${b.id}:recent`) % 100;
+  /** A fixed, meaningless order for listings that rank the same. Never shown. */
+  const tieBreak = (b: any): number => h(`${b.id}:fast`) % 100;
 
-  const matchStatus = (b: any): boolean => {
-    if (statusFilter.length === 0) return true;
+  const matchStatus = (b: any, keys: string[]): boolean => {
+    if (keys.length === 0) return true;
     const st = statusMap.get(b.id);
     // A shop closing in twenty minutes is open. "Open now" that excluded it
     // would hide exactly the businesses someone searching right now can still
     // reach.
     const open = st?.kind === 'open' || st?.kind === 'closing-soon';
-    const orderCapable = isOrderingCategory(b.category);
-    return statusFilter.every((k) => {
+    return keys.every((k) => {
       switch (k) {
         case 'open': return open;
         case 'closing': return st?.kind === 'closing-soon';
         case 'open24': return isOpen24(b);
-        case 'orders': return open && orderCapable;
-        case 'book': return isBookingCategory(b);
         case 'verified': return !!b.verified;
-        case 'fast': return fastScore(b) > 55;
-        case 'near': return true;
-        case 'trending': return trendingScore(b) > 55;
-        case 'recent': return recentScore(b) > 55;
         case 'rating': return (b.rating ?? 0) >= 4.5;
         default: return true;
       }
@@ -411,7 +387,9 @@ export default function Businesses() {
    * honestly as supply arrives.
    */
   const categoriesRepresented = (() => {
-    const names = [...new Set(businesses.map((b) => b.category).filter(Boolean) as string[])];
+    const sizes = new Map<string, number>();
+    for (const b of businesses) if (b.category && b.category !== 'Other') sizes.set(b.category, (sizes.get(b.category) ?? 0) + 1);
+    const names = [...sizes].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     if (names.length === 0) return '';
     if (names.length <= 3) return names.join(', ');
     return `${names.slice(0, 3).join(', ')} and ${names.length - 3} more categories`;
@@ -434,8 +412,17 @@ export default function Businesses() {
   if (offeringIds) {
     filteredBusinesses = filteredBusinesses.filter((b) => offeringIds.has(b.id));
   }
+  /*
+   * How many each status chip would show, counted from the search as it stands.
+   * A chip with nothing behind it is not offered: six businesses have confirmed
+   * they are open, so most searches have no status to filter by.
+   */
+  const beforeStatus = filteredBusinesses;
+  const statusChips = STATUS_CHIPS
+    .map((c) => ({ ...c, n: loading && (!early?.asking || early.capped) ? 0 : beforeStatus.filter((b) => matchStatus(b, [c.key])).length }))
+    .filter((c) => c.n > 0 || statusFilter.includes(c.key));
   if (statusFilter.length > 0) {
-    filteredBusinesses = filteredBusinesses.filter(matchStatus);
+    filteredBusinesses = filteredBusinesses.filter((b) => matchStatus(b, statusFilter));
   }
 
   /*
@@ -493,8 +480,7 @@ export default function Businesses() {
 
   // Card-ready first: businesses that show a cover lead, so the directory
   // opens on finished-looking cards, then claimed profiles, then the
-  // live-status ranking (open above closed, then rating, then response
-  // speed). The sort is stable over the shuffled fetch, so chance decides the
+  // live-status ranking (open above closed, then rating). The sort is stable over the shuffled fetch, so chance decides the
   // order WITHIN each tier — a different slice every visit.
   const rankedBusinesses = [...filteredBusinesses].sort((a, b) => {
     const img = Number(Boolean(b.image_url)) - Number(Boolean(a.image_url));
@@ -508,7 +494,7 @@ export default function Businesses() {
     if (sa !== sb) return sa - sb;
     const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
     if (ratingDiff !== 0) return ratingDiff;
-    return fastScore(b) - fastScore(a);
+    return tieBreak(b) - tieBreak(a);
   });
 
   // When the first answer was only part of the result (browsing, or a search
@@ -521,96 +507,90 @@ export default function Businesses() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Hero */}
-      <section className="relative overflow-hidden text-white" style={{ background: 'linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 55%, #3730a3 100%)' }}>
-        <div className="site-container py-12 sm:py-16">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 text-xs font-semibold">
-            <Store size={14} className="text-cyan-300" /> Discover African businesses
-          </span>
-          <h1 className="mt-4 text-2xl sm:text-4xl font-bold max-w-2xl">Find and connect with businesses across Africa</h1>
-          {/* Two claims were wrong here. "+" on a live count reads as a floor
-              somebody chose ("0+ businesses" when the directory is empty), and
-              "verified" was applied to every listing when verification is a
-              tier a business earns — see lib/trustClaims.ts. State the number,
-              and only when there is one. */}
-          <p className="mt-3 text-white/85 max-w-xl text-sm sm:text-base min-h-[60px] sm:min-h-[48px]">
+      <div className="site-container space-y-8 py-6 sm:space-y-10 sm:py-10">
+        {/*
+          * The same panel Create and Promote open with (founder, 2026-12-26):
+          * one question, one bar, a row of tiles. Its accent is the brand blue,
+          * as Create's is green and Promote's orange.
+          */}
+        <section aria-labelledby="directory-title" className="rounded-3xl border border-gray-200 bg-white px-4 py-6 shadow-sm dark:border-gray-700 dark:bg-gray-800/60 sm:px-8 sm:py-9">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+            <Store size={14} aria-hidden /> NowOpen Businesses
+          </p>
+          <h1 id="directory-title" className="mt-2 text-[1.6rem] font-bold leading-[1.15] tracking-tight text-gray-900 dark:text-white sm:text-[2.25rem]">
+            Who are you looking for?
+          </h1>
+          {/* State the number, and only when there is one: "+" on a live count
+              reads as a floor somebody chose, and "verified" is a tier a
+              business earns — see lib/trustClaims.ts. */}
+          <p className="mt-2 min-h-[40px] max-w-2xl text-sm text-gray-600 dark:text-gray-400 sm:min-h-[20px]">
             {businesses.length > 0
-              ? `${truncated ? 'Showing the first ' : ''}${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'}${categoriesRepresented ? ` in ${categoriesRepresented}` : ''}${truncated ? ' — search or filter to narrow it down.' : '.'}`
+              ? `${truncated ? 'Showing the first ' : ''}${businesses.length.toLocaleString()} ${businesses.length === 1 ? 'business' : 'businesses'}${categoriesRepresented ? ` in ${categoriesRepresented}` : ''}${truncated ? ' — search or filter to narrow it down.' : '.'}`
               : loading
                 ? 'Search by name, by category or by place.'
                 : 'Businesses are being added one at a time, each one claimed by its owner.'}
           </p>
-          {/* Business Pulse — honest rollup of the directory right now: open and
-              closed come from each business's own stored hours. No fabricated
-              "busy"/"live" counts — those are owner-only signals. */}
-          <div className={`mt-6 flex flex-wrap gap-2 text-xs ${loading ? 'invisible' : ''}`}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" /> {pulse.open} open
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-500" /> {pulse.closed} closed
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-blue-300" /> {pulse.unconfirmed} hours not confirmed
-            </span>
-          </div>
-        </div>
-      </section>
 
-      <div className="site-container py-10">
-        {/* Search criteria — Search · Location · Category, 3-in-1 full width */}
-        <div className="mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              // Results follow the typing; the button takes a phone to them.
+              (document.activeElement as HTMLElement | null)?.blur();
+              resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="mt-5 flex flex-col gap-1 rounded-2xl border border-gray-300 bg-white p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/30 dark:border-gray-600 dark:bg-gray-900 md:flex-row md:items-center md:gap-2"
+          >
+            <div className="relative min-w-0 md:flex-[3]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} aria-hidden />
               {/* A placeholder is not an accessible name: it is not reliably
-                  announced, and it vanishes on the first keystroke. The category
-                  select beside this one already had a label; this field and the
-                  location field did not. */}
+                  announced, and it vanishes on the first keystroke. */}
               <input
                 type="text"
                 aria-label="Search businesses"
-                placeholder="Search businesses…" value={search}
+                placeholder="A hotel, a school, a clinic…"
+                value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                autoComplete="off"
+                className="min-h-[44px] w-full bg-transparent pl-10 pr-3 text-[15px] text-gray-900 placeholder:text-gray-500 focus:outline-none dark:text-white dark:placeholder:text-gray-400"
               />
             </div>
-            <LocationAutocomplete value={location} onChange={setLocation} extraOptions={businesses.map((b) => b.location)} placeholder="Filter by location…" className="py-2.5" />
-            <select
-              aria-label="Filter by category"
-              value={categoryFilter}
-              onChange={(e) => { setCategoryFilter(e.target.value); setActiveGroup(null); }}
-              className="w-full px-3 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-            >
-              <option value="">All categories</option>
-              {BUSINESS_CATEGORY_GROUPS.map((g) => (
-                <optgroup key={g.group} label={g.group}>
-                  {g.items.map((c) => <option key={c} value={c}>{c}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+            <div className="min-w-0 border-t border-gray-200 pt-1 dark:border-gray-700 md:flex-[2] md:border-l md:border-t-0 md:pl-2 md:pt-0">
+              <LocationAutocomplete
+                value={location}
+                onChange={setLocation}
+                extraOptions={businesses.map((b) => b.location)}
+                placeholder="Any city or country"
+                className="min-h-[44px] placeholder:!text-gray-500 dark:placeholder:!text-gray-400 !border-0 !bg-transparent !text-[15px] focus:!outline-none focus:!ring-0"
+              />
+            </div>
+            <button type="submit" className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900">
+              Search
+            </button>
+          </form>
+
           {/* The offering filter lives in the URL, not in a control on this
               page, so without a chip there is nothing on screen explaining why
               3,141 listings became 1,600 — and no way back. */}
           {offeringName.trim() ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 px-3 py-1.5 text-sm font-medium text-teal-800 dark:text-teal-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 pl-4 text-sm font-medium text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200">
                 {offeringKind === 'product' ? 'Lists' : 'Offers'}: {offeringName}
                 <button
+                  type="button"
                   onClick={() => {
                     const next = new URLSearchParams(searchParams);
                     next.delete('service'); next.delete('product');
                     setSearchParams(next);
                   }}
                   aria-label={`Remove the ${offeringName} filter`}
-                  className="text-teal-600 dark:text-teal-300 hover:text-teal-900 dark:hover:text-white"
+                  className="grid h-[44px] w-[44px] place-items-center rounded-full hover:text-blue-950 dark:hover:text-white"
                 >
                   <X size={14} />
                 </button>
               </span>
               {offeringIds === null && !offeringFailed && (
-                <span className="text-xs text-gray-500 dark:text-gray-400">Finding businesses…</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">Finding businesses…</span>
               )}
               {offeringFailed && (
                 <span className="text-xs text-amber-700 dark:text-amber-400">
@@ -620,101 +600,79 @@ export default function Businesses() {
             </div>
           ) : null}
 
-          {hasFilters ? (
-            <div className="mt-2 flex justify-end">
-              <button onClick={() => { setSearch(''); setLocation(''); setActiveGroup(null); setCategoryFilter(''); setStatusFilter([]); }} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
-                <X size={15} /> Clear filters
-              </button>
+          {/*
+            * Only groups that hold businesses, and none while the directory is
+            * thin: a browse surface over almost nothing is a wall of dead ends,
+            * and IndustryDirectory below already says what NowOpen is for.
+            */}
+          {(loading || businesses.length >= THIN_DIRECTORY) && (
+            <div className="mt-6">
+              <GroupTiles
+                groups={loading ? DIRECTORY_GROUPS.slice(0, 11).map((g) => ({ group: g.group, n: null })) : browseGroups}
+                total={loading ? null : businesses.length}
+                all={!activeGroup && !categoryFilter}
+                active={activeGroup ?? ''}
+                onPick={(g) => { setActiveGroup(g || null); setCategoryFilter(''); }}
+              />
             </div>
-          ) : null}
+          )}
+        </section>
+
+        <section ref={resultsRef} aria-labelledby="directory-results" className="scroll-mt-20">
+        {/* Results */}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 id="directory-results" className="mr-auto text-lg font-bold text-gray-900 dark:text-white sm:text-xl">
+            {categoryFilter || (activeGroupObj ? activeGroupObj.group : 'All businesses')}
+            <span className="ml-2 text-sm font-normal tabular-nums text-gray-600 dark:text-gray-400">
+              {!loading
+                ? rankedBusinesses.length.toLocaleString()
+                : early?.asking && rankedBusinesses.length > 0 ? `${rankedBusinesses.length.toLocaleString()}${early.capped ? '+' : ''}` : ''}
+            </span>
+          </h2>
+          {hasFilters && (
+            <button type="button" onClick={() => { setSearch(''); setLocation(''); setActiveGroup(null); setCategoryFilter(''); setStatusFilter([]); }} className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-gray-700 hover:text-blue-700 dark:text-gray-300 dark:hover:text-blue-300">
+              <X size={15} aria-hidden /> Clear filters
+            </button>
+          )}
+          <select
+            aria-label="Filter by category"
+            value={categoryFilter}
+            onChange={(e) => { setCategoryFilter(e.target.value); setActiveGroup(null); }}
+            className="min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 sm:w-64"
+          >
+            <option value="">Every category</option>
+            {DIRECTORY_GROUPS.map((g) => (
+              <optgroup key={g.group} label={g.group}>
+                {g.items.map((c) => <option key={c} value={c}>{c}</option>)}
+              </optgroup>
+            ))}
+          </select>
         </div>
 
-        {/* Live status quick filters */}
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Filter by live status</p>
-          <div className="flex flex-wrap gap-2">
-            {STATUS_CHIPS.map((chip) => {
+        {/* Holds its height while the counts arrive, so no card jumps. */}
+        {((loading && !isAsking({ search, location, category: categoryFilter })) || statusChips.length > 0) && (
+          <div role="group" aria-label="Filter by live status" className="-mx-4 mb-5 flex min-h-[44px] gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0">
+            {statusChips.map((chip) => {
               const active = statusFilter.includes(chip.key);
               return (
                 <button
                   key={chip.key}
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => setStatusFilter((prev) => (active ? prev.filter((k) => k !== chip.key) : [...prev, chip.key]))}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition ${
                     active
-                      ? 'border-purple-500 bg-purple-600 text-white'
-                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-purple-300 dark:hover:border-purple-700'
+                      ? 'border-transparent bg-blue-600 text-white'
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300'
                   }`}
                 >
                   {chip.label}
+                  <span className={`text-xs font-normal tabular-nums ${active ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}`}>{chip.n.toLocaleString()}</span>
                 </button>
               );
             })}
           </div>
-        </div>
-
-        {/*
-          * BROWSE BY CATEGORY — ONE LINE.
-          *
-          * This was a twelve-card grid: two rows of tiles carrying an icon, the
-          * group name, a two-line description and a count. It filled most of a
-          * screen before a single business was visible, and six of the twelve
-          * groups hold nothing, so half that space argued for clicking into
-          * an empty result.
-          *
-          * It is now the same CategoryCarousel that Discover uses: one
-          * horizontal rail, swiped on a phone, arrows on a pointer device, and
-          * only the groups that actually hold businesses. The descriptions went
-          * with it — "Restaurants, hotels, catering and events" is what the
-          * group name already says, at four times the height.
-          *
-          * Reusing the component rather than writing a second rail also fixed
-          * four groups quietly. This page kept its own icon map and it covered
-          * eight of the twelve; Home & Personal Services, Fashion & Beauty,
-          * Local & Everyday Business and Logistics & Mobility fell through to a
-          * generic shop glyph. categoryIcons.ts has all twelve, and a test
-          * asserts that it does.
-          *
-          * Still hidden while the directory is thin: a browse surface over
-          * almost nothing is a wall of dead ends, and IndustryDirectory below
-          * already answers "what is NowOpen for" without inviting a click that
-          * goes nowhere.
-          */}
-        {/* Holds the rail's place, so results do not jump down when it arrives. */}
-        {loading && (
-          <div className="mb-8" aria-hidden="true">
-            <p className="text-lg font-bold text-gray-900 dark:text-white mb-3">Browse by category</p>
-            <div className="flex gap-2 overflow-hidden md:px-10 pb-1">
-              {BUSINESS_CATEGORY_GROUPS.map((g) => (
-                <div key={g.group} className="flex-shrink-0 w-[86px] h-[90px] rounded-xl bg-gray-200/60 dark:bg-gray-800" />
-              ))}
-            </div>
-          </div>
         )}
-        <div className={`mb-8 ${businesses.length < THIN_DIRECTORY ? 'hidden' : ''}`}>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Browse by category</h2>
-          <CategoryCarousel
-            groups={browseGroups}
-            active={activeGroup ?? ''}
-            onPick={(g) => { setActiveGroup(g || null); setCategoryFilter(''); }}
-          />
-        </div>
-
-        {/* Results */}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            {categoryFilter || (activeGroupObj ? activeGroupObj.group : 'All businesses')}
-            <span className="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
-              {!loading
-                ? rankedBusinesses.length
-                : early?.asking && rankedBusinesses.length > 0 ? `${rankedBusinesses.length}${early.capped ? '+' : ''}` : ''}
-            </span>
-          </h2>
-          {(activeGroupObj || categoryFilter) && (
-            <button onClick={() => { setActiveGroup(null); setCategoryFilter(''); }} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400">
-              View all <ArrowRight size={15} />
-            </button>
-          )}
-        </div>
 
         {snapshot && (
           <div role="status" className="mb-4 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
@@ -759,21 +717,21 @@ export default function Businesses() {
                     <button
                       key={`c-${f.value}`}
                       onClick={() => { setSearch(''); setCategoryFilter(f.value); setActiveGroup(null); }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm hover:border-blue-500 hover:text-blue-600"
+                      className={FACET_CHIP}
                     >
                       {f.value}
-                      <span className="text-xs text-gray-500">{f.count}</span>
+                      <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{f.count}</span>
                     </button>
                   ))}
                   {facets.locations.map((f) => (
                     <button
                       key={`l-${f.value}`}
                       onClick={() => { setSearch(''); setLocation(f.value); setActiveGroup(null); }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm hover:border-blue-500 hover:text-blue-600"
+                      className={FACET_CHIP}
                     >
                       <MapPin size={12} className="text-gray-400" />
                       {f.value}
-                      <span className="text-xs text-gray-500">{f.count}</span>
+                      <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{f.count}</span>
                     </button>
                   ))}
                 </div>
@@ -788,39 +746,42 @@ export default function Businesses() {
             * a search is active — with no query there is no "related", just
             * the filters already on screen.
             */}
-          {loading && search.trim() && <div className="mb-5 h-24 sm:h-7" aria-hidden="true" />}
+          {loading && search.trim() && <div className="mb-5 h-11" aria-hidden="true" />}
           {hasFacets(facets) && (
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Related</span>
+            <div className="-mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+              <span className="shrink-0 text-sm font-semibold text-gray-600 dark:text-gray-400">Related</span>
               {facets.categories.slice(0, 4).map((f) => (
                 <button
                   key={`rc-${f.value}`}
                   onClick={() => { setCategoryFilter(f.value); setActiveGroup(null); }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1 text-[13px] hover:border-blue-500 hover:text-blue-600"
+                  className={FACET_CHIP}
                 >
                   {f.value}
-                  <span className="text-[11px] text-gray-500">{f.count}</span>
+                  <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{f.count}</span>
                 </button>
               ))}
               {facets.locations.slice(0, 3).map((f) => (
                 <button
                   key={`rl-${f.value}`}
                   onClick={() => setLocation(f.value)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1 text-[13px] hover:border-blue-500 hover:text-blue-600"
+                  className={FACET_CHIP}
                 >
                   <MapPin size={11} className="text-gray-400" />
                   {f.value}
-                  <span className="text-[11px] text-gray-500">{f.count}</span>
+                  <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{f.count}</span>
                 </button>
               ))}
             </div>
           )}
-          <div className="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-3 md:gap-6">
+          {/* Six across (founder, 2026-12-26), from the width where six still
+              leave room to read a name. Fewer on a tablet, two on a phone. */}
+          <div data-testid="directory-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 xl:gap-3.5">
             {rankedBusinesses.slice(0, visibleCount).map((business, index) => (
-              <Link
+              <DirectoryCard
                 key={business.id}
-                to={business.username ? `/${business.username}` : `/businesses/${business.id}`}
-                onClick={() => {
+                business={business}
+                now={now}
+                onOpen={() => {
                   /*
                    * The click half of the search-quality loop. `search_performed`
                    * records what was asked and how many results came back;
@@ -843,60 +804,7 @@ export default function Businesses() {
                     results: rankedBusinesses.length,
                   }, business.id);
                 }}
-                className="group bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-blue-300 transition"
-              >
-                <div className="h-24 overflow-hidden">
-                  {business.image_url ? (
-                    <SmartImg src={business.image_url} alt={business.name} className="w-full h-full object-cover group-hover:scale-110 transition duration-300" />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600" />
-                  )}
-                </div>
-                <div className="p-4">
-                  <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-1">{business.category}</p>
-                  {Array.isArray(business.secondary_categories) && business.secondary_categories.filter(Boolean).length > 0 && (
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-1 line-clamp-1">
-                      + {business.secondary_categories.filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1 truncate text-[13px]">
-                    {business.name}
-                    {showsVerifiedBadge(business as Parameters<typeof showsVerifiedBadge>[0]) && <VerifiedBadge compact size={14} className="inline-block align-text-bottom ml-1" />}
-                  </h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-3">{business.description}</p>
-
-                  <div className="mb-3">
-                    <OpenStateBadge business={business} now={now} compact />
-                  </div>
-
-                  <div className="space-y-1.5 text-xs text-gray-600 dark:text-gray-400">
-                    {business.location && (
-                      <div className="flex items-center gap-1.5"><MapPin size={14} className="text-gray-500 dark:text-gray-400" /><span className="line-clamp-1">{business.location}</span></div>
-                    )}
-                    {business.phone && (
-                      <div className="flex items-center gap-1.5"><Phone size={14} className="text-gray-500 dark:text-gray-400" /><span>{business.phone}</span></div>
-                    )}
-                    {businessWebsiteLink(business, SITE_URL) && (
-                      <div className="flex items-center gap-1.5"><Globe size={14} className="text-gray-500 dark:text-gray-400" /><span className="line-clamp-1">{businessWebsiteLink(business, SITE_URL)!.label}</span></div>
-                    )}
-                  </div>
-
-                  {/* No reviews is not a rating of nought — see the note in
-                      components/discover/BusinessCard.tsx. */}
-                  <div className="mt-4 flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      {business.rating > 0 ? (
-                        <>
-                          <Star size={14} className="fill-yellow-400 text-yellow-400" />
-                          <span className="text-xs font-medium text-gray-900 dark:text-white">{business.rating.toFixed(1)}</span>
-                        </>
-                      ) : (
-                        <span className="text-[11px] text-gray-400">No reviews yet</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </Link>
+              />
             ))}
           </div>
           </>
@@ -941,6 +849,7 @@ export default function Businesses() {
             {businesses.length > 0 && businesses.length < THIN_DIRECTORY && <IndustryDirectory variant="thin" />}
           </>
         )}
+        </section>
       </div>
     </div>
   );
