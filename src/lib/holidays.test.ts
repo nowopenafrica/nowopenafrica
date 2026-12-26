@@ -145,6 +145,29 @@ describe('a public holiday closes a business that has not said otherwise', () =>
   });
 });
 
+describe('a holiday never invents a closure', () => {
+  // Boxing Day 2026: nearly every listing had no hours, and all of them said
+  // "Closed for Boxing Day" on the strength of a calendar and nothing else.
+  const boxingDay = noonLagos('2026-12-26');
+
+  it('leaves a business with no published hours as not confirmed', () => {
+    for (const b of [{}, { opening_hours: null, hours: '' }, { opening_hours: 'call us first' }]) {
+      expect(publicOpenState(b, boxingDay)).toEqual({ kind: 'unknown', label: 'Hours not confirmed', detail: '' });
+    }
+  });
+
+  it('believes a business that says it never closes', () => {
+    expect(publicOpenState({ opening_hours: 'Open 24/7' }, boxingDay).kind).toBe('open');
+    expect(publicOpenState({ is_24_hours: true, is_24_hours_confirmed: true }, boxingDay).kind).toBe('open');
+  });
+
+  it('does not apply the Nigerian calendar in another timezone', () => {
+    const shop = { opening_hours: 'Mon-Sun 09:00-17:00', timezone: 'Africa/Addis_Ababa' };
+    expect(publicOpenState(shop, boxingDay).kind).toBe('open');
+    expect(publicOpenState({ ...shop, country: 'NG' }, boxingDay).detail).toBe('Closed for Boxing Day');
+  });
+});
+
 describe('a manual override expires instead of lasting forever', () => {
   /*
    * The bug: `open_status === 'closed'` short-circuited the schedule with no

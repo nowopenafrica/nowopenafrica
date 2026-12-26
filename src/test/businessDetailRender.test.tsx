@@ -81,6 +81,7 @@ vi.mock('../lib/supabase', () => {
 
   return {
     supabase: {
+      rpc: () => Promise.resolve({ data: null, error: null }),
       from: (table: string) => fakeQuery(table),
       channel: (name: string) => ({
         name,

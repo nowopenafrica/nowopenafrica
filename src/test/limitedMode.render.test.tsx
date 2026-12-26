@@ -23,6 +23,17 @@ describe('limited mode on the page', () => {
     expect(container.textContent).toMatch(/· (Opens|Closes)/);
   });
 
+  it('the panel repeats the page status rather than contradicting it', () => {
+    render(
+      <OpeningHoursPanel
+        hours="Open 24/7"
+        state={{ kind: 'closed', label: 'Closed', detail: 'Closed for Christmas Day' }}
+      />,
+    );
+    expect(screen.queryByText('Open now')).toBeNull();
+    expect(screen.getByText('· Closed for Christmas Day')).toBeTruthy();
+  });
+
   it('the banner appears only once the backend is known to be failing', () => {
     render(<LimitedModeBanner />);
     expect(screen.queryByText(LIMITED_MODE_MESSAGE)).toBeNull();

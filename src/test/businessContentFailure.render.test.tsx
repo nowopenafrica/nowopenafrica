@@ -172,7 +172,7 @@ describe('a profile whose content read failed', () => {
 });
 
 describe('a profile that genuinely has no content', () => {
-  it('shows the real counts and no failure message', async () => {
+  it('offers no empty tabs and no failure message', async () => {
     /*
      * The regression this change could most easily cause: turning every
      * unfinished profile into "we could not load it", which would be a new
@@ -183,7 +183,9 @@ describe('a profile that genuinely has no content', () => {
     const { container } = renderProfile();
 
     await waitFor(() => expect(container.textContent).toMatch(/zanzibar coffee/i), { timeout: 4000 });
-    await waitFor(() => expect(container.textContent).toMatch(/Services0/), { timeout: 4000 });
+    // Nothing there: no empty tabs to open, and no count asserted either.
+    await waitFor(() => expect(screen.queryByRole('tab', { name: /services|menu|gallery/i })).toBeNull(), { timeout: 4000 });
+    expect(screen.getByRole('tab', { name: /reviews/i })).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/could not load/i);
   });
 });
