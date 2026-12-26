@@ -189,6 +189,42 @@ function fontList(node: HTMLElement): HTMLElement {
 }
 
 /**
+ * Give the capture its own copy of pictures from other sites.
+ *
+ * html-to-image downloads every picture again with fetch(), which the site's
+ * security policy allows only for our own storage. A sample photo from Pexels
+ * may be SHOWN but not fetched, so a card with one could not be downloaded.
+ * Reading it off a canvas needs no fetch and no wider policy. One that cannot
+ * be read is left alone, for the capture to report.
+ *
+ * Returns the undo.
+ */
+async function holdPictures(node: HTMLElement): Promise<() => void> {
+  const undo: (() => void)[] = [];
+  await Promise.all(Array.from(node.querySelectorAll('img')).map(async (img) => {
+    const address = img.getAttribute('src') ?? '';
+    if (!/^https?:/i.test(address)) return;
+    const { origin, hostname } = new URL(address);
+    if (origin === window.location.origin || hostname.endsWith('.supabase.co')) return;
+    try {
+      const copy = new Image();
+      copy.crossOrigin = 'anonymous';
+      copy.src = address;
+      await copy.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = copy.naturalWidth;
+      canvas.height = copy.naturalHeight;
+      canvas.getContext('2d')!.drawImage(copy, 0, 0);
+      const held = canvas.toDataURL('image/png');
+      undo.push(() => { if (img.getAttribute('src') === held) img.setAttribute('src', address); });
+      img.setAttribute('src', held);
+      await img.decode();
+    } catch { /* left as it was */ }
+  }));
+  return () => undo.forEach((put) => put());
+}
+
+/**
  * The style names html-to-image copies, with the type size left alone.
  *
  * It rounds `font-size` down to a whole pixel and takes off another 0.1, which
@@ -218,9 +254,14 @@ async function captureNode(
   // one we keep. (Well-known html-to-image workaround for first-render blanks.)
   const { toPng, getFontEmbedCSS } = await import('html-to-image');
   // Called twice on purpose — see the note above this function.
-  const ready = { ...options, fontEmbedCSS: await getFontEmbedCSS(fontList(node), options) };
-  await toPng(node, ready);
-  return toPng(node, ready);
+  const putBack = await holdPictures(node);
+  try {
+    const ready = { ...options, fontEmbedCSS: await getFontEmbedCSS(fontList(node), options) };
+    await toPng(node, ready);
+    return await toPng(node, ready);
+  } finally {
+    putBack();
+  }
 }
 
 // Convert a data: URL into a Blob so the browser saves it as a real file.

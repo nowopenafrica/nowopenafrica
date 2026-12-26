@@ -278,3 +278,31 @@ describe('words come out in the typeface and size on screen', () => {
     vi.doUnmock('html-to-image');
   });
 });
+
+describe('pictures from another site', () => {
+  it('hands the capture its own copy, then puts the address back', async () => {
+    vi.resetModules();
+    const address = 'https://images.pexels.com/photos/1/a.jpeg';
+    let during = '';
+    vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async () => '',
+      toPng: async (n: HTMLElement) => { during = n.querySelector('img')!.getAttribute('src')!; return 'data:image/png;base64,AA=='; },
+    }));
+    const proto = HTMLImageElement.prototype as unknown as Record<string, unknown>;
+    const before = proto.decode;
+    proto.decode = async () => undefined;
+    const draw = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: () => undefined } as never);
+    const read = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,HELD');
+    const { exportNodeToPng } = await import('../lib/studio');
+    const node = document.createElement('div');
+    node.innerHTML = `<img src="${address}">`;
+    const img = node.querySelector('img')!;
+    Object.defineProperty(img, 'complete', { value: true });
+    document.body.appendChild(node);
+    await exportNodeToPng(node);
+    expect(during).toBe('data:image/png;base64,HELD');
+    expect(img.getAttribute('src')).toBe(address);
+    node.remove(); draw.mockRestore(); read.mockRestore(); proto.decode = before;
+    vi.doUnmock('html-to-image');
+  });
+});
