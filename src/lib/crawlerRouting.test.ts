@@ -55,7 +55,7 @@ describe('shouldRenderProfile', () => {
     // Without this, a crawler asking for /businesses would be sent to look up a
     // business named "businesses", 404, and the directory's own index page
     // would drop out of the search results.
-    for (const path of ['/businesses', '/discover', '/platform', '/studio', '/login', '/pricing', '/terms', '/privacy', '/live', '/r']) {
+    for (const path of ['/businesses', '/discover', '/platform', '/studio', '/login', '/pricing', '/terms', '/privacy', '/live', '/r', '/global']) {
       expect(shouldRenderProfile(path, GOOGLE), path).toBeNull();
     }
   });

@@ -76,6 +76,9 @@ const RESERVED = new Set([
   // The Africa Tour public page: shared on WhatsApp and posters, so a 404
   // profile here would also kill the link preview.
   'africa-tour',
+  // The NowOpen Global page (public/global/index.html, a static page). Shared as a
+  // link, so a 404 profile here would kill the preview.
+  'global',
   // NowOpen AI Connect: how to connect an AI assistant to /mcp.
   'ai-connect',
   // NowOpen Pay order pages. The reference is a bearer token: never a business

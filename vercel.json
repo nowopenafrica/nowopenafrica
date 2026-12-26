@@ -24,6 +24,7 @@
       "source": "/live/:id",
       "destination": "/api/live/:id"
     },
+    { "source": "/global", "destination": "/global/index.html" },
     { "source": "/((?!api/|assets/|fonts/|snapshot/).*)", "destination": "/index.html" }
   ],
   "headers": [
