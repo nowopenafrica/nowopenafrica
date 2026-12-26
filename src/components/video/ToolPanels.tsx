@@ -12,6 +12,8 @@ import { captionClips, parseSubtitles, timeScript, toSrt } from '../../lib/studi
 import { joinAll, joinClips, placeClips, removeAsset } from '../../lib/studio/videoArrange';
 import { updateClip } from '../../lib/studio/videoEdit';
 import { ASSISTANT_EXAMPLES, planEdit, runPlan, type AssistantContext, type AssistantStep } from '../../lib/studio/videoAssistant';
+import { hearSpeech, SPEECH_LANGUAGES, speechCues, speechStatus, WEAK_LANGUAGES, type HeardWord, type SpeechStatus } from '../../lib/studio/speechCaptions';
+import { localBlob } from '../../lib/studio/videoLocalStore';
 import { fetchStockVideos, type StockClip } from '../../lib/stockFootage';
 import type { RemixBrand } from '../../lib/create/brandRemix';
 import type { IconElement } from '../../lib/studio/icons';
@@ -229,6 +231,71 @@ export function TextPanel({ ed, stickers }: P & { stickers?: boolean }) {
   );
 }
 
+/** Captions made by listening to the video. */
+function SpeechSection({ ed, onWords }: P & { onWords: (words: HeardWord[]) => void }) {
+  const [status, setStatus] = useState<SpeechStatus | null | 'asking'>('asking');
+  const [language, setLanguage] = useState('');
+  const [only, setOnly] = useState(false);
+  const [stage, setStage] = useState('');
+  const [problem, setProblem] = useState('');
+  const job = useRef<AbortController | null>(null);
+  const { signedIn, clip } = ed;
+  useEffect(() => {
+    let live = true;
+    void speechStatus().then((s) => { if (live) setStatus(s); });
+    return () => { live = false; };
+  }, [signedIn]);
+  useEffect(() => () => job.current?.abort(), []);
+  const one = only && clip ? clip.id : undefined;
+  const left = status && status !== 'asking' ? status.runsLeft : undefined;
+  const go = async () => {
+    const mine = new AbortController();
+    job.current = mine;
+    setProblem('');
+    setStage('Getting the sound ready');
+    const r = await hearSpeech(ed.doc, { urlFor: ed.urlFor, blobFor: localBlob }, { clipId: one, language: language || undefined, signal: mine.signal, onStage: setStage });
+    if (job.current !== mine) return;
+    job.current = null;
+    setStage('');
+    if (!r.ok) {
+      /* A stopped or failed go may still have been counted: show the true number. */
+      void speechStatus().then((s) => { if (s) setStatus(s); });
+      if (!r.cancelled) setProblem(r.message);
+      return;
+    }
+    if (r.runsLeft !== null) setStatus((s) => (s && s !== 'asking' ? { ...s, runsLeft: r.runsLeft! } : s));
+    if (r.words.length) onWords(r.words); else setProblem('No speech was heard. If someone is talking, choose the language and try again.');
+  };
+  return (
+    <Section title="From speech">
+      {status === 'asking' ? <p className="text-xs text-gray-400">Checking…</p>
+        : !status?.configured ? <p className="text-xs text-gray-400" data-testid="speech-off">Captions from speech are not available right now. Your script or a subtitle file works below.</p>
+          : !signedIn ? <p className="text-xs text-gray-400">Sign in to have captions made from what is said.</p>
+            : (
+              <>
+                <label className="block text-xs">Language spoken
+                  <select className={field} value={language} disabled={!!stage} onChange={(e) => setLanguage(e.target.value)}>
+                    <option value="">Find out by itself</option>
+                    {SPEECH_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                  </select>
+                </label>
+                <div className="grid grid-cols-2 gap-1">
+                  <button type="button" aria-pressed={!one} disabled={!!stage} className={chip(!one)} onClick={() => setOnly(false)}>Whole video</button>
+                  <button type="button" aria-pressed={!!one} disabled={!!stage || !clip} className={chip(!!one)} onClick={() => setOnly(true)}>The selected clip</button>
+                </div>
+                {stage ? (
+                  <div className="flex items-center gap-2 text-xs" role="status"><Loader2 size={14} className="animate-spin" /><span className="flex-1">{stage}…</span><button type="button" className={ghost} onClick={() => job.current?.abort()}>Stop</button></div>
+                ) : <button type="button" className={`${solid} w-full`} disabled={left === 0} onClick={() => void go()}>Make captions from speech</button>}
+                {stage && <p className="text-[11px] text-gray-400">Keep this panel open until it finishes.</p>}
+                {problem && <p role="alert" className="text-xs text-amber-300">{problem}</p>}
+                {WEAK_LANGUAGES.has(language) && <p className="text-xs text-amber-300">This language is harder to hear correctly. Read every line before you share the video.</p>}
+                <p className="text-[11px] text-gray-500">{left === undefined ? '' : left === 0 ? 'None left today. They come back within 24 hours. ' : `${left} left today. `}Up to 5 minutes at a time. The sound goes to our speech service (Groq) and NowOpen does not keep it. Check names and prices: it can mishear.</p>
+              </>
+            )}
+    </Section>
+  );
+}
+
 export function CaptionsPanel({ ed }: P) {
   const [script, setScript] = useState('');
   const [per, setPer] = useState(5);
@@ -237,19 +304,24 @@ export function CaptionsPanel({ ed }: P) {
   const { doc } = ed;
   const track = doc.tracks.find((t) => t.kind === 'caption' && t.clips.length > 0);
   const total = videoDurationMs(doc);
+  /* Speech takes a while to come back: the captions go into the video as it is then, not as it was. */
+  const now = useRef(ed);
+  now.current = ed;
   const put = (clips: ReturnType<typeof captionClips>) => {
+    const { doc, edit, say } = now.current;
     /* New captions take the old ones' place; Undo brings them back. */
     const clean = { ...doc, tracks: doc.tracks.map((t) => (t.kind === 'caption' && !t.locked ? { ...t, clips: [] } : t)) };
-    ed.edit(placeClips(clean, clips, { kind: 'caption', trackName: 'Captions' }));
-    ed.say(`${clips.length} captions added. Undo brings back what was there before.`);
+    edit(placeClips(clean, clips, { kind: 'caption', trackName: 'Captions' }));
+    say(`${clips.length} ${clips.length === 1 ? 'caption' : 'captions'} added. Undo brings back what was there before.`);
   };
   const cues = (track?.clips ?? []).flatMap((c) => (c.type === 'text' ? [{ startMs: c.startMs, endMs: c.startMs + c.durationMs, text: c.text }] : []));
   return (
     <div className="space-y-4">
+      <SpeechSection ed={ed} onWords={(words) => put(captionClips(speechCues(words, per), look, now.current.doc))} />
+      <label className="flex items-center gap-2 text-xs">Words per line <input type="range" min={1} max={9} value={per} onChange={(e) => setPer(Number(e.target.value))} className="flex-1 accent-green-500" /> {per}</label>
       <Section title="From your script">
         <textarea aria-label="Caption script" rows={5} className={field} placeholder="Paste or type what is said. It is timed across the video, and you can drag each line afterwards." value={script} onChange={(e) => setScript(e.target.value)} />
-        <label className="flex items-center gap-2 text-xs">Words per line <input type="range" min={1} max={9} value={per} onChange={(e) => setPer(Number(e.target.value))} className="flex-1 accent-green-500" /> {per}</label>
-        <button type="button" className={`${solid} w-full`} disabled={!script.trim() || !total} onClick={() => { const c = timeScript(script, 0, total, per); if (c.length) put(captionClips(c, look, doc)); else ed.say('The video is too short for that many words.'); }}>Add captions</button>
+        <button type="button" className={`${ghost} w-full`} disabled={!script.trim() || !total} onClick={() => { const c = timeScript(script, 0, total, per); if (c.length) put(captionClips(c, look, doc)); else ed.say('The video is too short for that many words.'); }}>Add captions</button>
         {!total && <p className="text-xs text-gray-400">Add a clip first, so the captions know how long the video is.</p>}
       </Section>
       <Section title="Look">
@@ -269,7 +341,6 @@ export function CaptionsPanel({ ed }: P) {
         </div>
         <input ref={file} type="file" hidden accept=".srt,.vtt,text/vtt" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then((t) => { const c = parseSubtitles(t); if (c.length) put(captionClips(c, look, doc)); else ed.say('No captions were found in that file. It should be an .srt or .vtt subtitle file.'); }); }} />
       </Section>
-      <p className="text-[11px] text-gray-500">Turning speech into captions by itself is not available yet.</p>
     </div>
   );
 }
