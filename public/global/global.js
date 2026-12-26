@@ -21,8 +21,8 @@
   var plane = document.querySelector('.plane'), svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 1000 500'); svg.setAttribute('aria-hidden', 'true');
   function el(tag, attrs, into) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); into.appendChild(n); return n; }
-  var clip = el('path', {}, el('clipPath', { id: 'day' }, svg)), sea = el('path', { fill: '#124636' }, svg);
-  el('image', { href: '/global/land-day.svg', width: 1000, height: 500, 'clip-path': 'url(#day)' }, svg); plane.appendChild(svg);
+  var clip = el('path', {}, el('clipPath', { id: 'day' }, svg)), sea = el('path', { fill: '#1e293b' }, svg);
+  el('image', { href: '/global/land-day.svg?v=2', width: 1000, height: 500, 'clip-path': 'url(#day)' }, svg); plane.appendChild(svg);
   var marks = PINS.map(function (p) {
     var n = document.createElement('div'), at = project(p[2], p[3]); n.style.left = at[0] / 10 + '%'; n.style.top = at[1] / 5 + '%';
     n.appendChild(document.createElement('i')); var t = n.appendChild(document.createElement('span')); plane.appendChild(n); return { n: n, t: t, p: p };
