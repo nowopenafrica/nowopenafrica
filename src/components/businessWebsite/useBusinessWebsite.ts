@@ -19,6 +19,8 @@ export interface WebsiteData {
   gallery: WebsiteMedia[];
   projects: BusinessProject[];
   cover: string | null;
+  /** A banner shape, usually designed with a name on it: shown whole above the words. */
+  coverWide: boolean;
   logo: string | null;
   payWith: string[];
   isLive: boolean;
@@ -34,6 +36,23 @@ export type WebsiteRead =
 
 const photoOnly = (url: string | null) => (url && mediaKindOf(url) === 'photo' ? url : null);
 
+/**
+ * The cover's shape decides the first screen's layout, so it is measured while
+ * the rest is being read. Asked after drawing, the words jumped down the page.
+ * A slow picture gets the standard layout and keeps it.
+ */
+function isWide(url: string | null): Promise<boolean> {
+  if (!url) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 700);
+    const done = (wide: boolean) => { clearTimeout(timer); resolve(wide); };
+    img.onload = () => done(img.naturalWidth / img.naturalHeight > 1.7);
+    img.onerror = () => done(false);
+    img.src = url;
+  });
+}
+
 async function readWebsite(key: { id?: string; username?: string }): Promise<WebsiteRead> {
   const query = supabase.from('businesses').select('*');
   const found = await (key.username ? query.ilike('username', key.username) : query.eq('id', key.id)).maybeSingle();
@@ -45,7 +64,7 @@ async function readWebsite(key: { id?: string; username?: string }): Promise<Web
   const rows = (table: string, ascending: boolean) =>
     supabase.from(table).select('*').eq('business_id', id).order('created_at', { ascending });
 
-  const [svc, prod, gal, rev, assets, live, projects, payWith] = await Promise.all([
+  const [svc, prod, gal, rev, assets, live, projects, payWith, ownCoverWide] = await Promise.all([
     rows('business_services', true),
     rows('business_products', true),
     rows('business_gallery', false),
@@ -55,9 +74,11 @@ async function readWebsite(key: { id?: string; username?: string }): Promise<Web
     supabase.from('business_streams').select('id').eq('business_id', id).eq('status', 'live').limit(1),
     fetchProjects(id),
     payCurrencies(id),
+    isWide(business.image_url || null),
   ]);
 
   const media = (assets.data as MediaAssetLite[] | null) ?? [];
+  const mediaCover = business.image_url ? null : photoOnly(firstPublishedUrl(media, 'cover'));
   const own: WebsiteMedia[] = publicContent((gal.data ?? []) as any[])
     // The database refuses scheduled posts too; this keeps the page right either way.
     .filter((g) => !g.scheduled_for || new Date(g.scheduled_for).getTime() <= Date.now())
@@ -79,7 +100,8 @@ async function readWebsite(key: { id?: string; username?: string }): Promise<Web
         type: mediaKindOf(a.source_uri),
       }))),
       projects: projects.state === 'ready' ? projects.projects : [],
-      cover: business.image_url || photoOnly(firstPublishedUrl(media, 'cover')),
+      cover: business.image_url || mediaCover,
+      coverWide: ownCoverWide || await isWide(mediaCover),
       logo: business.logo_url || photoOnly(firstPublishedUrl(media, 'logo')),
       payWith,
       isLive: (live.data ?? []).length > 0,

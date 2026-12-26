@@ -268,7 +268,7 @@ function Website({ data, retry }: { data: WebsiteData; retry: () => void }) {
 
       <WebsiteHero
         business={b}
-        cover={data.cover}
+        cover={data.cover} wide={data.coverWide}
         managed={managed}
         actions={(dark) => (
           <>

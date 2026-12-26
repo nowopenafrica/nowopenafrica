@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import SmartImg from '../SmartImg';
 import VideoEmbedFrame from '../VideoEmbedFrame';
@@ -32,14 +32,12 @@ function CoverVideo({ src, poster, position }: { src: string; poster?: string; p
  * The first screen. Words go over the owner's video, which is darkened for
  * them, but never over a photo: many covers already carry lettering.
  */
-export default function WebsiteHero({ business, cover, actions, managed }: {
-  business: any; cover: string | null; actions: (dark: boolean) => ReactNode; managed: boolean;
+export default function WebsiteHero({ business, cover, wide, actions, managed }: {
+  business: any; cover: string | null; wide: boolean; actions: (dark: boolean) => ReactNode; managed: boolean;
 }) {
   const video: string | null = business.cover_video_url || null;
   const videoKind = mediaKindOf(video);
   const kind = heroKind({ hasVideo: Boolean(video) && videoKind !== 'photo', photo: cover });
-  // A wide banner is usually a designed one with a name on it: shown whole, not cut in half.
-  const [wide, setWide] = useState(false);
   const beside = kind === 'photo' && !wide;
   const position = focalToCss(business.cover_focal_x, business.cover_focal_y);
 
@@ -80,7 +78,7 @@ export default function WebsiteHero({ business, cover, actions, managed }: {
       <div className={`bg-[var(--bp-tint)] dark:bg-[var(--bp-deep)] ${beside ? 'lg:grid lg:grid-cols-2' : ''}`}>
         {kind === 'photo' && (
           <div className={`relative bg-gray-200 dark:bg-gray-800 ${wide ? 'aspect-[21/9] max-h-[62vh] w-full' : 'h-[240px] sm:h-[380px] lg:h-auto lg:min-h-[600px] lg:order-2'}`}>
-            <SmartImg src={cover} alt={business.name} loading="eager" onLoad={(e) => setWide(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight > 1.7)} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: position }} />
+            <SmartImg src={cover} alt={business.name} loading="eager" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: position }} />
             {(business.image_attribution || requiresCredit(business.image_licence)) && (
               <div className="absolute bottom-0 inset-x-0 bg-black/60 px-3 py-1">
                 <ImageCredit
