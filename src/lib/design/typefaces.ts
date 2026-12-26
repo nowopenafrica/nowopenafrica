@@ -212,9 +212,9 @@ const FALLBACK = {
 export const TYPEFACES: Typeface[] = [
   {
     key: 'sans', label: 'Outfit', family: 'Outfit',
-    stack: `Outfit, ${COVER}, ${FALLBACK.sans}`, weights: [400, 600, 800], role: 'text',
+    stack: `Outfit, ${COVER}, ${FALLBACK.sans}`, weights: [400, 600, 800], bankWeights: [500, 700], role: 'text',
     voice: 'Clean geometric sans. The safe, modern default for anything that has to be read.',
-    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/outfit-400.woff2', 600: '/fonts/studio/outfit-600.woff2', 800: '/fonts/studio/outfit-800.woff2' },
+    licence: 'SIL OFL 1.1', files: { 400: '/fonts/studio/outfit-400.woff2', 500: '/fonts/studio/outfit-500.woff2', 600: '/fonts/studio/outfit-600.woff2', 700: '/fonts/studio/outfit-700.woff2', 800: '/fonts/studio/outfit-800.woff2' },
     source: GOOGLE_FONTS('outfit'), glyphFallback: true,
   },
   {

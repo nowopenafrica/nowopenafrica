@@ -4,7 +4,7 @@
  *
  *   node scripts/template-bank/stage.cjs <converted dir> <stage dir>
  *   npx supabase --experimental storage cp -r <stage dir>/preview ss:///template-bank/preview --linked
- *   (and the same for art/ and doc/)
+ *   (and the same for art/ and layers/)
  *
  * Only listed designs (and their card backs) go up, so a board the
  * fidelity check refused never reaches storage, and nothing in the bucket is
@@ -19,7 +19,8 @@ if (!from || !to) { console.error('usage: stage.cjs <converted dir> <stage dir>'
 const data = fs.readFileSync(path.resolve(__dirname, '../../src/lib/create/templateBankData.ts'), 'utf8');
 const rows = [...data.matchAll(/^ {2}(\{.*\}),$/gm)].map((m) => JSON.parse(m[1]));
 const ids = rows.flatMap((r) => [r.id, ...(r.sides ?? [])]);
-const files = ids.flatMap((id) => [`preview/${id}.webp`, `art/${id}.webp`, `doc/${id}.json`]);
+const textures = fs.readdirSync(path.join(from, 'art'));
+const files = ids.flatMap((id) => [`preview/${id}.webp`, `layers/${id}.json`, ...textures.filter((f) => new RegExp(`^${id}-t\\d+\\.webp$`).test(f)).map((f) => `art/${f}`)]);
 const missing = files.filter((f) => !fs.existsSync(path.join(from, f)));
 if (missing.length) { console.error(`missing: ${missing.join(', ')}`); process.exit(1); }
 fs.rmSync(to, { recursive: true, force: true });

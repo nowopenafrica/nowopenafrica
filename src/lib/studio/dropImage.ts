@@ -20,6 +20,7 @@
 
 import type { DesignPage, DesignObject } from './designDocument';
 import { hitTest } from './editorGeometry';
+import { placeFor } from './pictureFrame';
 import { ACCEPTED_IMAGE_TYPES } from './designAssets';
 
 /** What a drop is allowed to carry, matching the file picker exactly. */
@@ -49,9 +50,9 @@ export function imageFilesFrom(files: readonly File[]): File[] {
 }
 
 /**
- * The picture under this point, if any.
+ * The picture, or the place marked for one, under this point.
  *
- * Only an image counts as a replace target. Dropping onto a headline is not
+ * Only those count as a replace target. Dropping onto a headline is not
  * a request to turn the headline into a photograph, and dropping onto a
  * background shape is not a request to fill that shape — both would destroy
  * something the person can see, in response to a gesture that did not say so.
@@ -61,6 +62,8 @@ export function imageFilesFrom(files: readonly File[]): File[] {
  */
 export function replaceTargetId(page: DesignPage, nx: number, ny: number): string | null {
   const hit: DesignObject | null = hitTest(page, nx, ny);
+  const place = placeFor(page, hit);
+  if (place) return place.locked ? null : place.id;
   if (!hit || hit.type !== 'image' || hit.locked || hit.visible === false) return null;
   return hit.id;
 }

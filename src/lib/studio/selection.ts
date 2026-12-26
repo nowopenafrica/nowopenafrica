@@ -168,7 +168,9 @@ function grow(o: DesignObject, s: number): DesignObject {
   const out = { ...o } as DesignObject;
   if (out.shadow) out.shadow = { ...out.shadow, x: out.shadow.x * s, y: out.shadow.y * s, blur: out.shadow.blur * s };
   if (out.outline) out.outline = { ...out.outline, width: out.outline.width * s };
-  if (out.type === 'text') out.size *= s;
+  if (out.blur) out.blur *= s;
+  if (out.type === 'text') { out.size *= s; if (out.shadows) out.shadows = out.shadows.map((x) => ({ ...x, x: x.x * s, y: x.y * s, blur: x.blur * s })); if (out.depth) out.depth = { ...out.depth, x: out.depth.x * s, y: out.depth.y * s }; }
+  if (out.type === 'image' && out.cornerRadius) out.cornerRadius *= s;
   if (out.type === 'shape') {
     if (out.cornerRadius) out.cornerRadius *= s;
     if (out.strokeWidth) out.strokeWidth *= s;

@@ -91,6 +91,12 @@ export interface DesignObjectBase {
   flipY?: boolean;
   shadow?: Shadow;
   outline?: Outline;
+  /** Softness of the whole object, a fraction of the page width. */
+  blur?: number;
+  /** Slant in degrees, after the angle. */
+  skew?: number;
+  /** Only what falls inside this outline shows. Corners as fractions of the object's own box. */
+  cut?: [number, number][];
 }
 
 export interface TextObject extends DesignObjectBase {
@@ -127,6 +133,14 @@ export interface TextObject extends DesignObjectBase {
   highlight?: { colour: string; pad: number; radius: number };
   /** Bend the line: -100 (smile) to 100 (arch). One line only. */
   curve?: number;
+  /** Letters wider (above 1) or narrower than drawn. */
+  stretch?: number;
+  /** Words round a circle that fills the box, read from outside (centred at the top) or inside (at the bottom). */
+  ring?: 'outside' | 'inside';
+  /** Further shadows behind the first: a neon glow is several. */
+  shadows?: Shadow[];
+  /** Solid letters: how far the sides reach across and down, as fractions of the page width. */
+  depth?: { x: number; y: number; colour: string };
 }
 
 export interface ImageObject extends DesignObjectBase {
@@ -141,10 +155,14 @@ export interface ImageObject extends DesignObjectBase {
   assetId: string;
   fit?: 'cover' | 'contain';
   radius?: number;
+  /** Rounding as a length, like a shape's. Wins over `radius`. */
+  cornerRadius?: number;
   /** Brightness, contrast, saturation, blur, black and white, sepia. */
   adjust?: Adjustments;
   /** Zoom and focal point inside the frame. The upload itself is never cut. */
   crop?: Crop;
+  /** Two colours the picture is printed in, dark then light. */
+  duotone?: [string, string];
   /** A shape the frame is cut to: circle, oval, hexagon, star... */
   mask?: Mask;
   /**
@@ -216,6 +234,8 @@ export interface VectorObject extends DesignObjectBase {
   /** The size of the sheet the paths are drawn on; stretched to the object's box. */
   box: [number, number];
   parts: VectorPart[];
+  /** Set on a QR code: where it leads. Changing it redraws the parts (qrCode.ts). */
+  qr?: string;
 }
 
 export type DesignObject = TextObject | ImageObject | ShapeObject | GroupObject | IconObject | VectorObject;
@@ -814,7 +834,7 @@ function readPattern(raw: unknown): DesignPage['pattern'] | null {
 const DUOTONE_HEX = /^#[0-9a-f]{6}$/i;
 
 /** A stored duotone pair, or null. */
-function readDuotone(raw: unknown): [string, string] | null {
+export function readDuotone(raw: unknown): [string, string] | null {
   if (!Array.isArray(raw) || raw.length !== 2) return null;
   if (!raw.every((c) => typeof c === 'string' && DUOTONE_HEX.test(c))) return null;
   return [raw[0] as string, raw[1] as string];

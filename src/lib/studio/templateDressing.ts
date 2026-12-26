@@ -80,12 +80,12 @@ export function dressTemplate(
   const ink = colours.ink || inkFor(styled);
 
   /*
-   * Layers are listed back-to-front by surfaceLayers, which is also the order
-   * CSS paints a comma-separated `background` — first value on top. The base
-   * colour goes last so it fills whatever the gradients leave.
+   * surfaceLayers lists them back to front, and CSS paints a comma-separated
+   * `background` with its first value on top, so the list is turned round.
+   * The base colour goes last so it fills whatever the gradients leave.
    */
   const layers = surfaceLayers(styled, colours.accent, base);
-  const background = layers.length ? `${layers.join(', ')}, ${base}` : base;
+  const background = layers.length ? `${[...layers].reverse().join(', ')}, ${base}` : base;
 
   const shapes: ShapeObject[] = (styled.shapes ?? []).map((spec, i) => {
     const geom = shapeGeometry(spec, opts.width, opts.height);

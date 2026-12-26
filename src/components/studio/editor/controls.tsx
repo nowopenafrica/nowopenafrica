@@ -75,7 +75,7 @@ export function PaintField({ name, value, onChange, swatches, none }: { name: st
   const setKind = (kind: Paint['kind']) => {
     if (kind === 'solid') { onChange(base); return; }
     const stops = paint.kind === 'solid' ? [{ colour: base, at: 0 }, { colour: base === '#ffffff' ? '#4f46e5' : '#ffffff', at: 1 }] : paint.stops;
-    onChange(paintCss(kind === 'linear' ? { kind, angle: paint.kind === 'linear' ? paint.angle : 135, stops } : { kind, stops }));
+    onChange(paintCss(kind === 'linear' ? { kind, angle: paint.kind === 'linear' ? paint.angle : 135, stops } : { ...(paint.kind === 'radial' ? paint : {}), kind, stops }));
   };
   const stopsTo = (stops: { colour: string; at: number }[]) => { if (paint.kind !== 'solid') onChange(paintCss({ ...paint, stops: [...stops].sort((a, b) => a.at - b.at) })); };
   return (
@@ -99,6 +99,17 @@ export function PaintField({ name, value, onChange, swatches, none }: { name: st
           <button type="button" disabled={paint.stops.length >= 6} className="inline-flex items-center gap-1 text-xs text-gray-300 hover:text-white disabled:opacity-40"
             onClick={() => { const last = paint.stops.length - 1; stopsTo([...paint.stops, { colour: paint.stops[last].colour, at: (paint.stops[last - 1].at + paint.stops[last].at) / 2 }]); }}><Plus size={13} /> Add a colour</button>
           {paint.kind === 'linear' && <Slider name="Direction" min={0} max={360} value={paint.angle} unit="°" onChange={(angle) => onChange(paintCss({ ...paint, angle }))} />}
+          {paint.kind === 'radial' && (() => {
+            const at = paint.at ?? [0.5, 0.5]; const reach = paint.r ?? [0.5, 0.5];
+            const glow = (x: number, y: number, k = 1) => onChange(paintCss({ ...paint, at: [x, y], r: [reach[0] * k, reach[1] * k] }));
+            return (
+              <>
+                <Slider name="Glow left or right" min={-50} max={150} value={at[0] * 100} reset={50} onChange={(v) => glow(v / 100, at[1])} />
+                <Slider name="Glow up or down" min={-50} max={150} value={at[1] * 100} reset={50} onChange={(v) => glow(at[0], v / 100)} />
+                <Slider name="Glow size" min={5} max={200} value={reach[0] * 100} unit="%" onChange={(v) => glow(at[0], at[1], v / 100 / reach[0])} />
+              </>
+            );
+          })()}
           <div className="flex flex-wrap gap-1.5">{GRADIENTS.map((g) => <Swatch key={g.name} css={g.css} name={g.name} on={g.css === value} onClick={() => onChange(g.css)} />)}</div>
         </>
       )}

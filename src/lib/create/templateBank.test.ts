@@ -42,7 +42,7 @@ describe('Template Bank catalogue', () => {
 describe('Template Bank files', () => {
   it('only ever names a preview, artwork or document in the bank', () => {
     expect(templateBankUrl('art/ig-mamapot.webp')).toMatch(/art\/ig-mamapot\.webp$/);
-    for (const bad of ['../secrets.json', 'doc/../x.json', 'preview/a b.webp', 'other/x.webp', 'doc/x.html']) {
+    for (const bad of ['../secrets.json', 'doc/../x.json', 'preview/a b.webp', 'other/x.webp', 'layers/x.html', 'layers/../doc/x.json']) {
       expect(() => templateBankUrl(bad), bad).toThrow();
     }
   });
@@ -57,7 +57,7 @@ describe('opening a bank design', () => {
   const page = (id: string) => ({
     schemaVersion: 2, title: id,
     pages: [{ id: 'p1', name: 'Page 1', width: 1050, height: 600, objects: [
-      { id: 'art', type: 'image', name: 'Artwork (locked)', x: 0, y: 0, w: 1, h: 1, z: 0, rotation: 0, opacity: 1, visible: true, locked: true, assetId: `bank:art/${id}.webp`, fit: 'cover' },
+      { id: 'o1', type: 'shape', shape: 'rect', name: 'Box', x: 0, y: 0, w: 1, h: 1, z: 0, rotation: 0, opacity: 1, visible: true, locked: false, fill: '#0f5c57' },
       { id: 't0', type: 'text', name: 'Name', x: 0.1, y: 0.1, w: 0.5, h: 0.1, z: 1, rotation: 0, opacity: 1, visible: true, locked: false, text: '[Full Name]', font: 'oldstyle', size: 0.04, weight: 500, italic: true },
     ] }],
   });

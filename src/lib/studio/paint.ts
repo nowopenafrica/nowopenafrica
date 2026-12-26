@@ -12,7 +12,8 @@ export interface Stop { colour: string; at: number }
 export type Paint =
   | { kind: 'solid'; colour: string }
   | { kind: 'linear'; angle: number; stops: Stop[] }
-  | { kind: 'radial'; stops: Stop[] };
+  /** `at` is the middle and `r` the reach across and down, fractions of the box. */
+  | { kind: 'radial'; stops: Stop[]; at?: [number, number]; r?: [number, number] };
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
@@ -45,11 +46,16 @@ export function parsePaint(css: string | null | undefined): Paint | null {
   const m = /^(linear|radial)-gradient\((.*)\)$/is.exec((css ?? '').trim());
   if (!m) return null;
   const parts = splitTop(m[2]);
-  let angle = 180;
+  let angle = 180; let place: { at?: [number, number]; r?: [number, number] } = {};
   if (m[1] === 'linear') {
     const deg = /^(-?[\d.]+)deg$/.exec(parts[0]);
     if (deg) { angle = Number(deg[1]); parts.shift(); } else if (parts[0] in SIDES) angle = SIDES[parts.shift()!];
-  } else if (!toHex(parts[0].replace(/\s+[\d.]+%$/, ''))) parts.shift();
+  } else if (!toHex(parts[0].replace(/\s+[\d.]+%$/, ''))) {
+    const g = /^(?:(?:circle|ellipse)\s*)?(?:([\d.]+)%\s+([\d.]+)%\s*)?(?:at\s+(-?[\d.]+)%\s+(-?[\d.]+)%)?$/.exec(parts.shift()!);
+    const at = g?.[3] === undefined ? null : [Number(g[3]) / 100, Number(g[4]) / 100] as [number, number];
+    if (g?.[1]) place = { r: [Number(g[1]) / 100, Number(g[2]) / 100], at: at ?? [0.5, 0.5] };
+    else if (at && (at[0] !== 0.5 || at[1] !== 0.5)) place = { at };
+  }
   const stops: Stop[] = [];
   for (const [i, p] of parts.entries()) {
     const s = /^(.*?)(?:\s+(-?[\d.]+)%)?$/.exec(p);
@@ -58,13 +64,23 @@ export function parsePaint(css: string | null | undefined): Paint | null {
     stops.push({ colour, at: s[2] === undefined ? i / Math.max(1, parts.length - 1) : Number(s[2]) / 100 });
   }
   if (stops.length < 2) return null;
-  return m[1] === 'linear' ? { kind: 'linear', angle, stops } : { kind: 'radial', stops };
+  return m[1] === 'linear' ? { kind: 'linear', angle, stops } : { kind: 'radial', stops, ...place };
 }
 
 const stopsCss = (stops: Stop[]) => stops.map((s) => `${toHex(s.colour) ?? '#000000'} ${Math.round(Math.min(1, Math.max(0, s.at)) * 1000) / 10}%`).join(', ');
 export function paintCss(p: Paint): string {
   if (p.kind === 'solid') return toHex(p.colour) ?? '#000000';
-  return p.kind === 'linear' ? `linear-gradient(${Math.round(p.angle)}deg, ${stopsCss(p.stops)})` : `radial-gradient(circle at 50% 50%, ${stopsCss(p.stops)})`;
+  if (p.kind === 'linear') return `linear-gradient(${Math.round(p.angle * 10) / 10}deg, ${stopsCss(p.stops)})`;
+  const pc = (v: number) => `${Math.round(v * 1000) / 10}%`;
+  const [x, y] = p.at ?? [0.5, 0.5];
+  return `radial-gradient(${p.r ? `${pc(p.r[0])} ${pc(p.r[1])}` : 'circle'} at ${pc(x)} ${pc(y)}, ${stopsCss(p.stops)})`;
+}
+
+/** The same glow as SVG `<radialGradient>` attributes; none for one centred in its box. */
+export function glowAttributes(p: Extract<Paint, { kind: 'radial' }>): { cx?: number; cy?: number; r?: number; gradientTransform?: string } {
+  if (!p.at && !p.r) return {};
+  const [x, y] = p.at ?? [0.5, 0.5]; const [rx, ry] = p.r ?? [0.5, 0.5];
+  return { cx: 0, cy: 0, r: 1, gradientTransform: `translate(${x} ${y}) scale(${Math.max(0.001, rx)} ${Math.max(0.001, ry)})` };
 }
 
 /** The first colour, for a swatch or for somewhere only one colour fits. */

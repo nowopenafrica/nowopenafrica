@@ -3,10 +3,10 @@ import { createElement, forwardRef, memo, useId } from 'react';
 import type { DesignObject, DesignPage, IconObject, ImageObject, TextObject, VectorObject } from '../../lib/studio/designDocument';
 import { sanitiseIconElements } from '../../lib/studio/icons';
 import { safeColour } from '../../lib/studio/appearance';
-import { inPaintOrder } from '../../lib/studio/designDocument';
+import { inPaintOrder, readDuotone } from '../../lib/studio/designDocument';
 import { assetUrl, STUDIO_BUCKET } from '../../lib/studio/designAssets';
 import { inherited } from '../../lib/studio/hierarchy';
-import { gradientLine, parsePaint } from '../../lib/studio/paint';
+import { glowAttributes, gradientLine, parsePaint } from '../../lib/studio/paint';
 import { readParts, type VectorPart } from '../../lib/studio/vectors';
 import { CurvedText, isCurved, textCss, textEffects, TextView } from './textDrawing';
 import { clampDim, mediaStyle } from '../../lib/studio/pageBackground';
@@ -14,7 +14,7 @@ import { patternZoneBox } from '../../lib/design/patterns';
 import { duotoneMatrix } from '../../lib/design/look';
 import { supabase } from '../../lib/supabase';
 import {
-  adjustmentsCss, blendCss, cropCss, dropShadowCss, maskCss, outlineBorderCss, pictureFx, readAdjustments, transformCss,
+  adjustmentsCss, blendCss, cropCss, cutCss, effectsCss, maskCss, outlineBorderCss, pictureFx, readAdjustments, transformCss,
 } from '../../lib/studio/appearance';
 
 /**
@@ -141,7 +141,7 @@ const DesignSurface = forwardRef<HTMLDivElement, Props & React.HTMLAttributes<HT
         {page.pattern && <PatternLayer page={page} pattern={page.pattern} />}
 
         {inPaintOrder(inherited(page)).filter((o) => o.visible && o.id !== hideId).map((o) => (
-          <ObjectView key={o.id} object={o} accent={accent} selected={o.id === selectedId} aspect={page.height / page.width} />
+          <ObjectView key={o.id} object={o} accent={accent} selected={o.id === selectedId} aspect={page.height / page.width} pageWidth={page.width} />
         ))}
         {children}
       </div>
@@ -200,7 +200,7 @@ function PatternLayer({ page, pattern }: { page: DesignPage; pattern: NonNullabl
  * Sizes are a fraction of the page, exactly as the template slots are, so the
  * same document renders correctly at any output size.
  */
-const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }: { object: DesignObject; accent: string; selected: boolean; aspect: number }) {
+const ObjectView = memo(function ObjectView({ object, accent, selected, aspect, pageWidth }: { object: DesignObject; accent: string; selected: boolean; aspect: number; pageWidth: number }) {
   const uid = `o${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   const common: React.CSSProperties = {
     position: 'absolute',
@@ -211,18 +211,21 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
     opacity: object.opacity,
     /* Text is never mirrored: a flipped word is a mistake, not a design. */
     transform: object.type === 'text'
-      ? transformCss(object.rotation)
-      : transformCss(object.rotation, object.flipX, object.flipY),
+      ? transformCss(object.rotation, false, false, object.skew)
+      : transformCss(object.rotation, object.flipX, object.flipY, object.skew),
+    clipPath: cutCss(object.cut),
     mixBlendMode: blendCss(object.blend),
     pointerEvents: 'none',
   };
 
   if (object.type === 'text') {
     const t = object as TextObject;
-    if (isCurved(t)) return <CurvedText t={t} id={uid} aspect={aspect} style={common} />;
+    /* Stretched letters: set in a box as much narrower, then widened with it. */
+    const wide = Math.min(4, Math.max(0.25, t.stretch || 1));
+    if (isCurved(t)) return <CurvedText t={t} id={uid} aspect={aspect} pageWidth={pageWidth} style={common} />;
     return (
       <div
-        style={{ ...common, ...textCss(t), overflow: t.highlight ? 'visible' : 'hidden', ...textEffects(t) }}
+        style={{ ...common, ...(wide !== 1 ? { left: `${(t.x + (t.w - t.w / wide) / 2) * 100}%`, width: `${(t.w / wide) * 100}%`, transform: `${common.transform ?? ''} scaleX(${wide})` } : {}), ...textCss(t), overflow: t.highlight || t.depth || t.shadow ? 'visible' : 'hidden', ...textEffects(t) }}
         data-object-id={object.id}
         data-selected={selected || undefined}
       >
@@ -241,7 +244,7 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
       return (
         <Artwork
           id={uid} objectId={s.id} name={s.name} box={[100, tall]} parts={[{ d, fill: s.fill ?? accent, stroke: s.stroke, strokeWidth: (s.strokeWidth / s.w) * 100 }]}
-          style={{ ...common, filter: dropShadowCss(s.shadow) }}
+          style={{ ...common, filter: effectsCss(s) }}
         />
       );
     }
@@ -255,7 +258,7 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
             : s.cornerRadius ? `${s.cornerRadius * 100}cqw`
             : `${(s.radius ?? 0) * 100}%`,
           border: s.stroke ? `${(s.strokeWidth ?? 0.002) * 100}cqw solid ${s.stroke}` : undefined,
-          filter: dropShadowCss(s.shadow),
+          filter: effectsCss(s),
           /*
             A polygon is a filled box with its corners cut away. Percentages
             are of the object's own box, which is why the converter stores the
@@ -264,7 +267,7 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
           */
           clipPath: s.shape === 'polygon' && s.points?.length
             ? `polygon(${s.points.map(([px, py]) => `${px * 100}% ${py * 100}%`).join(', ')})`
-            : undefined,
+            : common.clipPath,
         }}
       />
     );
@@ -285,19 +288,27 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
     const mask = maskCss(i.mask, i.w / (i.h * aspect));
     const fx = pictureFx(i.adjust);
     const { vignette } = readAdjustments(i.adjust);
-    const filter = [adjustmentsCss(i.adjust), fx && `url(#${uid}-fx)`].filter(Boolean).join(' ') || undefined;
+    const tones = readDuotone(i.duotone);
+    const filter = [adjustmentsCss(i.adjust), fx && `url(#${uid}-fx)`, tones && `url(#${uid}-duo)`].filter(Boolean).join(' ') || undefined;
     const crop = cropCss(i.crop);
     return (
-      <div data-object-id={object.id} style={{ ...common, filter: dropShadowCss(i.shadow) }}>
+      <div data-object-id={object.id} style={{ ...common, filter: effectsCss(i) }}>
         <div
           style={{
             position: 'absolute', inset: 0, overflow: 'hidden',
-            borderRadius: mask.borderRadius ?? `${(i.radius ?? 0) * 100}%`,
+            borderRadius: mask.borderRadius ?? (i.cornerRadius ? `${i.cornerRadius * 100}cqw` : `${(i.radius ?? 0) * 100}%`),
             border: outlineBorderCss(i.outline),
             boxSizing: 'border-box',
             ...mask,
           }}
         >
+          {tones && (
+            <svg width={0} height={0} aria-hidden="true" style={{ position: 'absolute' }}>
+              <filter id={`${uid}-duo`} colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values={duotoneMatrix(tones[0], tones[1])} />
+              </filter>
+            </svg>
+          )}
           {fx && (
             <svg width={0} height={0} aria-hidden="true" style={{ position: 'absolute' }}>
               <filter id={`${uid}-fx`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -340,7 +351,7 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
 
   if (object.type === 'vector') {
     const v = object as VectorObject;
-    return <Artwork id={uid} objectId={v.id} name={v.name} box={Array.isArray(v.box) && v.box[0] > 0 && v.box[1] > 0 ? v.box : [100, 100]} parts={readParts(v.parts)} style={{ ...common, filter: dropShadowCss(v.shadow) }} />;
+    return <Artwork id={uid} objectId={v.id} name={v.name} box={Array.isArray(v.box) && v.box[0] > 0 && v.box[1] > 0 ? v.box : [100, 100]} parts={readParts(v.parts)} style={{ ...common, filter: effectsCss(v) }} />;
   }
 
   if (object.type === 'icon') {
@@ -359,7 +370,7 @@ const ObjectView = memo(function ObjectView({ object, accent, selected, aspect }
         strokeWidth={weight}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ ...common, display: 'block', overflow: 'visible', filter: dropShadowCss(ic.shadow) }}
+        style={{ ...common, display: 'block', overflow: 'visible', filter: effectsCss(ic) }}
       >
         {sanitiseIconElements(ic.elements).map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
       </svg>
@@ -404,14 +415,14 @@ function Artwork({ id, objectId, name, box, parts, style }: {
             const stops = g.stops.map((s, k) => <stop key={k} offset={s.at} stopColor={s.colour} />);
             return g.kind === 'linear'
               ? <linearGradient key={i} id={`${id}-${i}`} {...gradientLine(g.angle)}>{stops}</linearGradient>
-              : <radialGradient key={i} id={`${id}-${i}`}>{stops}</radialGradient>;
+              : <radialGradient key={i} id={`${id}-${i}`} {...glowAttributes(g)}>{stops}</radialGradient>;
           })}
         </defs>
       )}
       {parts.map((p, i) => (
         <path
           key={i} d={p.d} fill={paints[i] ? `url(#${id}-${i})` : p.fill ?? 'none'} fillRule={p.evenOdd ? 'evenodd' : undefined} opacity={p.opacity}
-          stroke={p.stroke} strokeLinecap="round" strokeLinejoin="round" strokeWidth={p.strokeWidth}
+          stroke={p.stroke} strokeLinecap={p.cap ?? 'round'} strokeLinejoin={p.join ?? 'round'} strokeWidth={p.strokeWidth} strokeDasharray={p.dash?.join(' ')}
         />
       ))}
     </svg>

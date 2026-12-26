@@ -209,9 +209,10 @@ const hexToRgba = (hex: string, alpha: number): string => {
 const cqw = (fraction: number) => `${Math.round(fraction * 100 * 1000) / 1000}cqw`;
 
 /** rotate, then mirror. Undefined when there is nothing to do. */
-export function transformCss(rotation: number, flipX?: boolean, flipY?: boolean): string | undefined {
+export function transformCss(rotation: number, flipX?: boolean, flipY?: boolean, skew?: number): string | undefined {
   const parts: string[] = [];
   if (rotation) parts.push(`rotate(${rotation}deg)`);
+  if (skew && Number.isFinite(skew)) parts.push(`skewX(${clamp(skew, -75, 75, 0)}deg)`);
   if (flipX) parts.push('scaleX(-1)');
   if (flipY) parts.push('scaleY(-1)');
   return parts.length ? parts.join(' ') : undefined;
@@ -231,6 +232,32 @@ export function dropShadowCss(v: unknown): string | undefined {
   const s = readShadow(v);
   if (!s || s.opacity <= 0) return undefined;
   return `drop-shadow(${cqw(s.x)} ${cqw(s.y)} ${cqw(s.blur)} ${hexToRgba(s.colour, s.opacity)})`;
+}
+
+/** Everything that goes in `filter`: the object's own softness, then its shadow. */
+export function effectsCss(o: { shadow?: unknown; blur?: unknown }): string | undefined {
+  const blur = clamp(o.blur, 0, 0.3, 0);
+  return [blur > 0 && `blur(${cqw(blur)})`, dropShadowCss(o.shadow)].filter(Boolean).join(' ') || undefined;
+}
+
+/** The outline an object is cut to, or null. */
+export function readCut(v: unknown): [number, number][] | null {
+  if (!Array.isArray(v) || v.length < 3 || v.length > 400) return null;
+  return v.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) ? v as [number, number][] : null;
+}
+export const cutCss = (v: unknown): string | undefined => {
+  const cut = readCut(v);
+  return cut ? `polygon(${cut.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(', ')})` : undefined;
+};
+
+/** Solid letters: copies of the words close enough together to read as one side. */
+export function depthCss(v: unknown): string | undefined {
+  const d = v as { x?: unknown; y?: unknown; colour?: unknown } | null | undefined;
+  if (!d || typeof d !== 'object') return undefined;
+  const [x, y] = [clamp(d.x, -0.2, 0.2, 0), clamp(d.y, -0.2, 0.2, 0)];
+  const steps = Math.min(60, Math.ceil(Math.max(Math.abs(x), Math.abs(y)) * 900));
+  const colour = safeColour(d.colour, '#111827');
+  return steps ? Array.from({ length: steps }, (_, i) => `${cqw((x * (i + 1)) / steps)} ${cqw((y * (i + 1)) / steps)} 0 ${colour}`).join(', ') : undefined;
 }
 
 /** Text gets text-shadow: crisper on glyphs than a drop-shadow filter. */
@@ -377,10 +404,10 @@ export function outlineBorderCss(v: unknown): string | undefined {
 }
 
 /** Outline on text: a stroke round each glyph, drawn under the fill. */
-export function textStrokeCss(v: unknown): React.CSSProperties {
+export function textStrokeCss(v: unknown, hollow = false): React.CSSProperties {
   const o = readOutline(v);
   if (!o) return {};
-  return { WebkitTextStroke: `${cqw(o.width)} ${o.colour}`, paintOrder: 'stroke fill' } as React.CSSProperties;
+  return { WebkitTextStroke: `${cqw(o.width)} ${o.colour}`, ...(hollow ? {} : { paintOrder: 'stroke fill' }) } as React.CSSProperties;
 }
 
 /* ── copy and paste style ──────────────────────────────────────────────── */
@@ -390,11 +417,11 @@ export function textStrokeCss(v: unknown): React.CSSProperties {
  * and the picture itself are content, never copied. Pasting onto a different
  * type carries only what both share (blend, opacity, shadow, outline).
  */
-const SHARED_STYLE = ['opacity', 'blend', 'shadow', 'outline'] as const;
+const SHARED_STYLE = ['opacity', 'blend', 'shadow', 'outline', 'blur'] as const;
 const STYLE_BY_TYPE: Record<string, readonly string[]> = {
-  text: [...SHARED_STYLE, 'font', 'size', 'weight', 'tracking', 'lineHeight', 'align', 'upper', 'colour', 'italic', 'underline', 'strike', 'justify', 'gradient', 'highlight', 'curve'],
+  text: [...SHARED_STYLE, 'font', 'size', 'weight', 'tracking', 'lineHeight', 'align', 'upper', 'colour', 'italic', 'underline', 'strike', 'justify', 'gradient', 'highlight', 'curve', 'depth', 'shadows', 'stretch'],
   vector: [...SHARED_STYLE, 'flipX', 'flipY'],
-  image: [...SHARED_STYLE, 'fit', 'radius', 'adjust', 'mask', 'flipX', 'flipY'],
+  image: [...SHARED_STYLE, 'fit', 'radius', 'cornerRadius', 'adjust', 'mask', 'flipX', 'flipY'],
   shape: [...SHARED_STYLE, 'fill', 'stroke', 'strokeWidth', 'radius', 'cornerRadius', 'flipX', 'flipY'],
   icon: [...SHARED_STYLE, 'colour', 'strokeWidth', 'filled', 'flipX', 'flipY'],
   group: [],

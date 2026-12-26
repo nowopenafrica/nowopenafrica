@@ -10,6 +10,7 @@
 
 import type { DesignObject, DesignPage, VectorObject } from './designDocument';
 import { objectId } from './designDocument';
+import { readCut } from './appearance';
 import { parsePaint, paintCss, toHex } from './paint';
 import { parsePath, pathBox, pathData, transformPath, type Segment } from './vectorPath';
 
@@ -22,6 +23,11 @@ export interface VectorPart {
   strokeWidth?: number;
   evenOdd?: boolean;
   opacity?: number;
+  /** Dash and gap lengths, in the units of `box`. */
+  dash?: number[];
+  /** Line ends and corners. Round when not said. */
+  cap?: 'butt' | 'square';
+  join?: 'miter' | 'bevel';
 }
 
 const SAFE_D = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]+$/;
@@ -40,6 +46,9 @@ export function readParts(raw: unknown): VectorPart[] {
       ...(fill ? { fill: paintCss(fill) } : {}),
       ...(stroke ? { stroke, strokeWidth: typeof p.strokeWidth === 'number' && p.strokeWidth > 0 ? p.strokeWidth : 1 } : {}),
       ...(p.evenOdd ? { evenOdd: true } : {}),
+      ...(Array.isArray(p.dash) && p.dash.length && p.dash.length <= 8 && p.dash.every((v) => typeof v === 'number' && v >= 0) && p.dash.some((v) => v > 0) ? { dash: p.dash } : {}),
+      ...(p.cap === 'butt' || p.cap === 'square' ? { cap: p.cap } : {}),
+      ...(p.join === 'miter' || p.join === 'bevel' ? { join: p.join } : {}),
       ...(typeof p.opacity === 'number' ? { opacity: Math.min(1, Math.max(0, p.opacity)) } : {}),
     });
   }
@@ -83,16 +92,19 @@ export function vectorFrom(parts: { path: Segment[]; part: Omit<VectorPart, 'd'>
 /** One object per path, each exactly where it was drawn. */
 export function breakApart(page: DesignPage, id: string): { page: DesignPage; ids: string[] } {
   const v = page.objects.find((o) => o.id === id);
-  if (!v || v.type !== 'vector' || v.rotation || v.flipX || v.flipY) return { page, ids: [] };
+  if (!v || v.type !== 'vector' || v.rotation || v.skew || v.flipX || v.flipY) return { page, ids: [] };
   const parts = readParts(v.parts);
   if (parts.length < 2) return { page, ids: [] };
+  const outline = readCut(v.cut);
   const sheet = { width: v.box[0] / v.w, height: v.box[1] / v.h };
   const made = parts.map((p, i) => {
     const { d, ...part } = p;
     const path = transformPath(parsePath(d), [1, 0, 0, 1, v.x * sheet.width, v.y * sheet.height]);
     const out = vectorFrom([{ path, part }], sheet, `${v.name} ${i + 1}`);
     /* Fractions of one layer step, settled into whole numbers by the caller's reorder. */
-    return out && { ...out, opacity: v.opacity, blend: v.blend, parentId: v.parentId, z: v.z + i / (parts.length + 1) } as VectorObject;
+    /* What the whole was cut to, each piece still is. */
+    const cut = out && outline?.map(([px, py]): [number, number] => [(v.x + px * v.w - out.x) / out.w, (v.y + py * v.h - out.y) / out.h]);
+    return out && { ...out, ...(cut ? { cut } : {}), ...(v.blur ? { blur: v.blur } : {}), opacity: v.opacity, blend: v.blend, parentId: v.parentId, z: v.z + i / (parts.length + 1) } as VectorObject;
   }).filter((o): o is VectorObject => !!o);
   return { page: { ...page, objects: page.objects.flatMap((o): DesignObject[] => (o.id === id ? made : [o])) }, ids: made.map((o) => o.id) };
 }

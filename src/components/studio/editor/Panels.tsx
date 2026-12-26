@@ -8,6 +8,7 @@ import { newPolygon, newShape, POLYGON_SHAPES, SHAPE_CHOICES, type ShapeKind } f
 import { newVectorShape, VECTOR_SHAPES } from '../../../lib/studio/vectors';
 import { GRADIENTS, mainColour } from '../../../lib/studio/paint';
 import { clampDim, exportNote } from '../../../lib/studio/pageBackground';
+import { backgroundToLayer, recolourPattern } from '../../../lib/studio/pictureFrame';
 import { PATTERNS, patternSvg } from '../../../lib/design/patterns';
 import { PALETTES } from '../../../lib/design/palettes';
 import { fontStack } from '../../../lib/design/typefaces';
@@ -185,7 +186,7 @@ export function UploadsPanel({ page, insert, onUpload, uploading, onBackground, 
 const SOLIDS = [...new Set(PALETTES.map((p) => p.colours.ground))].slice(0, 28);
 export function BackgroundPanel({ page, accent, mutate, onUpload, busy, onUrl }: { page: DesignPage; accent: string; mutate: (c: (p: DesignPage) => DesignPage) => void; onUpload: () => void; busy: boolean; onUrl: (url: string) => boolean }) {
   const [url, setUrl] = useState('');
-  const [tint, setTint] = useState(accent);
+  const [tint, setTint] = useState(/#[0-9a-f]{6}\b/i.exec(page.pattern?.svg ?? '')?.[0] ?? accent);
   const media = page.backgroundMedia?.assetId ? page.backgroundMedia : null;
   const paint = (css: string) => mutate((p) => ({ ...p, background: css }));
   const note = media && exportNote(media);
@@ -199,6 +200,7 @@ export function BackgroundPanel({ page, accent, mutate, onUpload, busy, onUrl }:
           <>
             <Slider name="Darken" min={0} max={90} step={5} unit="%" value={clampDim(media.dim ?? 0) * 100} onChange={(v) => media_({ dim: clampDim(v / 100) })} />
             <div className="flex gap-1">{([['cover', 'Fill'], ['contain', 'Fit inside']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={(media.fit ?? 'cover') === k} className={`${chip((media.fit ?? 'cover') === k)} flex-1`} onClick={() => media_({ fit: k })}>{l}</button>)}</div>
+            {media.kind === 'image' && <button type="button" className={`${ghost} w-full`} onClick={() => mutate(backgroundToLayer)}>Make it a layer</button>}
             <button type="button" className={`${ghost} w-full`} onClick={() => mutate((p) => ({ ...p, backgroundMedia: undefined }))}>Remove it</button>
             {note && <p className="rounded-md bg-amber-500/15 p-2 text-xs text-amber-200">{note}</p>}
           </>
@@ -207,7 +209,7 @@ export function BackgroundPanel({ page, accent, mutate, onUpload, busy, onUrl }:
       <Fold title="Colour"><PaintField name="Page colour" value={page.background ?? '#ffffff'} onChange={(css) => css && paint(css)} /><div className="flex flex-wrap gap-1.5">{SOLIDS.map((c) => <Swatch key={c} css={c} name={c} on={page.background === c} onClick={() => paint(c)} />)}</div></Fold>
       <Fold title="Gradients"><div className="grid grid-cols-4 gap-1.5">{GRADIENTS.map((g) => <button key={g.name} type="button" title={g.name} aria-label={g.name} onClick={() => paint(g.css)} className={`aspect-square rounded-md border ${page.background === g.css ? 'border-green-400' : 'border-white/10'}`} style={{ background: g.css }} />)}</div></Fold>
       <Fold title="Patterns">
-        <ColourField name="Pattern colour" value={tint} onChange={(c) => setTint(c.slice(0, 7))} />
+        <ColourField name="Pattern colour" value={tint} onChange={(c) => { setTint(c.slice(0, 7)); mutate((p) => recolourPattern(p, c.slice(0, 7))); }} />
         {page.pattern && <Slider name="Pattern strength" min={2} max={100} unit="%" value={page.pattern.opacity * 100} onChange={(v) => mutate((p) => (p.pattern ? { ...p, pattern: { ...p.pattern, opacity: v / 100 } } : p))} />}
         <div className="grid grid-cols-4 gap-1.5">
           <button type="button" className={`${chip(!page.pattern)} aspect-square`} onClick={() => mutate((p) => ({ ...p, pattern: undefined }))}>None</button>

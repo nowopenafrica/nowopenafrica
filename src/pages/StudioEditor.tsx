@@ -39,7 +39,7 @@ import { formatForTemplate } from '../lib/design/deliverables';
 import { DESIGN_FORMATS } from '../data/studioPresets';
 import { sampleFor } from '../lib/create/sampleCopy';
 import { lookFromParam } from '../lib/design/lookParam';
-import { previewPhotoFor } from '../lib/design/previewMedia';
+import { previewPhotoForTemplate } from '../lib/design/previewMedia';
 import { describeExport } from '../lib/studio/exportDesign';
 import {
   autosaveDecision, AUTOSAVE_DELAY_MS, SAVE_LABEL, type SaveState,
@@ -91,7 +91,8 @@ import { useScreen } from '../components/video/workspacePrefs';
 import CreditBalanceChip from '../components/credits/CreditBalanceChip';
 import { iconLabel, type IconElement } from '../lib/studio/icons';
 import ShortcutsSheet from '../components/studio/ShortcutsSheet';
-import { copyStyle, pasteStyle, replacePicture, type CopiedStyle, type MaskShape } from '../lib/studio/appearance';
+import { copyStyle, pasteStyle, type CopiedStyle, type MaskShape } from '../lib/studio/appearance';
+import { putPicture } from '../lib/studio/pictureFrame';
 import { actionFor, isTypingTarget, keyLabel, SHORTCUTS, type ShortcutAction } from '../lib/studio/shortcuts';
 import {
   clearRecovery, readRecovery, recoveryKey, shouldOffer, writeRecovery, type RecoveryCopy,
@@ -264,8 +265,8 @@ export default function StudioEditor() {
        */
       /*
        * A Template Bank design (`?bank=`): one of the founder's Claude Design
-       * boards, opened as drawn. Its words and plain boxes are editable; the
-       * rest is one locked artwork layer underneath. See lib/create/templateBank.ts.
+       * boards, opened as drawn, every part of it a layer of its own.
+       * See lib/create/templateBank.ts.
        */
       const bank = params.get('bank');
       if (bank) {
@@ -329,9 +330,23 @@ export default function StudioEditor() {
        */
       const chosenLook = template ? lookFromParam(template, params.get('look')) : {};
 
-      const opened = template && copy
-        ? documentFromTemplate(template, copy, { width, height, styleKey, accent, ...chosenLook })
-        : blankDocument(width, height);
+      /*
+       * As the card shows it, every part a layer (openTemplate). A browser
+       * that cannot read the card back still gets the design from its slots.
+       */
+      const options = { width, height, styleKey, accent, ...chosenLook };
+      const photo = template?.photoLed ? previewPhotoForTemplate(template) : null;
+      let whole: DesignDocument | null = null;
+      if (template && copy) {
+        try {
+          const { openTemplate } = await import('../lib/create/openTemplate');
+          whole = await openTemplate(template, copy, { ...options, photo });
+        } catch (e) {
+          console.warn('Studio: opened this layout from its slots', e);
+        }
+        if (cancelled) return;
+      }
+      const opened = whole ?? (template && copy ? documentFromTemplate(template, copy, options) : blankDocument(width, height));
 
       /*
        * A photo-led layout opens WITH its photograph.
@@ -343,9 +358,9 @@ export default function StudioEditor() {
        * placeholder behind placeholder copy; the owner replaces it with their
        * own from the Background panel, which is the point of that panel.
        */
-      if (template?.photoLed && opened.pages[0]) {
+      if (!whole && photo && opened.pages[0]) {
         opened.pages[0].backgroundMedia = {
-          assetId: previewPhotoFor(template.key),
+          assetId: photo,
           kind: 'image',
           fit: 'cover',
           /* Enough veil that the headline stays readable on any photograph. */
@@ -570,7 +585,7 @@ export default function StudioEditor() {
   const onDropItem = (data: string, at: { x: number; y: number }, over: string | null) => {
     const objects = readItems(data);
     const [first] = objects;
-    if (over && objects.length === 1 && first.type === 'image') { mutate((p) => withObject(p, over, (o) => replacePicture(o as ImageObject, first.assetId))); return; }
+    if (over && objects.length === 1 && first.type === 'image') { mutate((p) => putPicture(p, over, first.assetId, first.name)); return; }
     insert(objects, at);
   };
 
@@ -1268,8 +1283,8 @@ export default function StudioEditor() {
       if (error) throw new Error(error.message);
 
       if (replaceId) {
-        mutate((pg) => withObject(pg, replaceId, (ob) => replacePicture(ob as ImageObject, path)));
-        toast.success('Picture replaced. Its frame, shape and effects are kept.');
+        mutate((pg) => putPicture(pg, replaceId, path, file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Picture'));
+        toast.success('Picture in place. Its frame, shape and effects are kept.');
         return;
       }
 

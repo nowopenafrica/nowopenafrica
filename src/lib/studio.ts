@@ -170,6 +170,34 @@ export async function exportNodeToPng(
   }
 }
 
+/**
+ * Every typeface the node is set in, words inside drawings included.
+ *
+ * html-to-image looks for typefaces in HTML elements only, so words on a curve
+ * (SVG text) were downloaded in a substitute face.
+ */
+function fontList(node: HTMLElement): HTMLElement {
+  const list = document.createElement('div');
+  const families = new Set([node, ...Array.from(node.querySelectorAll('*'))].map((el) => getComputedStyle(el).fontFamily));
+  for (const family of families) {
+    if (!family) continue;
+    const entry = document.createElement('span');
+    entry.style.fontFamily = family;
+    list.appendChild(entry);
+  }
+  return list;
+}
+
+/**
+ * The style names html-to-image copies, with the type size left alone.
+ *
+ * It rounds `font-size` down to a whole pixel and takes off another 0.1, which
+ * makes 12px words 9% smaller in the file than on screen. It looks for that
+ * exact lower-case name, and style names are not case-sensitive. Every export
+ * passes the same list, because the library keeps the first one it is given.
+ */
+const styleNames = () => Array.from(getComputedStyle(document.documentElement)).map((name) => (name === 'font-size' ? 'FONT-SIZE' : name));
+
 async function captureNode(
   node: HTMLElement,
   opts: { pixelRatio?: number; backgroundColor?: string; canvasWidth?: number; canvasHeight?: number },
@@ -181,16 +209,18 @@ async function captureNode(
     canvasWidth: opts.canvasWidth,
     canvasHeight: opts.canvasHeight,
     cacheBust: true,
+    includeStyleProperties: styleNames(),
     // Give remote images (Supabase Storage) a real CORS request so the canvas
     // isn't tainted and dropped.
     fetchRequestInit: { mode: 'cors' as RequestMode },
   };
   // Warm-up pass primes html-to-image's image cache; the second pass is the
   // one we keep. (Well-known html-to-image workaround for first-render blanks.)
-  const { toPng } = await import('html-to-image');
+  const { toPng, getFontEmbedCSS } = await import('html-to-image');
   // Called twice on purpose — see the note above this function.
-  await toPng(node, options);
-  return toPng(node, options);
+  const ready = { ...options, fontEmbedCSS: await getFontEmbedCSS(fontList(node), options) };
+  await toPng(node, ready);
+  return toPng(node, ready);
 }
 
 // Convert a data: URL into a Blob so the browser saves it as a real file.

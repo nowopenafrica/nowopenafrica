@@ -42,7 +42,11 @@ export async function openBankDesign(
     ...d.pages[0],
     id: `p${i + 1}`,
     name: names[i],
-    objects: d.pages[0].objects.map((o) => ({ ...o, id: `p${i + 1}-${o.id}` })),
+    objects: d.pages[0].objects.map((o) => ({
+      ...o, id: `p${i + 1}-${o.id}`,
+      ...(o.parentId ? { parentId: `p${i + 1}-${o.parentId}` } : {}),
+      ...(o.type === 'group' ? { childIds: o.childIds.map((c) => `p${i + 1}-${c}`) } : {}),
+    })),
   }));
   const title = design.brand ? `${design.name} (${design.brand})` : design.name;
   return { ok: true, design, doc: { ...docs[0], title, pages } };

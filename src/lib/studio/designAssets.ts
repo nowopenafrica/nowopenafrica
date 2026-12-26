@@ -106,7 +106,8 @@ export function assetPath(
 export function assetUrl(assetId: string, publicUrlFor: (path: string) => string): string {
   /* Template Bank artwork: a path in the bank, resolved like any other path. */
   if (assetId.startsWith('bank:')) return templateBankUrl(assetId.slice(5));
-  if (/^(https?:)?\/\//i.test(assetId) || assetId.startsWith('data:') || assetId.startsWith('blob:')) {
+  /* '/sample.svg' is a file of the site itself; a stored path never starts with a slash. */
+  if (/^(https?:)?\/\//i.test(assetId) || /^\/[^/]/.test(assetId) || assetId.startsWith('data:') || assetId.startsWith('blob:')) {
     return assetId;
   }
   return publicUrlFor(assetId);

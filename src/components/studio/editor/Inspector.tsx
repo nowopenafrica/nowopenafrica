@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical,
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, CaseUpper, Italic, Link2, Link2Off, Pencil, RotateCcw, Strikethrough, Underline,
@@ -13,7 +14,9 @@ import {
 import { clampLineHeight, clampTextSize, clampTracking, FONT_CHOICES, resolveWeight, weightsFor } from '../../../lib/studio/textStyle';
 import { fontStack, type FontKey } from '../../../lib/design/typefaces';
 import { mainColour, parsePaint, toHex } from '../../../lib/studio/paint';
-import { readParts, recolourVector, vectorColours } from '../../../lib/studio/vectors';
+import { isPicturePlace } from '../../../lib/studio/pictureFrame';
+import { readParts, recolourVector, vectorColours, type VectorPart } from '../../../lib/studio/vectors';
+import { qrDrawing, SAMPLE_QR_LINK } from '../../../lib/studio/qrCode';
 import { chip, Empty, field, ghost, iconBtn } from '../../video/studioUi';
 import BackgroundRemover from '../BackgroundRemover';
 import DesignSurface from '../DesignSurface';
@@ -97,7 +100,16 @@ export default function Inspector(props: Props) {
     <div data-testid="inspector">
       <Place {...props} leaves={leaves} set={set} unit={unit ?? null} />
       {same && first.type === 'text' && <TextSection leaves={leaves as TextObject[]} each={each} colours={colours} onTyped={props.onTyped} />}
-      {same && first.type === 'shape' && <ShapeSection page={page} leaves={leaves as ShapeObject[]} each={each} colours={colours} accent={props.accent} />}
+      {same && first.type === 'shape' && <>
+        {leaves.length === 1 && isPicturePlace(first) && (
+          <Fold title="Picture">
+            <button type="button" className={`${ghost} w-full`} disabled={props.uploading} onClick={() => props.onReplace(first.id)}>{props.uploading ? 'Uploading…' : 'Put a picture here'}</button>
+            <p className="text-xs text-gray-400">It takes this place, size and shape. You can also drop one on top of it.</p>
+          </Fold>
+        )}
+        <ShapeSection page={page} leaves={leaves as ShapeObject[]} each={each} colours={colours} accent={props.accent} />
+      </>}
+      {leaves.length === 1 && first.type === 'vector' && typeof first.qr === 'string' && <QrSection v={first} each={each} />}
       {leaves.length === 1 && first.type === 'vector' && <VectorSection v={first} each={each} colours={colours} commands={commands} />}
       {same && first.type === 'icon' && <IconSection o={first} set={set} colours={colours} />}
       {leaves.length === 1 && first.type === 'image' && <PictureSection {...props} image={first} each={each} set={set} />}
@@ -155,6 +167,8 @@ function Place({ page, selectedIds, units, unit, leaves, mutate, prefs, setPrefs
       <div className="flex gap-1">
         {(['flipX', 'flipY', 'group', 'ungroup'] as const).filter((k) => !commands[k].disabled).map((k) => <button key={k} type="button" className={`${chip(false)} flex-1`} onClick={commands[k].run}>{commands[k].label}</button>)}
       </div>
+      {one && <Slider name="Slant" min={-60} max={60} value={one.skew ?? 0} unit="°" reset={0} onChange={(v) => set({ skew: v || undefined })} />}
+      {one?.cut && <button type="button" className={`${ghost} w-full`} onClick={() => set({ cut: undefined })}>Show the part that is cut off</button>}
       <Slider name="Opacity" min={0} max={100} value={opacity * 100} unit="%" reset={100} onChange={(v) => mutate((p) => ({ ...p, objects: p.objects.map((o) => (units.includes(o.id) ? { ...o, opacity: v / 100 } : o)) }))} />
     </Fold>
   );
@@ -195,13 +209,14 @@ function TextSection({ leaves, each, colours, onTyped }: { leaves: TextObject[];
           {flag(t.justify, AlignJustify, 'Justify', { justify: !t.justify || undefined })}
         </div>
         <Slider name="Letter spacing" min={-10} max={50} value={(t.tracking ?? 0) * 100} reset={0} onChange={(v) => put({ tracking: clampTracking(v / 100) })} />
+        <Slider name="Letter width" min={25} max={300} value={(t.stretch ?? 1) * 100} unit="%" reset={100} onChange={(v) => put({ stretch: v === 100 ? undefined : v / 100 })} />
         <Slider name="Line spacing" min={70} max={300} step={5} value={(t.lineHeight ?? 1.1) * 100} unit="%" reset={110} onChange={(v) => put({ lineHeight: clampLineHeight(v / 100) })} />
       </Fold>
       <Fold title="Word colour">
         <PaintField name="Word colour" value={t.gradient ?? t.colour ?? '#111827'} swatches={colours}
           onChange={(css) => { const p = parsePaint(css); if (!p) return; put(p.kind === 'solid' ? { colour: p.colour, gradient: undefined } : { gradient: css, colour: mainColour(css) }); }} />
       </Fold>
-      <Fold title="Highlight and curve" start={!!h || !!t.curve}>
+      <Fold title="Highlight and curve" start={!!h || !!t.curve || !!t.ring}>
         <Tick label="Highlight behind the words" on={!!h} set={(on) => put({ highlight: on ? { colour: colours.find((c) => c !== toHex(t.colour)) ?? '#fde047', pad: 0.12, radius: 0.12 } : undefined })} />
         {h && (
           <>
@@ -210,7 +225,13 @@ function TextSection({ leaves, each, colours, onTyped }: { leaves: TextObject[];
             <Slider name="Roundness" min={0} max={80} value={h.radius * 100} onChange={(v) => put({ highlight: { ...h, radius: v / 100 } })} />
           </>
         )}
-        <Slider name="Curve" min={-100} max={100} value={t.curve ?? 0} reset={0} onChange={(v) => put({ curve: v || undefined })} />
+        <div className="flex gap-1" role="group" aria-label="Round a circle">
+          {([[undefined, 'Straight'], ['outside', 'Round the top'], ['inside', 'Round the bottom']] as const).map(([k, l]) => (
+            <button key={l} type="button" aria-pressed={t.ring === k} className={`${chip(t.ring === k)} flex-1`} onClick={() => put({ ring: k, ...(k ? { curve: undefined } : {}) })}>{l}</button>
+          ))}
+        </div>
+        {t.ring && <p className="text-xs text-gray-400">The words follow a circle as wide as their box. Resize the box for a bigger circle; turn it to move the words round.</p>}
+        <Slider name="Curve" min={-100} max={100} value={t.curve ?? 0} reset={0} onChange={(v) => put({ curve: v || undefined, ring: undefined })} />
         {!!t.curve && <p className="text-xs text-gray-400">Curved words run on one line and stay editable. Highlight and line spacing do not apply while curved.</p>}
       </Fold>
     </>
@@ -235,9 +256,34 @@ function ShapeSection({ page, leaves, each, colours, accent }: { page: DesignPag
   );
 }
 
+/** Where a QR code leads. Applied on Enter or when the field is left, so half a link is never drawn. */
+function QrSection({ v, each }: { v: VectorObject; each: Each }) {
+  const [link, setLink] = useState(v.qr ?? '');
+  const [problem, setProblem] = useState('');
+  useEffect(() => { setLink(v.qr ?? ''); setProblem(''); }, [v.id, v.qr]);
+  const apply = async () => {
+    const to = link.trim();
+    if (!to || to === v.qr) return;
+    const drawing = await qrDrawing(to, vectorColours(v)[0]);
+    if (!drawing) { setProblem('That is too long for a QR code.'); return; }
+    each((o) => ({ ...o, ...drawing } as DesignObject));
+  };
+  return (
+    <Fold title="QR code">
+      <label className="block text-xs text-gray-400">
+        The link it opens
+        <input className={`${field} mt-1`} value={link} onChange={(e) => setLink(e.target.value)} onBlur={() => void apply()} onKeyDown={(e) => { if (e.key === 'Enter') void apply(); }} />
+      </label>
+      {problem && <p className="text-xs text-amber-300">{problem}</p>}
+      {v.qr === SAMPLE_QR_LINK && <p className="text-xs text-amber-300">This is a sample. Put your own link here before you print it.</p>}
+    </Fold>
+  );
+}
+
 function VectorSection({ v, each, colours, commands }: { v: VectorObject; each: Each; colours: string[]; commands: Commands }) {
   const used = vectorColours(v);
   const lines = readParts(v.parts).filter((p) => p.stroke);
+  const line = (change: (p: VectorPart) => Partial<VectorPart>) => each((o) => ({ ...o, parts: readParts((o as VectorObject).parts).map((p) => (p.stroke ? { ...p, ...change(p) } : p)) } as DesignObject));
   return (
     <Fold title="Artwork colours">
       {used.slice(0, 24).map((c, i) => (used.length === 1
@@ -249,7 +295,13 @@ function VectorSection({ v, each, colours, commands }: { v: VectorObject; each: 
           </div>
         )))}
       {used.length > 24 && <p className="text-xs text-gray-400">Showing the 24 most used of {used.length} colours.</p>}
-      {lines.length > 0 && <Slider name="Line thickness" min={0.5} max={30} step={0.5} value={lines[0].strokeWidth ?? 1} onChange={(w) => each((o) => ({ ...o, parts: readParts((o as VectorObject).parts).map((p) => (p.stroke ? { ...p, strokeWidth: w } : p)) } as DesignObject))} />}
+      {lines.length > 0 && <Slider name="Line thickness" min={0.5} max={30} step={0.5} value={lines[0].strokeWidth ?? 1} onChange={(strokeWidth) => line(() => ({ strokeWidth }))} />}
+      {lines.length > 0 && (
+        <div className="grid grid-cols-2 gap-1.5">
+          <Tick label="Dashed" on={!!lines[0].dash} set={(on) => line((p) => ({ dash: on ? [(p.strokeWidth ?? 1) * 3, (p.strokeWidth ?? 1) * 2.5] : undefined }))} />
+          <Tick label="Round ends" on={!lines[0].cap} set={(on) => line(() => (on ? { cap: undefined, join: undefined } : { cap: 'butt', join: 'miter' }))} />
+        </div>
+      )}
       {!commands.breakApart.disabled && <button type="button" className={`${ghost} w-full`} onClick={commands.breakApart.run}>Break into separate pieces</button>}
     </Fold>
   );
@@ -278,6 +330,7 @@ function PictureSection({ page, accent, image, each, set, setTool, croppingId, s
   const crop = readCrop(image.crop);
   const mask = readMask(image.mask);
   const look = JSON.stringify(adj);
+  const colours = pageColours(page);
   const adjust = (next: Adjustments) => set({ adjust: isNeutralAdjustments(next) ? undefined : next });
   const cut = (patch: Partial<Mask>) => set({ mask: { ...mask, ...patch } });
   const cropping = croppingId === image.id;
@@ -289,7 +342,7 @@ function PictureSection({ page, accent, image, each, set, setTool, croppingId, s
         <div className="flex gap-1" role="group" aria-label="How it fills its frame">
           {([['cover', 'Fill the frame'], ['contain', 'Show all of it']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={(image.fit ?? 'cover') === k} className={`${chip((image.fit ?? 'cover') === k)} flex-1`} onClick={() => set({ fit: k })}>{l}</button>)}
         </div>
-        <Slider name="Corner rounding" min={0} max={50} value={(image.radius ?? 0) * 100} unit="%" reset={0} onChange={(v) => set({ radius: v / 100 })} />
+        <Slider name="Corner rounding" min={0} max={50} value={(image.cornerRadius ? image.cornerRadius / Math.min(image.w, image.h * pageAspect(page)) : image.radius ?? 0) * 100} unit="%" reset={0} onChange={(v) => set({ radius: v / 100, cornerRadius: undefined })} />
         <BackgroundRemover image={image} onApply={(path) => each((o) => applyCutout(o as ImageObject, path) as DesignObject)} onRestore={() => each((o) => restoreOriginal(o as ImageObject) as DesignObject)} />
       </Fold>
       <Fold title="Crop" right={image.crop && <Reset onClick={() => set({ crop: undefined })} />}>
@@ -326,6 +379,14 @@ function PictureSection({ page, accent, image, each, set, setTool, croppingId, s
           })}
         </div>
       </Fold>
+      <Fold title="Two colours" start={!!image.duotone} right={image.duotone && <Reset onClick={() => set({ duotone: undefined })} />}>
+        {image.duotone ? (
+          <>
+            <ColourField name="Dark parts" value={image.duotone[0]} swatches={colours} onChange={(c) => image.duotone && set({ duotone: [c.slice(0, 7), image.duotone[1]] })} />
+            <ColourField name="Light parts" value={image.duotone[1]} swatches={colours} onChange={(c) => image.duotone && set({ duotone: [image.duotone[0], c.slice(0, 7)] })} />
+          </>
+        ) : <button type="button" className={`${ghost} w-full`} onClick={() => set({ duotone: ['#111827', '#f9fafb'] })}>Print it in two colours</button>}
+      </Fold>
       <Fold title="Adjust" start={false} right={image.adjust && <Reset onClick={() => set({ adjust: undefined })} />}>
         {RANGE.map(([k, name, lo, hi, per, rest]) => <Slider key={k} name={name} min={lo} max={hi} value={(adj[k] ?? rest) * per} reset={rest * per} onChange={(v) => adjust({ ...adj, [k]: v / per })} />)}
       </Fold>
@@ -339,7 +400,7 @@ function Effects({ first, set, colours, commands }: { first: DesignObject; set: 
   const outline = readOutline(first.outline);
   const bordered = first.type === 'text' || first.type === 'image';
   return (
-    <Fold title="Effects" start={!!shadow || !!outline}>
+    <Fold title="Effects" start={!!shadow || !!outline || !!first.blur || (first.type === 'text' && !!first.depth)}>
       <Tick label="Shadow" on={!!shadow} set={(on) => set({ shadow: on ? { x: 0, y: 0.012, blur: 0.025, colour: '#000000', opacity: 0.35 } : undefined })} />
       {shadow && (
         <>
@@ -356,6 +417,19 @@ function Effects({ first, set, colours, commands }: { first: DesignObject; set: 
           {outline && <ColourField name="Outline colour" value={outline.colour} swatches={colours} onChange={(colour) => set({ outline: { ...outline, colour: colour.slice(0, 7) } })} />}
         </>
       )}
+      {first.type === 'text' && (
+        <>
+          <Tick label="Solid letters" on={!!first.depth} set={(on) => set({ depth: on ? { x: 0.01, y: 0.01, colour: colours.find((c) => c !== toHex(first.colour)) ?? '#111827' } : undefined })} />
+          {first.depth && (
+            <>
+              <ColourField name="Side colour" value={first.depth.colour} swatches={colours} onChange={(colour) => set({ depth: { ...first.depth, colour: colour.slice(0, 7) } })} />
+              <Slider name="Sides across" min={-60} max={60} value={first.depth.x * 1000} onChange={(v) => set({ depth: { ...first.depth, x: v / 1000 } })} />
+              <Slider name="Sides down" min={-60} max={60} value={first.depth.y * 1000} onChange={(v) => set({ depth: { ...first.depth, y: v / 1000 } })} />
+            </>
+          )}
+        </>
+      )}
+      <Slider name="Blur" min={0} max={60} value={(first.blur ?? 0) * 1000} reset={0} onChange={(v) => set({ blur: v ? v / 1000 : undefined })} />
       <label className="block text-xs text-gray-300">Blend with what is underneath
         <select className={`${field} mt-1`} value={readBlend(first.blend)} onChange={(e) => set({ blend: e.target.value === 'normal' ? undefined : (e.target.value as BlendMode) })}>{BLEND_MODES.map((m) => <option key={m} value={m}>{BLEND_LABELS[m]}</option>)}</select>
       </label>

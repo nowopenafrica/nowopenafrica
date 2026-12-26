@@ -100,6 +100,7 @@ describe('exportNodeToPng pins the node while capturing', () => {
   it('captures at the declared width and restores the node after', async () => {
     const widthsSeen: string[] = [];
     vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async () => '',
       toPng: async (n: HTMLElement) => { widthsSeen.push(n.style.width); return 'data:image/png;base64,AA=='; },
     }));
     const { exportNodeToPng } = await import('../lib/studio');
@@ -123,6 +124,7 @@ describe('exportNodeToPng pins the node while capturing', () => {
     const widthsSeen: string[] = [];
     vi.resetModules();
     vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async () => '',
       toPng: async (n: HTMLElement) => { widthsSeen.push(n.style.width); return 'data:image/png;base64,AA=='; },
     }));
     const { exportNodeToPng } = await import('../lib/studio');
@@ -150,6 +152,7 @@ describe('pinning must not move the node', () => {
     const seen: Array<Record<string, string>> = [];
     vi.resetModules();
     vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async () => '',
       toPng: async (n: HTMLElement) => {
         seen.push({
           position: n.style.position, left: n.style.left,
@@ -184,6 +187,7 @@ describe('pinning must not move the node', () => {
     const overflowSeen: string[] = [];
     vi.resetModules();
     vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async () => '',
       toPng: async () => {
         overflowSeen.push(document.documentElement.style.overflowX);
         return 'data:image/png;base64,AA==';
@@ -247,5 +251,30 @@ describe('the card keeps its printed proportions', () => {
       .flatMap((el) => Array.from(el.classList))
       .filter((c) => /^(sm|md|lg|xl|2xl):/.test(c));
     expect(responsive).toEqual([]);
+  });
+});
+
+describe('words come out in the typeface and size on screen', () => {
+  it('packs typefaces used inside drawings, and never lets a type size be rounded', async () => {
+    vi.resetModules();
+    const faces: string[] = [];
+    let options: { includeStyleProperties?: string[]; fontEmbedCSS?: string } = {};
+    vi.doMock('html-to-image', () => ({
+      getFontEmbedCSS: async (list: HTMLElement) => {
+        faces.push(...Array.from(list.children).map((e) => (e as HTMLElement).style.fontFamily));
+        return '/* packed */';
+      },
+      toPng: async (_n: HTMLElement, o: typeof options) => { options = o; return 'data:image/png;base64,AA=='; },
+    }));
+    const { exportNodeToPng } = await import('../lib/studio');
+    const node = document.createElement('div');
+    node.innerHTML = '<svg><text style="font-family: Curvy">Round</text></svg>';
+    document.body.appendChild(node);
+    await exportNodeToPng(node);
+    node.remove();
+    expect(faces).toContain('Curvy');
+    expect(options.fontEmbedCSS).toBe('/* packed */');
+    expect(options.includeStyleProperties).not.toContain('font-size');
+    vi.doUnmock('html-to-image');
   });
 });

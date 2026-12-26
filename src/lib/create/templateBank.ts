@@ -12,11 +12,15 @@
  *
  * So each board is rendered in a real browser (scripts/template-bank) into:
  *   preview/<id>.webp  the board itself: what a card on Create shows
- *   doc/<id>.json      a Studio document: every run of words as editable
- *                      text and every plain box as a shape, on a locked
- *                      artwork layer holding what the editor cannot (SVG
- *                      marks, patterns, photo slots)
- *   art/<id>.webp      that artwork layer
+ *   layers/<id>.json   a Studio document in which everything painted is a
+ *                      layer of its own: words, boxes, drawings, patterns,
+ *                      places for photos. Nothing is locked or flattened
+ *   art/<id>-t0.webp   film grain, on the few boards that have it: a texture
+ *                      layer, free to fade, move or delete
+ *
+ * Before 2026-12-26 a board opened from doc/<id>.json over one locked picture,
+ * art/<id>.webp. Those files stay in the bucket: designs customers saved from
+ * them still use that picture.
  *
  * The files live in the `template-bank` Storage bucket, never in git: 654
  * designs of pictures would put a hundred megabytes into every clone. The
@@ -43,7 +47,7 @@ export function templateBankBase(): string {
 /** A file in the bank, e.g. `preview/ig-mamapot.webp`. Never a path outside it. */
 export function templateBankUrl(path: string): string {
   const clean = path.replace(/^\/+/, '');
-  if (!/^(preview|art|doc)\/[a-z0-9-]+\.(webp|json)$/.test(clean)) {
+  if (!/^(preview|art|doc|layers)\/[a-z0-9-]+\.(webp|json)$/.test(clean)) {
     throw new Error(`Not a Template Bank file: ${path}`);
   }
   return templateBankBase() + clean;
@@ -75,4 +79,4 @@ export interface BankDesign {
 }
 
 export const bankPreview = (id: string) => templateBankUrl(`preview/${id}.webp`);
-export const bankDocument = (id: string) => templateBankUrl(`doc/${id}.json`);
+export const bankDocument = (id: string) => templateBankUrl(`layers/${id}.json`);

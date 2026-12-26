@@ -73,7 +73,15 @@ export interface TemplateSurfaceProps {
   look?: Partial<Look>;
   /** The owner's brand as a palette. Wins over the look's own palette. */
   brandPalette?: Palette;
+  /** Labels the parts for openTemplate, which reads the card back as layers. */
+  forLayers?: boolean;
 }
+
+/** What a treated slot is called when its words and its ground are grouped. */
+const TREATED: Partial<Record<NonNullable<SlotSpec['treatment']>, string>> = {
+  pill: 'Button', outline: 'Button', panel: 'Panel', underline: 'Underlined words', bar: 'Barred words', disc: 'Badge',
+};
+const LIST_NAME: Partial<Record<SlotRole, string>> = { services: 'List', contact: 'Contact details', price: 'Prices', stats: 'Figures' };
 
 const TEXT_ROLES: SlotRole[] = ['brand', 'eyebrow', 'headline', 'subline', 'meta', 'cta'];
 
@@ -465,7 +473,7 @@ function ListSlot({
 export default function TemplateSurface({
   template, content, width, height, accent, base,
   t, mediaUrl, mediaKind = 'image', mediaOpacity = 100, surfaceOpacity = 1, onEditText,
-  look, brandPalette,
+  look, brandPalette, forLayers,
 }: TemplateSurfaceProps) {
   /*
    * Every colour below comes from the resolved look. For a template with no
@@ -677,6 +685,7 @@ export default function TemplateSurface({
         <img
           src={mediaUrl}
           alt=""
+          {...(forLayers && duotone ? { 'data-duotone': duotone.join(' ') } : {})}
           crossOrigin="anonymous"
           style={mediaStyle}
         />,
@@ -694,7 +703,7 @@ export default function TemplateSurface({
       )}
 
       {layers.map((bg, i) => (
-        <div key={i} style={{ position: 'absolute', inset: 0, background: bg, opacity: layerOpacity }} />
+        <div key={i} {...(forLayers ? { 'data-ground': '' } : {})} style={{ position: 'absolute', inset: 0, background: bg, opacity: layerOpacity }} />
       ))}
 
       {/* Pattern: over the ground, under shapes and type. The SVG is opaque and
@@ -750,6 +759,9 @@ export default function TemplateSurface({
         const m = motionAt(slot, at, width, height);
         if (m.opacity === 0 && !m.clip) return null;
 
+        const label = forLayers
+          ? { 'data-slot': slot.role, 'data-group': LIST_NAME[slot.role] ?? TREATED[slot.treatment ?? 'plain'] }
+          : {};
         const common: React.CSSProperties = {
           position: 'absolute',
           left: box.left,
@@ -765,7 +777,7 @@ export default function TemplateSurface({
 
         if (isListRole(slot.role)) {
           return (
-            <div key={slot.role} style={{ ...common, left: 0, width, top: 0, bottom: undefined, textAlign: 'left' }}>
+            <div key={slot.role} {...label} style={{ ...common, left: 0, width, top: 0, bottom: undefined, textAlign: 'left' }}>
               <ListSlot
                 slot={slot}
                 content={content}
@@ -787,7 +799,7 @@ export default function TemplateSurface({
           if (!content.qrUrl) return null;
           const size = slot.w * width;
           return (
-            <div key={slot.role} style={common}>
+            <div key={slot.role} {...label} style={common}>
               <img
                 src={content.qrUrl}
                 alt=""
@@ -832,7 +844,7 @@ export default function TemplateSurface({
         if (slot.role === 'brand') {
           const logoSize = typePx(slot.size, width, height) * 1.5;
           return (
-            <div key={slot.role} style={{ ...common, display: 'flex', alignItems: 'center', gap: u * 0.014, justifyContent: box.textAlign === 'center' ? 'center' : 'flex-start' }}>
+            <div key={slot.role} {...label} style={{ ...common, display: 'flex', alignItems: 'center', gap: u * 0.014, justifyContent: box.textAlign === 'center' ? 'center' : 'flex-start' }}>
               {content.logoUrl && (
                 <img
                   src={content.logoUrl}
@@ -857,7 +869,7 @@ export default function TemplateSurface({
           const iconSize = typeStyle.fontSize as number;
           const words: React.CSSProperties = { minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
           return (
-            <div key={slot.role} style={common}>
+            <div key={slot.role} {...label} style={common}>
               <div
                 style={{
                   ...typeStyle,
@@ -880,14 +892,14 @@ export default function TemplateSurface({
 
         if (onEditText && TEXT_ROLES.includes(slot.role)) {
           return (
-            <div key={slot.role} style={common}>
+            <div key={slot.role} {...label} style={common}>
               <EditableSlot value={value} onCommit={(v) => onEditText(slot.role, v)} style={typeStyle} />
             </div>
           );
         }
 
         return (
-          <div key={slot.role} style={common}>
+          <div key={slot.role} {...label} style={common}>
             <div style={typeStyle}>{value}</div>
           </div>
         );
