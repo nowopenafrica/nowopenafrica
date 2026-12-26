@@ -242,6 +242,9 @@ export function instagramMedia(p: { username: string; profilePictureUrl: string 
 /** Meta's file servers. Fetched only from an address this function signed. */
 export const isMetaFile = (host: string) => /(^|\.)(fbcdn\.net|cdninstagram\.com)$/i.test(host);
 
+/** Said when a link is a page. The screen then offers the photos on that page instead. */
+export const OPENS_A_PAGE = "That link opens a page, not a photo or video.";
+
 /** What the bytes are, whatever the server called them. SVG can carry script and is never one of these. */
 export function sniff(b: Uint8Array): string | null {
   const text = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));

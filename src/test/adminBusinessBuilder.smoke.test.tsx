@@ -151,10 +151,27 @@ describe('AdminBusinessBuilder', () => {
     lib.loadBuilder.mockResolvedValue(data([]));
     media.addFromLink.mockReset().mockResolvedValue(null);
     open();
-    await userEvent.type(await screen.findByLabelText('Photo or video link'), 'https://cdn.example/a.jpg');
+    await userEvent.type(await screen.findByLabelText('Any other link'), 'https://cdn.example/a.jpg');
     await userEvent.selectOptions(screen.getByLabelText('Where the photo or video goes'), 'product');
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add' }).find((b) => b.closest('form')?.querySelector('[aria-label="Photo or video link"]'))!);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Add' }).find((b) => b.closest('form')?.querySelector('[aria-label="Any other link"]'))!);
     expect(media.addFromLink).toHaveBeenCalledWith('se', { url: 'https://cdn.example/a.jpg', place: 'product' });
+  });
+
+  it('opens the picker on any other page, and never adds that page as the business\'s own website', async () => {
+    lib.loadBuilder.mockResolvedValue(data([]));
+    media.addLink.mockClear();
+    media.addFromLink.mockReset().mockRejectedValueOnce(new Error('That link opens a page, not a photo or video. Open the picture on its own.'));
+    lib.findLinkedMedia.mockReset().mockResolvedValue([pic('cake')]);
+    open();
+    await userEvent.type(await screen.findByLabelText('Any other link'), 'https://market.example/shop');
+    await userEvent.selectOptions(screen.getByLabelText('Where the photo or video goes'), 'product');
+    await userEvent.type(screen.getByLabelText('Any other link'), '{Enter}');
+    const box = within(await screen.findByRole('dialog', { name: 'Photos and videos from market.example/shop' }));
+    await userEvent.click(await box.findByRole('button', { name: 'Photo: cake' }));
+    expect(box.getByLabelText('Where cake goes')).toHaveValue('product');
+    expect(lib.findLinkedMedia).toHaveBeenCalledTimes(1);
+    expect(lib.findLinkedMedia).toHaveBeenCalledWith('se', expect.objectContaining({ id: undefined, url: 'https://market.example/shop' }));
+    expect(media.addLink).not.toHaveBeenCalled();
   });
 
   it('never offers a video as a logo or product', async () => {

@@ -5,7 +5,7 @@ import EmbedThumb from '../../EmbedThumb';
 import { ui } from '../../promote/admin/PlacementDraftForm';
 import { embedLink } from '../../../../supabase/functions/_shared/builderMedia';
 import { addFromLink, type Place } from '../../../lib/builderMaterials';
-import { findLinkedMedia, placeLabel, placesFor, setSupplied, type BuilderSession, type BuilderSource, type LinkedMedia } from '../../../lib/businessBuilder';
+import { findLinkedMedia, placeLabel, placesFor, setSupplied, type BuilderSession, type BuilderSource, type LinkedMedia, type LinkToOpen } from '../../../lib/businessBuilder';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const keyOf = (m: LinkedMedia) => `${m.url} ${m.file ?? ''}`;
@@ -23,9 +23,11 @@ function Tile({ m }: { m: LinkedMedia }) {
 }
 
 /** The photos and videos behind a website or Instagram link. The person ticks what to take and says where it goes. */
-export default function MediaPicker({ session, source, sources, onPage, onChanged, onClose }: {
+export default function MediaPicker({ session, source, place = null, sources, onPage, onChanged, onClose }: {
   session: BuilderSession;
-  source: BuilderSource;
+  source: LinkToOpen;
+  /** Where the person already said these go. */
+  place?: Place;
   sources: BuilderSource[];
   /** Addresses the page's gallery already shows. */
   onPage: string[];
@@ -39,6 +41,7 @@ export default function MediaPicker({ session, source, sources, onPage, onChange
   const dialog = useRef<HTMLDivElement>(null);
   const instagram = source.kind === 'instagram';
   const agreed = session.supplied_by_business;
+  const { id, kind, label, url } = source;
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -49,16 +52,16 @@ export default function MediaPicker({ session, source, sources, onPage, onChange
   const load = useCallback(() => {
     let live = true;
     setFound(null); setProblems([]); setChosen(new Map());
-    findLinkedMedia(session.id, source.id).then((m) => { if (live) setFound(m); }, (e) => { if (live) { setFound([]); setProblems([errText(e)]); } });
+    findLinkedMedia(session.id, { id, kind, label, url }).then((m) => { if (live) setFound(m); }, (e) => { if (live) { setFound([]); setProblems([errText(e)]); } });
     return () => { live = false; };
-  }, [session.id, source.id]);
+  }, [session.id, id, kind, label, url]);
   // Agreement changes what Instagram offers. A website's list is the same either way.
   const asks = instagram && agreed;
   useEffect(() => load(), [load, asks]);
 
   const here = new Set([...sources.filter((s) => ['image', 'video', 'embed'].includes(s.kind)).map((s) => s.url), ...onPage.map((u) => embedLink(u) ?? u)].filter(Boolean));
   const isHere = (m: LinkedMedia) => here.has(m.url);
-  const firstPlace = (m: LinkedMedia): Place => (m.kind !== 'image' ? 'gallery'
+  const firstPlace = (m: LinkedMedia): Place => (place && placesFor(m.kind, m.url).includes(place) && !((place === 'logo' || place === 'cover') && [...chosen.values()].includes(place)) ? place : m.kind !== 'image' ? 'gallery'
     : m.hint === 'logo' && ![...chosen.values()].includes('logo') ? 'logo' : null);
   const set = (k: string, p: Place) => setChosen((c) => new Map(c).set(k, p));
   const toggle = (m: LinkedMedia) => setChosen((c) => { const n = new Map(c); if (!n.delete(keyOf(m))) n.set(keyOf(m), firstPlace(m)); return n; });

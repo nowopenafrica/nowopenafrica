@@ -19,6 +19,7 @@
  * Body: {"action":"read","session_id":"..."}
  *       {"action":"write","session_id":"...","field":"about"}   redo one text
  *       {"action":"find","session_id":"...","source_id":"..."}   photos and videos behind a link
+ *       {"action":"find","session_id":"...","url":"..."}   the same for any other page, whose words are not read
  *       {"action":"fetch","session_id":"...","url":"...","pass":"..."}   one of them, as bytes
  *       {"action":"work"}   the queue, from cron only
  *
@@ -362,7 +363,8 @@ Deno.serve(async (req) => {
   if (body.action === "find" || body.action === "fetch") {
     try {
       const agreed = s.supplied_by_business === true;
-      if (body.action === "find") {
+      const page = body.action === "find" && typeof body.url === "string" ? body.url.trim() : "";
+      if (body.action === "find" && !page) {
         const { data: src, error: se } = await db.from("builder_sources").select("kind, url").eq("id", String(body.source_id ?? "")).eq("session_id", sessionId).maybeSingle();
         if (se) throw new Error(se.message);
         if (!src) return json({ ok: false, error: "That material no longer exists." });
@@ -370,6 +372,10 @@ Deno.serve(async (req) => {
       }
       const { data: allowed } = must(await db.rpc("builder_spend", { p_session: sessionId, p_kind: "file" }), "the daily share");
       if (!allowed) return json({ ok: false, error: "You have added today's 100 photos and videos from links. Carry on tomorrow, or upload the files." });
+      if (page) {
+        const url = /^https?:\/\//i.test(page) ? page : `https://${page}`;
+        return json({ ok: true, media: await findBehind({ kind: "website", url }, sessionId, agreed, openPage, readInstagram) });
+      }
       const bytes = await fetchMedia(String(body.url ?? ""), String(body.pass ?? ""), sessionId, agreed);
       // Never a type a browser would open: the page checks the bytes itself.
       return new Response(bytes, { headers: { ...cors, "Content-Type": "application/octet-stream", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });

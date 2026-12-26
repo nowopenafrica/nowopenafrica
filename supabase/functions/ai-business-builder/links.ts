@@ -14,7 +14,7 @@ import { safeGet } from "../_shared/enrichment/safeFetch.ts";
 import { assertSafeToFetch } from "../_shared/discovery/safeUrl.ts";
 import { termsRefusedBy } from "../_shared/discovery/platformTerms.ts";
 import type { InstagramProfile } from "../_shared/discovery/instagram.ts";
-import { directFile, findMedia, instagramMedia, isMetaFile, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES, sniff } from "../_shared/builderMedia.ts";
+import { directFile, findMedia, instagramMedia, isMetaFile, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES, OPENS_A_PAGE, sniff } from "../_shared/builderMedia.ts";
 
 const PASS_SECONDS = 3600;
 const FILE_MS = 75_000;
@@ -110,7 +110,7 @@ function limitFor(head: Uint8Array): number {
   const type = sniff(head);
   if (type === "image/heic") throw new Error("That is an iPhone HEIC photo. Save it as JPG and upload it.");
   if (type === "video/quicktime") throw new Error("That is a MOV video, which many phones cannot play. Save it as MP4 and link to that.");
-  if (!type) throw new Error("That link opens a page, not a photo or video. Open the picture on its own and copy its address, or upload the file.");
+  if (!type) throw new Error(`${OPENS_A_PAGE} Open the picture on its own and copy its address, or upload the file.`);
   return type.startsWith("video/") ? MAX_VIDEO_BYTES : MAX_PICTURE_BYTES;
 }
 

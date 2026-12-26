@@ -339,8 +339,10 @@ async function callFn<T = unknown>(body: Record<string, unknown>): Promise<T> {
 }
 /** `file` is null when only a link can be added; `pass` is the reader's permission slip for an Instagram file. */
 export type LinkedMedia = FoundMedia & { file: string | null; pass: string };
-export const findLinkedMedia = async (sessionId: string, sourceId: string) =>
-  (await callFn<{ media: LinkedMedia[] }>({ action: 'find', session_id: sessionId, source_id: sourceId })).media;
+/** What a picker looks behind: a material, or any other page (no id), whose words are never read. */
+export interface LinkToOpen { id?: string; kind: string; label: string; url: string | null }
+export const findLinkedMedia = async (sessionId: string, from: LinkToOpen) =>
+  (await callFn<{ media: LinkedMedia[] }>({ action: 'find', session_id: sessionId, ...(from.id ? { source_id: from.id } : { url: from.url }) })).media;
 export async function fetchLinkedFile(sessionId: string, url: string, pass = ''): Promise<Blob> {
   const data = await callFn<Blob>({ action: 'fetch', session_id: sessionId, url, pass });
   if (!(data instanceof Blob)) throw new Error('The file did not arrive. Try again.');

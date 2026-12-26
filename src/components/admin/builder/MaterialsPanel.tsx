@@ -5,7 +5,7 @@ import { FileSpreadsheet, FileText, Film, Globe, Images, Instagram, Loader2, Rot
 
 import { Pill, ui } from '../../promote/admin/PlacementDraftForm';
 import { addFile, addFromLink, addLink, addNote, removeSource, type Place } from '../../../lib/builderMaterials';
-import { embedLink, isPictureLink, isVideoLink } from '../../../../supabase/functions/_shared/builderMedia';
+import { embedLink, isPictureLink, isVideoLink, OPENS_A_PAGE } from '../../../../supabase/functions/_shared/builderMedia';
 import { nameAcrossFile } from '../../../../supabase/functions/_shared/businessBuilder';
 import { KIND_LABEL, keepPicture, repeatsOf, retrySource, setSupplied, type BuilderItem, type BuilderSession, type BuilderSource, type ItemKind } from '../../../lib/businessBuilder';
 
@@ -31,7 +31,9 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
   const [direct, setDirect] = useState('');
   const [place, setPlace] = useState<Place>(null);
   const [picking, setPicking] = useState<string | null>(null);
-  const pickFrom = sources.find((s) => s.id === picking);
+  const [otherPage, setOtherPage] = useState<{ url: string; place: Place } | null>(null);
+  const picked = sources.find((s) => s.id === picking);
+  const pickFrom = picked ?? (otherPage ? { kind: 'page', url: otherPage.url, label: otherPage.url.replace(/^https?:\/\/(www\.)?/i, '') } : undefined);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [messages, setMessages] = useState<string[]>([]);
@@ -62,7 +64,13 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
   });
 
   const one = (url: string, where: Place) => run('Fetching…', async () => {
-    const said = await addFromLink(session.id, { url, place: where });
+    let said: string | null;
+    try { said = await addFromLink(session.id, { url, place: where }); } catch (e) {
+      if (!(e instanceof Error) || !e.message.startsWith(OPENS_A_PAGE)) throw e;
+      setOtherPage({ url: url.trim(), place: where }); // a shop, a portfolio, an article: choose from what is on it
+      setDirect('');
+      return [];
+    }
     setLink(''); setDirect('');
     return [said ?? (where || embedLink(url) || isVideoLink(url) ? 'Added to the draft.' : 'Added. Press Read materials and the AI will sort it.')];
   });
@@ -104,7 +112,7 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
       <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">We read the words, and you choose which photos and videos to take. Instagram works for business and creator accounts. For Facebook and TikTok pages, upload screenshots.</p>
 
       <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); if (direct.trim()) void one(direct, place); }}>
-        <input className={`${ui.field} min-h-[44px]`} aria-label="Photo or video link" placeholder="Photo or video link" value={direct} onChange={(e) => setDirect(e.target.value)} />
+        <input className={`${ui.field} min-h-[44px]`} aria-label="Any other link" placeholder="Any other link: photo, video or page" value={direct} onChange={(e) => setDirect(e.target.value)} />
         <div className="flex gap-2">
           <select className={`${ui.field} min-h-[44px]`} aria-label="Where the photo or video goes" value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as Place)}>
             <option value="">Let the AI sort it</option>
@@ -113,7 +121,7 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
           <button className={`${ui.btn} min-h-[44px]`} disabled={!!busy || !direct.trim()}>Add</button>
         </div>
       </form>
-      <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">A link to one picture or MP4, a Google Drive or Dropbox share link, or a YouTube, Vimeo, TikTok, Instagram or Facebook video.</p>
+      <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">For photos and videos only. A picture or MP4, a Google Drive or Dropbox share link, a YouTube, Vimeo, TikTok, Instagram or Facebook video, or a page such as an online shop or portfolio, where you choose what to take.</p>
 
       <form className="mt-3 space-y-2" onSubmit={(e) => {
         e.preventDefault();
@@ -177,8 +185,8 @@ export default function MaterialsPanel({ session, sources, items, pictures, read
         <span>The business gave us these pictures, or agreed to us using them. Leave this off if you found them yourself.</span>
       </label>}
       {pickFrom && (
-        <MediaPicker session={session} source={pickFrom} sources={sources} onPage={onPage} onChanged={onChanged}
-          onClose={(said) => { setPicking(null); if (said) setMessages([said]); }} />
+        <MediaPicker session={session} source={pickFrom} place={picked ? null : otherPage?.place} sources={sources} onPage={onPage} onChanged={onChanged}
+          onClose={(said) => { setPicking(null); setOtherPage(null); if (said) setMessages([said]); }} />
       )}
     </section>
   );

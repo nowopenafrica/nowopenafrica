@@ -8,7 +8,9 @@ portfolio, product etc. option for any manual image/video link also."
 
 - Every website and Instagram material has a **Get photos and videos** button. It opens a grid of what is there. The
   person ticks what they want, says where each goes (or "Let the AI sort it"), and adds them.
-- A separate **Photo or video link** box takes a direct file link, a Google Drive or Dropbox share link, or a YouTube,
+- A separate **Any other link** box (founder: "also option to add from external links aside from website and
+  instagram") opens the same grid for any other page, such as a shop or portfolio. That page's words are never read as
+  the business's own. It also takes a direct file link, a Google Drive or Dropbox share link, or a YouTube,
   Vimeo, TikTok, Instagram or Facebook video link.
 - What is added is a draft like any other. `builder_approve()` is still the only way onto a page.
 
