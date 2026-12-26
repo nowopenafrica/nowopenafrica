@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
@@ -66,7 +66,17 @@ function open(path = '/zanzibar-coffee/website') {
 
 beforeEach(() => { answers = { businesses: { data: BUSINESS, error: null } }; });
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('the digital website', () => {
+  it.each([[1600, 900, true], [900, 900, false]])('knows a %ix%i cover\'s layout before it first draws', async (w, h, banner) => {
+    vi.stubGlobal('Image', class { naturalWidth = w; naturalHeight = h; onload?: () => void; set src(_: string) { queueMicrotask(() => this.onload?.()); } });
+    answers.businesses = { data: { ...BUSINESS, image_url: 'https://example.com/c.jpg' }, error: null };
+    const { container } = open();
+    await screen.findByRole('heading', { level: 1 });
+    expect(container.querySelector('#top')!.innerHTML.includes('aspect-[21/9]')).toBe(banner);
+  });
+
   it('leads with the business, not with NowOpen, and links back to the profile', async () => {
     open();
     expect(await screen.findByRole('heading', { level: 1, name: 'Zanzibar Coffee' })).toBeInTheDocument();
