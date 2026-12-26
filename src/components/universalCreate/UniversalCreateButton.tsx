@@ -119,7 +119,7 @@ export default function UniversalCreateButton() {
          * never overlap chat or other controls, so it takes the corner nobody
          * else is using.
          */
-        className="fixed z-40 left-4 sm:left-6
+        className="lift-above-bar fixed z-40 left-4 sm:left-6
                    bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6
                    inline-flex items-center gap-2
                    h-14 min-h-[56px] pl-4 pr-5

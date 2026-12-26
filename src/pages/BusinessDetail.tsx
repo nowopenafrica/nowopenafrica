@@ -34,7 +34,11 @@ import FoundingBadge, { useFoundingNumber } from '../components/business/Foundin
 import type { ProfileStory } from '../lib/businessProfile';
 import BusinessTimeline from '../components/BusinessTimeline';
 import { publicOpenState } from '../lib/openingHours';
-import { resolveBusinessStatus, loadClockConfig, resolvePublicStatus } from '../lib/businessStatus';
+import { digitalWebsitePath } from '../lib/businessPage/pageRules';
+import { pageVars } from '../lib/businessPage/theme';
+import { ServiceList } from '../components/businessWebsite/Offerings';
+import { listingBadge } from '../lib/listingStatus';
+import { buildBusinessTimeline, resolveBusinessStatus, loadClockConfig, resolvePublicStatus } from '../lib/businessStatus';
 import { applySeo, SITE_URL } from '../lib/seo';
 import { track } from '../lib/telemetry';
 import {
@@ -143,7 +147,7 @@ const EDUCATION_CATEGORIES = ['School & Education', 'Training & Tutoring'];
 // made the header badge contradict the Trust Panel. withDemoTrustAll gives them
 // earned signals; real rows are untouched.
 const SPOTLIGHTS: Record<string, any> = withDemoTrustAll({ ...SPOTLIGHT_BUSINESSES, ...MENU_SPOTLIGHTS, ...HOTEL_SPOTLIGHTS, ...CAR_SPOTLIGHTS, ...PHARMACY_SPOTLIGHTS, ...FITNESS_SPOTLIGHTS, ...BEAUTY_SPOTLIGHTS, ...HEALTH_SPOTLIGHTS, ...FASHION_SPOTLIGHTS, ...EDUCATION_SPOTLIGHTS, ...PHOTO_SPOTLIGHTS, ...TRANSPORT_SPOTLIGHTS, ...EVENT_SPOTLIGHTS, ...RETAIL_SPOTLIGHTS, ...AGRICULTURE_SPOTLIGHTS, ...LEGAL_SPOTLIGHTS, ...SERVICE_PROVIDER_SPOTLIGHTS, ...FINANCE_SPOTLIGHTS, ...MANUFACTURING_SPOTLIGHTS, ...CONSTRUCTION_SPOTLIGHTS, ...TRAVEL_SPOTLIGHTS, ...AUTOMOTIVE_SPOTLIGHTS, ...CHILDCARE_SPOTLIGHTS, ...MUSIC_SPOTLIGHTS, ...DESIGN_SPOTLIGHTS, ...INSURANCE_SPOTLIGHTS, ...ACCOUNTING_SPOTLIGHTS, ...MARKETING_SPOTLIGHTS, ...MONEY_SPOTLIGHTS, ...SOFTWARE_SPOTLIGHTS, ...REPAIR_SPOTLIGHTS, ...NEW_INDUSTRY_SPOTLIGHTS, ...MORE_SPOTLIGHTS });
-import { ArrowLeft, ShoppingBag, Clock, MapPin, Phone, Mail, Globe, Star, Tag, Image, Grid, Package, Users2, Navigation, Loader2, Send, MessageCircle, CalendarCheck, ShoppingCart, Minus, Plus, X, ChevronLeft, ChevronRight, Radio, Play, Share2 , Info, ImageOff, FolderOpen, Wallet} from 'lucide-react';
+import { ArrowLeft, AppWindow, ShoppingBag, Clock, MapPin, Phone, Mail, Globe, Star, Tag, Image, Grid, Package, Users2, Navigation, Loader2, Send, MessageCircle, CalendarCheck, ShoppingCart, Minus, Plus, X, ChevronLeft, ChevronRight, Radio, Play, Share2 , Info, ImageOff, FolderOpen, Wallet} from 'lucide-react';
 import { telHref, whatsappHref } from '../lib/phone';
 import { websiteHref, businessWebsiteLink } from '../lib/webLink';
 import { publicContent } from '../lib/contentProvenance';
@@ -365,6 +369,15 @@ export default function BusinessDetail() {
     }
   }, [business?.name]);
   const [hasLiveNow, setHasLiveNow] = useState(false);
+
+  // Phones get a Call / WhatsApp bar on this page. The site's floating buttons
+  // used to sit on top of it, so they are asked to move up (index.css).
+  const hasActionBar = Boolean(business?.phone);
+  useEffect(() => {
+    if (!hasActionBar) return undefined;
+    document.documentElement.classList.add('has-action-bar');
+    return () => document.documentElement.classList.remove('has-action-bar');
+  }, [hasActionBar]);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
@@ -562,6 +575,8 @@ export default function BusinessDetail() {
    * their profile in.
    */
   const [contentFailed, setContentFailed] = useState(false);
+  // False until the first read settles, so a tab never says 0 before anyone asked.
+  const [contentReady, setContentReady] = useState(false);
 
   const fetchContent = useCallback(async (businessId: string) => {
     try {
@@ -602,6 +617,8 @@ export default function BusinessDetail() {
       console.warn('Business content unavailable:', err);
       setContentFailed(true);
       setContent(EMPTY_CONTENT);
+    } finally {
+      setContentReady(true);
     }
   }, []);
 
@@ -1063,7 +1080,7 @@ export default function BusinessDetail() {
    * Caught by rendering the page rather than by reading it: the tab panels
    * had already been fixed, and the tab BAR still lied.
    */
-  const tabCount = (n: number) => (contentFailed ? undefined : n);
+  const tabCount = (n: number) => (contentFailed || !(contentReady || isSample) ? undefined : n);
   /*
    * On a saved copy (snapshotAt) the menu, gallery and reviews were never in
    * the snapshot, so "We could not load this business's details" with a retry
@@ -1077,7 +1094,7 @@ export default function BusinessDetail() {
     <LoadFailure what="this business’s details" onRetry={retryContent} />
   );
 
-  const tabs: TabConfig[] = [
+  const allTabs: TabConfig[] = [
     { id: 'overview', label: 'Overview', icon: <Grid size={18} /> },
     { id: 'services', label: getTabLabel(business?.category, 'services', 'Services'), icon: <ShoppingBag size={18} />, count: tabCount(services.length) },
     { id: 'products', label: getTabLabel(business?.category, 'products', 'Products'), icon: <Package size={18} />, count: tabCount(products.length) },
@@ -1104,10 +1121,19 @@ export default function BusinessDetail() {
     // Live is available to every listing, claimed or unclaimed. The stream
     // content still comes from business_streams, so the empty state is the
     // honest answer for a business that has never gone live.
-    { id: 'live', label: '🔴 Live', icon: <Radio size={18} /> },
+    { id: 'live', label: 'Live', icon: <Radio size={18} /> },
     { id: 'reviews', label: 'Reviews', icon: <Star size={18} />, count: tabCount(reviews.length) },
     { id: 'contact', label: 'Contact', icon: <Phone size={18} /> },
   ];
+  /*
+   * A visitor is not offered a tab with nothing behind it. Only a count we
+   * actually read hides one: a failed read leaves `count` undefined and the tab
+   * in place. The owner keeps every tab, since an empty one is their next job,
+   * Reviews stays because that is where a first review is written, and a link
+   * straight to an empty tab still opens it.
+   */
+  const viewerOwns = !!user && !!business && user.id === business.user_id;
+  const tabs = allTabs.filter((t) => t.count !== 0 || viewerOwns || t.id === 'reviews' || t.id === activeTab);
 
   if (loading) {
     return (
@@ -1426,7 +1452,7 @@ export default function BusinessDetail() {
                   {/* Derived from the trust model, not the legacy `verified`
                       boolean — otherwise the header can claim "Verified" while
                       the Trust Panel below reports nothing confirmed. */}
-                  {TIERS[deriveTier(business)].rank > 0 && <VerifiedBadge size={18} />}
+                  {TIERS[deriveTier(business)].rank > 0 && listingBadge(business).kind !== 'verified' && <VerifiedBadge size={18} />}
                   <TrustBadge tier={business.verification_tier} score={business.trust_score} size="md" />
                   {/* Only renders when the database has actually issued a
                       number — there is no client-side founding status. */}
@@ -1466,7 +1492,9 @@ export default function BusinessDetail() {
                       {business.rating.toFixed(1)}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Rating</p>
+                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                    {content.reviews.length > 0 ? `${content.reviews.length} review${content.reviews.length === 1 ? '' : 's'}` : 'Rating'}
+                  </p>
                 </div>
               ) : (
                 <div className="text-left sm:text-right">
@@ -1544,7 +1572,19 @@ export default function BusinessDetail() {
               {/* Keep leads: Call, WhatsApp and Directions are one-off
                   contacts, and this is the one that starts a relationship. */}
               {!isSample && (
-                <KeepButton businessId={String(business.id)} businessName={business.name} />
+                <KeepButton businessId={String(business.id)} businessName={business.name} className="w-full h-full" />
+              )}
+              {/* The same business in its own layout. Not on a sample, which has
+                  no database row, nor on a saved copy, which cannot load one. */}
+              {!isSample && !snapshotAt && (
+                <Link
+                  to={digitalWebsitePath(business)}
+                  state={{ fromProfile: true }}
+                  className="order-first col-span-2 inline-flex items-center justify-center gap-2 px-4 sm:px-6 min-h-[48px] bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold rounded-lg hover:bg-gray-700 dark:hover:bg-gray-200 transition text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+                >
+                  <AppWindow size={17} aria-hidden="true" />
+                  Open Digital Website
+                </Link>
               )}
               {business.phone && (
                 <a
@@ -1571,7 +1611,7 @@ export default function BusinessDetail() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackContact('whatsapp')}
-                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition text-xs sm:text-sm"
+                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] border border-green-600 dark:border-green-500 text-green-700 dark:text-green-400 font-medium rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition text-xs sm:text-sm"
                 >
                   <MessageCircle size={14} className="sm:hidden" />
                   <MessageCircle size={16} className="hidden sm:block" />
@@ -1589,7 +1629,7 @@ export default function BusinessDetail() {
               {payWith.length > 0 && (
                 <button
                   onClick={() => setPayOpen(true)}
-                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-medium rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition text-xs sm:text-sm"
+                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-xs sm:text-sm"
                 >
                   <Wallet size={14} className="sm:hidden" />
                   <Wallet size={16} className="hidden sm:block" />
@@ -1599,7 +1639,7 @@ export default function BusinessDetail() {
               {reservationModule && (
                 <button
                   onClick={() => setBooking({ moduleKey: reservationModule.key })}
-                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition text-xs sm:text-sm"
+                  className="sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 min-h-[44px] bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition text-xs sm:text-sm"
                 >
                   <CalendarCheck size={14} className="sm:hidden" />
                   <CalendarCheck size={16} className="hidden sm:block" />
@@ -1642,7 +1682,7 @@ export default function BusinessDetail() {
                   onClick={() => setBooking({ moduleKey: mod.key })}
                   className="inline-flex items-center gap-2 px-4 min-h-[44px] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-lg hover:border-purple-500 hover:text-purple-700 dark:hover:text-purple-300 transition text-xs sm:text-sm"
                 >
-                  <CalendarCheck size={15} className="text-purple-600 dark:text-purple-400" />
+                  <CalendarCheck size={15} className="text-blue-600 dark:text-blue-400" />
                   <span>{mod.ctaLabel}</span>
                 </button>
               ))}
@@ -1670,7 +1710,7 @@ export default function BusinessDetail() {
                 which is the attribute for "this is the current page" in a nav —
                 so a screen reader announced six unrelated buttons with no sense
                 of a group, no selected state, and no arrow-key movement. */}
-            <div role="tablist" aria-label="Business sections" className="flex space-x-2 px-6 overflow-x-auto">
+            <div role="tablist" aria-label="Business sections" className="flex space-x-1 sm:space-x-2 px-2 sm:px-6 overflow-x-auto no-scrollbar">
               {tabs.map((tab, i) => (
                 <button
                   key={tab.id}
@@ -1735,14 +1775,16 @@ export default function BusinessDetail() {
                   </div>
                 )}
 
-                <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 mb-6">
-                  <BusinessTimeline business={business} config={clockConfig} />
+                <div className="mb-6">
+                  <BusinessStory business={business as unknown as ProfileStory & { description?: string | null }} />
                 </div>
 
-                {/* Why us, the story, credentials, team, FAQs, business
-                    information and policies — each rendering only if it has
-                    something in it, so a sparse profile stays short rather than
-                    becoming a column of empty headings. */}
+                {buildBusinessTimeline(business, clockConfig, new Date()).length > 0 && (
+                  <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 mb-6">
+                    <BusinessTimeline business={business} config={clockConfig} />
+                  </div>
+                )}
+
                 {/* Only renders on a page nobody owns — which is most of the
                     catalogue, and the cheapest acquisition the platform has. */}
                 <div className="mb-6">
@@ -1758,10 +1800,6 @@ export default function BusinessDetail() {
                   <FollowNowOpen businessId={String(business.id)} businessName={business.name} isSample={isSample} />
                 </div>
 
-                <div className="mb-6">
-                  <BusinessStory business={business as unknown as ProfileStory & { description?: string | null }} />
-                </div>
-                
                 {/* Identity facts only.
                     Phone, email, website and the map used to be repeated here
                     verbatim from the Contact tab, and category/services were
@@ -1832,27 +1870,25 @@ export default function BusinessDetail() {
                   </div>
                 </div>
 
-                {/* Statistics Grid — counts reflect what the tabs actually show */}
-                {(reviews.length + products.length + services.length + gallery.length) > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{reviews.length}</div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Reviews</p>
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{products.length}</div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Products</p>
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-pink-600 dark:text-pink-400">{services.length}</div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Services</p>
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-green-600 dark:text-green-400">{gallery.length}</div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Photos</p>
-                    </div>
-                  </div>
-                )}
+                {/* Only what is there: "0 Reviews" in large type is not a statistic. */}
+                {(() => {
+                  const stats = [
+                    { n: services.length, label: getTabLabel(business.category, 'services', 'Services') },
+                    { n: products.length, label: getTabLabel(business.category, 'products', 'Products') },
+                    { n: gallery.length, label: 'Photos and videos' },
+                    { n: reviews.length, label: reviews.length === 1 ? 'Review' : 'Reviews' },
+                  ].filter((stat) => stat.n > 0);
+                  return stats.length > 1 && (
+                    <dl className="flex flex-wrap gap-x-12 gap-y-4 mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
+                      {stats.map((stat) => (
+                        <div key={stat.label} className="flex flex-col-reverse">
+                          <dt className="text-sm text-gray-600 dark:text-gray-400">{stat.label}</dt>
+                          <dd className="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{stat.n}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  );
+                })()}
 
                 {/* The map lives on the Contact tab only.
                     The identical Google embed was rendered here as well, so
@@ -2127,35 +2163,15 @@ export default function BusinessDetail() {
                     {contentFailureNotice}
                   </div>
                 ) : services.length > 0 ? (
-                  <div className="space-y-4">
-                    {services.map((service) => (
-                      <div key={service.id} className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                        <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Tag size={20} className="text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <h4 className="font-medium text-gray-900 dark:text-white">{service.name}</h4>
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                              {service.price && (
-                                <span className="text-sm font-medium text-blue-600 dark:text-blue-400">{service.price}</span>
-                              )}
-                              {bookingModule && (
-                                <button
-                                  onClick={() => setBooking({ moduleKey: bookingModule.key, itemId: String(service.id) })}
-                                  className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-purple-700 transition"
-                                >
-                                  {bookingModule.ctaLabel}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                          {service.description && (
-                            <p className="text-sm text-gray-600 dark:text-gray-400">{service.description}</p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                  <div style={pageVars('#2563eb')}>
+                    <ServiceList
+                      services={services}
+                      actionLabel={bookingModule?.ctaLabel ?? 'Ask about this'}
+                      onAction={(service) => (bookingModule
+                        ? setBooking({ moduleKey: bookingModule.key, itemId: String(service.id) })
+                        : setEnquiry({ context: service.name }))}
+                      onAsk={(context) => setEnquiry({ context })}
+                    />
                   </div>
                 ) : (
                   <div className="text-center py-12">
@@ -2828,7 +2844,7 @@ export default function BusinessDetail() {
       {cartModule && cart.length > 0 && !cartOpen && (
         <button
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-6 left-6 z-40 inline-flex items-center gap-2 px-4 py-3 bg-purple-600 text-white font-medium rounded-full shadow-lg hover:bg-purple-700 transition"
+          className="lift-above-bar fixed bottom-6 left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-2 px-5 min-h-[48px] bg-blue-600 text-white font-medium rounded-full shadow-lg hover:bg-blue-700 transition"
         >
           <ShoppingCart size={18} />
           Cart ({cart.reduce((sum, l) => sum + l.quantity, 0)})
