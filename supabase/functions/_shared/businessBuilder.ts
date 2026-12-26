@@ -25,7 +25,7 @@ const IMAGE_ROLES: readonly ImageRole[] = [
   "logo", "flyer", "product", "service", "portfolio", "premises", "team", "certificate", "screenshot", "other",
 ];
 
-export type SourceKind = "image" | "pdf_page" | "website" | "instagram" | "note" | "document";
+export type SourceKind = "image" | "pdf_page" | "website" | "instagram" | "note" | "document" | "video" | "embed";
 
 /** Fields a material may state as a fact. */
 export const FACT_FIELDS = [

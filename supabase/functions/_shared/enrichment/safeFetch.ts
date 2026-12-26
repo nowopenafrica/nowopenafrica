@@ -102,7 +102,7 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
 }
 
 /** Follow up to MAX_REDIRECTS, re-checking every hop. */
-async function safeGet(url: string, ms: number): Promise<Response | null> {
+export async function safeGet(url: string, ms: number): Promise<Response | null> {
   let current = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!isSafePublicUrl(current)) return null;
@@ -167,7 +167,7 @@ export type PageFetch =
  * Fetch a business's home page as text. Never throws: every failure is a
  * reason, and costs this business its page text, never the batch.
  */
-export async function fetchBusinessPage(url: string, timeoutMs = 12000): Promise<PageFetch> {
+export async function fetchBusinessPage(url: string, timeoutMs = 12000, maxHtml = 200_000): Promise<PageFetch> {
   if (!isSafePublicUrl(url)) return { ok: false, reason: 'blocked: not a public http(s) address' };
   try {
     const origin = new URL(url).origin;
@@ -193,7 +193,7 @@ export async function fetchBusinessPage(url: string, timeoutMs = 12000): Promise
       return { ok: false, reason: `not a web page (${type.split(';')[0]})` };
     }
     const html = await readCapped(res);
-    return { ok: true, text: htmlToText(html), html: html.slice(0, 200_000), finalUrl: res.url || url };
+    return { ok: true, text: htmlToText(html), html: html.slice(0, maxHtml), finalUrl: res.url || url };
   } catch (err) {
     return { ok: false, reason: `fetch failed: ${String((err as Error)?.message ?? err).slice(0, 120)}` };
   }

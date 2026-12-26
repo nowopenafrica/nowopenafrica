@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import MediaThumb from './MediaThumb';
 import SmartImg from '../../SmartImg';
 import BusinessStory from '../../business/BusinessStory';
 import { Pill } from '../../promote/admin/PlacementDraftForm';
@@ -29,7 +30,7 @@ export default function PagePreview({ business, page, items, pictures }: {
     {
       title: 'Portfolio',
       list: [
-        ...page.projects.map((x) => ({ id: x.id, name: x.title, description: x.summary, price: null, image_url: x.cover_url, isNew: false, count: 1 + (x.images?.length ?? 0) })),
+        ...page.projects.map((x) => ({ id: x.id, name: x.title, description: x.summary, price: null, image_url: x.cover_video_url || x.cover_url, isNew: false, count: 1 + (x.images?.length ?? 0) })),
         ...p.projects.map((i) => ({ id: i.id, name: str(i.value.title), description: str(i.value.summary), price: null, image_url: pic(i) ?? null, isNew: true, count: picturesOf(i.value).length })),
       ],
     },
@@ -55,7 +56,7 @@ export default function PagePreview({ business, page, items, pictures }: {
           ))}
         </div>
       </div>
-      <SmartImg src={pic(p.cover) ?? str(b.image_url)} alt="" className="h-44 w-full object-cover sm:h-56" />
+      <MediaThumb src={pic(p.cover) ?? (str(b.cover_video_url) || str(b.image_url))} alt="" className="h-44 w-full object-cover sm:h-56" />
       <div className="space-y-6 p-5">
         <div className="flex items-start gap-4">
           <SmartImg src={pic(p.logo) ?? str(b.logo_url)} alt="" className="h-16 w-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain dark:border-gray-700" />
@@ -72,7 +73,7 @@ export default function PagePreview({ business, page, items, pictures }: {
             <ul className="grid gap-3 sm:grid-cols-2">
               {x.list.map((o) => (
                 <li key={o.id} className="flex gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                  {o.image_url && <SmartImg src={o.image_url} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />}
+                  {o.image_url && <MediaThumb src={o.image_url} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />}
                   <div className="min-w-0 text-sm text-gray-800 dark:text-gray-200">
                     <p className="font-semibold">{o.name} {o.isNew && <Pill tone="gray">Not live</Pill>}</p>
                     {o.price && <p>{o.price}</p>}
@@ -87,7 +88,7 @@ export default function PagePreview({ business, page, items, pictures }: {
         {(gallery.length > 0 || embeds > 0) && (
           <div>
             <h3 className="mb-3 font-bold text-gray-900 dark:text-white">Gallery</h3>
-            <div className="grid grid-cols-3 gap-2">{gallery.map((g) => <SmartImg key={g.id} src={g.url} alt={g.caption} className="aspect-square w-full rounded object-cover" />)}</div>
+            <div className="grid grid-cols-3 gap-2">{gallery.map((g) => <MediaThumb key={g.id} src={g.url} alt={g.caption} className="aspect-square w-full rounded object-cover" />)}</div>
             {embeds > 0 && <p className="text-sm text-gray-600 dark:text-gray-300">{embeds} Instagram {embeds === 1 ? 'post' : 'posts'} on the live page, not shown here.</p>}
           </div>
         )}

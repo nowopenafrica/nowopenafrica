@@ -11,8 +11,9 @@
 import { supabase } from './supabase';
 import { compressImage } from './imageCompression';
 import { picturesOf } from '../../supabase/functions/_shared/businessBuilder';
+import { directFile, embedLink, sniff } from '../../supabase/functions/_shared/builderMedia';
 import { cutBackground, findBackground, logoWarnings, visibleBox, type Pixels, type Rect } from './logoCut';
-import { addSource, approveItem, instagramHandle, removeSourceRow, saveLogoRow, startOverRow, undoItem, type BuilderItem, type BuilderSource, type Decision } from './businessBuilder';
+import { addSource, approveItem, fetchLinkedFile, instagramHandle, placeMedia, placesFor, removeSourceRow, saveLogoRow, startOverRow, undoItem, type BuilderItem, type BuilderSource, type Decision, type ItemKind } from './businessBuilder';
 
 const BUCKET = 'builder-materials';
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -75,11 +76,11 @@ async function put(path: string, blob: Blob): Promise<string> {
 const drop = (paths: string[]) => (paths.length ? supabase.storage.from(BUCKET).remove(paths) : null);
 
 /** Register uploaded files, and clean them up if the database says no or already has them. */
-async function register(sessionId: string, row: Record<string, unknown>, paths: string[]): Promise<boolean> {
+async function register(sessionId: string, row: Record<string, unknown>, paths: string[]): Promise<string | null> {
   try {
     const id = await addSource(sessionId, row);
     if (!id) await drop(paths);
-    return id !== null;
+    return id;
   } catch (e) {
     await drop(paths);
     throw e;
@@ -88,15 +89,19 @@ async function register(sessionId: string, row: Record<string, unknown>, paths: 
 
 export interface AddResult { added: number; duplicates: number; note?: string }
 
-async function addPicture(sessionId: string, file: Blob, label: string, min = 0): Promise<boolean | 'small'> {
+/** The new material's id, null when it is already here, or 'small'. */
+async function addPicture(sessionId: string, given: Blob, label: string, min = 0, url: string | null = null): Promise<string | null | 'small'> {
+  let file = given;
   const jpg = await redraw(file, READ_EDGE, 'image/jpeg', 0.85).catch(() => { throw new Error(`${label} could not be opened. It may be damaged.`); });
   if (Math.min(jpg.width, jpg.height) < min) return 'small';
+  // A GIF or AVIF from a website: kept as WebP, which the page and the store both take.
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) file = (await redraw(file, 2400, 'image/webp', 0.92)).blob;
   const [hash, thumb] = [await sha256(await file.arrayBuffer()), await thumbOf(jpg.blob)];
   const base = `${sessionId}/${crypto.randomUUID()}`;
   const original = await put(`${base}-original`, file);
   const read = await put(`${base}.jpg`, jpg.blob).catch(async (e) => { await drop([original]); throw e; });
   return register(sessionId, {
-    kind: 'image', label, storage_path: original, read_path: read, sha256: hash, width: jpg.width, height: jpg.height, thumb,
+    kind: 'image', label, storage_path: original, read_path: read, sha256: hash, width: jpg.width, height: jpg.height, thumb, url,
   }, [original, read]);
 }
 
@@ -111,7 +116,7 @@ async function addOffice(sessionId: string, file: File): Promise<AddResult> {
   for (const [n, text] of doc.parts.entries()) {
     count(await register(sessionId, {
       kind: 'document', label: doc.parts.length > 1 ? `${file.name}, part ${n + 1}` : file.name, input_text: text, sha256: `${hash}-${n + 1}`,
-    }, []));
+    }, []) !== null);
   }
   let taken = 0;
   let left = 0;
@@ -121,7 +126,7 @@ async function addOffice(sessionId: string, file: File): Promise<AddResult> {
       const r = await addPicture(sessionId, new Blob([p.bytes.slice().buffer], { type: p.type }), `${file.name}, picture ${taken + 1}`, OFFICE_PICTURE_MIN);
       if (r === 'small') continue;
       taken += 1;
-      count(r);
+      count(r !== null);
     } catch (e) {
       // One bad picture must not cost the text. A full workspace is worth saying once.
       notes.push(e instanceof Error ? e.message : String(e));
@@ -169,16 +174,104 @@ export async function addFile(sessionId: string, file: File): Promise<AddResult>
   return { added: isNew ? 1 : 0, duplicates: isNew ? 0 : 1 };
 }
 
-export async function addLink(sessionId: string, raw: string): Promise<boolean> {
+export type Place = ItemKind | null; // null = let the AI sort it
+export interface LinkToAdd { url: string; label?: string; place: Place; /** The file, when it is not the link itself. */ file?: string | null; pass?: string }
+
+/** A drafted place for a new picture or video. If that place is taken it goes to the gallery, never nowhere. */
+async function putIn(id: string, place: ItemKind, label: string, words: string): Promise<string | null> {
+  try { await placeMedia(id, place, words); return null; } catch (e) {
+    if (place === 'gallery') throw e;
+    await placeMedia(id, 'gallery', words);
+    return `${label} went to the gallery instead. ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+
+/** A video asked for somewhere it cannot go is put in the gallery, and says so. */
+async function putFilm(id: string, kind: 'video' | 'embed', url: string | null, place: Place, label: string, words: string): Promise<string | null> {
+  if (!place || placesFor(kind, url).includes(place)) return putIn(id, place ?? 'gallery', label, words);
+  await placeMedia(id, 'gallery', words);
+  return `${label} went to the gallery. ${kind === 'video' ? 'A video cannot go there, but you can make a picture from it.' : (placesFor('embed', url).length > 1 ? 'A linked video cannot go there.' : 'Posts from this platform can only go in the gallery.')}`;
+}
+
+const PLATFORM: Record<string, string> = { 'youtube.com': 'YouTube video', 'vimeo.com': 'Vimeo video', 'tiktok.com': 'TikTok video', 'instagram.com': 'Instagram post', 'facebook.com': 'Facebook video' };
+
+/** One picture, video or post from a link. Returns a note when there is something to say. */
+export async function addFromLink(sessionId: string, m: LinkToAdd): Promise<string | null> {
+  const words = (m.label ?? '').trim();
+  const post = m.file ? null : embedLink(m.url);
+  if (post) {
+    const label = words || PLATFORM[new URL(post).hostname.replace('www.', '')];
+    const id = await addSource(sessionId, { kind: 'embed', label, url: post });
+    if (!id) return `${label} is already here.`;
+    return putFilm(id, 'embed', post, m.place, label, words);
+  }
+  const link = m.file ? m.url : directFile(m.url);
+  const file = await fetchLinkedFile(sessionId, m.file ?? link, m.pass);
+  const type = sniff(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!type) throw new Error('That link is not a photo or video.');
+  const blob = file.slice(0, file.size, type);
+  let name = '';
+  try { name = decodeURIComponent(new URL(link).pathname.split('/').filter(Boolean).pop() ?? ''); } catch { /* a stray % */ }
+  const label = words || (/\.\w{3,4}$/.test(name) ? name : '') || (type.startsWith('video/') ? 'Video from a link' : 'Picture from a link');
+
+  if (type.startsWith('video/')) {
+    const hash = await sha256(await blob.arrayBuffer());
+    const path = await put(`${sessionId}/${crypto.randomUUID()}.${type === 'video/webm' ? 'webm' : 'mp4'}`, blob);
+    const id = await register(sessionId, { kind: 'video', label, storage_path: path, url: link, sha256: hash }, [path]);
+    if (!id) return `${label} is already here.`;
+    return putFilm(id, 'video', null, m.place, label, words);
+  }
+  const id = await addPicture(sessionId, blob, label, m.place === 'logo' ? 48 : 150, link);
+  if (id === 'small') throw new Error(`${label} is too small to use on a page.`);
+  if (!id) return `${label} is already here.`;
+  return m.place ? putIn(id, m.place, label, words) : null;
+}
+
+/** A still from a video we hold, as a picture that can go anywhere. */
+export async function stillFrom(s: BuilderSource, seconds: number): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(s.storage_path ?? '');
+  if (error || !data) throw new Error('The video could not be opened. Try again.');
+  const src = URL.createObjectURL(data);
+  const v = document.createElement('video');
+  try {
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const ready = (event: string) => new Promise<void>((yes, no) => {
+      const t = setTimeout(() => no(new Error('This browser could not open the video.')), 15_000);
+      v.addEventListener(event, () => { clearTimeout(t); yes(); }, { once: true });
+      v.addEventListener('error', () => { clearTimeout(t); no(new Error('This browser could not open the video.')); }, { once: true });
+    });
+    const loaded = ready('loadeddata');
+    v.src = src;
+    await loaded;
+    const there = ready('seeked');
+    v.currentTime = Math.min(Math.max(0.1, seconds), Math.max(0, (v.duration || 0.2) - 0.05));
+    await there;
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d')?.drawImage(v, 0, 0);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('This browser could not take a still from the video.');
+    const label = `Still from ${s.label}`.slice(0, 200);
+    const id = await addPicture(s.session_id, blob, label, 0, s.url);
+    if (!id || id === 'small') return 'That still is already here.';
+    return putIn(id, 'gallery', label, '');
+  } finally {
+    v.removeAttribute('src');
+    URL.revokeObjectURL(src);
+  }
+}
+
+/** The new material's id, or null when it is already here. */
+export async function addLink(sessionId: string, raw: string): Promise<string | null> {
   const handle = instagramHandle(raw);
   if (handle) {
-    return await addSource(sessionId, { kind: 'instagram', label: `Instagram @${handle}`, url: `https://www.instagram.com/${handle}/` }) !== null;
+    return await addSource(sessionId, { kind: 'instagram', label: `Instagram @${handle}`, url: `https://www.instagram.com/${handle}/` });
   }
   const url = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`;
   let host: string;
   try { host = new URL(url).hostname; } catch { throw new Error('That does not look like a web address.'); }
   if (!host.includes('.')) throw new Error('That does not look like a web address.');
-  return await addSource(sessionId, { kind: 'website', label: url.replace(/^https?:\/\/(www\.)?/i, ''), url }) !== null;
+  return await addSource(sessionId, { kind: 'website', label: url.replace(/^https?:\/\/(www\.)?/i, ''), url });
 }
 
 export const addNote = async (sessionId: string, text: string) =>
@@ -193,14 +286,17 @@ export async function startOver(sessionId: string): Promise<void> {
   await drop(await startOverRow(sessionId));
 }
 
-/** Short-lived links to the private pictures, keyed by source id. */
+const fileOfSource = (s: BuilderSource) => s.read_path ?? (s.kind === 'video' ? s.storage_path : null);
+
+/** Something to show for each picture, video and post, keyed by source id. Private files get a short-lived link. */
 export async function signedPictures(sources: BuilderSource[]): Promise<Record<string, string>> {
-  const withFile = sources.filter((s) => s.read_path);
-  if (!withFile.length) return {};
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(withFile.map((s) => s.read_path!), 3600);
+  const posts = Object.fromEntries(sources.flatMap((s) => (s.kind === 'embed' && s.url ? [[s.id, s.url]] : [])));
+  const withFile = sources.filter(fileOfSource);
+  if (!withFile.length) return posts;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(withFile.map((s) => fileOfSource(s)!), 3600);
   if (error) throw new Error(error.message);
   const byPath = new Map((data ?? []).map((d) => [d.path, d.signedUrl]));
-  return Object.fromEntries(withFile.flatMap((s) => { const u = byPath.get(s.read_path!); return u ? [[s.id, u]] : []; }));
+  return { ...posts, ...Object.fromEntries(withFile.flatMap((s) => { const u = byPath.get(fileOfSource(s)!); return u ? [[s.id, u]] : []; })) };
 }
 
 /* ── The logo maker ─────────────────────────────────────────────────────── */
@@ -268,7 +364,7 @@ export async function saveLogo(from: BuilderSource, cut: CutLogo): Promise<void>
 
 /* ── Publishing ─────────────────────────────────────────────────────────── */
 
-/** A web-sized copy of one material in the public bucket. Returns its path. */
+/** A web-sized copy of one material in the public bucket, a video as it is. Returns its path. */
 async function publishPicture(sourceId: string, isLogo: boolean, businessId: string, sources: BuilderSource[]): Promise<string> {
   const src = sources.find((s) => s.id === sourceId);
   if (!src?.storage_path) throw new Error('The picture for this item is no longer in the materials.');
@@ -276,10 +372,10 @@ async function publishPicture(sourceId: string, isLogo: boolean, businessId: str
   if (error || !data) throw new Error('The picture could not be opened. Try again.');
 
   // A logo keeps its transparency, so it is never turned into a JPEG.
-  const web = isLogo
+  const web = src.kind === 'video' ? data : isLogo
     ? (await redraw(data, 800, 'image/webp', 0.92)).blob
     : await compressImage(new File([data], src.label, { type: data.type }));
-  const ext = ({ 'image/webp': 'webp', 'image/png': 'png' } as Record<string, string>)[web.type] ?? 'jpg';
+  const ext = ({ 'image/webp': 'webp', 'image/png': 'png', 'video/mp4': 'mp4', 'video/webm': 'webm' } as Record<string, string>)[web.type] ?? 'jpg';
   const path = `builder/${businessId}/${crypto.randomUUID()}.${ext}`;
   const up = await supabase.storage.from('business-images').upload(path, web, { contentType: web.type, cacheControl: '31536000' });
   if (up.error) throw new Error(`The picture could not be published: ${up.error.message}`);
@@ -290,6 +386,9 @@ async function publishPicture(sourceId: string, isLogo: boolean, businessId: str
 export async function publishItem(item: BuilderItem, businessId: string, sources: BuilderSource[]): Promise<Decision> {
   const wanted = item.kind === 'field' ? [] : item.kind === 'project' ? picturesOf(item.value) : picturesOf({ image_source: item.value.image_source });
   if (!wanted.length) return approveItem(item.id, null);
+  // A post stays where it was published; the page plays it from there.
+  const post = sources.find((s) => s.id === wanted[0] && s.kind === 'embed');
+  if (post) return approveItem(item.id, post.url);
   const bucket = supabase.storage.from('business-images');
   const paths: string[] = [];
   try {
@@ -308,7 +407,7 @@ export async function publishItem(item: BuilderItem, businessId: string, sources
 export async function unpublishItem(item: BuilderItem): Promise<Decision> {
   const r = await undoItem(item.id);
   const more = Array.isArray(item.applied?.images) ? item.applied.images as { url?: string }[] : [];
-  const paths = [item.applied?.image_url ?? item.applied?.logo_url, ...more.map((m) => m.url)]
+  const paths = [item.applied?.image_url ?? item.applied?.logo_url ?? item.applied?.cover_video_url, ...more.map((m) => m.url)]
     .map((u) => String(u ?? '').split('/business-images/')[1]).filter((p) => p?.startsWith('builder/'));
   if (r.ok && item.value.image_source && paths.length) await supabase.storage.from('business-images').remove(paths);
   return r;

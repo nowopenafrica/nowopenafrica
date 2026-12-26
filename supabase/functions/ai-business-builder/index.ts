@@ -18,10 +18,13 @@
  *
  * Body: {"action":"read","session_id":"..."}
  *       {"action":"write","session_id":"...","field":"about"}   redo one text
+ *       {"action":"find","session_id":"...","source_id":"..."}   photos and videos behind a link
+ *       {"action":"fetch","session_id":"...","url":"...","pass":"..."}   one of them, as bytes
  *       {"action":"work"}   the queue, from cron only
  *
  * Instagram: Meta's official business lookup, one account the admin named. It
- * reads business and creator accounts only, and no pictures are copied.
+ * reads business and creator accounts only. Reading copies no pictures; a
+ * person may choose some with "find", see links.ts for when they are copied.
  *
  * Websites: one page per link the admin gave, never followed further. Social
  * platforms are refused by name; robots.txt is honoured; unreadable = refusal.
@@ -35,6 +38,7 @@ import { robotsAllowUrl } from "../_shared/discovery/robots.ts";
 import { termsRefusedBy } from "../_shared/discovery/platformTerms.ts";
 import { lookupInstagramBusiness } from "../_shared/discovery/instagram.ts";
 import { PATIENT_RETRY } from "../_shared/llm.ts";
+import { fetchMedia, findBehind } from "./links.ts";
 import { runTask, type TaskOutcome } from "../_shared/nowopenAi.ts";
 import { isDailyCapRefusal } from "../_shared/aiGateway.ts";
 import {
@@ -116,7 +120,7 @@ async function ask(sessionId: string, kind: "read" | "write", ...args: Parameter
 
 /* ── One website page ────────────────────────────────────────────────────── */
 
-async function readPage(url: string): Promise<string> {
+async function openPage(url: string, maxHtml?: number) {
   const safe = assertSafeToFetch(url);
   const host = new URL(safe).hostname;
   if (termsRefusedBy(host)) throw new Error("This platform does not allow automatic reading. Upload screenshots of the page instead.");
@@ -137,18 +141,23 @@ async function readPage(url: string): Promise<string> {
     clearTimeout(t);
   }
   if (robots && !robotsAllowUrl(robots, safe, UA).allow) throw new Error("The site asks automatic readers to stay away. Upload screenshots instead.");
-  const page = await fetchBusinessPage(safe);
+  const page = await fetchBusinessPage(safe, undefined, maxHtml);
   if (!page.ok) throw new Error(`The page could not be read (${page.reason}).`);
   // A redirect may land on a platform that refuses us.
   if (termsRefusedBy(new URL(page.finalUrl).hostname)) throw new Error("The link leads to a platform that does not allow automatic reading. Upload screenshots instead.");
+  return page;
+}
+
+async function readPage(url: string): Promise<string> {
+  const page = await openPage(url);
   if (page.text.length < 40) throw new Error("The page has almost no text for us to read. Upload screenshots instead.");
   return page.text;
 }
 
 /* ── One Instagram account ───────────────────────────────────────────────── */
 
-async function readInstagram(url: string): Promise<InstagramFacts> {
-  const r = await lookupInstagramBusiness(url);
+async function readInstagram(url: string, opts?: { mediaLimit: number; liveMedia: boolean }) {
+  const r = await lookupInstagramBusiness(url, undefined, undefined, opts);
   if (r.ok) return r.profile;
   if (r.reason === "not_found") throw new Error("Instagram only lets us read public business and creator accounts, and this is not one. Check the link, or upload screenshots.");
   // Not a Pause: Instagram's wait can be an hour, and the other materials can go on.
@@ -344,11 +353,30 @@ Deno.serve(async (req) => {
   const userId = await callerFor(req, sessionId);
   if (!userId) return json({ ok: false, error: "This workspace is not yours to use, or the listing has a claim waiting." }, 403);
   const { data: s, error } = await db.from("builder_sessions")
-    .select("id, business_id, owner_id, businesses(name)").eq("id", sessionId).maybeSingle();
+    .select("id, business_id, owner_id, supplied_by_business, businesses(name)").eq("id", sessionId).maybeSingle();
   if (error) return json({ ok: false, error: error.message }, 500);
   const biz = s?.businesses as unknown as { name: string } | null;
   if (!s || !biz) return json({ ok: false, error: "That workspace no longer exists." }, 404);
   const owned = !!s.owner_id;
+
+  if (body.action === "find" || body.action === "fetch") {
+    try {
+      const agreed = s.supplied_by_business === true;
+      if (body.action === "find") {
+        const { data: src, error: se } = await db.from("builder_sources").select("kind, url").eq("id", String(body.source_id ?? "")).eq("session_id", sessionId).maybeSingle();
+        if (se) throw new Error(se.message);
+        if (!src) return json({ ok: false, error: "That material no longer exists." });
+        return json({ ok: true, media: await findBehind(src, sessionId, agreed, openPage, readInstagram) });
+      }
+      const { data: allowed } = must(await db.rpc("builder_spend", { p_session: sessionId, p_kind: "file" }), "the daily share");
+      if (!allowed) return json({ ok: false, error: "You have added today's 100 photos and videos from links. Carry on tomorrow, or upload the files." });
+      const bytes = await fetchMedia(String(body.url ?? ""), String(body.pass ?? ""), sessionId, agreed);
+      // Never a type a browser would open: the page checks the bytes itself.
+      return new Response(bytes, { headers: { ...cors, "Content-Type": "application/octet-stream", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
+    } catch (e) {
+      return json({ ok: false, error: (e as Error).message });
+    }
+  }
 
   const { data: got, error: le } = await db.rpc("builder_claim_reading", { p_session: sessionId, p_seconds: LEASE_SECONDS });
   if (le) return json({ ok: false, error: le.message }, 500);

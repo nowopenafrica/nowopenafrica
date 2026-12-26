@@ -419,5 +419,83 @@ BEGIN
   INSERT INTO _ok (name) VALUES ('a new owner starts clean and a listing can still be deleted');
 END $owner$;
 
+-- Photos and videos from links.
+DO $media$
+DECLARE
+  v_admin uuid; v_other uuid; v_biz uuid; v_s uuid; v_pic uuid; v_pic2 uuid; v_film uuid; v_yt uuid; v_ig uuid; v_i uuid; v_old uuid; v_r jsonb; v_row public.businesses; v_dir text; v_n int;
+  c_bad text;
+BEGIN
+  SELECT id INTO v_admin FROM public.users WHERE role = 'admin' LIMIT 1;
+  SELECT id INTO v_other FROM public.users WHERE role NOT IN ('admin') LIMIT 1;
+  INSERT INTO public.businesses (name, category, location, claim_status, image_url, cover_video_url) VALUES ('Zzmedia Check', 'Restaurant', 'Lagos', 'unclaimed', 'https://x.example/old.jpg', 'https://x.example/old.mp4') RETURNING id INTO v_biz;
+  v_dir := 'https://wvayqqfqqocwjripugnb.supabase.co/storage/v1/object/public/business-images/builder/' || v_biz || '/';
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  v_s := public.builder_open(v_biz);
+  v_pic := public.builder_add_source(v_s, jsonb_build_object('kind','image','label','a','url','https://x.example/a.jpg','storage_path',v_s||'/a','read_path',v_s||'/a.jpg','sha256','a'));
+  v_pic2 := public.builder_add_source(v_s, jsonb_build_object('kind','image','label','b','storage_path',v_s||'/b','read_path',v_s||'/b.jpg','sha256','b'));
+  v_film := public.builder_add_source(v_s, jsonb_build_object('kind','video','label','film','storage_path',v_s||'/f.mp4','sha256','f'));
+  v_yt := public.builder_add_source(v_s, '{"kind":"embed","label":"yt","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}');
+  v_ig := public.builder_add_source(v_s, '{"kind":"embed","label":"ig","url":"https://www.instagram.com/reel/ABCDEF/"}');
+  IF (SELECT count(*) FROM public.builder_sources WHERE session_id = v_s AND status = 'read') <> 3 THEN RAISE EXCEPTION 'assert: a video waits for the AI'; END IF;
+  FOREACH c_bad IN ARRAY ARRAY['{"kind":"embed","label":"x","url":"https://evil.example/watch?v=1"}', '{"kind":"embed","label":"x","url":"javascript:alert(1)"}', '{"kind":"embed","label":"x","url":"https://www.instagram.com/shop/"}',
+    '{"kind":"video","label":"x","storage_path":"other/x.mp4"}', '{"kind":"video","label":"x"}'] LOOP
+    BEGIN PERFORM public.builder_add_source(v_s, c_bad::jsonb); RAISE EXCEPTION 'assert: accepted %', c_bad; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  END LOOP;
+  INSERT INTO _ok (name) VALUES ('videos and posts are materials and only from known players');
+
+  -- A chosen place, without the AI.
+  v_i := public.builder_place_media(v_pic, 'cover', 'Shop front');
+  IF (SELECT status FROM public.builder_sources WHERE id = v_pic) <> 'read' OR (SELECT kind || edited FROM public.builder_items WHERE id = v_i) <> 'covertrue' OR (SELECT base FROM public.builder_items WHERE id = v_i) <> '"https://x.example/old.jpg"' THEN RAISE EXCEPTION 'assert: placing'; END IF;
+  BEGIN PERFORM public.builder_place_media(v_pic, 'gallery'); RAISE EXCEPTION 'assert: placed twice'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  v_old := v_i;
+  v_i := public.builder_place_media(v_film, 'cover', 'Tour');
+  IF (SELECT kind FROM public.builder_items WHERE id = v_old) <> 'gallery' OR (SELECT base FROM public.builder_items WHERE id = v_i) <> '"https://x.example/old.mp4"' THEN RAISE EXCEPTION 'assert: a new cover drops the old one'; END IF;
+  PERFORM public.builder_reject(v_old, true);
+  PERFORM public.builder_place_media(v_pic, 'product', 'Jollof');
+  INSERT INTO _ok (name) VALUES ('a person can place a picture without the AI and nothing is lost');
+
+  FOREACH c_bad IN ARRAY ARRAY['logo', 'product', 'service'] LOOP
+    BEGIN PERFORM public.builder_place_media(v_yt, c_bad, 'x'); RAISE EXCEPTION 'assert: video as %', c_bad; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  END LOOP;
+  BEGIN PERFORM public.builder_place_media(v_ig, 'cover', 'x'); RAISE EXCEPTION 'assert: instagram cover'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  BEGIN PERFORM public.builder_make_collection(v_s, 'Mix', ARRAY[v_pic2, v_yt]); RAISE EXCEPTION 'assert: video in a collection'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  INSERT INTO _ok (name) VALUES ('a video never becomes a logo product service or collection picture');
+
+  -- Publishing: a cover video beside the photo, and back.
+  BEGIN PERFORM public.builder_approve(v_i, 'https://evil.example/f.mp4'); RAISE EXCEPTION 'assert: foreign video'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  v_r := public.builder_approve(v_i, v_dir || 'f.mp4');
+  SELECT * INTO v_row FROM public.businesses WHERE id = v_biz;
+  IF NOT (v_r ->> 'ok')::boolean OR v_row.cover_video_url <> v_dir || 'f.mp4' OR v_row.image_url <> 'https://x.example/old.jpg' THEN RAISE EXCEPTION 'assert: cover video %', v_r; END IF;
+  v_r := public.builder_undo(v_i);
+  IF NOT (v_r ->> 'ok')::boolean OR (SELECT cover_video_url FROM public.businesses WHERE id = v_biz) <> 'https://x.example/old.mp4' THEN RAISE EXCEPTION 'assert: cover video undo %', v_r; END IF;
+  UPDATE public.businesses SET cover_video_url = 'https://x.example/new.mp4' WHERE id = v_biz;
+  IF (public.builder_approve(v_i, v_dir || 'f.mp4') ->> 'reason') IS DISTINCT FROM 'changed' THEN RAISE EXCEPTION 'assert: replaced a cover video nobody saw'; END IF;
+  INSERT INTO _ok (name) VALUES ('a cover video leaves the photo alone and undoes exactly');
+
+  v_i := public.builder_place_media(v_ig, 'gallery', 'New cake');
+  BEGIN PERFORM public.builder_approve(v_i, 'https://www.instagram.com/reel/OTHER1/'); RAISE EXCEPTION 'assert: another post'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'assert%' THEN RAISE; END IF; END;
+  PERFORM public.builder_approve(v_i, 'https://www.instagram.com/reel/ABCDEF/');
+  v_i := public.builder_place_media(v_yt, 'project', 'Our kitchen');
+  PERFORM public.builder_approve(v_i, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  IF NOT EXISTS (SELECT 1 FROM public.business_gallery WHERE business_id = v_biz AND image_url = 'https://www.instagram.com/reel/ABCDEF/')
+     OR NOT EXISTS (SELECT 1 FROM public.business_projects WHERE business_id = v_biz AND cover_video_url LIKE '%dQw4w9WgXcQ' AND cover_url IS NULL) THEN RAISE EXCEPTION 'assert: posts published'; END IF;
+  PERFORM public.builder_undo(v_i);
+  IF EXISTS (SELECT 1 FROM public.business_projects WHERE business_id = v_biz) THEN RAISE EXCEPTION 'assert: project undo'; END IF;
+  INSERT INTO _ok (name) VALUES ('a post publishes at the address reviewed and nowhere else');
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  BEGIN PERFORM public.builder_place_media(v_pic2, 'logo'); RAISE EXCEPTION 'assert: a stranger placed a picture'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF has_function_privilege('anon', 'public.builder_place_media(uuid,text,text)', 'EXECUTE') THEN RAISE EXCEPTION 'assert: anon may place'; END IF;
+  -- An owner's hundred files a day.
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  UPDATE public.businesses SET user_id = v_other, claim_status = 'claimed' WHERE id = v_biz;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  v_s := public.builder_open(v_biz);
+  UPDATE public.builder_sessions SET usage_day = NULL, usage_files = 0 WHERE owner_id = v_other;
+  FOR v_n IN 1..100 LOOP IF NOT public.builder_spend(v_s, 'file') THEN RAISE EXCEPTION 'assert: file % refused', v_n; END IF; END LOOP;
+  IF public.builder_spend(v_s, 'file') OR NOT public.builder_spend(v_s, 'read') THEN RAISE EXCEPTION 'assert: file share'; END IF;
+  INSERT INTO _ok (name) VALUES ('strangers cannot place and an owner has a daily file share');
+END $media$;
+
 SELECT string_agg(name, ', ' ORDER BY n) AS checks_passed FROM _ok;
 ROLLBACK;
