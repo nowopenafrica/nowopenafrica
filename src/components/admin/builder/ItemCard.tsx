@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Loader2, Pencil, Undo2, X } from 'lucide-react';
 
+import MediaThumb from './MediaThumb';
 import SmartImg from '../../SmartImg';
 import { Pill, ui } from '../../promote/admin/PlacementDraftForm';
 import CollectionPictures from './CollectionPictures';
 import { picturesOf } from '../../../../supabase/functions/_shared/businessBuilder';
 import { faqList } from '../../../lib/businessProfile';
 import {
-  chooseValue, FIELD_LABEL, KIND_LABEL, LIST_FIELDS, moveValue, type BuilderItem, type BuilderSource, type ItemKind,
+  chooseValue, FIELD_LABEL, KIND_LABEL, LIST_FIELDS, moveValue, placeLabel, placesFor, type BuilderItem, type BuilderSource, type ItemKind,
 } from '../../../lib/businessBuilder';
 
 export interface ItemActions {
@@ -17,7 +18,6 @@ export interface ItemActions {
   update: (i: BuilderItem, value: Record<string, unknown>, kind?: ItemKind) => Promise<void>;
 }
 
-const PLACES: ItemKind[] = ['logo', 'cover', 'gallery', 'project', 'product', 'service'];
 const LONG = ['description', 'about', 'story', 'mission', 'vision', 'address', 'opening_hours'];
 const text = (v: unknown) => (v == null ? '' : String(v));
 
@@ -75,7 +75,7 @@ function Editor({ item, onSave, onCancel }: { item: BuilderItem; onSave: (v: Rec
   );
 }
 
-export default function ItemCard({ item, sources, pictures, current, actions, disabled, choices, onMakeLogo, owner }: {
+export default function ItemCard({ item, sources, pictures, current, actions, disabled, choices, onMakeLogo, onStill, owner }: {
   item: BuilderItem;
   sources: BuilderSource[];
   pictures: Record<string, string>;
@@ -86,12 +86,18 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
   /** Pictures a portfolio entry may show. */
   choices?: BuilderSource[];
   onMakeLogo?: () => void;
+  /** Make a picture from this moment of a video. */
+  onStill?: (s: BuilderSource, seconds: number) => Promise<void>;
   owner?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
-  const label = item.kind === 'field' ? FIELD_LABEL[item.field ?? ''] ?? item.field : KIND_LABEL[item.kind];
+  const player = useRef<HTMLVideoElement>(null);
+  const media = sources.find((s) => s.id === item.value.image_source);
+  const film = media?.kind === 'video' || media?.kind === 'embed';
+  const places = placesFor(media?.kind ?? 'image', media?.url ?? null);
+  const label = film ? placeLabel(item.kind, true) : item.kind === 'field' ? FIELD_LABEL[item.field ?? ''] ?? item.field : KIND_LABEL[item.kind];
   const pic = item.value.image_source as string | null | undefined;
   const shown = item.kind === 'project' ? picturesOf(item.value) : [];
   const from = sources.filter((s) => item.source_ids.includes(s.id));
@@ -117,7 +123,9 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
           <Editor item={item} onCancel={() => setEditing(false)} onSave={(v) => { setEditing(false); void run(() => actions.update(item, v)); }} />
         ) : (
           <div className="flex gap-4">
-            {pic && <SmartImg src={pictures[pic]} alt={text(item.value.caption) || name} className="h-28 w-28 shrink-0 rounded-lg bg-gray-100 object-contain dark:bg-gray-800" />}
+            {pic && media?.kind === 'video' && <video ref={player} src={pictures[pic]} controls muted playsInline preload="metadata" aria-label={text(item.value.caption) || name || 'Video'} className="h-40 w-56 max-w-[60%] shrink-0 rounded-lg bg-black object-contain" />}
+            {pic && media?.kind === 'embed' && <MediaThumb src={pictures[pic]} alt={text(item.value.caption) || name} className="h-40 w-40 shrink-0 rounded-lg" />}
+            {pic && !film && <SmartImg src={pictures[pic]} alt={text(item.value.caption) || name} className="h-28 w-28 shrink-0 rounded-lg bg-gray-100 object-contain dark:bg-gray-800" />}
             <div className="min-w-0 flex-1 space-y-1">
               {item.kind === 'field' ? <ValueText field={item.field} value={item.value.value} /> : (
                 <>
@@ -144,7 +152,7 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
       {item.status === 'pending' && hasCurrent && (
         <div className="mt-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
           <p className="mb-1 text-xs font-semibold">On the page now. Approving replaces it.</p>
-          {isPicture ? <SmartImg src={text(current)} alt="" className="h-16 w-24 rounded object-contain" /> : <ValueText field={item.field} value={current} />}
+          {isPicture ? <MediaThumb src={text(current)} alt="" className="h-16 w-24 rounded object-contain" /> : <ValueText field={item.field} value={current} />}
         </div>
       )}
 
@@ -177,14 +185,15 @@ export default function ItemCard({ item, sources, pictures, current, actions, di
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Approve
               </button>
               <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => setEditing(true)}><Pencil size={15} /> Edit</button>
-              {item.kind === 'project' && !!choices?.length && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => setPicking(true)}>{shown.length ? 'Change pictures' : 'Add pictures'}</button>}
+              {item.kind === 'project' && !film && !!choices?.length && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => setPicking(true)}>{shown.length ? 'Change pictures' : 'Add pictures'}</button>}
               {item.kind === 'logo' && onMakeLogo && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={onMakeLogo}>Crop or remove background</button>}
+              {media?.kind === 'video' && onStill && <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => void run(() => onStill(media, player.current?.currentTime ?? 0))}>Make a picture from this moment</button>}
               <button className={`${ui.btn} min-h-[44px]`} disabled={off} onClick={() => void run(() => actions.reject(item, true))}><X size={16} /> Reject</button>
-              {pic && (
-                <label className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300">Use picture as
+              {pic && places.length > 1 && (
+                <label className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300"><span className="whitespace-nowrap">{film ? 'Use video as' : 'Use picture as'}</span>
                   <select className={`${ui.field} min-h-[44px] w-auto`} disabled={off} value={item.kind}
                     onChange={(e) => { const k = e.target.value as ItemKind; void run(() => actions.update(item, moveValue(item, k), k)); }}>
-                    {PLACES.map((p) => <option key={p} value={p}>{KIND_LABEL[p]}</option>)}
+                    {places.map((p) => <option key={p} value={p}>{placeLabel(p, film)}</option>)}
                   </select>
                 </label>
               )}

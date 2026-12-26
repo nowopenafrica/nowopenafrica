@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import SmartImg from '../../SmartImg';
+import MediaThumb from './MediaThumb';
 import { ui } from '../../promote/admin/PlacementDraftForm';
 import { ValueText } from './ItemCard';
 import { publishItem, signedPictures } from '../../../lib/builderMaterials';
@@ -88,7 +88,7 @@ export default function BatchReview({ rows, onChanged }: { rows: QueueRow[]; onC
                 const pic = pictures[String(i.value.image_source ?? '')];
                 return (
                   <div key={i.id} className="flex min-w-0 gap-3 text-sm">
-                    {pic && <SmartImg src={pic} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />}
+                    {pic && <MediaThumb src={pic} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />}
                     <div className="min-w-0">
                       <dt className="text-xs font-semibold text-gray-600 dark:text-gray-300">{labelOf(i)}</dt>
                       <dd className="text-gray-900 dark:text-white">

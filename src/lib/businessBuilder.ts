@@ -11,9 +11,10 @@
 import { supabase } from './supabase';
 import { profileCompleteness, type Completeness } from './businessProfile';
 import { picturesOf, repeatedPictures } from '../../supabase/functions/_shared/businessBuilder';
+import { embedCanCover, type FoundMedia } from '../../supabase/functions/_shared/builderMedia';
 
 export type ItemKind = 'field' | 'service' | 'product' | 'project' | 'gallery' | 'logo' | 'cover';
-export type SourceKind = 'image' | 'pdf_page' | 'website' | 'instagram' | 'note' | 'document';
+export type SourceKind = 'image' | 'pdf_page' | 'website' | 'instagram' | 'note' | 'document' | 'video' | 'embed';
 
 export interface BuilderSession {
   id: string;
@@ -75,7 +76,7 @@ export interface BuilderItem {
 /** What is on the page today, for the preview. */
 export interface PageContent {
   services: OfferRow[]; products: OfferRow[];
-  projects: { id: string; title: string; summary: string | null; cover_url: string | null; images?: unknown[] | null; created_at?: string }[];
+  projects: { id: string; title: string; summary: string | null; cover_url: string | null; cover_video_url?: string | null; images?: unknown[] | null; created_at?: string }[];
   gallery: { id: string; image_url: string; caption: string | null; created_at?: string }[];
 }
 export interface OfferRow { id: string; name: string; description: string | null; price: string | null; image_url: string | null; created_at?: string }
@@ -218,6 +219,14 @@ export function moveValue(i: Pick<BuilderItem, 'value'>, to: ItemKind): Record<s
   return { caption: words, ...pic };
 }
 
+export const placeLabel = (k: ItemKind, film: boolean) => (film && k === 'gallery' ? 'Gallery video' : film && k === 'cover' ? 'Cover video' : KIND_LABEL[k]);
+
+/** Where a material may go. The database refuses the rest. */
+export function placesFor(kind: string, url: string | null): ItemKind[] {
+  if (kind === 'video' || (kind === 'embed' && embedCanCover(url ?? ''))) return ['gallery', 'cover', 'project'];
+  return kind === 'embed' ? ['gallery'] : ['logo', 'cover', 'gallery', 'project', 'product', 'service'];
+}
+
 /** The item with one of its alternatives put in place. */
 export function chooseValue(i: Pick<BuilderItem, 'kind' | 'value'>, alt: unknown): Record<string, unknown> {
   if (i.kind === 'field') return { ...i.value, value: alt };
@@ -303,7 +312,7 @@ export async function loadBuilder(businessId: string, sessionId: string): Promis
     supabase.from('builder_sources').select('*').eq('session_id', sessionId).order('created_at'),
     supabase.from('builder_items').select('*').eq('session_id', sessionId).order('created_at').order('id'),
     rows('business_services', 'id, name, description, price, image_url, created_at'), rows('business_products', 'id, name, description, price, image_url, created_at'),
-    rows('business_projects', 'id, title, summary, cover_url, images, created_at'), rows('business_gallery', 'id, image_url, caption, created_at'),
+    rows('business_projects', 'id, title, summary, cover_url, cover_video_url, images, created_at'), rows('business_gallery', 'id, image_url, caption, created_at'),
   ]);
   const page = { services: ok(sv), products: ok(pr), projects: ok(pj), gallery: ok(ga) } as unknown as PageContent;
   return {
@@ -318,7 +327,7 @@ export async function loadBuilder(businessId: string, sessionId: string): Promis
 
 /* ── Actions ────────────────────────────────────────────────────────────── */
 
-async function callFn(body: Record<string, unknown>): Promise<void> {
+async function callFn<T = unknown>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke('ai-business-builder', { body });
   if (error) {
     const res = (error as { context?: Response }).context;
@@ -326,6 +335,18 @@ async function callFn(body: Record<string, unknown>): Promise<void> {
     throw new Error(said?.error ?? 'The AI service could not be reached. Try again.');
   }
   if (data && data.ok === false) throw new Error(String(data.error));
+  return data as T;
+}
+/** `file` is null when only a link can be added; `pass` is the reader's permission slip for an Instagram file. */
+export type LinkedMedia = FoundMedia & { file: string | null; pass: string };
+/** What a picker looks behind: a material, or any other page (no id), whose words are never read. */
+export interface LinkToOpen { id?: string; kind: string; label: string; url: string | null }
+export const findLinkedMedia = async (sessionId: string, from: LinkToOpen) =>
+  (await callFn<{ media: LinkedMedia[] }>({ action: 'find', session_id: sessionId, ...(from.id ? { source_id: from.id } : { url: from.url }) })).media;
+export async function fetchLinkedFile(sessionId: string, url: string, pass = ''): Promise<Blob> {
+  const data = await callFn<Blob>({ action: 'fetch', session_id: sessionId, url, pass });
+  if (!(data instanceof Blob)) throw new Error('The file did not arrive. Try again.');
+  return data;
 }
 export const startReading = (sessionId: string) => callFn({ action: 'read', session_id: sessionId });
 export const rewriteField = (sessionId: string, field: string) => callFn({ action: 'write', session_id: sessionId, field });
@@ -344,6 +365,7 @@ export type Decision = { ok: true } | { ok: false; reason: string; current?: unk
 export const approveItem = async (p_item: string, p_image_url: string | null, p_images: string[] = []) =>
   await call('builder_approve', { p_item, p_image_url, ...(p_images.length ? { p_images } : {}) }) as Decision;
 export const keepPicture = (p_source: string, p_keep: boolean) => call('builder_keep_picture', { p_source, p_keep });
+export const placeMedia = (p_source: string, p_kind: ItemKind, p_caption: string) => call('builder_place_media', { p_source, p_kind, p_caption });
 export const makeCollection = (p_session: string, p_title: string, p_pictures: string[]) =>
   call('builder_make_collection', { p_session, p_title, p_pictures });
 /** Returns the files of an earlier cut that this one replaced. */

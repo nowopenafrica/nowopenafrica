@@ -22,6 +22,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261225210000_ai_business_builder_stage2.sql',
   'supabase/migrations/20261225230000_ai_business_builder_stage3.sql',
   'supabase/migrations/20261225233000_ai_business_builder_stage4.sql',
+  'supabase/migrations/20261226130000_ai_business_builder_media.sql',
 ];
 const CHECKS = 'scripts/check-business-builder.sql';
 const dry = process.argv.includes('--dry-run');

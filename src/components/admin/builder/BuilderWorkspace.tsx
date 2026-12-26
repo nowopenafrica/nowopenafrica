@@ -10,7 +10,7 @@ import CollectionPictures from './CollectionPictures';
 import LogoMaker from './LogoMaker';
 import MaterialsPanel from './MaterialsPanel';
 import PagePreview from './PagePreview';
-import { publishItem, signedPictures, startOver, unpublishItem } from '../../../lib/builderMaterials';
+import { publishItem, signedPictures, startOver, stillFrom, unpublishItem } from '../../../lib/builderMaterials';
 import {
   builderScores, canBulkApprove, collectionChoices, FIELD_LABEL, loadBuilder, makeCollection, nextSteps, openBuilder, readingPhase, rejectItem, rewriteField, SECTIONS, sectionOf,
   sectionState, startReading, updateItem, WRITTEN_FIELDS, type BuilderData, type BuilderItem, type SectionId, type SectionState,
@@ -148,7 +148,8 @@ export default function BuilderWorkspace({ businessId, owner = false }: { busine
   const shown = [...mine].sort((a, b) => order[a.status] - order[b.status]);
   const bulk = mine.filter(canBulkApprove);
   const social = (business.social_links ?? {}) as Record<string, unknown>;
-  const currentOf = (i: BuilderItem) => (i.kind === 'logo' ? business.logo_url : i.kind === 'cover' ? business.image_url
+  const isFilm = (i: BuilderItem) => data.sources.some((s) => s.id === i.value.image_source && s.kind !== 'image');
+  const currentOf = (i: BuilderItem) => (i.kind === 'logo' ? business.logo_url : i.kind === 'cover' ? (isFilm(i) ? business.cover_video_url : business.image_url)
     : i.kind !== 'field' ? null : i.field?.startsWith('social_links.') ? social[i.field.slice(13)] : business[i.field ?? '']);
   const sectionInfo = SECTIONS.find((s) => s.id === section)!;
   // Never offer to write over words found in the materials.
@@ -202,7 +203,7 @@ export default function BuilderWorkspace({ businessId, owner = false }: { busine
         <div role="status" aria-live="polite" className="mx-auto max-w-[1500px] px-4">
           {reading && <p className="pb-3 text-sm text-gray-700 dark:text-gray-300">{status.words || 'Reading takes about a minute a picture.'} Keep this page open. If you leave, it carries on when you come back.</p>}
           {!reading && status.words && <p className="pb-3 text-sm text-amber-800 dark:text-amber-300">{status.words}</p>}
-          {message && <p className="pb-3 text-sm font-medium text-red-700 dark:text-red-300">{message}</p>}
+          {message && <p className="pb-3 text-sm font-medium text-amber-900 dark:text-amber-200">{message}</p>}
         </div>
       </header>
 
@@ -248,6 +249,7 @@ export default function BuilderWorkspace({ businessId, owner = false }: { busine
             {shown.map((i) => (
               <ItemCard key={i.id} item={i} sources={data.sources} pictures={pictures} current={currentOf(i)} actions={actions} disabled={locked} owner={owner}
                 choices={i.kind === 'project' ? collectionChoices(data.sources, items, picturesOf(i.value)) : undefined}
+                onStill={(s, at) => act(async () => (await stillFrom(s, at)) ?? 'The still is in the Gallery section. Use “Use picture as” there to move it.')}
                 onMakeLogo={() => { const id = String(i.value.image_source ?? ''); setLogoFrom(data.sources.find((s) => s.id === id)?.derived_from ?? id); }} />
             ))}
             {!shown.length && (
@@ -275,7 +277,7 @@ export default function BuilderWorkspace({ businessId, owner = false }: { busine
               </ul>
             </section>
           )}
-          <MaterialsPanel session={data.session} sources={data.sources} items={items} pictures={pictures} reading={reading} onChanged={reload} owner={owner} />
+          <MaterialsPanel session={data.session} sources={data.sources} items={items} pictures={pictures} reading={reading} onChanged={reload} owner={owner} onPage={data.page.gallery.map((g) => g.image_url)} />
           {owner && (data.sources.length > 0 || items.length > 0) && (
             <button className={`${ui.btn} min-h-[44px] self-start`} disabled={locked} onClick={() => setClearing(true)}><RotateCcw size={15} /> Start a new update</button>
           )}
